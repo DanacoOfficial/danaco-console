@@ -71,10 +71,15 @@
 <div data-wejscie>
 <!-- Animacja uruchomienia stoi wewnątrz sceny, bo `przeplyw-wejscia.js` szuka
      warstwy `[data-uruchomienie]` w scenie i na niej wiąże koniec animacji;
-     `data-czekaj` trzyma bieg do wywołania `gotowe()`. -->
+     `data-czekaj` trzyma bieg do wywołania `gotowe()`.
+
+     Bieg jest najkrótszy z dopuszczalnych. W zestawie prototypów animacja jest
+     przedmiotem oglądanym i trwa trzy sekundy; w produkcie stoi między
+     Operatorem a jego pracą, a rdzeń odpowiada na powitanie w ułamku sekundy —
+     dłuższy bieg jest wtedy zwłoką, nie pokazem. -->
 <div class="we-scena" data-uruchomienie-scena>
   <div class="we-uruchomienie" data-uruchomienie>
-    <div class="dn-ekran-startowy" data-ekran-startowy data-czekaj
+    <div class="dn-ekran-startowy" data-ekran-startowy data-czekaj data-czas="1.5"
          role="img" aria-label="Uruchamianie Danaco Console"></div>
   </div>
   <div data-wejscie-okno="uruchomienie"></div>

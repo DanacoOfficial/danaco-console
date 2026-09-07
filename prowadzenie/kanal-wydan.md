@@ -16,8 +16,8 @@ plików, sumy, rozmiary i stan każdej pozycji.
 |---|---|---|
 | kanał pobrań `pobierz.danaco-group.pl` | 57.128.253.74 (IPv6 `2001:41d0:601:1100::2485`) | Caddy; TLS na 443 z certyfikatu ACME, przekierowanie z 80 robi Caddy sam |
 | rdzeń wdrożenia `console.danaco-group.pl` | 57.128.253.74 (ta sama maszyna, `danaco-system`) | rdzeń na `127.0.0.1:17870` z jednostki systemd pakietu; na świat `:443` przez Caddy, TLS z ACME (rozstrzygnięcie 29) |
-| katalog wydawany kanału | `/opt/danaco/danaco-console/portal` | — |
-| pliki wydań | `/opt/danaco/danaco-console/wydania/` | — |
+| katalog wydawany kanału | `/srv/danaco/danaco-console/aplikacja/portal` | — |
+| pliki wydań | `/srv/danaco/danaco-console/aplikacja/wydania/` oraz `.../portal/pliki/` | — |
 | strona wizerunkowa `danaco-group.pl` | 137.74.41.149 | nginx |
 
 Nazwy `danaco-system` i `danaco-web` nie są nazwami DNS — to etykiety wewnętrzne
