@@ -169,7 +169,11 @@ function zaloz(host) {
   }
 
   /* --------------------------------------------------------------- czas */
-  var D=clamp(parseFloat(dane.czas||'3')||3,1.5,8), SC=D/3;
+  /* Dolna granica biegu wynosi 0,8 s. Trzy sekundy to długość dla zestawu
+     prototypów, w którym animacja jest przedmiotem oglądanym; w produkcie
+     stoi między Operatorem a jego pracą i skraca się do tyle, ile trwa
+     rozpoznanie kreski. Poniżej 0,8 s rysunek przestaje być czytelny. */
+  var D=clamp(parseFloat(dane.czas||'3')||3,0.8,8), SC=D/3;
   var T={draw0:0.18, draw1:1.25, fill0:1.15, fill1:1.80, dot0:1.70, dot1:2.15, out0:2.20, end:3.00};
   for(var k in T) T[k]*=SC;
   var t=0,last=0,running=true,done=false,onDone=null;

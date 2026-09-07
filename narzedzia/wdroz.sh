@@ -22,6 +22,15 @@ podglad)   JEDNOSTKA=danaco-console-podglad; DANE=/var/lib/danaco-console-podgla
 	;;
 esac
 
+# Wydanie podglądu stoi za bramą uwierzytelnienia podstawowego (Caddyfile),
+# więc sprawdzenie pod adresem musi się nią przedstawić. Hasło leży poza
+# repozytorium, w pliku czytelnym dla grupy wdrożeniowej.
+PLIK_DOSTEPU=/etc/danaco-console/podglad.dostep
+POSWIADCZENIE=()
+if [ "$WYDANIE" = podglad ] && [ -r "$PLIK_DOSTEPU" ]; then
+	POSWIADCZENIE=(-u "operator:$(cat "$PLIK_DOSTEPU")")
+fi
+
 BEZ_BUDOWY=nie
 BEZ_RDZENIA=nie
 for arg in "${@:2}"; do
@@ -118,7 +127,7 @@ krok "sprawdzenie pod adresem"
 # odbiorcy i wraca puste. Pytanie idzie więc kilka razy, zanim uznamy odpowiedź.
 WYDANY=""
 for _ in 1 2 3 4 5 6 7 8; do
-	WYDANY="$(curl -sI "$ADRES/" --max-time 20 | tr -d '\r' | awk -F': ' '/^[Ll]ast-[Mm]odified/{print $2}')"
+	WYDANY="$(curl -sI "${POSWIADCZENIE[@]}" "$ADRES/" --max-time 20 | tr -d '\r' | awk -F': ' '/^[Ll]ast-[Mm]odified/{print $2}')"
 	[ -n "$WYDANY" ] && break
 	sleep 3
 done
@@ -127,7 +136,7 @@ printf '  last-modified pod adresem: %s\n' "$WYDANY"
 printf '  last-modified w katalogu:  %s\n' "$LOKALNY"
 [ "$WYDANY" = "$LOKALNY" ] || padnij "pod adresem stoi inny pakiet niż wdrożony"
 
-TYP="$(curl -s -o /dev/null -w '%{content_type}' "$ADRES/manifest.json" --max-time 20)"
+TYP="$(curl -s -o /dev/null -w '%{content_type}' "${POSWIADCZENIE[@]}" "$ADRES/manifest.json" --max-time 20)"
 printf '  typ manifestu: %s\n' "$TYP"
 case "$TYP" in
 application/json*|application/manifest+json*) ;;
@@ -137,9 +146,9 @@ esac
 # Adres bez pliku na pierwszym poziomie dostaje dokument wejściowy; adres
 # głębszy wraca do korzenia, bo względne adresy paczek rozwiązałyby się tam
 # w nieistniejące miejsce.
-KOD_PLYTKI="$(curl -s -o /dev/null -w '%{http_code}' "$ADRES/centrum" --max-time 20)"
+KOD_PLYTKI="$(curl -s -o /dev/null -w '%{http_code}' "${POSWIADCZENIE[@]}" "$ADRES/centrum" --max-time 20)"
 [ "$KOD_PLYTKI" = 200 ] || padnij "trasa awaryjna jednej strony nie oddaje dokumentu wejściowego"
-KOD_GLEBOKI="$(curl -s -o /dev/null -w '%{http_code}' "$ADRES/centrum/sesja/1" --max-time 20)"
+KOD_GLEBOKI="$(curl -s -o /dev/null -w '%{http_code}' "${POSWIADCZENIE[@]}" "$ADRES/centrum/sesja/1" --max-time 20)"
 [ "$KOD_GLEBOKI" = 302 ] || padnij "adres głębszy nie wraca do korzenia (kod $KOD_GLEBOKI)"
 
 rm -f /tmp/danaco-console-"$ZNACZNIK"
