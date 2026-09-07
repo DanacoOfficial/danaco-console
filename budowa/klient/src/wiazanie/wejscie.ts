@@ -116,6 +116,11 @@ function etapLaczeniaAktywny(): boolean {
    w chwili odpowiedzi rdzenia. Bez składnika idzie wprost: okno nie może
    czekać na zdarzenie, którego nie ma kto wysłać. */
 function odegrajLaczenie(wariant: 'w-laczenie' | 'w-token' = 'w-laczenie'): void {
+  /* Etapy łączenia mają w produkcie pokrycie: powitanie rdzenia już wróciło,
+     więc wszystkie cztery są zamknięte w chwili, w której scena je pokazuje.
+     Znacznik mówi bibliotece, żeby nie odgrywała ich w czasie, którego nie ma. */
+  const sceny = document.querySelectorAll<HTMLElement>('[data-uruchomienie-scena]');
+  for (const scena of sceny) scena.dataset.etapyZmierzone = '';
   ustawWariant(wariant);
   const pole = document.querySelector('[data-ekran-startowy]');
   const ekran = (pole as unknown as { ekranStartowy?: EkranStartowy } | null)?.ekranStartowy;

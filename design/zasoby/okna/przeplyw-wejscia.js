@@ -32,11 +32,17 @@ var pole = warstwa && warstwa.querySelector('[data-ekran-startowy]');
 if (!warstwa || !pole) return;
 
 /* Ile trwa jeden etap łączenia. Cztery etapy mieszczą się w czasie, w którym
-   użytkownik jeszcze czeka, a nie zaczyna się zastanawiać, czy coś się zacięło. */
-var ETAP_MS = 900;
+   użytkownik jeszcze czeka, a nie zaczyna się zastanawiać, czy coś się zacięło.
+
+   W zestawie prototypów etapy są pokazem: nic za nimi nie stoi, więc muszą
+   trwać tyle, żeby dało się je przeczytać. W produkcie stoi za nimi odpowiedź
+   rdzenia, która wraca w ułamku sekundy — pokaz trwający dłużej niż rzecz
+   pokazywana jest wtedy zwłoką na pustym miejscu. Scena z `data-etapy-zmierzone`
+   przechodzi więc od razu do stanu zamkniętego. */
+function etapMs() { return scena.dataset.etapyZmierzone !== undefined ? 0 : 900; }
 /* Chwila po ostatnim etapie, żeby dało się zobaczyć, że wszystko doszło do
    końca, zanim okno ustąpi następnemu. */
-var DOMKNIECIE_MS = 700;
+function domknieciMs() { return scena.dataset.etapyZmierzone !== undefined ? 250 : 700; }
 
 var biegi = [];
 function zatrzymaj() { biegi.forEach(clearTimeout); biegi = []; }
@@ -69,6 +75,7 @@ function polacz() {
   var kroki = [].slice.call(panel.querySelectorAll('.dn-krok'));
   if (!kroki.length) return;
 
+  var etap = etapMs();
   kroki.forEach(function (k, i) {
     biegi.push(setTimeout(function () {
       kroki.forEach(function (w, j) {
@@ -76,17 +83,17 @@ function polacz() {
         else if (j === i) oznacz(w, 'pracuje', 'w toku', j + 1);
         else oznacz(w, 'oczekuje', '—', j + 1);
       });
-    }, ETAP_MS * i));
+    }, etap * i));
   });
   biegi.push(setTimeout(function () {
     kroki.forEach(function (k, j) { oznacz(k, 'gotowy', 'gotowe', j + 1); });
-  }, ETAP_MS * kroki.length));
+  }, etap * kroki.length));
 
   var cel = panel.dataset.poPolaczeniu;
   if (cel && window.dnPrzejdz) {
     biegi.push(setTimeout(function () {
       window.dnPrzejdz(cel, 'etap');
-    }, ETAP_MS * kroki.length + DOMKNIECIE_MS));
+    }, etap * kroki.length + domknieciMs()));
   }
 }
 
