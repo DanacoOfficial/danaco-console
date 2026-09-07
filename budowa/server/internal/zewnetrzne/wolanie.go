@@ -32,9 +32,11 @@ func (b *BrakNarzedzia) Error() string {
 		" (" + b.Narzedzie.Program + "), a serwer tej czynności nie wykona bez niego"
 	/* Odmowa nazywa brakujący pakiet, ale nie wydaje polecenia instalacji:
 	   arsenał stoi po stronie serwera i jego niekompletność jest usterką
-	   wdrożenia, nie zadaniem dla czytającego tę odmowę. */
+	   wdrożenia, nie zadaniem dla czytającego tę odmowę. Człon „naprawa"
+	   otwiera zdanie o niepełnej instalacji tak samo jak w odmowach warstwy
+	   modeli — czytający ma jedno miejsce, w którym szuka wyjścia. */
 	if b.Narzedzie.Pakiet != "" {
-		zdanie += "; instalacja serwera jest niepełna — brakuje pakietu " + b.Narzedzie.Pakiet
+		zdanie += "; naprawa: instalacja serwera jest niepełna — brakuje pakietu " + b.Narzedzie.Pakiet
 	}
 	return zdanie
 }

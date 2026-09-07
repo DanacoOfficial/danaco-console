@@ -340,7 +340,7 @@ func TestKonwersjaDoAvifBezProgramuOdmawiaNazywajacBrak(t *testing.T) {
 
 	// Skąd wiadomo: nie ma na tej maszynie; jak naprawić: pakiet do zainstalowania.
 	odmowaNazywa(t, odmowa, shared.ErrorCodeChannelUnavailable,
-		"ImageMagick", "nie ma na tej maszynie", "naprawa: zainstalować pakiet imagemagick")
+		"ImageMagick", "nie ma na tej maszynie", "naprawa: instalacja serwera jest niepełna — brakuje pakietu imagemagick")
 	t.Logf("odmowa: %s", odmowa.Message)
 }
 
