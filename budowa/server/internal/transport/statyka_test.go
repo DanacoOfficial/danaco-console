@@ -58,15 +58,28 @@ func TestStatykaNazywaTypManifestu(t *testing.T) {
 	}
 }
 
-// Trasa awaryjna jednej strony musi zostać nienaruszona: adres widoku nie ma
-// pliku w pakiecie i ma dostać dokument wejściowy, nie odmowę.
+// Trasa awaryjna jednej strony musi zostać nienaruszona: adres widoku bez pliku
+// w pakiecie dostaje dokument wejściowy, nie odmowę.
 func TestStatykaOddajeIndeksNaNieznanejSciezce(t *testing.T) {
 	katalog := pakietProbny(t)
-	odp := odpowiedzStatyki(t, katalog, "/centrum/sesja/17")
+	odp := odpowiedzStatyki(t, katalog, "/centrum")
 	if odp.StatusCode != http.StatusOK {
 		t.Fatalf("kod %d, oczekiwano 200", odp.StatusCode)
 	}
 	if got := odp.Header.Get("Content-Type"); got != "text/html; charset=utf-8" {
 		t.Errorf("typ %q, oczekiwano dokumentu wejściowego", got)
+	}
+}
+
+// Adres o poziom głębiej rozwiązałby adresy paczek względem tego poziomu, więc
+// wraca do korzenia zamiast otwierać okno bez arkusza i bez modułu.
+func TestStatykaWracaDoKorzeniaZeSciezkiGlebszej(t *testing.T) {
+	katalog := pakietProbny(t)
+	odp := odpowiedzStatyki(t, katalog, "/przeplyw/centrum-dowodzenia.html")
+	if odp.StatusCode != http.StatusFound {
+		t.Fatalf("kod %d, oczekiwano 302", odp.StatusCode)
+	}
+	if cel := odp.Header.Get("Location"); cel != "/" {
+		t.Errorf("cel %q, oczekiwano \"/\"", cel)
 	}
 }

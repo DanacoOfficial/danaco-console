@@ -60,6 +60,15 @@ func uchwytStatyki(katalog string, dziennik *log.Logger) http.Handler {
 		}
 		indeks := filepath.Join(katalog, plikWejsciowy)
 		if plikIstnieje(indeks) {
+			// Adres o jeden poziom głębiej dostałby dokument wejściowy, ale
+			// paczki wskazane w nim względnie rozwiązałyby się względem tego
+			// poziomu i wróciły jako dokument zamiast arkusza i modułu.
+			// Interfejs nie ma trasowania po ścieżce, więc taki adres jest
+			// pomyłką i wraca do korzenia, zamiast otwierać okno bez stylu.
+			if glebokoscSciezki(r.URL.Path) > 0 {
+				http.Redirect(w, r, "/", http.StatusFound)
+				return
+			}
 			nazwijTyp(w, indeks)
 			http.ServeFile(w, r, indeks)
 			return
@@ -67,6 +76,17 @@ func uchwytStatyki(katalog string, dziennik *log.Logger) http.Handler {
 		dziennik.Printf("transport: brak pliku klienta %s", r.URL.Path)
 		http.NotFound(w, r)
 	})
+}
+
+// glebokoscSciezki liczy człony ścieżki ponad pierwszym: `/okno` daje zero,
+// `/okno/sesja` jeden. Miara rozstrzyga, czy adres względny paczki rozwiąże się
+// tam, gdzie paczka leży.
+func glebokoscSciezki(sciezka string) int {
+	oczyszczona := strings.Trim(path.Clean("/"+sciezka), "/")
+	if oczyszczona == "" {
+		return 0
+	}
+	return strings.Count(oczyszczona, "/")
 }
 
 // sciezkaWKatalogu zamienia ścieżkę żądania na ścieżkę w katalogu pakietu.

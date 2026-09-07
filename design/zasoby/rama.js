@@ -31,6 +31,12 @@
        jest powrót tam, skąd okno otwarto; okno otwarte skryptem zamyka się
        naprawdę. */
     if (etykieta === 'Zamknij okno') {
+      /* Powrót do zestawu prototypów ma sens wyłącznie w zestawie prototypów.
+         W produkcie ten adres nie istnieje: strona jest jedna, a przejście pod
+         ścieżkę o jeden poziom głębiej rozwiązuje adresy paczek względem niej
+         i wywraca okno. W przeglądarce pas sterowania oknem jest ukryty, więc
+         ta gałąź jest wyłącznie zaporą na wypadek wywołania z klawiatury. */
+      if (D.documentElement.dataset.powloka === 'przegladarka') return;
       if (window.opener && !window.opener.closed) { window.close(); return; }
       if (D.referrer && history.length > 1) { history.back(); return; }
       var dom = oknoZestawu('przeplyw/centrum-dowodzenia.html');

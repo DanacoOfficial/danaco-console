@@ -60,9 +60,6 @@ let powitanoRaz = false;
 let powlokaOdsloniona = false;
 
 export function zwiazWejscie(podany?: Kanal): void {
-  /* Przeglądarka nie ma okna, którym „Zamknij aplikację” mogłoby sterować —
-     arkusz chowa tę czynność po znaczniku, zamiast zostawiać martwy przycisk. */
-  document.documentElement.dataset.powloka = powlokaStoi() ? 'natywna' : 'przegladarka';
   oznaczObszary();
   zalozPrzejscie();
   document.addEventListener('click', naKlikniecie);

@@ -93,6 +93,12 @@
 }
 .dn-belka-btn--zamknij:hover { background: var(--dn-blad-tekst); color: var(--dn-tekst-inv); }
 
+/* Sterowanie oknem systemowym należy do powłoki natywnej. W karcie przeglądarki
+   nie ma okna, którym te trzy przyciski mogłyby sterować — zwinięcie, powiększenie
+   i zamknięcie nie mają tam żadnego skutku. Kontrolka bez skutku myli mocniej niż
+   jej brak, więc pas schodzi. Znacznik na dokumencie stawia klient. */
+html[data-powloka="przegladarka"] .dn-belka-okno { display: none; }
+
 /* ══ 2 · PASEK NARZĘDZI ═══════════════════════════════════════════════════ */
 
 /* Pas edycji jest belką nakładaną: leży na własnej tacy, ma zaokrąglone rogi

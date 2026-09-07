@@ -32,6 +32,15 @@ function adresRdzenia(): string | null {
   return adresGniazdaRdzenia(pochodzenie) ?? adresRdzeniaLokalnego();
 }
 
+/* Znacznik powłoki stoi na dokumencie od pierwszej chwili, bo rządzi widocznością
+   czynności, których przeglądarka wykonać nie może — zamknięcia aplikacji
+   i sterowania oknem systemowym. Postawiony później dałby mgnienie, w którym
+   martwe kontrolki są widoczne. */
+document.documentElement.dataset.powloka = czyPochodzeniePowloki(globalThis.location.origin)
+  || adresGniazdaOdPowloki() !== null
+  ? 'natywna'
+  : 'przegladarka';
+
 /* Powłoka desktopowa pytana jest pierwsza: jej wskazanie niesie serwer
    wdrożenia, którego pochodzenie dokumentu w powłoce nie zdradza. Poza powłoką
    odpowiedzi nie ma i zostaje adres wywiedziony z pochodzenia. */
