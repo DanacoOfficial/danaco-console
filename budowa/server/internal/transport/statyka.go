@@ -6,12 +6,44 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 )
 
 // plikWejsciowy jest dokumentem, którym odpowiada się na ścieżki nienależące do
 // żadnego pliku. Interfejs jest jedną stroną z własnym trasowaniem, więc adres
 // widoku nie ma odpowiednika w pakiecie klienta.
 const plikWejsciowy = "index.html"
+
+// typyPakietu nazywa rodzaj zawartości dla rozszerzeń, których baza typów
+// systemu nie zna albo zna niezgodnie z tym, czego żąda przeglądarka. Bez tego
+// wykazu `.webmanifest` schodził jako `text/plain`, a przeglądarka odrzucała
+// manifest — telefon nie zakładał skrótu i podawał stronę w szerokości pulpitu.
+var typyPakietu = map[string]string{
+	".webmanifest": "application/manifest+json",
+	".json":        "application/json; charset=utf-8",
+	".js":          "text/javascript; charset=utf-8",
+	".mjs":         "text/javascript; charset=utf-8",
+	".css":         "text/css; charset=utf-8",
+	".html":        "text/html; charset=utf-8",
+	".svg":         "image/svg+xml",
+	".woff2":       "font/woff2",
+	".png":         "image/png",
+	".webp":        "image/webp",
+	".ico":         "image/x-icon",
+	".map":         "application/json; charset=utf-8",
+	".wasm":        "application/wasm",
+}
+
+// nazwijTyp wpisuje rodzaj zawartości przed oddaniem pliku. `http.ServeFile`
+// nadaje go wyłącznie wtedy, gdy nagłówka jeszcze nie ma, więc wpis stąd
+// wygrywa z bazą typów systemu i z rozpoznaniem po pierwszych bajtach.
+func nazwijTyp(w http.ResponseWriter, sciezka string) {
+	typ, znany := typyPakietu[strings.ToLower(filepath.Ext(sciezka))]
+	if !znany {
+		return
+	}
+	w.Header().Set("Content-Type", typ)
+}
 
 // Funkcja uchwytStatyki serwuje pakiet interfejsu klienta z katalogu wskazanego jako parametr wywołania.
 func uchwytStatyki(katalog string, dziennik *log.Logger) http.Handler {
@@ -22,11 +54,13 @@ func uchwytStatyki(katalog string, dziennik *log.Logger) http.Handler {
 		}
 		zadany := sciezkaWKatalogu(katalog, r.URL.Path)
 		if plikIstnieje(zadany) {
+			nazwijTyp(w, zadany)
 			http.ServeFile(w, r, zadany)
 			return
 		}
 		indeks := filepath.Join(katalog, plikWejsciowy)
 		if plikIstnieje(indeks) {
+			nazwijTyp(w, indeks)
 			http.ServeFile(w, r, indeks)
 			return
 		}
