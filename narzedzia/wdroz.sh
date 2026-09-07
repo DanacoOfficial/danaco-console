@@ -114,7 +114,14 @@ LICZBA_STARTOW="$(sudo -n systemctl show "$JEDNOSTKA" -p NRestarts --value)"
 printf '  jednostka czynna, restartów od uruchomienia: %s\n' "$LICZBA_STARTOW"
 
 krok "sprawdzenie pod adresem"
-WYDANY="$(curl -sI "$ADRES/" --max-time 20 | tr -d '\r' | awk -F': ' '/^last-modified/{print $2}')"
+# Rdzeń wstaje kilka sekund; pierwsze pytanie po restarcie trafia w bramę bez
+# odbiorcy i wraca puste. Pytanie idzie więc kilka razy, zanim uznamy odpowiedź.
+WYDANY=""
+for _ in 1 2 3 4 5 6 7 8; do
+	WYDANY="$(curl -sI "$ADRES/" --max-time 20 | tr -d '\r' | awk -F': ' '/^[Ll]ast-[Mm]odified/{print $2}')"
+	[ -n "$WYDANY" ] && break
+	sleep 3
+done
 LOKALNY="$(date -u -r "$CEL/klient/dist/index.html" '+%a, %d %b %Y %H:%M:%S GMT')"
 printf '  last-modified pod adresem: %s\n' "$WYDANY"
 printf '  last-modified w katalogu:  %s\n' "$LOKALNY"
