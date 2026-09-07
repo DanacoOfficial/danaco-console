@@ -277,6 +277,14 @@ function blokZbalansowany(tresc, poczatek) {
   return null;
 }
 
+/* Obsługa zdarzenia wpisana w atrybut jest kodem w dokumencie: polityka treści
+   z `script-src 'self'` odrzuca ją, a przycisk albo formularz przestaje wtedy
+   robić to, co obiecuje. Prototypy zostają nietknięte; wnętrze wchodzi do
+   pakietu bez tych atrybutów, bo zastępuje je wiązanie klienta. */
+function bezObslugiWpisanej(blok) {
+  return blok.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+}
+
 // Reguły stoją w prototypie, nie w arkuszach; bez nich wnętrze traci układ.
 function stylWpisany(tresc) {
   const dopasowanie = /<style[^>]*>([\s\S]*?)<\/style>/.exec(tresc);
@@ -298,7 +306,7 @@ function wnetrzaOkienZPrototypow() {
         }
         wynik = wynik.replace(
           `<template id="${okno.gniazdo}"></template>`,
-          `<template id="${okno.gniazdo}">${blok}</template>`,
+          `<template id="${okno.gniazdo}">${bezObslugiWpisanej(blok)}</template>`,
         );
         const styl = stylWpisany(tresc);
         if (styl !== '') reguly.set(okno.prototyp, styl);

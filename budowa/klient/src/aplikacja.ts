@@ -115,6 +115,16 @@ globalThis.setTimeout(() => {
   raz();
 }, 6000);
 
+/* Formularz w oknie nigdy nie wysyła się drogą przeglądarki: wysyłką rządzi
+   wiązanie, a wysyłka natywna przeładowałaby okno i zgubiła stan. Prototypy
+   niosą to zastrzeżenie w atrybucie `onsubmit`, którego polityka treści nie
+   przepuszcza — stąd jedno przechwycenie na dokumencie, w fazie zbierania. */
+document.addEventListener(
+  'submit',
+  (zdarzenie) => zdarzenie.preventDefault(),
+  { capture: true },
+);
+
 /* Token sesji bramki przejmowany jest z odpowiedzi rdzenia, bo to on rozstrzyga
    o ważności sesji; powitanie ponawiane niesie go z powrotem. */
 pilnujTokenu(kanal);

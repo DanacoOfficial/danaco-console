@@ -99,6 +99,11 @@ if [ "$BEZ_RDZENIA" = nie ] && [ -f /tmp/danaco-console-"$ZNACZNIK" ]; then
 else
 	printf '  rdzeń bez zmian (--bez-rdzenia)\n'
 fi
+# Strona pomiaru ekranu jedzie na wydania, na których prowadzi się odbiór
+# z urządzenia fizycznego. Nic jej nie woła z produktu; stoi pod własnym adresem.
+if [ "$WYDANIE" != studio ]; then
+	sudo -n cp "$KORZEN/narzedzia/pomiar-ekranu.html" "$CEL/klient/dist/pomiar.html"
+fi
 sudo -n chown -R ubuntu:ubuntu "$CEL/klient"
 
 krok "restart jednostki"
