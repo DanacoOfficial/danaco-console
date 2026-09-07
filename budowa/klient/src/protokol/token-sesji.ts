@@ -1,11 +1,16 @@
 // Token sesji bramki stoi w warstwie protokołu, bo powitanie ponawiane po
 // zerwaniu musi go nieść z powrotem.
 import { Command, EnvelopeStatus, type AuthSession } from '../../../shared/contract.ts';
+import { odlozToken, podjetyToken, zapomnijToken } from './magazyn-tokenu.ts';
 import type { Kanal } from './kanal.ts';
 
-let token = '';
+// Token podjęty z magazynu stoi tu przed pierwszym powitaniem: `connection.hello`
+// niesie go od razu, więc powrót do karty odrzuconej przez system wraca do pracy,
+// a nie na bramkę.
+const podjety = podjetyToken();
+let token = podjety?.token ?? '';
 // `auth.changed` o unieważnieniu wskazuje urządzenie, nie token.
-let urzadzenie = '';
+let urzadzenie = podjety?.urzadzenie ?? '';
 
 // Rdzeń wydaje token także przy przedłużeniu sesji, o którym okno nie wie;
 // odpowiedź powtarza typ żądania, więc rozpoznaje się ją po nazwie komendy.
@@ -29,6 +34,7 @@ export function urzadzenieSesji(): string {
 export function zapomnijTokenSesji(): void {
   token = '';
   urzadzenie = '';
+  zapomnijToken();
 }
 
 /** Zapamiętuje token z każdej odpowiedzi rdzenia, która sesję bramki wydaje albo przedłuża. */
@@ -40,6 +46,7 @@ export function pilnujTokenu(kanal: Kanal): void {
     if (wydana === null) return;
     token = wydana.token;
     urzadzenie = wydana.deviceId ?? '';
+    odlozToken(token, urzadzenie, wydana.expiresAt);
   });
 }
 

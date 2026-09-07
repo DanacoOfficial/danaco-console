@@ -134,8 +134,13 @@ application/json*|application/manifest+json*) ;;
 *) padnij "manifest oddany jako $TYP — telefon go odrzuci" ;;
 esac
 
-KOD_INDEKSU="$(curl -s -o /dev/null -w '%{http_code}' "$ADRES/centrum/sesja/1" --max-time 20)"
-[ "$KOD_INDEKSU" = 200 ] || padnij "trasa awaryjna jednej strony nie oddaje dokumentu wejściowego"
+# Adres bez pliku na pierwszym poziomie dostaje dokument wejściowy; adres
+# głębszy wraca do korzenia, bo względne adresy paczek rozwiązałyby się tam
+# w nieistniejące miejsce.
+KOD_PLYTKI="$(curl -s -o /dev/null -w '%{http_code}' "$ADRES/centrum" --max-time 20)"
+[ "$KOD_PLYTKI" = 200 ] || padnij "trasa awaryjna jednej strony nie oddaje dokumentu wejściowego"
+KOD_GLEBOKI="$(curl -s -o /dev/null -w '%{http_code}' "$ADRES/centrum/sesja/1" --max-time 20)"
+[ "$KOD_GLEBOKI" = 302 ] || padnij "adres głębszy nie wraca do korzenia (kod $KOD_GLEBOKI)"
 
 rm -f /tmp/danaco-console-"$ZNACZNIK"
 printf '\n✓ wdrożone: %s · rewizja %s · odcisk %s\n' "$WYDANIE" "$(git -C "$KORZEN" rev-parse --short HEAD)" "$ODCISK"

@@ -9,7 +9,7 @@ import { utworzTransport } from './polaczenie/gniazdo.ts';
 import { utworzKanal } from './protokol/kanal.ts';
 import { zadajPowitanie, zapomnijPowitanie } from './protokol/powitanie.ts';
 import { sesjaKlienta } from './protokol/sesja.ts';
-import { pilnujTokenu, tokenSesji } from './protokol/token-sesji.ts';
+import { pilnujTokenu, tokenSesji, zapomnijTokenSesji } from './protokol/token-sesji.ts';
 import { tozsamoscKlienta } from './protokol/tozsamosc-klienta.ts';
 import { oglos } from './wiazanie/ogloszenie.ts';
 import { pokazOknoPowloki, zwiazBelkeOkna } from './wiazanie/belka-okna.ts';
@@ -155,7 +155,14 @@ transport.naStan((stan) => {
 
 let powitanoJuz = false;
 async function przywitaj(): Promise<void> {
-  const wynik = await zadajPowitanie(kanal, tozsamoscKlienta(), tokenSesji() || undefined);
+  const podany = tokenSesji();
+  const wynik = await zadajPowitanie(kanal, tozsamoscKlienta(), podany || undefined);
+  /* Token odrzucony przez rdzeń schodzi z magazynu: sesja wygasła albo została
+     unieważniona z innego urządzenia, a wpis zostawiony wracałby przy każdym
+     powitaniu i przy każdym z nich dostawał tę samą odmowę. */
+  if (podany !== '' && wynik.udany && wynik.wynik?.authenticated !== true) {
+    zapomnijTokenSesji();
+  }
   transport.zwolnijWstrzymanie();
   /* Nieudane powitanie pierwsze ma swój obraz w oknie wejścia — wariant błędu
      stoi tam zamiast okna logowania. Dalsze padają przy oknie już zamkniętym,
