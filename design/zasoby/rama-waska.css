@@ -1,0 +1,85 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   RAMA NA WĄSKIM EKRANIE — telefon i tablet w pionie
+
+   Rama pulpitu stoi na trzech kolumnach: szyna nawigacji, obszar z panelem
+   sesji, treść. Na ekranie węższym niż 1000 px te kolumny nie mają gdzie stanąć
+   obok siebie — treść dostawała 80 px i była ucięta z prawej. Ten arkusz nie
+   zmienia pulpitu ani jednym znakiem: wszystko stoi w jednym progu i przekłada
+   te same składniki w kolumnę.
+
+   Szyna schodzi na dół jako pasek ikon, jak w aplikacjach telefonu; panel sesji
+   staje nad treścią, ograniczony wysokością, żeby treść zawsze była widoczna;
+   przyciski okna systemowego (zwiń, powiększ, zamknij) znikają, bo w przeglądarce
+   telefonu nie ma okna, którym mogłyby sterować.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1000px) {
+
+  /* ── Korpus: kolumna zamiast wiersza ─────────────────────────────────── */
+  .dn-rama-korpus { flex-direction: column; }
+  .dn-rama-prawa { order: 1; width: 100%; flex: 1 1 auto; min-height: 0; }
+
+  /* ── Szyna nawigacji: pasek dolny ────────────────────────────────────── */
+  .dn-szyna-nawigacji {
+    order: 2;
+    width: 100%;
+    height: auto;
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--dn-od-1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: var(--dn-od-1) var(--dn-od-2);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .dn-szyna-nawigacji::-webkit-scrollbar { display: none; }
+  .dn-szyna-tresc {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: center;
+    padding-top: 0;
+    overflow: visible;
+  }
+  .dn-szyna-stopka { margin-top: 0; margin-left: auto; flex-direction: row; }
+  .dn-nrz-menu.sta-menu { flex: none; }
+
+  /* ── Belka i pas narzędzi ────────────────────────────────────────────── */
+  .dn-belka-okno { display: none; }
+  .dn-narzedzia-pas {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .dn-narzedzia-pas::-webkit-scrollbar { display: none; }
+
+  /* ── Obszar Centrum: panel sesji nad treścią ─────────────────────────── */
+  .dn-obszar { flex-direction: column; }
+  .dn-obszar-panel--boczny {
+    width: 100%;
+    min-width: 0;
+    max-height: 38dvh;
+    flex: none;
+    border-right: none;
+    border-bottom: 1px solid var(--dn-obrys);
+  }
+  .dn-obszar-panel--glowny { width: 100%; min-height: 0; }
+  .dn-obszar-panel--samouczek { display: none; }
+
+  /* ── Stanowisko modułu: nawigacja modułu nad treścią, czaty nad roboczą ─ */
+  .sta-cialo,
+  .sta-cialo[data-boczna="zwinieta"],
+  .sta-cialo--trzy-rejony,
+  .sta-cialo--trzy-rejony[data-boczna="zwinieta"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sta-cialo > :not(:last-child) { max-height: 30dvh; overflow: auto; }
+  .sta-obszar { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  .sta-czaty { --sta-czaty-kolumny: 1; }
+  .sta-czaty[data-liczba="2"],
+  .sta-czaty[data-liczba="3"],
+  .sta-czaty[data-liczba="4"] { --sta-czaty-kolumny: 1; }
+}

@@ -23,6 +23,15 @@
 body { height: 100dvh; }
 [data-wejscie] { height: 100%; }
 
+/* Na wąskim ekranie wysokość zamknięta w jednym widoku ucina drogę wejścia:
+   okno jest wyższe niż telefon, a dokument nie ma jak urosnąć, więc nie ma
+   też czego przewijać. Poniżej progu wysokość staje się najmniejszą, nie
+   jedyną — strona przewija się tak jak każda inna. */
+@media (max-width: 1000px) {
+  body { height: auto; min-height: 100dvh; }
+  [data-wejscie] { height: auto; min-height: 100%; }
+}
+
 /* ── Przekazanie sterowania ramie ─────────────────────────────────────────
 
    `aplikacja.ts` ukrywa `[data-wejscie]` i odkrywa `[data-rama-aplikacji]`

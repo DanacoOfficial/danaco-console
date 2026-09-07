@@ -54,7 +54,30 @@ export function pokazOdmowe(
   blad: ErrorInfo | undefined,
 ): void {
   const tresc = zdanieOdmowy(blad);
+  if (panel !== null) zapewnijBaner(panel);
   if (panel === null || !wpiszWBaner(panel, glowa, tresc)) oglos(glowa, tresc, 'blad');
+}
+
+/* Odsłona rejestracji ma pojemnik komunikatów, ale bez banera — odmowa szła
+   do ogłoszenia, które na telefonie gaśnie, zanim Operator podniesie wzrok
+   znad klawiatury. Baner powstaje przy pierwszej odmowie, w kształcie tego,
+   który odsłona logowania niesie od początku. */
+function zapewnijBaner(panel: HTMLElement): void {
+  const pojemnik = panel.querySelector<HTMLElement>('.we-komunikaty');
+  if (pojemnik === null || pojemnik.querySelector('.dn-alert') !== null) return;
+  const dokument = panel.ownerDocument;
+  const baner = dokument.createElement('div');
+  baner.className = 'dn-alert dn-alert--wstega dn-alert--blad';
+  baner.setAttribute('role', 'alert');
+  const znak = dokument.createElement('span');
+  znak.className = 'dn-alert-znak';
+  znak.setAttribute('aria-hidden', 'true');
+  const pole = dokument.createElement('span');
+  pole.className = 'dn-alert-tresc';
+  pole.appendChild(dokument.createElement('b'));
+  pole.appendChild(dokument.createTextNode(''));
+  baner.append(znak, pole);
+  pojemnik.appendChild(baner);
 }
 
 /** Odsłona logowania po odmowie; adres niepotwierdzony to konto zatrzymane przed aktywacją, nie zła para login–hasło. */

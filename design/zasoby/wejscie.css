@@ -495,8 +495,11 @@
 
 /* ── 11 · PROGI ─────────────────────────────────────────────────────────── */
 
-@media (max-width: 1000px) {.we-okno { width: 100%; height: auto; min-height: 640px; grid-template-columns: minmax(0, 1fr); }.we-marka { display: none; }}
-@media (max-width: 640px) {.we-panel { padding: var(--dn-od-5) var(--dn-od-4); }.we-scena { padding: var(--dn-od-5) var(--dn-od-4); }.au-para, .au-metody { grid-template-columns: minmax(0, 1fr); }.au-kod-pole { width: 40px; height: 48px; font-size: var(--dn-fs-lg); }}
+/* Próg 1000 px prowadził okno w połowie drogi: bez kolumny tożsamości, ale
+   wciąż w siatce i bez pełnej szerokości — telefon w trybie pulpitu dostawał
+   wąskie okno pośrodku pustego ekranu. Ten zakres obsługuje teraz warstwa
+   wąskiego ekranu na końcu arkusza, jednym układem od zera do 1000 px. */
+@media (max-width: 640px) {.au-para, .au-metody { grid-template-columns: minmax(0, 1fr); }.au-kod-pole { width: 40px; height: 48px; font-size: var(--dn-fs-lg); }}
 /* Dopowiedzenie przy wartości — jeden zapis dla wszystkich wierszy: pismo
    podstawowe, drobniejsze, przygaszone, oddzielone kropką środkową. */
 
@@ -508,3 +511,97 @@
   margin-left: auto;
   align-self: stretch;
 }
+
+/* ══ WARSTWA WĄSKIEGO EKRANU ═══════════════════════════════════════════════
+
+   Okno wejścia ma wymiar stały — 1040 na 660 — bo na pulpicie stoi pośrodku
+   sceny jak okno systemowe. Na telefonie ten sam wymiar wychodzi poza ekran:
+   treść zostaje ucięta, a `overflow: hidden` odbiera możliwość jej dosięgnięcia.
+   Poniżej progu okno przestaje udawać okno: zajmuje całą szerokość, rośnie
+   z treścią i przewija się razem ze stroną.
+
+   Siatka pulpitu kładzie pas działań i notę wydawcy w jednym wierszu, obok
+   siebie w dwóch kolumnach. W jednej kolumnie ten sam wiersz znaczy „jedno na
+   drugim” — nota przykrywała przycisk. Dlatego poniżej progu okno jest zwykłą
+   kolumną w porządku dokumentu: belka, treść, pas działań, nota. */
+
+@media (max-width: 1000px) {
+  .we-scena {
+    align-items: stretch;
+    padding: 0;
+    min-height: 100dvh;
+  }
+
+  /* Widok stoi w scenie w bezimiennym opakowaniu, które jako pozycja flex
+     kurczy się do treści; `width: 100%` okna liczy się względem niego, więc
+     bez tej reguły okno bierze tyle, ile zajmuje najdłuższy wiersz. */
+  .we-scena > * { width: 100%; flex: 1 1 auto; }
+
+  /* Ekran startowy trzymał 560 na 420: szerszy niż telefon, więc animacja
+     wychodziła poza oś. Kadr bierze szerokość ekranu z marginesem i proporcję
+     pulpitu; rysunek mierzy kadr sam, przez ResizeObserver. */
+  .we-uruchomienie { padding: var(--dn-od-6); }
+  .we-uruchomienie > .dn-ekran-startowy {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .we-okno,
+  .we-okno--z-belka {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  /* Kolumna tożsamości i sterowanie okna nie niosą czynności — na wąskim
+     ekranie zabierają tylko miejsce treści. */
+  .we-marka,
+  .we-belka-sterowanie { display: none; }
+
+  /* Panel oddaje przewijanie stronie: własne okno przewijania wewnątrz
+     ekranu telefonu daje dwa paski i gubi ostatni wiersz. Rośnie, żeby pas
+     działań siadał przy dole także wtedy, gdy treść jest krótka. */
+  .we-panel {
+    flex: 1 0 auto;
+    overflow-y: visible;
+    min-height: 0;
+    padding: var(--dn-od-5) var(--dn-od-4);
+  }
+
+  /* Pas działań zawija się i rozciąga czynności na całą szerokość — kciuk
+     trafia w cały wiersz, nie w róg. */
+  .we-pas {
+    flex-wrap: wrap;
+    justify-content: stretch;
+    min-height: 0;
+    padding: var(--dn-od-4);
+  }
+  .we-pas > * { flex: 1 1 auto; }
+
+  /* Pary pól i kafle metod stają jedno pod drugim: dwie kolumny na 700 px
+     dają pola węższe od palca. */
+  .au-para,
+  .au-metody { grid-template-columns: minmax(0, 1fr); }
+
+  /* Nota wydawcy schodzi z pasa pod pas — w porządku dokumentu, nie w jego
+     wierszu — i zostaje drobnym podpisem u dołu strony. */
+  .we-marka-stopka {
+    align-self: stretch;
+    padding: var(--dn-od-3) var(--dn-od-4) var(--dn-od-5);
+    background: var(--dn-okno-obrzeze);
+    text-align: center;
+  }
+}
+
+/* Czynność zamknięcia okna należy do powłoki natywnej. W przeglądarce nie ma
+   czego zamykać, więc przycisk schodzi z pasa — klient stawia znacznik na
+   dokumencie, gdy nie widzi powłoki. */
+html[data-powloka="przegladarka"] .we-pas button[data-komunikat-tytul="Zamknięcie aplikacji"] { display: none; }
