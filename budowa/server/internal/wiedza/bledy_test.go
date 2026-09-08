@@ -113,10 +113,10 @@ func TestOdmowaNazywaBrakWagePrzyczyneINaprawe(t *testing.T) {
 		wCzesci   string
 		wNaprawie string
 	}{
-		{brakBiblioteki, "fastembed", "pip install fastembed"},
+		{brakBiblioteki, "fastembed", KluczProgram},
 		{brakModelu, "nie ma na dysku", KluczKatalogModeli},
 		{brakWagStojacych, KluczKatalogModeli, "modules.json"},
-		{BrakInterpretera, "interpreter", "pip install fastembed"},
+		{BrakInterpretera, "interpreter", KluczProgram},
 	}
 	for _, przypadek := range przypadki {
 		t.Run(przypadek.rodzaj, func(t *testing.T) {
