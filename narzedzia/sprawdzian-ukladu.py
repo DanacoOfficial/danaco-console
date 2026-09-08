@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Sprawdzian układu i cyklu życia okna — szczebel drabiny mierzący to, czego
+budowa i kontrola typów nie widzą.
+
+Powód istnienia: wszystkie pięć wad zgłoszonych przez Właściciela — brak układu
+na telefonie, nakładające się prostokąty, elementy poza polem widzenia, utrata
+sesji po powrocie z tła i martwe przyciski — stało w produkcie, gdy `go build`,
+`go vet`, `gofmt` i `tsc --noEmit` przechodziły czysto. Miara kodu ich nie
+dosięga; dosięga je pomiar zachowania okna.
+
+Sprawdzian idzie po wydaniu wystawionym pod adresem. Pakiet otwarty z pliku
+nie jest podstawą pomiaru: jeden dokument niesie wszystkie okna produktu i bez
+rdzenia żadne z nich nie schodzi, więc miara zgłasza nakładki między oknami,
+których w działającym wydaniu nie ma obok siebie.
+"""
+
+import argparse
+import json
+import os
+import pathlib
+import sys
+
+# Kod wyjścia dla szczebla, którego nie było czym zmierzyć. Drabina odróżnia go
+# od zdanego: szczebel pominięty zgłoszony jako zdany to zielona miara bez
+# pomiaru, a właśnie takie miary przepuściły pięć wad Właściciela.
+POMINIETY = 2
+
+# Szerokości mierzone: telefon w pionie i w poziomie, tablet, progi w2 i w3
+# oraz szerokość stanowiska Właściciela. Wysokości dobrane pod proporcje
+# urządzeń, bo miara obszaru roboczego liczy się względem wysokości ekranu.
+SZEROKOSCI = [
+    ("telefon-pion", 360, 800),
+    ("telefon-poziom", 800, 360),
+    ("tablet", 768, 1024),
+    ("w2", 960, 900),
+    ("w3", 1280, 900),
+    ("stanowisko", 2560, 1400),
+]
+
+# Miara układu liczona w oknie: elementy poza polem widzenia bez afordancji
+# przewijania, pary nakładających się prostokątów i przewijanie poziome strony.
+SONDA = r"""
+() => {
+  const de = document.documentElement;
+  const vw = de.clientWidth, vh = de.clientHeight;
+  const widoczny = (e) => {
+    const c = getComputedStyle(e);
+    if (c.display === 'none' || c.visibility === 'hidden' || c.opacity === '0') return false;
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && e.offsetParent !== null;
+  };
+  // Przewijalny przodek jest afordancją tylko wtedy, gdy pasek przewijania
+  // jest widoczny: `scrollbar-width: none` chowa jedyny znak, po którym
+  // Operator poznaje, że treść idzie dalej.
+  const przewijalnyPrzodek = (e) => {
+    for (let w = e.parentElement; w !== null; w = w.parentElement) {
+      const c = getComputedStyle(w);
+      const idzie = /(auto|scroll)/.test(c.overflowX + c.overflowY);
+      if (!idzie) continue;
+      if (c.scrollbarWidth === 'none') continue;
+      return true;
+    }
+    return false;
+  };
+  const poza = [];
+  const widoczne = [];
+  for (const e of document.querySelectorAll('body *')) {
+    if (!widoczny(e)) continue;
+    const r = e.getBoundingClientRect();
+    widoczne.push({ e, r });
+    if (r.right > vw + 2 || r.left < -2) {
+      if (!przewijalnyPrzodek(e)) {
+        poza.push({ k: (typeof e.className === 'string' ? e.className : '').slice(0, 40),
+                    l: Math.round(r.left), r: Math.round(r.right) });
+      }
+    }
+  }
+  // Nakładka liczy się między rodzeństwem: przodek zawsze przykrywa potomka,
+  // a element ustawiony bezwzględnie leży na innych z zamiaru. Wnętrze rysunku
+  // wektorowego zostaje poza miarą — kreski znaku nachodzą na siebie z natury.
+  // Zadeklarowana kolejność nakładania jest takim samym zamiarem jak ustawienie
+  // bezwzględne: nota wydawcy leży na pasie działań w pustej części kolumny
+  // tożsamości, gdzie niczego nie zasłania, i zgłaszała się jako wada.
+  const zZamiarem = (e) => {
+    const c = getComputedStyle(e);
+    return c.position !== 'static' || c.zIndex !== 'auto';
+  };
+  const wRysunku = (e) => e.closest('svg') !== null;
+  const nakladki = [];
+  for (let i = 0; i < widoczne.length && nakladki.length < 30; i++) {
+    const a = widoczne[i];
+    if (wRysunku(a.e)) continue;
+    if (zZamiarem(a.e)) continue;
+    for (let j = i + 1; j < widoczne.length; j++) {
+      const b = widoczne[j];
+      if (a.e.parentElement !== b.e.parentElement) continue;
+      if (wRysunku(b.e)) continue;
+      if (zZamiarem(b.e)) continue;
+      const p = a.r, q = b.r;
+      const nachodzi = !(p.right <= q.left + 1 || q.right <= p.left + 1 ||
+                         p.bottom <= q.top + 1 || q.bottom <= p.top + 1);
+      if (nachodzi) {
+        nakladki.push({
+          a: (typeof a.e.className === 'string' ? a.e.className : a.e.tagName).slice(0, 30),
+          b: (typeof b.e.className === 'string' ? b.e.className : b.e.tagName).slice(0, 30),
+        });
+        break;
+      }
+    }
+  }
+  const obszar = document.querySelector('.dn-obszar-panel--glowny, .sta-obszar, .we-panel');
+  return {
+    vw, vh,
+    przewijPoziomo: de.scrollWidth > vw + 2,
+    poza: poza.slice(0, 20),
+    liczbaPoza: poza.length,
+    nakladki: nakladki.slice(0, 10),
+    liczbaNakladek: nakladki.length,
+    obszarRoboczyProcent: obszar === null ? null
+      : Math.round(obszar.getBoundingClientRect().height / vh * 100),
+    powloka: de.dataset.powloka ?? null,
+    martweSterowanieOkna: [...document.querySelectorAll('.dn-belka-okno, .we-belka-sterowanie')]
+      .filter(widoczny).length,
+  };
+}
+"""
+
+
+def main():
+    rozbior = argparse.ArgumentParser(description=__doc__)
+    rozbior.add_argument("--adres", default=os.environ.get("DANACO_ADRES_PROBY", ""),
+                         help="adres wydania; bez niego szczebel schodzi jako pominięty")
+    rozbior.add_argument("--uzytkownik", default="", help="poświadczenie bramy, postać login:hasło")
+    rozbior.add_argument("--zapis", default="", help="plik, do którego idzie pełny pomiar")
+    opcje = rozbior.parse_args()
+
+    if not opcje.adres:
+        print("sprawdzian układu pominięty: bez --adres nie ma wydania, które można zmierzyć")
+        return POMINIETY
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("sprawdzian układu pominięty: nie ma biblioteki playwright w tym interpreterze")
+        return POMINIETY
+
+    cel = opcje.adres
+
+    poswiadczenie = None
+    if opcje.uzytkownik:
+        login, _, haslo = opcje.uzytkownik.partition(":")
+        poswiadczenie = {"username": login, "password": haslo}
+
+    wyniki, usterki = {}, []
+    with sync_playwright() as p:
+        br = p.chromium.launch(args=["--no-sandbox"])
+        for nazwa, szer, wys in SZEROKOSCI:
+            ctx = br.new_context(viewport={"width": szer, "height": wys}, locale="pl-PL",
+                                 http_credentials=poswiadczenie)
+            pg = ctx.new_page()
+            bledy = []
+            pg.on("pageerror", lambda e: bledy.append(str(e)[:200]))
+            pg.goto(cel, wait_until="domcontentloaded", timeout=60000)
+            pg.wait_for_timeout(6000)
+            miara = pg.evaluate(SONDA)
+            miara["bledyStrony"] = bledy
+            wyniki[nazwa] = miara
+            if miara["liczbaPoza"]:
+                usterki.append(f"{nazwa}: {miara['liczbaPoza']} elementów poza polem widzenia "
+                               f"bez afordancji przewijania")
+            if miara["liczbaNakladek"]:
+                usterki.append(f"{nazwa}: {miara['liczbaNakladek']} par nakładających się prostokątów")
+            if miara["przewijPoziomo"]:
+                usterki.append(f"{nazwa}: strona przewija się poziomo")
+            if miara["powloka"] == "przegladarka" and miara["martweSterowanieOkna"]:
+                usterki.append(f"{nazwa}: sterowanie oknem systemowym stoi w przeglądarce, "
+                               f"gdzie nie ma czym sterować")
+            if bledy:
+                usterki.append(f"{nazwa}: {len(bledy)} błędów strony")
+            ctx.close()
+        br.close()
+
+    if opcje.zapis:
+        pathlib.Path(opcje.zapis).write_text(json.dumps(wyniki, ensure_ascii=False, indent=1))
+
+    for nazwa, m in wyniki.items():
+        print(f"  {nazwa:<16} poza={m['liczbaPoza']:<3} nakładek={m['liczbaNakladek']:<3} "
+              f"poziomo={'tak' if m['przewijPoziomo'] else 'nie':<3} "
+              f"obszar={m['obszarRoboczyProcent']}%")
+    if usterki:
+        print("\nsprawdzian układu NIE przechodzi:")
+        for u in usterki:
+            print("  ✗", u)
+        return 1
+    print("\nsprawdzian układu przechodzi")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

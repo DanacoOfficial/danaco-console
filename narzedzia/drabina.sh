@@ -15,6 +15,25 @@ NIEPOWODZEN=0
 szczebel() { printf '\n── %s\n' "$1"; }
 zdany() { printf '   zdany: %s\n' "$1"; }
 oblany() { printf '   OBLANY: %s\n' "$1"; NIEPOWODZEN=$((NIEPOWODZEN + 1)); }
+pominiety() { printf '   pominięty: %s\n' "$1"; }
+
+# Adres wydania próbnego dla szczebli mierzących zachowanie okna. Domyślnie
+# wydanie podglądu na pętli zwrotnej, bo pod adresem publicznym stoi brama.
+ADRES_PROBY="${DANACO_ADRES_PROBY:-http://127.0.0.1:17872/}"
+
+# Szczebel mierzony przeglądarką: kod 2 znaczy „nie było czym zmierzyć" i nie
+# liczy się ani jako zdany, ani jako oblany.
+szczebel_pomiaru() {
+	local opis="$1"
+	shift
+	local wynik=0
+	"$@" 2>&1 | tail -12 || wynik=$?
+	case "$wynik" in
+	0) zdany "$opis" ;;
+	2) pominiety "$opis" ;;
+	*) oblany "$opis" ;;
+	esac
+}
 
 cd "$KORZEN"
 
@@ -120,6 +139,16 @@ if [ "$TRYB" = "pelna" ]; then
 	else
 		printf '   pominięty: klient nie niesie sprawdzianów\n'
 	fi
+
+	szczebel "Układ okna i cykl życia"
+	# Miara kodu nie dosięga układu: wszystkie pięć wad zgłoszonych przez
+	# Właściciela stało w produkcie, gdy szczeble powyżej przechodziły czysto.
+	szczebel_pomiaru "układ okna bez elementów poza polem widzenia i bez nakładek" \
+		/home/ubuntu/pw-venv/bin/python narzedzia/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
+
+	szczebel "Trwałość sesji po przeładowaniu"
+	szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
+		/home/ubuntu/pw-venv/bin/python narzedzia/sprawdzian-sesji.py --adres "$ADRES_PROBY"
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
 	if DANACO_MODELE=/opt/danaco-modele flock /tmp/danaco-bieg-pelny.lock \
