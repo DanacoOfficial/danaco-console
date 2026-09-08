@@ -5,8 +5,17 @@ import (
 	"strings"
 	"sync"
 
+	"danacoconsole/server/internal/dane"
 	"danacoconsole/shared"
 )
+
+// kluczKanalu wskazuje kanał w rejestrze: konto Operatora i nazwę wiersza.
+// Konto stoi w kluczu, bo rejestr jest jeden na proces (decyzja 34) i odczyt
+// samą nazwą sięgnąłby kanału cudzego konta wraz z jego poświadczeniem.
+type kluczKanalu struct {
+	konto int64
+	klucz string
+}
 
 // Pominiety opisuje wiersz rejestru, dla którego adapter nie powstał. Rejestr
 // takiego wiersza nie przemilcza i nie przerywa przez niego budowy — kanał
@@ -24,8 +33,8 @@ type Rejestr struct {
 	mu        sync.RWMutex
 	zrodlo    ZrodloDefinicji
 	fabryki   Fabryki
-	kanaly    map[string]Kanal
-	definicje map[string]Definicja
+	kanaly    map[kluczKanalu]Kanal
+	definicje map[kluczKanalu]Definicja
 	wykaz     []Definicja
 	pominiete []Pominiety
 }
@@ -40,8 +49,8 @@ func NowyRejestr(zrodlo ZrodloDefinicji, fabryki Fabryki) *Rejestr {
 	return &Rejestr{
 		zrodlo:    zrodlo,
 		fabryki:   pelne,
-		kanaly:    map[string]Kanal{},
-		definicje: map[string]Definicja{},
+		kanaly:    map[kluczKanalu]Kanal{},
+		definicje: map[kluczKanalu]Definicja{},
 	}
 }
 
@@ -77,8 +86,8 @@ func (r *Rejestr) Odswiez(ctx context.Context) error {
 	}
 	r.mu.Unlock()
 
-	kanaly := map[string]Kanal{}
-	nowe := map[string]Definicja{}
+	kanaly := map[kluczKanalu]Kanal{}
+	nowe := map[kluczKanalu]Definicja{}
 	wykaz := make([]Definicja, 0, len(definicje))
 	pominiete := make([]Pominiety, 0)
 	zachowane := map[Kanal]bool{}
@@ -110,51 +119,69 @@ func (r *Rejestr) Odswiez(ctx context.Context) error {
 	return nil
 }
 
-// Kanal zwraca zbudowany kanał modelu odnaleziony po identyfikatorze wiersza
-// rejestru albo po kodzie kanału, jeśli taki kanał w rejestrze istnieje.
-func (r *Rejestr) Kanal(klucz string) (Kanal, bool) {
+// Kanal zwraca zbudowany kanał modelu konta z kontekstu żądania, odnaleziony po
+// identyfikatorze wiersza rejestru albo po kodzie kanału. Kanał cudzego konta
+// jest dla żądania nieobecny, choć rejestr trzyma go dla właściciela.
+func (r *Rejestr) Kanal(ctx context.Context, klucz string) (Kanal, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	kanal, jest := r.kanaly[strings.TrimSpace(klucz)]
+	kanal, jest := r.kanaly[kluczZadania(ctx, klucz)]
 	return kanal, jest
 }
 
-// Definicja zwraca wiersz źródłowy rejestru odpowiadający kanałowi, który jest
-// obecnie zbudowany i czynny w danej chwili działania.
-func (r *Rejestr) Definicja(klucz string) (Definicja, bool) {
+// Definicja zwraca wiersz źródłowy kanału konta z kontekstu żądania, zbudowanego
+// i czynnego w danej chwili działania.
+func (r *Rejestr) Definicja(ctx context.Context, klucz string) (Definicja, bool) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	d, jest := r.definicje[strings.TrimSpace(klucz)]
+	d, jest := r.definicje[kluczZadania(ctx, klucz)]
 	return d, jest
 }
 
-// Wykaz zwraca wszystkie wiersze rejestru w kolejności ich odczytu z tabeli,
-// łącznie z wierszami kanałów obecnie nieczynnych.
-func (r *Rejestr) Wykaz() []Definicja {
+// Wykaz zwraca wiersze rejestru należące do konta z kontekstu żądania,
+// w kolejności ich odczytu z tabeli i łącznie z wierszami kanałów nieczynnych.
+func (r *Rejestr) Wykaz(ctx context.Context) []Definicja {
+	konto := dane.KontoOperatora(ctx)
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	return append([]Definicja(nil), r.wykaz...)
+	wykaz := make([]Definicja, 0, len(r.wykaz))
+	for _, d := range r.wykaz {
+		if nalezyDoKonta(d, konto) {
+			wykaz = append(wykaz, d)
+		}
+	}
+	return wykaz
 }
 
-// Kontrakt zwraca wykaz kanałów w kształcie kontraktu, gotowy dla odpowiedzi
-// channel.list. Ograniczenie do kanałów czynnych rozstrzyga wywołujący, na
-// podstawie zbudowanego adaptera.
-func (r *Rejestr) Kontrakt(tylkoCzynne bool) []shared.Channel {
+// Kontrakt zwraca wykaz kanałów konta z kontekstu żądania w kształcie kontraktu,
+// gotowy dla odpowiedzi channel.list. Ograniczenie do kanałów czynnych
+// rozstrzyga wywołujący, na podstawie zbudowanego adaptera.
+func (r *Rejestr) Kontrakt(ctx context.Context, tylkoCzynne bool) []shared.Channel {
+	konto := dane.KontoOperatora(ctx)
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	kanaly := make([]shared.Channel, 0, len(r.wykaz))
 	for _, d := range r.wykaz {
+		if !nalezyDoKonta(d, konto) {
+			continue
+		}
 		if tylkoCzynne {
 			if !d.Aktywny {
 				continue
 			}
-			if _, gotowy := r.kanaly[d.Identyfikator()]; !gotowy {
+			if _, gotowy := r.kanaly[kluczKanalu{konto: konto, klucz: d.Identyfikator()}]; !gotowy {
 				continue
 			}
 		}
 		kanaly = append(kanaly, d.Kontrakt())
 	}
 	return kanaly
+}
+
+// kluczZadania składa klucz odczytu z konta żądania i nazwy wskazanej przez
+// wołającego — jedno miejsce, w którym granica konta wchodzi do odczytu.
+func kluczZadania(ctx context.Context, klucz string) kluczKanalu {
+	return kluczKanalu{konto: dane.KontoOperatora(ctx), klucz: strings.TrimSpace(klucz)}
 }
 
 // Pominiete zwraca wiersze rejestru, dla których żadna fabryka nie zbudowała
@@ -170,7 +197,7 @@ func (r *Rejestr) Pominiete() []Pominiety {
 func (r *Rejestr) Zamknij() error {
 	r.mu.Lock()
 	kanaly := r.kanaly
-	r.kanaly, r.definicje = map[string]Kanal{}, map[string]Definicja{}
+	r.kanaly, r.definicje = map[kluczKanalu]Kanal{}, map[kluczKanalu]Definicja{}
 	r.mu.Unlock()
 	zamknijNieuzywane(kanaly, map[Kanal]bool{})
 	return nil

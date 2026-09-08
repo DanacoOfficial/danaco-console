@@ -53,11 +53,11 @@ func (a *adapterKolejek) UstawUjscieWyniku(ujscie func(ctx context.Context, pozy
 }
 
 // rozwiazKanalPozycji ustala kanał modelu i zasięgi wykonania pozycji kolejki; pozycja nie niesie kanału, więc krok jedzie domyślnym czynnym kanałem rejestru — pierwszym wierszem gotowym do pracy.
-func (a *adapterKolejek) rozwiazKanalPozycji(_ context.Context, _ dane.Pozycja) (string, models.Zasiegi, bool) {
+func (a *adapterKolejek) rozwiazKanalPozycji(ctx context.Context, _ dane.Pozycja) (string, models.Zasiegi, bool) {
 	if a.kanaly == nil {
 		return "", models.Zasiegi{}, false
 	}
-	czynne := a.kanaly.Kontrakt(true)
+	czynne := a.kanaly.Kontrakt(ctx, true)
 	if len(czynne) == 0 {
 		return "", models.Zasiegi{}, false
 	}

@@ -63,7 +63,7 @@ func (a *adapterAgentow) Utworz(ctx context.Context,
 	if nazwa == "" {
 		return shared.AgentCreateResponse{}, bladZadaniaEksperta("ekspert wymaga nazwy")
 	}
-	kanal, err := a.kanalWskazany(z.ChannelId)
+	kanal, err := a.kanalWskazany(ctx, z.ChannelId)
 	if err != nil {
 		return shared.AgentCreateResponse{}, err
 	}
@@ -85,7 +85,7 @@ func (a *adapterAgentow) Utworz(ctx context.Context,
 		Opis:                wartoscTekstu(z.Description),
 		InstrukcjeSystemowe: wartoscTekstu(z.SystemPrompt),
 		KanalKod:            kanal,
-		Model:               a.modelWskazany(z.Model, kanal),
+		Model:               a.modelWskazany(ctx, z.Model, kanal),
 		Aktywny:             true,
 		Widocznosc:          widocznoscZadania(z.Visibility),
 		PoziomyPamieci:      poziomy,

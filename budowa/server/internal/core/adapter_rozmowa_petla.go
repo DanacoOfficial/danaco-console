@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"strings"
 
+	"danacoconsole/server/internal/dane"
 	"danacoconsole/server/internal/session"
 	"danacoconsole/shared"
 )
@@ -15,11 +16,30 @@ import (
 // RozpocznijObieg podejmuje kolejny obieg koordynatora. Strumień wykonawcy
 // wchodzi do okna koordynatora jako wypowiedź, a tura rusza zwykłą drogą Wyslij.
 func (a *adapterRozmowy) RozpocznijObieg(o session.Obieg) error {
-	_, err := a.Wyslij(a.zycie, shared.MessageSendRequest{
+	_, err := a.Wyslij(a.kontekstObiegu(o), shared.MessageSendRequest{
 		WindowId: o.IdKoordynatora,
 		Content:  zlecenieObiegu(o),
 	})
 	return err
+}
+
+// kontekstObiegu dokłada konto właściciela okna koordynatora. Obieg rusza z
+// pętli, poza żądaniem, a rejestr wydaje kanał modelu wyłącznie kontu, do
+// którego kanał należy; bez wskazania tura koordynatora konta młodszego nie
+// miałaby czym pójść.
+func (a *adapterRozmowy) kontekstObiegu(o session.Obieg) context.Context {
+	if a.nadzorca == nil {
+		return a.zycie
+	}
+	okno, err := a.nadzorca.Rejestr().Okno(o.IdKoordynatora)
+	if err != nil {
+		return a.zycie
+	}
+	sesja, err := a.nadzorca.Rejestr().Sesja(okno.IdSesji)
+	if err != nil || sesja.KontoId == 0 {
+		return a.zycie
+	}
+	return dane.ZKontemOperatora(a.zycie, sesja.KontoId)
 }
 
 // zlecenieObiegu składa wypowiedź dla koordynatora ze strumienia wykonawcy.

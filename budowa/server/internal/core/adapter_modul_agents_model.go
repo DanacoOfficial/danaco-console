@@ -26,7 +26,7 @@ func (a *adapterAgentow) UstawModel(ctx context.Context,
 	if err != nil {
 		return shared.AgentModelSetResponse{}, err
 	}
-	kanal, err := a.kanalWskazany(&kod)
+	kanal, err := a.kanalWskazany(ctx, &kod)
 	if err != nil {
 		return shared.AgentModelSetResponse{}, err
 	}
@@ -35,7 +35,7 @@ func (a *adapterAgentow) UstawModel(ctx context.Context,
 		return shared.AgentModelSetResponse{}, bladWskazania(err, "ekspert", z.AgentId)
 	}
 	biezacy.KanalKod = kanal
-	biezacy.Model = a.modelWskazany(z.Model, kanal)
+	biezacy.Model = a.modelWskazany(ctx, z.Model, kanal)
 	biezacy.Transport = transportWiersza(z.Transport)
 	biezacy.ParametryJSON = parametry
 	zapisany, err := a.repozytorium.Aktualizuj(ctx, biezacy)
@@ -47,15 +47,15 @@ func (a *adapterAgentow) UstawModel(ctx context.Context,
 
 // kanalWskazany sprawdza kod kanału w rejestrze rdzenia. Wskazanie puste znaczy
 // „ekspert bez kanału bazowego” i przechodzi bez sprawdzenia.
-func (a *adapterAgentow) kanalWskazany(kod *string) (*string, error) {
+func (a *adapterAgentow) kanalWskazany(ctx context.Context, kod *string) (*string, error) {
 	wskazanie := strings.TrimSpace(wartoscTekstu(kod))
 	if wskazanie == "" {
 		return nil, nil
 	}
-	if a.kanaly == nil || len(a.kanaly.Wykaz()) == 0 {
+	if a.kanaly == nil || len(a.kanaly.Wykaz(ctx)) == 0 {
 		return &wskazanie, nil
 	}
-	if _, jest := a.kanaly.Definicja(wskazanie); !jest {
+	if _, jest := a.kanaly.Definicja(ctx, wskazanie); !jest {
 		return nil, bladZadaniaEksperta("kanał " + wskazanie + " nie istnieje w rejestrze kanałów modelu")
 	}
 	return &wskazanie, nil
@@ -64,14 +64,14 @@ func (a *adapterAgentow) kanalWskazany(kod *string) (*string, error) {
 // modelWskazany dobiera identyfikator modelu. Wskazanie własne ma pierwszeństwo;
 // w jego braku model bierze się z wiersza kanału, żeby okno nie musiało
 // przepisywać wartości, którą rejestr już zna.
-func (a *adapterAgentow) modelWskazany(model, kanal *string) *string {
+func (a *adapterAgentow) modelWskazany(ctx context.Context, model, kanal *string) *string {
 	if wskazany := strings.TrimSpace(wartoscTekstu(model)); wskazany != "" {
 		return &wskazany
 	}
 	if a.kanaly == nil || kanal == nil {
 		return nil
 	}
-	definicja, jest := a.kanaly.Definicja(*kanal)
+	definicja, jest := a.kanaly.Definicja(ctx, *kanal)
 	if !jest {
 		return nil
 	}

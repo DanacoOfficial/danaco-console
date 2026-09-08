@@ -30,11 +30,10 @@ type NastawaWidokuStudia struct {
 	PrzybornikWidoczny       bool
 }
 
-// warunekDokumentuNastawy prowadzi do konta przez dokument_studio (konto_id od migracji 484);
-// nastawa_pracy_studio nie ma własnego konto_id, a wiersz samego okna nie ma drogi do konta.
-const warunekDokumentuNastawy = `EXISTS (SELECT 1 FROM dokument_studio
-	WHERE dokument_studio.id = nastawa_pracy_studio.dokument_id AND ` + WarunekKonta + `)`
-
+// Nastawy widoku należą do konta Operatora: skala, linijki, znaki formatowania
+// i przybornik to jego urządzenie pracy, nie własność maszyny. Wskazanie konta
+// niesie sama tabela (migracja 500), więc oba rodzaje wierszy — nastawa okna
+// i nastawa dokumentu — zawężają się jednym warunkiem.
 const (
 	kolumnyWidokuStudia = `id, okno, dokument_id, tryb_powierzchni, kierunek_podzialu,
 	                       granica_podzialu, tryb_widoku, skala_procent, skala_nastawa,
@@ -44,11 +43,11 @@ const (
 
 	widokStudiaPobierzDokument = `SELECT ` + kolumnyWidokuStudia + `
 	                              FROM nastawa_pracy_studio
-	                              WHERE okno = ? AND dokument_id = ? AND ` + warunekDokumentuNastawy
+	                              WHERE okno = ? AND dokument_id = ? AND ` + WarunekKonta
 
 	widokStudiaPobierzOkno = `SELECT ` + kolumnyWidokuStudia + `
 	                          FROM nastawa_pracy_studio
-	                          WHERE okno = ? AND dokument_id IS NULL`
+	                          WHERE okno = ? AND dokument_id IS NULL AND ` + WarunekKonta
 
 	widokStudiaZapisz = `UPDATE nastawa_pracy_studio SET
 	                         tryb_powierzchni = ?, kierunek_podzialu = ?, granica_podzialu = ?,
@@ -58,7 +57,7 @@ const (
 	                         przewijanie = ?, podswietlenie_zmian_modelu = ?,
 	                         przybornik_widoczny = ?,
 	                         zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-	                     WHERE id = ? AND (dokument_id IS NULL OR ` + warunekDokumentuNastawy + `)`
+	                     WHERE id = ? AND ` + WarunekKonta
 
 	widokStudiaIstnieje = `SELECT 1 FROM nastawa_pracy_studio WHERE id = ?`
 )
@@ -70,9 +69,10 @@ func (r *repozytoriumStudia) NastawaWidoku(ctx context.Context, okno string,
 	if okno == "" {
 		return NastawaWidokuStudia{}, fmt.Errorf("dane: nastawy widoku studio bez okna")
 	}
-	polecenieSQL, argumenty := widokStudiaPobierzOkno, []any{okno}
+	polecenieSQL, argumenty := widokStudiaPobierzOkno, []any{okno, KontoOperatora(ctx)}
 	if dokumentID != nil {
-		polecenieSQL, argumenty = widokStudiaPobierzDokument, []any{okno, *dokumentID, KontoOperatora(ctx)}
+		polecenieSQL = widokStudiaPobierzDokument
+		argumenty = []any{okno, *dokumentID, KontoOperatora(ctx)}
 	}
 	polecenie, err := r.zapytania.przygotuj(ctx, polecenieSQL)
 	if err != nil {

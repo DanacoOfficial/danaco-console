@@ -46,8 +46,8 @@ func (a *adapterProwenancjiKonfiguracji) ProwenancjaWywolania(ctx context.Contex
 		return shared.ConfigExplainGetResponse{}, bladProwenancji(shared.ErrorCodeConflict,
 			"okno "+okno.Id+" nie wskazuje kanału modelu; tura nie ma dokąd pójść")
 	}
-	// Rejestr oddaje wyłącznie kanały czynne; brak kanału w rejestrze odmawia tym samym rozpoznaniem.
-	definicja, jest := a.rozmowa.kanaly.Definicja(kanal)
+	// Rejestr oddaje wyłącznie czynne kanały konta żądania; kanał cudzy odmawia tym samym rozpoznaniem.
+	definicja, jest := a.rozmowa.kanaly.Definicja(ctx, kanal)
 	if !jest {
 		return shared.ConfigExplainGetResponse{}, bladProwenancji(shared.ErrorCodeNotFound,
 			"kanał modelu "+kanal+" nie istnieje w rejestrze albo jest nieczynny")

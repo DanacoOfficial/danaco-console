@@ -29,7 +29,7 @@ func (a *adapterTlumaczenia) kanalZadania(ctx context.Context, wskazany *string)
 	}
 	// Brak wskazania jest wskazaniem na kanał domyślny, drogą sprzed pola channelId.
 	if kod == "" {
-		domyslny, ok := a.domyslnyKanalModelu(kluczeKonta)
+		domyslny, ok := a.domyslnyKanalModelu(ctx, kluczeKonta)
 		if !ok {
 			return "", bladBrakuKanalowTlumaczenia()
 		}
@@ -37,7 +37,7 @@ func (a *adapterTlumaczenia) kanalZadania(ctx context.Context, wskazany *string)
 	}
 
 	// Wykaz niesie też wiersze nieczynne, więc odróżnia brak kanału od kanału wyłączonego.
-	for _, wiersz := range a.kanaly.Wykaz() {
+	for _, wiersz := range a.kanaly.Wykaz(ctx) {
 		if wiersz.Identyfikator() != kod && strings.TrimSpace(wiersz.Kod) != kod {
 			continue
 		}
@@ -50,7 +50,7 @@ func (a *adapterTlumaczenia) kanalZadania(ctx context.Context, wskazany *string)
 					"na kanał domyślny; naprawa: włączyć kanał (channel.update enabled=true) "+
 					"albo wskazać inny"))
 		}
-		if _, gotowy := a.kanaly.Kanal(wiersz.Identyfikator()); !gotowy {
+		if _, gotowy := a.kanaly.Kanal(ctx, wiersz.Identyfikator()); !gotowy {
 			return "", protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 				"moduł Translate: wskazany kanał "+kod+" jest włączony, ale nie ma zbudowanego adaptera "+
 					"— nie ma czym wołać modelu; naprawa: sprawdzić rodzaj i parametry kanału "+
@@ -64,11 +64,13 @@ func (a *adapterTlumaczenia) kanalZadania(ctx context.Context, wskazany *string)
 			"(channel.list) albo pominąć pole channelId, żeby jechać kanałem domyślnym"))
 }
 
-func (a *adapterTlumaczenia) domyslnyKanalModelu(kluczeKonta map[string]struct{}) (string, bool) {
+func (a *adapterTlumaczenia) domyslnyKanalModelu(ctx context.Context,
+	kluczeKonta map[string]struct{}) (string, bool) {
+
 	if a.kanaly == nil {
 		return "", false
 	}
-	for _, kanal := range a.kanaly.Kontrakt(true) {
+	for _, kanal := range a.kanaly.Kontrakt(ctx, true) {
 		if _, wlasny := kluczeKonta[kanal.Id]; wlasny {
 			return kanal.Id, true
 		}

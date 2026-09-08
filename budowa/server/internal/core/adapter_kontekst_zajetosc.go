@@ -64,7 +64,7 @@ func (a *adapterZajetosciKontekstu) ZajetoscKontekstu(ctx context.Context,
 	model := strings.TrimSpace(wartoscTekstu(z.Model))
 	granica := 0
 	if model == "" || granica == 0 {
-		modelOkna, granicaOkna := a.modelIGranicaOkna(okno)
+		modelOkna, granicaOkna := a.modelIGranicaOkna(ctx, okno)
 		if model == "" {
 			model = modelOkna
 		}
@@ -105,14 +105,14 @@ func (a *adapterZajetosciKontekstu) ZajetoscKontekstu(ctx context.Context,
 }
 
 // modelIGranicaOkna odczytuje model kanału okna i wielkość jego okna kontekstu z parametru konfiguracji.
-func (a *adapterZajetosciKontekstu) modelIGranicaOkna(okno dane.Okno) (string, int) {
+func (a *adapterZajetosciKontekstu) modelIGranicaOkna(ctx context.Context, okno dane.Okno) (string, int) {
 	if a.kanaly == nil {
 		return "", 0
 	}
 	// Rejestr kanałów jest kluczowany kodem wiersza, okno trzyma numer; wiersz odnajduje się po numerze.
 	var definicja models.Definicja
 	znaleziona := false
-	for _, wpis := range a.kanaly.Wykaz() {
+	for _, wpis := range a.kanaly.Wykaz(ctx) {
 		if wpis.Id == okno.KanalModeluID {
 			definicja, znaleziona = wpis, true
 			break

@@ -14,9 +14,12 @@ func (r *Rejestr) Wyslij(ctx context.Context, z Zapytanie, u Ujscie) error {
 	if klucz == "" {
 		return NadajBlad(ctx, u, z, fmt.Errorf("models: okno %s bez wskazanego kanału modelu", z.Okno()))
 	}
-	kanal, jest := r.Kanal(klucz)
+	// Rejestr wydaje wyłącznie kanały konta żądania, więc kanał cudzego konta
+	// kończy się tu tak samo jak kanał nieistniejący.
+	kanal, jest := r.Kanal(ctx, klucz)
 	if !jest {
-		return NadajBlad(ctx, u, z, fmt.Errorf("models: kanał %q nie istnieje w rejestrze albo jest nieczynny", klucz))
+		return NadajBlad(ctx, u, z, fmt.Errorf(
+			"models: kanał %q nie należy do konta żądania, nie istnieje w rejestrze albo jest nieczynny", klucz))
 	}
 	if err := kanal.Wyslij(ctx, z, u); err != nil {
 		return NadajBlad(ctx, u, z, err)

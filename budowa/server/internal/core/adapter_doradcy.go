@@ -45,11 +45,11 @@ func (a *adapterDoradcow) ZNadajnikiem(n Nadajnik) *adapterDoradcow {
 	return a
 }
 
-func (a *adapterDoradcow) Doradcy() []podagenci.Kandydat {
+func (a *adapterDoradcow) Doradcy(ctx context.Context) []podagenci.Kandydat {
 	if a.kanaly == nil {
 		return nil
 	}
-	return podagenci.Kandydaci(a.kanaly.Wykaz())
+	return podagenci.Kandydaci(a.kanaly.Wykaz(ctx))
 }
 
 func (a *adapterDoradcow) Skonsultuj(ctx context.Context, pytanie podagenci.Pytanie,
@@ -62,7 +62,7 @@ func (a *adapterDoradcow) Skonsultuj(ctx context.Context, pytanie podagenci.Pyta
 		return podagenci.Rada{}, bladBrakuKanalowDoradcy()
 	}
 	// Sufit siły rozstrzyga pakiet podagenci; odmowa doboru idzie wołającemu i do dziennika.
-	doradca, err := pytanie.Doradca(a.kanaly.Wykaz())
+	doradca, err := pytanie.Doradca(a.kanaly.Wykaz(ctx))
 	if err != nil {
 		a.zapiszOdmowe(ctx, pytanie, podagenci.Kandydat{Kanal: "-", Model: "-"}, err.Error())
 		return podagenci.Rada{}, bladDoboruDoradcy(err)

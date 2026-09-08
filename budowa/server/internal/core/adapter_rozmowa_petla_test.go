@@ -104,7 +104,7 @@ func noweStanowiskoTuryKoordynatora(t *testing.T, bladZamkniecia bool) *stanowis
 	if err := kanaly.Odswiez(context.Background()); err != nil {
 		t.Fatalf("rejestr kanałów nie powstał: %v", err)
 	}
-	if _, jest := kanaly.Kanal("zamkniecie"); !jest {
+	if _, jest := kanaly.Kanal(context.Background(), "zamkniecie"); !jest {
 		t.Fatal("kanał atrapy nie wszedł do rejestru — sprawdzian mierzyłby brak kanału")
 	}
 
