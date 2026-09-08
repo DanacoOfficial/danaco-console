@@ -25,6 +25,10 @@ import sys
 # pomiaru, a właśnie takie miary przepuściły pięć wad Właściciela.
 POMINIETY = 2
 
+# Próg obszaru roboczego z kryterium odbioru 6.6.2: okno oddające pracy mniej
+# niż tyle wysokości ekranu oddaje ekran obudowie zamiast treści.
+OBSZAR_ROBOCZY_MIN = 55
+
 # Szerokości mierzone: telefon w pionie i w poziomie, tablet, progi w2 i w3
 # oraz szerokość stanowiska Właściciela. Wysokości dobrane pod proporcje
 # urządzeń, bo miara obszaru roboczego liczy się względem wysokości ekranu.
@@ -108,7 +112,10 @@ SONDA = r"""
       }
     }
   }
-  const obszar = document.querySelector('.dn-obszar-panel--glowny, .sta-obszar, .we-panel');
+  // Dokument niesie po jednym panelu na stan przepływu i widoczny jest jeden;
+  // pierwszy z wykazu bywa ukryty i dawał miarę zera przy sprawnym oknie.
+  const obszar = [...document.querySelectorAll(
+    '.dn-obszar-panel--glowny, .sta-obszar, .we-panel')].find(widoczny) ?? null;
   return {
     vw, vh,
     przewijPoziomo: de.scrollWidth > vw + 2,
@@ -169,6 +176,13 @@ def main():
                                f"bez afordancji przewijania")
             if miara["liczbaNakladek"]:
                 usterki.append(f"{nazwa}: {miara['liczbaNakladek']} par nakładających się prostokątów")
+            if miara["obszarRoboczyProcent"] is None:
+                usterki.append(f"{nazwa}: w oknie nie ma widocznego obszaru roboczego, "
+                               f"więc progu {OBSZAR_ROBOCZY_MIN}% nie ma z czego policzyć")
+            elif miara["obszarRoboczyProcent"] < OBSZAR_ROBOCZY_MIN:
+                usterki.append(f"{nazwa}: obszar roboczy zajmuje "
+                               f"{miara['obszarRoboczyProcent']}% wysokości ekranu, "
+                               f"próg wynosi {OBSZAR_ROBOCZY_MIN}%")
             if miara["przewijPoziomo"]:
                 usterki.append(f"{nazwa}: strona przewija się poziomo")
             if miara["powloka"] == "przegladarka" and miara["martweSterowanieOkna"]:
