@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import pathlib
+import secrets
 import sys
 
 # Kod wyjścia dla szczebla, którego nie było czym zmierzyć. Drabina odróżnia go
@@ -29,6 +30,70 @@ POMINIETY = 2
 # niż tyle wysokości ekranu oddaje ekran obudowie zamiast treści.
 OBSZAR_ROBOCZY_MIN = 55
 
+# Konto sondy powstaje raz, drogą rejestracji produktu, i wraca do niego każdy
+# kolejny bieg. Poświadczenie stoi poza repozytorium.
+PLIK_KONTA = pathlib.Path.home() / ".config" / "danaco" / "sonda-ukladu.json"
+
+
+def poswiadczenieSondy():
+    if PLIK_KONTA.exists():
+        return json.loads(PLIK_KONTA.read_text()), False
+    znak = secrets.token_hex(4)
+    # Rejestracja żąda czterech warunków naraz: długości, obu wielkości liter,
+    # cyfry i znaku specjalnego. Losowy ciąg spełnia je tylko przypadkiem.
+    haslo = ("Sonda" + secrets.token_hex(6) + "!" + secrets.choice("0123456789"))
+    dane = {"login": f"sonda-{znak}", "email": f"sonda-{znak}@danaco-group.pl",
+            "haslo": haslo}
+    PLIK_KONTA.parent.mkdir(parents=True, exist_ok=True)
+    PLIK_KONTA.write_text(json.dumps(dane, ensure_ascii=False, indent=1))
+    PLIK_KONTA.chmod(0o600)
+    return dane, True
+
+
+def widoczny(pg, wybor):
+    """Dokument niesie wszystkie odsłony przepływu naraz, a widoczna jest jedna."""
+    return pg.locator(f"{wybor} >> visible=true").first
+
+
+def naBramie(pg):
+    return pg.evaluate("""() => [...document.querySelectorAll('.we-panel[data-widok]')]
+        .some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; })""")
+
+
+def zarejestruj(pg, dane):
+    widoczny(pg, '[data-przelacz="rejestracja"]').click()
+    pg.wait_for_timeout(1500)
+    for pole, klucz in (("#rej-login", "login"), ("#rej-email", "email"),
+                        ("#rej-haslo", "haslo"), ("#rej-haslo-2", "haslo")):
+        widoczny(pg, pole).fill(dane[klucz])
+    widoczny(pg, 'button[data-idz="kod"]').click()
+    pg.wait_for_timeout(5000)
+
+
+def zaloguj(pg, dane):
+    widoczny(pg, '[data-przelacz="logowanie"]').click()
+    pg.wait_for_timeout(1500)
+    widoczny(pg, "#log-login").fill(dane["login"])
+    widoczny(pg, "#log-haslo").fill(dane["haslo"])
+    widoczny(pg, 'button[data-idz="przygotowanie"]').click()
+    pg.wait_for_timeout(6000)
+
+
+def wejdzDoProduktu(pg, dane, nowe):
+    """Wchodzi hasłem, a gdy konta na tym wydaniu nie ma — zakłada je i wchodzi."""
+    kolejnosc = (zarejestruj, zaloguj) if nowe else (zaloguj, zarejestruj, zaloguj)
+    for krok in kolejnosc:
+        if not naBramie(pg):
+            return True
+        try:
+            krok(pg, dane)
+        except Exception:
+            return not naBramie(pg)
+    return not naBramie(pg)
+
+
+# Miara układu liczona w oknie: elementy poza polem widzenia bez afordancji
+# przewijania, pary nakładających się prostokątów i przewijanie poziome strony.
 # Szerokości mierzone: telefon w pionie i w poziomie, tablet, progi w2 i w3
 # oraz szerokość stanowiska Właściciela. Wysokości dobrane pod proporcje
 # urządzeń, bo miara obszaru roboczego liczy się względem wysokości ekranu.
@@ -157,7 +222,32 @@ def main():
         login, _, haslo = opcje.uzytkownik.partition(":")
         poswiadczenie = {"username": login, "password": haslo}
 
+    konto, kontoNowe = poswiadczenieSondy()
     wyniki, usterki = {}, []
+
+    def zmierz(pg, nazwa, bledy, wyniki, usterki):
+        miara = pg.evaluate(SONDA)
+        miara["bledyStrony"] = list(bledy)
+        wyniki[nazwa] = miara
+        if miara["liczbaPoza"]:
+            usterki.append(f"{nazwa}: {miara['liczbaPoza']} elementów poza polem widzenia "
+                           f"bez afordancji przewijania")
+        if miara["liczbaNakladek"]:
+            usterki.append(f"{nazwa}: {miara['liczbaNakladek']} par nakładających się prostokątów")
+        if miara["obszarRoboczyProcent"] is None:
+            usterki.append(f"{nazwa}: w oknie nie ma widocznego obszaru roboczego, "
+                           f"więc progu {OBSZAR_ROBOCZY_MIN}% nie ma z czego policzyć")
+        elif miara["obszarRoboczyProcent"] < OBSZAR_ROBOCZY_MIN:
+            usterki.append(f"{nazwa}: obszar roboczy zajmuje "
+                           f"{miara['obszarRoboczyProcent']}% wysokości ekranu, "
+                           f"próg wynosi {OBSZAR_ROBOCZY_MIN}%")
+        if miara["przewijPoziomo"]:
+            usterki.append(f"{nazwa}: strona przewija się poziomo")
+        if miara["powloka"] == "przegladarka" and miara["martweSterowanieOkna"]:
+            usterki.append(f"{nazwa}: sterowanie oknem systemowym stoi w przeglądarce, "
+                           f"gdzie nie ma czym sterować")
+        if bledy:
+            usterki.append(f"{nazwa}: {len(bledy)} błędów strony")
     with sync_playwright() as p:
         br = p.chromium.launch(args=["--no-sandbox"])
         for nazwa, szer, wys in SZEROKOSCI:
@@ -168,28 +258,14 @@ def main():
             pg.on("pageerror", lambda e: bledy.append(str(e)[:200]))
             pg.goto(cel, wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_timeout(6000)
-            miara = pg.evaluate(SONDA)
-            miara["bledyStrony"] = bledy
-            wyniki[nazwa] = miara
-            if miara["liczbaPoza"]:
-                usterki.append(f"{nazwa}: {miara['liczbaPoza']} elementów poza polem widzenia "
-                               f"bez afordancji przewijania")
-            if miara["liczbaNakladek"]:
-                usterki.append(f"{nazwa}: {miara['liczbaNakladek']} par nakładających się prostokątów")
-            if miara["obszarRoboczyProcent"] is None:
-                usterki.append(f"{nazwa}: w oknie nie ma widocznego obszaru roboczego, "
-                               f"więc progu {OBSZAR_ROBOCZY_MIN}% nie ma z czego policzyć")
-            elif miara["obszarRoboczyProcent"] < OBSZAR_ROBOCZY_MIN:
-                usterki.append(f"{nazwa}: obszar roboczy zajmuje "
-                               f"{miara['obszarRoboczyProcent']}% wysokości ekranu, "
-                               f"próg wynosi {OBSZAR_ROBOCZY_MIN}%")
-            if miara["przewijPoziomo"]:
-                usterki.append(f"{nazwa}: strona przewija się poziomo")
-            if miara["powloka"] == "przegladarka" and miara["martweSterowanieOkna"]:
-                usterki.append(f"{nazwa}: sterowanie oknem systemowym stoi w przeglądarce, "
-                               f"gdzie nie ma czym sterować")
-            if bledy:
-                usterki.append(f"{nazwa}: {len(bledy)} błędów strony")
+            zmierz(pg, f"{nazwa} brama", bledy, wyniki, usterki)
+
+            if not wejdzDoProduktu(pg, konto, kontoNowe):
+                usterki.append(f"{nazwa}: sonda nie weszła do produktu — okna po "
+                               f"zalogowaniu zostały niezmierzone")
+            else:
+                kontoNowe = False
+                zmierz(pg, f"{nazwa} produkt", bledy, wyniki, usterki)
             ctx.close()
         br.close()
 
@@ -197,7 +273,7 @@ def main():
         pathlib.Path(opcje.zapis).write_text(json.dumps(wyniki, ensure_ascii=False, indent=1))
 
     for nazwa, m in wyniki.items():
-        print(f"  {nazwa:<16} poza={m['liczbaPoza']:<3} nakładek={m['liczbaNakladek']:<3} "
+        print(f"  {nazwa:<24} poza={m['liczbaPoza']:<4} nakładek={m['liczbaNakladek']:<3} "
               f"poziomo={'tak' if m['przewijPoziomo'] else 'nie':<3} "
               f"obszar={m['obszarRoboczyProcent']}%")
     if usterki:
