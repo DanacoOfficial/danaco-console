@@ -84,8 +84,14 @@ func sprawdzOdmoweBezPoczty(t *testing.T, odmowa protocol.Blad) {
 	}
 }
 
-// zalozKontoSprzedZmiany odtwarza skutek dawnej rejestracji bez poczty tymi samymi krokami adaptera: konto, kotwica hasła, znacznik w sejfie.
+// zalozKontoSprzedZmiany odtwarza konto założone dawną rejestracją bez poczty: konto, kotwica hasła, znacznik w sejfie.
 func zalozKontoSprzedZmiany(t *testing.T, u uprzazWejscia) {
+	t.Helper()
+	zalozKontoAdapterem(t, u, loginSprawdzianu, adresSprawdzianu, hasloPierwsze, true)
+}
+
+// zalozKontoAdapterem zakłada konto tymi samymi krokami adaptera co dawna rejestracja; rejestracja z sieci zakłada już tylko pierwsze konto.
+func zalozKontoAdapterem(t *testing.T, u uprzazWejscia, login, email, haslo string, bezPoczty bool) int64 {
 	t.Helper()
 	repozytoria, err := dane.Otworz(u.zycie, u.baza)
 	if err != nil {
@@ -96,18 +102,49 @@ func zalozKontoSprzedZmiany(t *testing.T, u uprzazWejscia) {
 		ZKontem(repozytoria.KontoWlasciciela)
 	teraz := time.Now().UnixMilli()
 	kontoId, err := a.konto.ZalozKonto(u.zycie, dane.KontoWlasciciela{
-		Login: loginSprawdzianu, Email: adresSprawdzianu, Potwierdzone: false, Utworzono: teraz,
+		Login: login, Email: email, Potwierdzone: false, Utworzono: teraz,
 	})
 	if err != nil {
-		t.Fatalf("nie można założyć konta sprzed zmiany: %v", err)
+		t.Fatalf("nie można założyć konta %q: %v", login, err)
 	}
 	if _, err := a.zalozMetode(u.zycie, dane.MetodaUwierzytelnienia{
 		Rodzaj: shared.AuthMethodKindPassword, Etykieta: wskaznikTekstu("Hasło konta"),
 		Kotwica: true, KontoId: kontoId, Utworzono: teraz,
-	}, hasloPierwsze); err != nil {
-		t.Fatalf("nie można założyć hasła konta sprzed zmiany: %v", err)
+	}, haslo); err != nil {
+		t.Fatalf("nie można założyć hasła konta %q: %v", login, err)
 	}
-	if err := a.zapiszZnacznikBezPoczty(u.zycie, kontoId, adresSprawdzianu); err != nil {
-		t.Fatalf("nie można postawić znacznika konta sprzed zmiany: %v", err)
+	if bezPoczty {
+		if err := a.zapiszZnacznikBezPoczty(u.zycie, kontoId, email); err != nil {
+			t.Fatalf("nie można postawić znacznika konta %q: %v", login, err)
+		}
+	}
+	return kontoId
+}
+
+// TestRejestracjaZamknietaGdyPlatformaMaKonto: pierwsze konto powstaje, każda następna rejestracja odmawia bez zapisu i bez listu.
+func TestRejestracjaZamknietaGdyPlatformaMaKonto(t *testing.T) {
+	u := zmontujDrogeWejscia(t, pocztaDziala)
+	zarejestrujWlasciciela(t, u)
+	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM konto_wlasciciela`); ile != 1 {
+		t.Fatalf("pusta platforma: pierwsze konto nie powstało (kont %d)", ile)
+	}
+	listyPrzed := len(u.poczta.Listy())
+
+	for _, z := range []shared.AuthRegisterRequest{
+		{Login: "drugi", Email: "drugi@danaco.sprawdzian", Password: hasloDrugie},
+		{Login: "trzeci", Email: adresSprawdzianu, Password: hasloDrugie},
+		{Login: loginSprawdzianu, Email: "czwarty@danaco.sprawdzian", Password: hasloDrugie},
+	} {
+		odmowa := wykonajOdmowna(t, u.rdzen, u.zycie, shared.CommandAuthRegister, z)
+		if odmowa.Code != shared.ErrorCodeConflict || !strings.Contains(string(odmowa.Details), PowodKontoIstnieje) {
+			t.Errorf("rejestracja %q na platformie z kontem: kod %q, szczegóły %s; oczekiwane %q z powodem %q",
+				z.Login, odmowa.Code, string(odmowa.Details), shared.ErrorCodeConflict, PowodKontoIstnieje)
+		}
+	}
+	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM konto_wlasciciela`); ile != 1 {
+		t.Errorf("po odmówionych rejestracjach kont: %d, oczekiwane 1", ile)
+	}
+	if listy := len(u.poczta.Listy()); listy != listyPrzed {
+		t.Errorf("odmówiona rejestracja wysłała listów: %d", listy-listyPrzed)
 	}
 }

@@ -153,13 +153,25 @@ func (a *adapterUwierzytelnienia) ZalozBramke(ctx context.Context,
 		return shared.AuthRegisterResponse{}, odmowaRejestracjiBezPoczty()
 	}
 
-	/* Zamek obejmuje zapis konta i jego hasła: dwa równoległe żądania o tym
-	   samym loginie mają dać jedno konto i jedną odmowę, a nie dwa wiersze.
-	   Sprawdzenia „czy platforma ma już konto" tu nie ma — platforma prowadzi
-	   dowolną liczbę kont, a jednoznaczności pilnują wskaźniki na loginie
-	   i adresie (migracja 406, `decyzje.md` poz. 22). */
+	/* Zamek obejmuje sprawdzenie istniejących kont oraz zapis konta i jego hasła:
+	   dwa równoległe żądania mają dać jedno konto i jedną odmowę. Platforma nadal
+	   prowadzi wiele kont (`decyzje.md` poz. 22), ale kolejne nie powstają już
+	   przez rejestrację z sieci. */
 	a.zamekZmiany.Lock()
 	defer a.zamekZmiany.Unlock()
+
+	/* Rejestracja zakłada wyłącznie pierwsze konto platformy (decyzja koordynatora
+	   09.10.2026): rdzeń za Caddy przyjmował ją od każdego z internetu, a kod z listu
+	   na własny adres otwierał bramkę. Sprawdzenie pod zamkiem, żeby dwa żądania na
+	   pustej platformie nie założyły dwóch kont. */
+	istniejace, err := a.konto.Konta(ctx)
+	if err != nil {
+		return shared.AuthRegisterResponse{}, err
+	}
+	if len(istniejace) > 0 {
+		return shared.AuthRegisterResponse{}, bladBramkiZPowodem(shared.ErrorCodeConflict, PowodKontoIstnieje,
+			"Rejestracja jest zamknięta: platforma ma już konto. Zaloguj się albo odzyskaj dostęp.")
+	}
 
 	teraz := time.Now().UnixMilli()
 	kontoId, err := a.konto.ZalozKonto(ctx, dane.KontoWlasciciela{
