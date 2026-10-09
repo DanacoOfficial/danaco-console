@@ -27,6 +27,10 @@ import { zwiazUprawnienia } from './agents-uprawnienia.ts';
 import { zwiazWersje } from './agents-wersje.ts';
 import { zwiazZespoly } from './agents-zespoly.ts';
 import { zwiazKatalogModulu } from './katalog-modulu.ts';
+import { zwiazRejestrKonektorow } from './agents-rejestr.ts';
+import { zwiazPamiecAgentow } from './agents-pamiec.ts';
+import { zwiazIzolacjeAgentow } from './agents-izolacja.ts';
+import { zapewnijSesje } from './sesja-biezaca.ts';
 import { pustka, tekst, type StanowiskoEkspertow } from './agents-wspolne.ts';
 
 interface WiazanieKarty {
@@ -170,6 +174,27 @@ export function zwiazAgents(
   biblioteka?.odswiez();
   /* Rodzina kontraktu nazywa się „agent”, okno „agents” — katalog dostaje
      nazwę rodziny, bo po niej wybiera operacje. */
+  zwiazRejestrKonektorow(kanal, korzen, () => {
+    biblioteka?.odswiez();
+  }, (zdejmij) => {
+    odlaczenia.push(zdejmij);
+  }, przy);
+
+  /* Kontekst pamięci wchodzi do sesji karty, nie do okna modułu, więc
+     czynności pamięci potrzebują wskazania sesji. */
+  let idSesji = '';
+  void (async (): Promise<void> => {
+    idSesji = await zapewnijSesje(kanal, idKarty, 'Agenci');
+  })();
+
+  zwiazPamiecAgentow(kanal, korzen, () => idSesji, (zdejmij) => {
+    odlaczenia.push(zdejmij);
+  }, przy);
+
+  zwiazIzolacjeAgentow(kanal, korzen, () => idSesji, (zdejmij) => {
+    odlaczenia.push(zdejmij);
+  }, przy);
+
   const katalog = zwiazKatalogModulu(kanal, idOknaStojacego, korzen, 'agent', 'Agenci');
   if (katalog !== null) odlaczenia.push(katalog);
   return true;
