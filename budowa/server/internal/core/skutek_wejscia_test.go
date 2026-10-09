@@ -17,63 +17,8 @@ import (
 
 // ── droga bez poczty ─────────────────────────────────────────────────────────
 
-// Cztery sprawdziany poniżej trzymają drogę pierwszego uruchomienia na maszynie
-// bez konta nadawczego.
-
-// TestRejestracjaBezPocztyZakladaKontoIStawiaZnacznik mierzy skutek trwały
-// rejestracji bez poczty: wiersz konta, kotwicę hasła i wpis w sejfie, nie samo
-// pole `registered`.
-func TestRejestracjaBezPocztyZakladaKontoIStawiaZnacznik(t *testing.T) {
-	u := zmontujDrogeWejscia(t, pocztaBrak)
-
-	var tresc shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    adresSprawdzianu,
-			Password: hasloPierwsze,
-		}, &tresc)
-
-	if !tresc.Registered {
-		t.Error("rejestracja bez poczty oddała stan udany i registered=false naraz")
-	}
-	if tresc.PendingVerification {
-		t.Error("rejestracja bez poczty oznaczyła konto jako czekające na potwierdzenie —" +
-			" klient pokaże okno wpisania drogi z listu, którego nikt nie wysłał")
-	}
-
-	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM konto_wlasciciela`); ile != 1 {
-		t.Errorf("po rejestracji bez poczty w bazie leży %d kont właściciela, oczekiwane 1", ile)
-	}
-	if ile := liczbaWierszy(t, u,
-		`SELECT COUNT(*) FROM konto_wlasciciela WHERE potwierdzone = 0`); ile != 1 {
-		t.Errorf("kont niepotwierdzonych w bazie: %d, oczekiwane 1 — adresu nikt nie"+
-			" sprawdził i nikt tego stanu nie ma prawa udawać", ile)
-	}
-	if ile := liczbaWierszy(t, u,
-		`SELECT COUNT(*) FROM metoda_uwierzytelnienia WHERE kotwica = 1`); ile != 1 {
-		t.Errorf("kotwic hasła w bazie: %d, oczekiwana 1 — bez niej bramki nie otworzy nic", ile)
-	}
-	// Droga potwierdzenia nie powstaje bez czynności nadania listu, która się
-	// tu nie wykonuje.
-	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM potwierdzenie_tozsamosci`); ile != 0 {
-		t.Errorf("po rejestracji bez poczty leży %d dróg potwierdzenia, oczekiwane 0", ile)
-	}
-	// Rejestracja nie wpuszcza — ani z pocztą, ani bez niej.
-	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM sesja_bramki`); ile != 0 {
-		t.Errorf("rejestracja bez poczty założyła %d sesji bramki", ile)
-	}
-
-	adres, jest := znacznikWSejfie(t, u)
-	if !jest {
-		t.Fatal("bramka nie zapamiętała, że powstała bez poczty — przy następnym wejściu" +
-			" zamknie się przed potwierdzeniem, którego platforma nie miała czym wysłać")
-	}
-	if adres != adresSprawdzianu {
-		t.Errorf("znacznik niesie adres %q, rejestracja podała %q — bez właściwego adresu"+
-			" odmowy nie powiedzą, o który adres idzie", adres, adresSprawdzianu)
-	}
-}
+// Sprawdziany poniżej trzymają konta założone bez konta nadawczego przed 09.10.2026;
+// nowej rejestracji bez poczty nie ma (rejestracja_bez_poczty_test.go).
 
 // TestBezPocztyBramkeOtwieraSamoHaslo pilnuje, że konto założone bez listu
 // naprawdę wpuszcza: dowodem jest token sesji i wiersz w `sesja_bramki`, nie
@@ -81,13 +26,8 @@ func TestRejestracjaBezPocztyZakladaKontoIStawiaZnacznik(t *testing.T) {
 func TestBezPocztyBramkeOtwieraSamoHaslo(t *testing.T) {
 	u := zmontujDrogeWejscia(t, pocztaBrak)
 
-	var rejestracja shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    adresSprawdzianu,
-			Password: hasloPierwsze,
-		}, &rejestracja)
+	// Konto sprzed zmiany z 09.10.2026: nowej rejestracji bez poczty już nie ma.
+	zalozKontoSprzedZmiany(t, u)
 
 	var wejscie shared.AuthLoginResponse
 	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthLogin, shared.AuthLoginRequest{
@@ -132,13 +72,8 @@ func TestBezPocztyBramkeOtwieraSamoHaslo(t *testing.T) {
 func TestBezPocztyPotwierdzenieAdresuCzekaNaDrogeZListu(t *testing.T) {
 	u := zmontujDrogeWejscia(t, pocztaBrak)
 
-	var rejestracja shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    adresSprawdzianu,
-			Password: hasloPierwsze,
-		}, &rejestracja)
+	// Konto sprzed zmiany z 09.10.2026: nowej rejestracji bez poczty już nie ma.
+	zalozKontoSprzedZmiany(t, u)
 
 	// Nadajnik pojawia się po rejestracji tą samą drogą, którą ustawia go
 	// Operator: komendą konfiguracji.

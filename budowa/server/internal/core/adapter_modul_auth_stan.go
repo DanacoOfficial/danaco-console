@@ -131,6 +131,9 @@ const (
 	   wyłącznie kodu z listu — i zaprowadzić Operatora na odsłonę kodu zamiast
 	   mówić mu, że danych nie rozpoznano. */
 	PowodAdresNiepotwierdzony = "adres-niepotwierdzony"
+	// PowodRejestracjaBezPoczty oznacza odmowę rejestracji, bo rdzeń nie ma
+	// konta nadawczego, a konto bez potwierdzonego adresu otwierałoby bramkę.
+	PowodRejestracjaBezPoczty = "rejestracja-bez-poczty"
 )
 
 // bladBramkiZPowodem dokłada do odmowy maszynowy powód w polu `details`.
