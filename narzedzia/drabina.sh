@@ -21,6 +21,12 @@ pominiety() { printf '   pominięty: %s\n' "$1"; }
 # wydanie podglądu na pętli zwrotnej, bo pod adresem publicznym stoi brama.
 ADRES_PROBY="${DANACO_ADRES_PROBY:-http://127.0.0.1:17872/}"
 
+# Interpreter z biblioteką playwright dla szczebli mierzonych przeglądarką. Po przeprowadzce
+# (07.10.2026) nie ma już /home/ubuntu/pw-venv; bez playwright sprawdziany zwracają 2 (pominięty).
+PYTHON_PROBY="${DANACO_PYTHON_PROBY:-python3}"
+# Wagi modeli dla sprawdzianów rdzenia: dawne /opt/danaco-modele leży w /danaco-server/danaco-cache.
+MODELE_PROBY="${DANACO_MODELE:-/danaco-server/danaco-cache/models/danaco-modele}"
+
 # Szczebel mierzony przeglądarką: kod 2 znaczy „nie było czym zmierzyć" i nie
 # liczy się ani jako zdany, ani jako oblany.
 szczebel_pomiaru() {
@@ -144,14 +150,14 @@ if [ "$TRYB" = "pelna" ]; then
 	# Miara kodu nie dosięga układu: wszystkie pięć wad zgłoszonych przez
 	# Właściciela stało w produkcie, gdy szczeble powyżej przechodziły czysto.
 	szczebel_pomiaru "układ okna bez elementów poza polem widzenia i bez nakładek" \
-		/home/ubuntu/pw-venv/bin/python narzedzia/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
+		"$PYTHON_PROBY" narzedzia/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
 
 	szczebel "Trwałość sesji po przeładowaniu"
 	szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
-		/home/ubuntu/pw-venv/bin/python narzedzia/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+		"$PYTHON_PROBY" narzedzia/sprawdzian-sesji.py --adres "$ADRES_PROBY"
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
-	if DANACO_MODELE=/opt/danaco-modele flock /tmp/danaco-bieg-pelny.lock \
+	if DANACO_MODELE="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \
 		go test -C budowa/server -count=1 -timeout 40m ./... 2>&1 | tail -5; then
 		zdany "sprawdziany rdzenia przechodzą"
 	else

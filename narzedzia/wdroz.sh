@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wdrożenie wydania Danaco Console na maszynę danaco-system: budowa, suma
+# Wdrożenie wydania Danaco Console na maszynę danaco-server: budowa, suma
 # kontrolna, kopia bazy, podmiana, restart jednostki i sprawdzenie, że pod
 # adresem stoi dokładnie to, co zbudowano. Dotąd wdrożenie było ręcznym
 # kopiowaniem — stąd wersja produkcyjna sprzed sześciu dni i pakiet zbudowany,
@@ -9,13 +9,13 @@ set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUDOWA="$KORZEN/budowa"
-DRZEWO_WDROZENIA=/srv/danaco/danaco-console
+DRZEWO_WDROZENIA=/danaco-server/danaco-projects/danaco-console/environments/production/app
 
 WYDANIE="${1:-}"
 case "$WYDANIE" in
-aplikacja) JEDNOSTKA=danaco-console;         DANE=/var/lib/danaco-console;         ADRES=https://console.danaco-group.pl ;;
-studio)    JEDNOSTKA=danaco-console-studio;  DANE=/var/lib/danaco-console-studio;  ADRES=https://console2.danaco-group.pl ;;
-podglad)   JEDNOSTKA=danaco-console-podglad; DANE=/var/lib/danaco-console-podglad; ADRES=https://console3.danaco-group.pl ;;
+aplikacja) JEDNOSTKA=danaco-console;         DANE=/danaco-server/danaco-projects/danaco-console/environments/production/data/console;         ADRES=https://console.danaco-group.pl ;;
+studio)    JEDNOSTKA=danaco-console-studio;  DANE=/danaco-server/danaco-projects/danaco-console/environments/production/data/studio;  ADRES=https://console2.danaco-group.pl ;;
+podglad)   JEDNOSTKA=danaco-console-podglad; DANE=/danaco-server/danaco-projects/danaco-console/environments/production/data/podglad; ADRES=https://console3.danaco-group.pl ;;
 *)
 	echo "użycie: wdroz.sh {aplikacja|studio|podglad} [--bez-budowy] [--bez-rdzenia]" >&2
 	exit 2
@@ -25,7 +25,7 @@ esac
 # Wydanie podglądu stoi za bramą uwierzytelnienia podstawowego (Caddyfile),
 # więc sprawdzenie pod adresem musi się nią przedstawić. Hasło leży poza
 # repozytorium, w pliku czytelnym dla grupy wdrożeniowej.
-PLIK_DOSTEPU=/etc/danaco-console/podglad.dostep
+PLIK_DOSTEPU=/danaco-server/danaco-config/secrets/danaco-console/podglad.dostep
 POSWIADCZENIE=()
 if [ "$WYDANIE" = podglad ] && [ -r "$PLIK_DOSTEPU" ]; then
 	POSWIADCZENIE=(-u "operator:$(cat "$PLIK_DOSTEPU")")
@@ -113,7 +113,7 @@ fi
 if [ "$WYDANIE" != studio ]; then
 	sudo -n cp "$KORZEN/narzedzia/pomiar-ekranu.html" "$CEL/klient/dist/pomiar.html"
 fi
-sudo -n chown -R ubuntu:ubuntu "$CEL/klient"
+sudo -n chown -R admin:danaco-projekty "$CEL/klient"
 
 krok "restart jednostki"
 sudo -n systemctl restart "$JEDNOSTKA"

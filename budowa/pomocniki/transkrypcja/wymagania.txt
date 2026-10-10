@@ -24,3 +24,8 @@
 # i znaną jako zgodna z tym kodem, jest 1.0.3 — jeśli 1.2.1 nie instaluje się
 # na danej maszynie, wpisz faster-whisper==1.0.3.
 faster-whisper==1.2.1
+
+# PyAV PRZYPIĘTY PONIŻEJ 16 (07.10.2026). faster-whisper 1.2.1 woła av.open(...,
+# metadata_errors=...), a PyAV 16+ usunął ten argument: transkrypcja kończyła się
+# błędem „open() got an unexpected keyword argument 'metadata_errors'”.
+av==15.1.0

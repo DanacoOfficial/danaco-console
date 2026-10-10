@@ -16,7 +16,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 	piper := zewnetrzne.Narzedzie{
 		Nazwa:   "piper (synteza mowy)",
 		Program: programPipera(),
-		Pakiet:  "piper-tts (arsenał: /opt/danaco-arsenal/piper)",
+		Pakiet:  "piper-tts (arsenał: " + piperArsenalu + ")",
 		Nexus:   "piper",
 	}
 	powodPipera := ""

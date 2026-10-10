@@ -4,6 +4,7 @@ package core
 
 import (
 	"encoding/json"
+	"os"
 	"strings"
 
 	"danacoconsole/shared"
@@ -13,8 +14,11 @@ import (
 const (
 	// PrefiksMostuKonsoli poprzedza identyfikator maszyny docelowej w kluczu wpisu mapy mcpServers tego mostu.
 	PrefiksMostuKonsoli = "mcp-danaco-pulpit-console-"
-	// sciezkaUruchomieniaMostu to ścieżka skryptu uruchamiającego most konsoli w trybie stdio na tej maszynie.
-	sciezkaUruchomieniaMostu = "/opt/danaco/most-konsoli/uruchom-stdio.sh"
+	// sciezkaUruchomieniaMostu to domyślna ścieżka skryptu uruchamiającego most konsoli w trybie stdio
+	// na maszynie docelowej (układ /danaco-* od przeprowadzki 07.10.2026); zmienna zmiennaSkryptuMostu ją zastępuje.
+	sciezkaUruchomieniaMostu = "/danaco-server/danaco-projects/danaco-console/environments/production/app/most/uruchom-stdio.sh"
+	// zmiennaSkryptuMostu wskazuje inną ścieżkę skryptu mostu bez przebudowy rdzenia.
+	zmiennaSkryptuMostu = "DANACO_MOST_SKRYPT"
 	// zmiennaKorzeniMostu przenosi nazwę zmiennej środowiskowej z korzeniami katalogów, poza które most nie wychodzi.
 	zmiennaKorzeniMostu = "DANACO_MOST_KORZENIE"
 	// rozdzielnikKorzeniMostu rozdziela korzenie katalogów w wartości zmiennej środowiskowej tego mostu konsoli.
@@ -24,7 +28,7 @@ const (
 	// poleceniePolaczeniaMostu to program zestawiający połączenie ssh z maszyną docelową tego mostu konsoli.
 	poleceniePolaczeniaMostu = "ssh"
 	// UzytkownikMostuDomyslny obowiązuje, gdy adres punktu dostępu nie niesie nazwy konta systemowego maszyny.
-	UzytkownikMostuDomyslny = "ubuntu"
+	UzytkownikMostuDomyslny = "admin"
 	// PortMostuDomyslny obowiązuje, gdy adres punktu dostępu nie niesie własnego numeru portu sieciowego maszyny.
 	PortMostuDomyslny = "22"
 	// NazwaMaszynyZastepcza obejmuje punkt bez znaku dopuszczalnego w kluczu wpisu mapy mcpServers tego mostu konsoli.
@@ -105,9 +109,18 @@ func argumentyPolaczenia(adres AdresPolaczeniaMostu, tryb string) []string {
 	if adres.Klucz != "" {
 		argumenty = append(argumenty, "-i", adres.Klucz)
 	}
-	polecenie := sciezkaUruchomieniaMostu
+	polecenie := SciezkaUruchomieniaMostu()
 	if strings.TrimSpace(tryb) != "" {
 		polecenie += " " + tryb
 	}
 	return append(argumenty, adres.Uzytkownik+"@"+adres.Host, polecenie)
+}
+
+// SciezkaUruchomieniaMostu zwraca ścieżkę skryptu mostu na maszynie docelowej: wskazanie ze zmiennej
+// DANACO_MOST_SKRYPT, a bez niego ścieżkę domyślną układu /danaco-*.
+func SciezkaUruchomieniaMostu() string {
+	if wskazanie := strings.TrimSpace(os.Getenv(zmiennaSkryptuMostu)); wskazanie != "" {
+		return wskazanie
+	}
+	return sciezkaUruchomieniaMostu
 }

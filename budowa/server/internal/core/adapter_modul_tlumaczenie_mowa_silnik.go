@@ -33,8 +33,8 @@ const (
 
 	// Miejsca typowe arsenału. Ścieżki zapasowe, nie jedyne — sprawdzane
 	// dopiero, gdy goła nazwa nie stoi w PATH.
-	piperArsenalu       = "/opt/danaco-arsenal/piper/bin/piper"
-	glosyPiperaArsenalu = "/opt/danaco-arsenal/glosy"
+	piperArsenalu       = "/danaco-server/danaco-projects/danaco-console/environments/production/app/srodowiska/piper/bin/piper"
+	glosyPiperaArsenalu = "/danaco-server/danaco-services/piper/glosy"
 
 	// katalogSyntezyMowy to podkatalog katalogu danych rdzenia, w którym lądują
 	// nagrania. Osobny, żeby dało się je skasować hurtem bez ruszania bazy.
