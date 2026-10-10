@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Pomocnik działa jako osobny proces wołany przez rdzeń i rozpoznaje mowę
-# w nagraniu lokalnie, na procesorze, bez żadnego połączenia sieciowego.
+# w nagraniu na procesorze, bez własnego połączenia sieciowego.
 """Pomocnik transkrypcji Danaco Console — warstwa wiersza poleceń.
 
-Bierze plik dźwiękowy z dysku, rozpoznaje w nim mowę lokalnie i wypisuje na
+Bierze plik dźwiękowy z dysku, rozpoznaje w nim mowę i wypisuje na
 standardowe wyjście jeden dokument JSON.
 
 Ograniczenia wpisane w konstrukcję pomocnika:
-  * Nagranie nie opuszcza maszyny — nie ma tu wywołania sieciowego ani importu
-    biblioteki obsługującej sieć.
+  * Pomocnik sam nie sięga do sieci — nie ma tu wywołania sieciowego ani importu
+    biblioteki obsługującej sieć. Nagranie dociera do niego od rdzenia, także
+    na serwer programów, na którym pomocnik może stać.
   * Praca wyłącznie na procesorze: `device="cpu"` i `compute_type="int8"` są
     wpisane na stałe w `silnik.py`. Wolniej, ale jednakowo na każdej maszynie.
   * Tryb `--wersja` niczego nie pobiera, tylko patrzy na dysk — sprawdzenie
@@ -118,15 +119,7 @@ def tryb_wersja(model: str, katalog_modeli: str) -> int:
         return 0
 
     try:
-        from faster_whisper import WhisperModel
-
-        WhisperModel(
-            model,
-            device="cpu",
-            compute_type="int8",
-            download_root=katalog_modeli or None,
-            local_files_only=True,
-        )
+        _silnik.otworz_model(model, katalog_modeli)
     except Exception as wyjatek:
         print(f"[transkrypcja] model niedostępny: {wyjatek!r}", file=sys.stderr)
         odpowiedz["powod"] = _silnik.powod_braku_modelu(model, katalog_modeli)

@@ -7,6 +7,8 @@ import (
 	"errors"
 	"os/exec"
 	"strings"
+
+	"danacoconsole/server/internal/zewnetrzne"
 )
 
 // BrakPomocnika jest odmową: nie ma interpretera albo nie ma skryptu
@@ -73,6 +75,10 @@ func (b *BrakInterpretera) Unwrap() error { return b.Powod }
 // odmowaUruchomienia rozstrzyga, KTÓREGO ogniwa zabrakło, gdy uruchomienie
 // pomocnika nie doszło do skutku, zamiast zgadywać z treści wyjścia.
 func odmowaUruchomienia(program string, err error, wynik Wynik) error {
+	var brak *zewnetrzne.BrakNarzedzia
+	if errors.As(err, &brak) && brak.Przyczyna != nil {
+		return &BrakSilnika{Powod: brak.Error(), NaSerwerzeProgramow: true}
+	}
 	if czyBrakInterpretera(err) {
 		return &BrakInterpretera{Program: program, Powod: err}
 	}
@@ -96,11 +102,16 @@ func czyBrakInterpretera(err error) bool {
 type BrakSilnika struct {
 	// Powod niesie to, co pomocnik powiedział na wyjściu diagnostycznym.
 	Powod string
+	// NaSerwerzeProgramow oznacza, że silnika nie dało się wywołać na serwerze programów, a nie że brakuje biblioteki.
+	NaSerwerzeProgramow bool
 }
 
 // Error nazywa brakujący moduł i podaje polecenie, którym Operator go
 // dołoży, bez twierdzenia o interpreterze, którego nie sprawdzono.
 func (b *BrakSilnika) Error() string {
+	if b.NaSerwerzeProgramow {
+		return "Silnik rozpoznawania mowy niedostępny: " + strings.TrimSpace(b.Powod)
+	}
 	komunikat := "Silnik faster-whisper niedostępny w Pythonie." +
 		" Pomocnik transkrypcji nie doszedł do rozpoznania" +
 		"; najczęstsza przyczyna to brak biblioteki faster-whisper w tym samym" +

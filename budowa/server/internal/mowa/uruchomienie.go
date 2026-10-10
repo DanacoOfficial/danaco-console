@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"danacoconsole/server/internal/session"
+	"danacoconsole/server/internal/zewnetrzne"
 )
 
 // Wynik niesie surowy rezultat jednego uruchomienia pomocnika; dwa
@@ -26,6 +27,16 @@ func Uruchom(ctx context.Context, u session.Uruchamiacz, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,
 	p Pomocnik, argumenty []string, katalog string, limit time.Duration) (Wynik, error) {
 
+	if p.Nexus != "" && p.Skrypt != "" && limit > 0 {
+		narzedzie := zewnetrzne.Narzedzie{
+			Nazwa: "pomocnik transkrypcji (Python)", Program: p.Program, Nexus: p.Nexus,
+		}
+		wynik, obsluzono, err := zewnetrzne.WolajPrzezTor(ctx, okno, zasady, obszar,
+			narzedzie, argumenty, katalog, limit)
+		if obsluzono {
+			return Wynik{Wyjscie: wynik.Wyjscie, Diagnostyka: wynik.Diagnostyka}, err
+		}
+	}
 	if u == nil {
 		return Wynik{}, errors.New("silnik mowy: serwer nie ma uruchamiacza procesów" +
 			" — pomocnik transkrypcji nie ma czym wystartować;" +

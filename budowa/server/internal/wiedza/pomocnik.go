@@ -9,7 +9,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"danacoconsole/server/internal/zewnetrzne"
 )
+
+// programWiedzyNaNexusie to nazwa środowiska w katalogu programów na serwerze programów, w którym stoją
+// biblioteki osadzeń, przesiewu i osi obrazu.
+const programWiedzyNaNexusie = "python-wiedza"
 
 // skryptPomocnika — treść pomocnika osadzeń wkompilowana w binarium przez
 // dyrektywę embed poniżej, gotowa do wyłożenia na dysk przy uruchomieniu.
@@ -128,6 +134,13 @@ func zapiszZlecenie(katalogDanych string, tresc []byte) (string, func(), error) 
 
 // odnajdzInterpreter rozstrzyga, który program uruchomi skrypt. Wskazanie
 // Operatora idzie wprost i bez sprawdzania na dysku, świadomie.
+func nexusInterpretera(program string) string {
+	if zewnetrzne.TorAktywny() && (program == "" || program == programWiedzyNaNexusie) {
+		return programWiedzyNaNexusie
+	}
+	return ""
+}
+
 func odnajdzInterpreter(program string) string {
 	if program != "" {
 		return program

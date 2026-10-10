@@ -47,10 +47,10 @@ const (
 const (
 	programDomyslny = ""
 
-	// KatalogModeliDomyslny — katalog wag rozłożonych na maszynie obok rdzenia.
+	// KatalogModeliDomyslny — katalog wag w katalogu modeli na serwerze programów.
 	// Wartość niepusta, bo pusta znaczy „pobierz wagi od nowa do katalogu
 	// danych", a wagi modelu domyślnego już stoją utrwalone na dysku.
-	KatalogModeliDomyslny = "/opt/danaco-modele/embedder"
+	KatalogModeliDomyslny = "/danaco-nexus/danaco-programs/modele/tekst/bge-m3"
 
 	// ModelDomyslny — model wielojęzyczny radzący sobie z polskim, bo wiedza
 	// Operatora jest po polsku. Nazwa modelu wchodzi do każdej pozycji
@@ -70,9 +70,9 @@ const (
 	// po polsku.
 	ModelPrzesiewuDomyslny = "BAAI/bge-reranker-v2-m3"
 
-	// KatalogPrzesiewuDomyslny — katalog wag kodera rozłożonych na maszynie
-	// obok rdzenia; niepusty, bo pusty ściągnąłby wagi już obecne na dysku.
-	KatalogPrzesiewuDomyslny = "/opt/danaco-modele/reranker"
+	// KatalogPrzesiewuDomyslny — katalog wag kodera w katalogu modeli na serwerze
+	// programów; niepusty, bo pusty ściągnąłby wagi już obecne na dysku.
+	KatalogPrzesiewuDomyslny = "/danaco-nexus/danaco-programs/modele/tekst/bge-reranker-v2-m3"
 
 	// WagaPrzesiewuMb — ile waży do dociągnięcia krzyżowy koder domyślny.
 	// Wchodzi do treści odmowy przy braku silnika.
@@ -85,10 +85,10 @@ const (
 	// w jednej przestrzeni. Wydanie duże, nie podstawowe.
 	ModelObrazuDomyslny = "openai/clip-vit-large-patch14"
 
-	// KatalogObrazuDomyslny — katalog wag modelu osi obrazu rozłożonych na
-	// maszynie obok rdzenia; niepusty, bo pusty ściągnąłby wagi już obecne
+	// KatalogObrazuDomyslny — katalog wag modelu osi obrazu w katalogu modeli
+	// na serwerze programów; niepusty, bo pusty ściągnąłby wagi już obecne
 	// na dysku.
-	KatalogObrazuDomyslny = "/opt/danaco-modele/clip"
+	KatalogObrazuDomyslny = "/danaco-nexus/danaco-programs/modele/obraz/clip-vit-large-patch14"
 
 	// WagaObrazuMb — ile waży do dociągnięcia model osi obrazu, wyrażone
 	// dokładnie liczbą megabajtów wydania.

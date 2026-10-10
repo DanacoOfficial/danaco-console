@@ -33,9 +33,9 @@ const (
 	// jezykDomyslny to polski — produkt jest polskojęzyczny domyślnie, dla
 	// Operatora, który nie ustawił niczego.
 	jezykDomyslny = "pl"
-	// KatalogModeliDomyslny — katalog wag rozłożonych na maszynie obok rdzenia.
+	// KatalogModeliDomyslny — katalog wag w katalogu modeli na serwerze programów.
 	// Wartość niepusta, bo pusta znaczyłaby katalog domowy konta uruchamiającego.
-	KatalogModeliDomyslny = "/opt/danaco-modele/mowa"
+	KatalogModeliDomyslny = "/danaco-nexus/danaco-programs/modele/mowa"
 )
 
 // rozmiaryModelu wylicza dopuszczalne rozmiary modelu w kolejności rosnącej

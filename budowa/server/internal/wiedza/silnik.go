@@ -157,6 +157,7 @@ func (s *Silnik) wolaj(ctx context.Context, okno session.Okno,
 		Nazwa:   "pomocnik osadzeń (Python)",
 		Program: odnajdzInterpreter(s.ustawienia.Program),
 		Pakiet:  "python3 wraz z biblioteką fastembed",
+		Nexus:   nexusInterpretera(s.ustawienia.Program),
 	}
 	// `-X utf8` idzie zawsze, bo Python bez niego koduje wyjście regionalnie.
 	wynik, err := zewnetrzne.Wolaj(ctx, s.uruchamiacz, okno, zasady, obszar,

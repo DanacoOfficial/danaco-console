@@ -110,20 +110,28 @@ def powod_braku_modelu(model: str, katalog_modeli: str = "") -> str:
     )
 
 
+def otworz_model(model: str, katalog_modeli: str = ""):
+    """Ładuje model z dysku: katalog z plikiem model.bin to gotowy model, inaczej układ Huba."""
+    from faster_whisper import WhisperModel
+
+    plaski = Path(katalog_modeli).expanduser() if katalog_modeli else None
+    # W układzie płaskim nazwa rozmiaru nie wybiera modelu — rozmiar wynika z wag w katalogu.
+    nazwa = str(plaski) if plaski is not None and (plaski / "model.bin").is_file() else model
+    # CPU i int8 są wpisane na sztywno, bo pomocnik ma działać także bez karty graficznej.
+    return WhisperModel(
+        nazwa,
+        device="cpu",
+        compute_type="int8",
+        download_root=None if nazwa != model else (katalog_modeli or None),
+        local_files_only=True,
+    )
+
+
 def transkrybuj(
     sciezka: Path, model: str, jezyk: str, katalog_modeli: str = ""
 ) -> tuple[str, float]:
     """Zwraca (tekst, długość nagrania w sekundach). Wyjątki idą w górę."""
-    from faster_whisper import WhisperModel
-
-    # CPU i int8 są wpisane na sztywno, bo pomocnik ma działać także bez karty graficznej.
-    silnik = WhisperModel(
-        model,
-        device="cpu",
-        compute_type="int8",
-        download_root=katalog_modeli or None,
-        local_files_only=True,
-    )
+    silnik = otworz_model(model, katalog_modeli)
     segmenty, info = silnik.transcribe(str(sciezka), language=jezyk or None)
 
     # Segmenty są generatorem; sklejenie idzie tutaj, żeby wywołujący nie znał leniwego strumienia.

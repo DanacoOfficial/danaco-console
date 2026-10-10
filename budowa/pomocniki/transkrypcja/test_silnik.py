@@ -17,8 +17,10 @@ class _AtrapaModel:
     """Przechwytuje kwargs wołania WhisperModel zamiast ładować wagi."""
 
     ostatnie_kwargs: dict = {}
+    ostatni_model: str = ""
 
     def __init__(self, model, **kwargs):
+        _AtrapaModel.ostatni_model = model
         _AtrapaModel.ostatnie_kwargs = kwargs
 
     def transcribe(self, sciezka, language=None):
@@ -34,3 +36,29 @@ def test_transkrybuj_woła_whispermodel_z_local_files_only(monkeypatch):
     silnik.transkrybuj(Path("nagranie.wav"), "small", "pl")
 
     assert _AtrapaModel.ostatnie_kwargs.get("local_files_only") is True
+
+
+def _wstaw_atrape(monkeypatch):
+    atrapa = types.ModuleType("faster_whisper")
+    atrapa.WhisperModel = _AtrapaModel
+    monkeypatch.setitem(sys.modules, "faster_whisper", atrapa)
+
+
+def test_katalog_z_model_bin_laduje_sie_jako_gotowy_model(monkeypatch, tmp_path):
+    _wstaw_atrape(monkeypatch)
+    (tmp_path / "model.bin").write_bytes(b"wagi")
+
+    silnik.transkrybuj(Path("nagranie.wav"), "small", "pl", str(tmp_path))
+
+    assert _AtrapaModel.ostatni_model == str(tmp_path)
+    assert _AtrapaModel.ostatnie_kwargs.get("download_root") is None
+    assert _AtrapaModel.ostatnie_kwargs.get("local_files_only") is True
+
+
+def test_katalog_bez_model_bin_zostaje_pamiecia_podreczna_modelu(monkeypatch, tmp_path):
+    _wstaw_atrape(monkeypatch)
+
+    silnik.transkrybuj(Path("nagranie.wav"), "small", "pl", str(tmp_path))
+
+    assert _AtrapaModel.ostatni_model == "small"
+    assert _AtrapaModel.ostatnie_kwargs.get("download_root") == str(tmp_path)

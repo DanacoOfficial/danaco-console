@@ -148,6 +148,7 @@ func (s *SilnikPrzesiewu) wolaj(ctx context.Context, okno session.Okno,
 		Nazwa:   "pomocnik przesiewu (Python)",
 		Program: odnajdzInterpreter(s.ustawienia.Program),
 		Pakiet:  "python3 wraz z bibliotekami torch i transformers",
+		Nexus:   nexusInterpretera(s.ustawienia.Program),
 	}
 	// `-X utf8` idzie zawsze, bo pomocnik oddaje polski tekst.
 	wynik, err := zewnetrzne.Wolaj(ctx, s.uruchamiacz, okno, zasady, obszar,

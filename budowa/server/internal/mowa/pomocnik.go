@@ -7,7 +7,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"danacoconsole/server/internal/zewnetrzne"
 )
+
+// programMowyNaNexusie to nazwa środowiska w katalogu programów na serwerze programów, w którym stoi faster-whisper.
+const programMowyNaNexusie = "python-mowa"
 
 const (
 	// nazwaSkryptu jest nazwą skryptu pomocniczego transkrypcji, uruchamianego
@@ -34,6 +39,8 @@ type Pomocnik struct {
 	Program string
 	// Skrypt — bezwzględna ścieżka skryptu transkrypcji.
 	Skrypt string
+	// Nexus — nazwa środowiska w katalogu programów na serwerze programów, gdy tor jest włączony; pusta znaczy interpreter lokalny.
+	Nexus string
 }
 
 // OdnajdzPomocnika wskazuje parę interpreter+skrypt albo mówi, czemu jej nie
@@ -44,7 +51,11 @@ func OdnajdzPomocnika(program string) (Pomocnik, error) {
 	if err != nil {
 		return Pomocnik{}, &BrakPomocnika{Szukano: szukano, Powod: err}
 	}
-	return Pomocnik{Program: odnajdzInterpreter(program), Skrypt: skrypt}, nil
+	nexus := ""
+	if zewnetrzne.TorAktywny() && (program == "" || program == programMowyNaNexusie) {
+		nexus = programMowyNaNexusie
+	}
+	return Pomocnik{Program: odnajdzInterpreter(program), Skrypt: skrypt, Nexus: nexus}, nil
 }
 
 // odnajdzSkrypt przechodzi obie drogi i oddaje wykaz sprawdzonych miejsc.

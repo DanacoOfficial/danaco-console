@@ -214,6 +214,7 @@ func (s *SilnikObrazu) wolaj(ctx context.Context, okno session.Okno,
 		Nazwa:   "pomocnik osi obrazu (Python)",
 		Program: odnajdzInterpreter(s.ustawienia.Program),
 		Pakiet:  "python3 wraz z bibliotekami torch, transformers i pillow",
+		Nexus:   nexusInterpretera(s.ustawienia.Program),
 	}
 	wynik, err := zewnetrzne.Wolaj(ctx, s.uruchamiacz, okno, zasady, obszar,
 		narzedzie, []string{"-X", "utf8", skrypt, sciezkaZlecenia}, "", limit)
