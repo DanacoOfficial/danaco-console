@@ -5,16 +5,15 @@ package zewnetrzne
 import "strings"
 
 type specyfikacja struct {
-	OpcjeWyjscia         []string
-	PrzedrostkiWyjscia   []string
-	OstatniWyjscie       bool
-	SciezkiWzgledne      bool
-	SasiedniePy          bool
-	WysylajKatalog       bool
-	StdinZOpcji          []string
-	SciezkiWCudzyslowach bool
-	KluczeJson           []string
-	Przepisz             func(argumenty []string) []string
+	OpcjeWyjscia       []string
+	PrzedrostkiWyjscia []string
+	OstatniWyjscie     bool
+	SciezkiWzgledne    bool
+	SasiedniePy        bool
+	WysylajKatalog     bool
+	StdinZOpcji        []string
+	KluczeJson         []string
+	Przepisz           func(argumenty []string) []string
 }
 
 var specyfikacje = map[string]specyfikacja{
@@ -24,7 +23,6 @@ var specyfikacje = map[string]specyfikacja{
 	"tika":          {Przepisz: przepiszTike},
 	"languagetool":  {Przepisz: przepiszLanguageTool},
 	"vale":          {WysylajKatalog: true},
-	"pwsh":          {SciezkiWCudzyslowach: true},
 	"ffmpeg":        {OstatniWyjscie: true},
 	"optipng":       {OpcjeWyjscia: []string{"-out"}},
 	"pngquant":      {OpcjeWyjscia: []string{"--output"}},

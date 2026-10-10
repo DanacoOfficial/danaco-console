@@ -233,8 +233,10 @@ func TestTorZywyProgramyKonsoli(t *testing.T) {
 		z.wolaj("realesrgan", z.katalog, "-i", z.sciezka("maly.png"), "-o", z.sciezka("duzy.png"), "-s", "2",
 			"-n", "realesrgan-x4plus", "-m", "/usr/local/share/realesrgan-ncnn-vulkan/models", "-f", "png")
 		z.istnieje("duzy.png")
-		z.wolaj("rembg", z.katalog, "i", "-m", "u2net", z.sciezka("maly.png"), z.sciezka("bez-tla.png"))
-		z.istnieje("bez-tla.png")
+		for _, model := range []string{"u2net", "u2netp", "u2net_human_seg", "isnet-general-use", "silueta"} {
+			z.wolaj("rembg", z.katalog, "i", "-m", model, z.sciezka("maly.png"), z.sciezka("bez-tla-"+model+".png"))
+			z.istnieje("bez-tla-" + model + ".png")
+		}
 
 		skrypt, err := os.ReadFile("../core/adapter_narzedzia_obraz_pomocnik_twarzy.py")
 		if err != nil {
@@ -328,11 +330,5 @@ func TestTorZywyProgramyKonsoli(t *testing.T) {
 			t.Fatalf("shellcheck powinien oddać uwagi i kod 1 jak lokalnie: %v %q", err, sc.Wyjscie)
 		}
 		z.wolaj("shfmt", "", "-i", "2", z.sciezka("skrypt.sh"))
-		z.zapisz("skrypt.ps1", "function Get-X { param($a) $a }\n$x = 1\n")
-		ps, err := Wolaj(context.Background(), nil, session.Okno{}, session.Zasady{}, session.Obszar{},
-			Narzedzie{Nazwa: "pwsh", Nexus: "pwsh"}, []string{"-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
-				"Invoke-ScriptAnalyzer -Path '" + z.sciezka("skrypt.ps1") + "' | Select-Object Line,Column,Severity,Message,RuleName | ConvertTo-Json -Compress -AsArray"},
-			"", 3*time.Minute)
-		t.Logf("pwsh PSScriptAnalyzer (%v): %q %q", err, ps.Wyjscie, skrocTekst(ps.Diagnostyka, 300))
 	})
 }

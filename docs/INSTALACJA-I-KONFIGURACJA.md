@@ -3330,11 +3330,11 @@ na danaco-nexus, przez serwer MCP `danaco-programy`. Rdzeń nie instaluje tych p
 | Pandoc, LibreOffice, typst, pdftotext, pdftoppm, Tesseract, Apache Tika | Chromium modułu Browser, Lighthouse, Pa11y, autocannon |
 | LanguageTool, hunspell, vale | narzędzia programistyczne działające na repozytoriach Operatora (gofmt, gopls, eslint i inne) |
 | ffmpeg, ffprobe, exiftool, 7z, unpaper | Terminal i budowanie: go, node, npm, kubectl, docker |
-| ImageMagick, optipng, jpegoptim, pngquant, cwebp | pwsh skanera i druku Windows, scanimage, lp, picocom, telnet |
+| ImageMagick, optipng, jpegoptim, pngquant, cwebp | pwsh z modułem PSScriptAnalyzer (analiza skryptów PowerShell), pwsh skanera i druku Windows, scanimage, lp, picocom, telnet |
 | Real-ESRGAN, rembg, poprawa twarzy | okna ze środowiskiem wykonania `remote` — programy stoją na hoście Operatora |
 | Piper, espeak-ng, rozpoznawanie mowy (faster-whisper) | |
 | osadzenia, przesiew i oś obrazu wskaźnika znaczenia | |
-| shellcheck, shfmt, PSScriptAnalyzer | |
+| shellcheck, shfmt | |
 
 Pliki wejściowe jadą na serwer programów razem z wywołaniem, a pliki wynikowe wracają pod te same ścieżki,
 pod którymi program zapisałby je lokalnie. Katalog zadania na serwerze programów znika po pobraniu wyników.

@@ -181,16 +181,6 @@ func TestSzablonPoleceniaNieNiesieDanychOperatora(t *testing.T) {
 	}
 }
 
-func TestSciezkaWApostrofachPolecenia(t *testing.T) {
-	skrypt := filepath.Join(t.TempDir(), "s.ps1")
-	zapiszPlik(t, skrypt, "Write-Host 1")
-
-	plan := planTestowy(t, "pwsh", []string{"-NoProfile", "-Command", "Invoke-ScriptAnalyzer -Path '" + skrypt + "' | Out-Null"}, "")
-	if !strings.Contains(plan.argumenty[2], "-Path '"+znacznikWe+"/we/1/s.ps1' |") {
-		t.Fatalf("ścieżka w apostrofach powinna wskazywać wystawiony plik: %q", plan.argumenty[2])
-	}
-}
-
 func TestKatalogWolaniaValeJedzieCalyIZNiegoStartuje(t *testing.T) {
 	katalog := t.TempDir()
 	zapiszPlik(t, filepath.Join(katalog, ".vale.ini"), "MinAlertLevel = suggestion")

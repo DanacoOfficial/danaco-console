@@ -57,7 +57,6 @@ var (
 		Nazwa:   "PowerShell z modułem PSScriptAnalyzer",
 		Program: "pwsh",
 		Pakiet:  "powershell (snap) wraz z modułem PSScriptAnalyzer",
-		Nexus:   "pwsh",
 	}
 	narzedzieNode = zewnetrzne.Narzedzie{
 		Nazwa: "Node.js", Program: "node", Pakiet: "nodejs",

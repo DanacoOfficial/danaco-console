@@ -21,9 +21,8 @@ const (
 )
 
 var (
-	przedrostekAdresu   = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9]*:(?://)?)(/.*)$`)
-	przyrostekKlatki    = regexp.MustCompile(`\[[0-9,\-]*\]$`)
-	sciezkaWApostrofach = regexp.MustCompile(`'(/[^']+)'`)
+	przedrostekAdresu = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9]*:(?://)?)(/.*)$`)
+	przyrostekKlatki  = regexp.MustCompile(`\[[0-9,\-]*\]$`)
 )
 
 type wyjscieZadania struct {
@@ -111,9 +110,6 @@ func wydzielStdin(spec specyfikacja, argumenty []string) ([]string, string) {
 }
 
 func (b *budowniczyPlanu) argument(argument, poprzedni string, ostatni bool) (string, error) {
-	if b.spec.SciezkiWCudzyslowach {
-		return b.przepiszCudzyslowy(argument)
-	}
 	poczatek, token, wyjsciePrzedrostka := b.rozbij(argument)
 	if token == "" {
 		return argument, nil
@@ -138,24 +134,6 @@ func (b *budowniczyPlanu) argument(argument, poprzedni string, ostatni bool) (st
 		return argument, err
 	}
 	return poczatek + adres + nowa + klatka, nil
-}
-
-// Polecenie powłoki programu niesie ścieżki w apostrofach wewnątrz jednego argumentu.
-func (b *budowniczyPlanu) przepiszCudzyslowy(argument string) (string, error) {
-	var blad error
-	wynik := sciezkaWApostrofach.ReplaceAllStringFunc(argument, func(trafienie string) string {
-		sciezka := trafienie[1 : len(trafienie)-1]
-		if _, err := os.Stat(sciezka); blad != nil || err != nil {
-			return trafienie
-		}
-		wystawiona, err := b.wystawWejscie(sciezka)
-		if err != nil {
-			blad = err
-			return trafienie
-		}
-		return "'" + znacznikWe + "/" + wystawiona + "'"
-	})
-	return wynik, blad
 }
 
 // Opcja z wartością po „=" i opcja sklejona z przedrostkiem z specyfikacji niosą ścieżkę w drugiej części;

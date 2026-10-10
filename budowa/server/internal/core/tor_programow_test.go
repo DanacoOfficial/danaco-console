@@ -53,6 +53,7 @@ func TestNarzedziaLokalneNieIdaNaSerwerProgramow(t *testing.T) {
 	for nazwa, narzedzie := range map[string]zewnetrzne.Narzedzie{
 		"Chromium": narzedzieChromium(), "autocannon": narzedzieAutocannon, "kubectl": narzedzieKubectl,
 		"gofmt": narzedzieGofmt, "skaner": narzedzieSkanera, "druk Windows": narzedzieDrukuWindows,
+		"PSScriptAnalyzer": narzedziePowerShell,
 	} {
 		if narzedzie.Nexus != "" {
 			t.Errorf("%s ma pole Nexus %q, a ma zostać na maszynie rdzenia", nazwa, narzedzie.Nexus)
