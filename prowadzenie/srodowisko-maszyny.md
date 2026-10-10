@@ -111,7 +111,7 @@ bo system jest `externally-managed`:
 
 Razem okolo **980 MB**; caly katalog `~/.local/lib/python3*/site-packages` wazy
 1,4 GB. Zadnych wag modeli nie pobrano — przesiew i os obrazu licza na wagach
-stojacych w `/opt/danaco-modele`. Wolne miejsce po pracy: 276 GB.
+stojacych w `/opt/danaco-modele`. Wolne miejsce na dysku: 11 GB z 72 GB.
 
 **Komplet.** Sonda startowa rdzenia melduje 55 z 55 zależności zewnętrznych.
 `typescript-language-server` 6.0.0 stoi w `/usr/local/lib/node_modules`; jego

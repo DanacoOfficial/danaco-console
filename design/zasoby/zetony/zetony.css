@@ -242,6 +242,9 @@
   /* ====================================================================
      7 · SIATKA I PUNKTY ŁAMANIA
      ==================================================================== */
+  /* Zapytanie medialne nie przyjmuje var(), więc w @media stoją liczby wprost.
+     Żetony są zapisem tych samych wartości dla reszty arkuszy, skryptów
+     i dokumentacji — próg zmienia się w jednym miejscu, a arkusze idą za nim. */
   --dn-bp-w1: 640px;    /* telefon poziomo — widok mobilny */
   --dn-bp-w2: 960px;    /* tablet — boczna nawigacja zwijana do ikon */
   --dn-bp-w3: 1280px;   /* biurko — pełny kokpit */

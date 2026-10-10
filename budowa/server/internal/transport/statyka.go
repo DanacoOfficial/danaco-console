@@ -34,10 +34,23 @@ var typyPakietu = map[string]string{
 	".wasm":        "application/wasm",
 }
 
+// typyPoNazwie rozstrzyga rodzaj zawartości dla plików, których rozszerzenie
+// mówi za mało. Manifest leży w pakiecie pod nazwą `manifest.json`, więc wykaz
+// rozszerzeń nadawał mu zwykły typ JSON; przeglądarka żąda dla wykazu instalacji
+// osobnego typu i bez niego pomija manifest.
+var typyPoNazwie = map[string]string{
+	"manifest.json": "application/manifest+json",
+}
+
 // nazwijTyp wpisuje rodzaj zawartości przed oddaniem pliku. `http.ServeFile`
 // nadaje go wyłącznie wtedy, gdy nagłówka jeszcze nie ma, więc wpis stąd
 // wygrywa z bazą typów systemu i z rozpoznaniem po pierwszych bajtach.
 func nazwijTyp(w http.ResponseWriter, sciezka string) {
+	nazwa := strings.ToLower(filepath.Base(sciezka))
+	if typ, znany := typyPoNazwie[nazwa]; znany {
+		w.Header().Set("Content-Type", typ)
+		return
+	}
 	typ, znany := typyPakietu[strings.ToLower(filepath.Ext(sciezka))]
 	if !znany {
 		return

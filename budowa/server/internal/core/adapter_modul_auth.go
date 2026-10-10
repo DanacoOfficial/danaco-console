@@ -145,17 +145,33 @@ func (a *adapterUwierzytelnienia) ZalozBramke(ctx context.Context,
 		return shared.AuthRegisterResponse{}, bladBramki(shared.ErrorCodeValidationFailed,
 			"Podaj hasło.")
 	}
-	// Konto nadawcze nie jest warunkiem założenia bramki, tylko warunkiem
-	// wysyłki listu.
-	pocztaJest := a.kontoNadawcze(ctx).Brak() == nil
+	/* Bez konta nadawczego nikt nie potwierdzi adresu, a konto niepotwierdzone
+	   otwierało bramkę samym hasłem: rdzeń za Caddy przyjmował rejestrację od
+	   każdego z internetu (debugowanie serwera 09.10.2026). Rejestracja wymaga
+	   więc poczty; konta istniejące logują się bez zmian. */
+	if a.kontoNadawcze(ctx).Brak() != nil {
+		return shared.AuthRegisterResponse{}, odmowaRejestracjiBezPoczty()
+	}
 
-	/* Zamek obejmuje zapis konta i jego hasła: dwa równoległe żądania o tym
-	   samym loginie mają dać jedno konto i jedną odmowę, a nie dwa wiersze.
-	   Sprawdzenia „czy platforma ma już konto" tu nie ma — platforma prowadzi
-	   dowolną liczbę kont, a jednoznaczności pilnują wskaźniki na loginie
-	   i adresie (migracja 406, `decyzje.md` poz. 22). */
+	/* Zamek obejmuje sprawdzenie istniejących kont oraz zapis konta i jego hasła:
+	   dwa równoległe żądania mają dać jedno konto i jedną odmowę. Platforma nadal
+	   prowadzi wiele kont (`decyzje.md` poz. 22), ale kolejne nie powstają już
+	   przez rejestrację z sieci. */
 	a.zamekZmiany.Lock()
 	defer a.zamekZmiany.Unlock()
+
+	/* Rejestracja zakłada wyłącznie pierwsze konto platformy (decyzja koordynatora
+	   09.10.2026): rdzeń za Caddy przyjmował ją od każdego z internetu, a kod z listu
+	   na własny adres otwierał bramkę. Sprawdzenie pod zamkiem, żeby dwa żądania na
+	   pustej platformie nie założyły dwóch kont. */
+	istniejace, err := a.konto.Konta(ctx)
+	if err != nil {
+		return shared.AuthRegisterResponse{}, err
+	}
+	if len(istniejace) > 0 {
+		return shared.AuthRegisterResponse{}, bladBramkiZPowodem(shared.ErrorCodeConflict, PowodKontoIstnieje,
+			"Rejestracja jest zamknięta: platforma ma już konto. Zaloguj się albo odzyskaj dostęp.")
+	}
 
 	teraz := time.Now().UnixMilli()
 	kontoId, err := a.konto.ZalozKonto(ctx, dane.KontoWlasciciela{
@@ -181,30 +197,25 @@ func (a *adapterUwierzytelnienia) ZalozBramke(ctx context.Context,
 		a.cofnijRejestracje(ctx, "", kontoId)
 		return shared.AuthRegisterResponse{}, err
 	}
-	// Bez poczty rejestracja kończy się tutaj: konto jest, hasło otwiera
-	// bramkę, adres niepotwierdzony.
-	if !pocztaJest {
-		if err := a.zapiszZnacznikBezPoczty(ctx, kontoId, email); err != nil {
-			a.cofnijRejestracje(ctx, kotwica.Kod, kontoId)
-			return shared.AuthRegisterResponse{}, err
-		}
-		return shared.AuthRegisterResponse{Registered: true, PendingVerification: false}, nil
-	}
-	/* Niepowodzenie wysyłki nie cofa rejestracji — czynność schodzi na drogę
-	   bez poczty. Powód idzie do dziennika: odpowiedź kontraktu niesie samo
-	   `pendingVerification: false`, więc bez tego zapisu przyczyna — brak konta
-	   nadawczego czy odmowa serwera pocztowego — przepadałaby bez śladu. */
+	/* Niepowodzenie wysyłki cofa rejestrację: droga bez poczty nie istnieje,
+	   bo otwierałaby bramkę kontu, którego adresu nikt nie potwierdził. Powód
+	   idzie do dziennika, odpowiedź niesie maszynowy powód odmowy. */
 	if err := a.wyslijDrogePotwierdzenia(ctx, dane.CelWeryfikacja, email, kontoId); err != nil {
 		if dziennik := dziennikZKontekstu(ctx); dziennik != nil {
 			dziennik.Printf("rejestracja: list z kodem nie wyszedł na %s: %v", email, err)
 		}
-		if err := a.zapiszZnacznikBezPoczty(ctx, kontoId, email); err != nil {
-			a.cofnijRejestracje(ctx, kotwica.Kod, kontoId)
-			return shared.AuthRegisterResponse{}, err
-		}
-		return shared.AuthRegisterResponse{Registered: true, PendingVerification: false}, nil
+		a.cofnijRejestracje(ctx, kotwica.Kod, kontoId)
+		return shared.AuthRegisterResponse{}, odmowaRejestracjiBezPoczty()
 	}
 	return shared.AuthRegisterResponse{Registered: true, PendingVerification: true}, nil
+}
+
+// odmowaRejestracjiBezPoczty składa jedyną odmowę rejestracji bez działającej
+// poczty, z powodem rozpoznawanym przez okno.
+func odmowaRejestracjiBezPoczty() error {
+	return bladBramkiZPowodem(shared.ErrorCodePermissionDenied, PowodRejestracjaBezPoczty,
+		"Rejestracja jest wyłączona: rdzeń nie może wysłać listu potwierdzającego adres "+
+			"(brak konta nadawczego albo odmowa serwera poczty). Konto zakłada administrator po naprawie poczty.")
 }
 
 // cofnijRejestracje zdejmuje to, co rejestracja zdążyła zapisać: metodę,

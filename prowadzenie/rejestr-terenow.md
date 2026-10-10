@@ -1375,6 +1375,27 @@ zetonu; dokumentacja jest jego opisem i to ona wymaga wyrownania. Do sprawdzenia
 przy tej okazji, czy tak samo nie rozjechaly sie odstepy, promienie i cienie.
 
 
+### Srodowisko twarzy zniknelo z maszyny, a dokument je opisuje
+
+`prowadzenie/srodowisko-maszyny.md` opisuje `/opt/danaco/silniki/twarze`
+(srodowisko pythonowe z torch, torchvision, facexlib, opencv, numpy i scipy,
+1,6 GB) wraz z opakowaniem `/usr/local/bin/danaco-twarze`. **Katalogu nie ma na
+maszynie.** Wagi RetinaFace i ParseNet stoja na miejscu, w `/opt/danaco-modele/twarze/`.
+
+**Skutek zmierzony:** `TestPrzebiegTwarzowyZmieniaPikseleTwarzyNaPrawdziwymZdjeciu`
+oblewa po **1029 s** odmowa `No module named 'gfpgan_clean'`. Jest to jedyny
+sprawdzian rdzenia, ktory po odtworzeniu stosu wyszukiwania nadal nie przechodzi,
+i jedyna przeszkoda przed warunkiem 18 planu Etapu 2.
+
+**Warunek pominiecia nie zamyka tej luki.** `katalogModeliSprawdzianu`
+w `internal/core/skutek_zdolnosci_wyszukiwania_test.go` bada wylacznie obecnosc
+wag na dysku, nigdy interpretera. Maszyna z wagami i bez bibliotek ani sie nie
+pomija, ani nie przechodzi — a to dokladnie stan tej maszyny.
+
+**Do rozstrzygniecia Wlasciciela:** odtworzenie srodowiska (1,6 GB przy 11 GB
+wolnego) albo rozszerzenie warunku pominiecia o interpreter.
+
+
 ### Sprawdziany zdolnosci modelowych pomijaja sie bez `DANACO_MODELE`
 
 Dwa sprawdziany, ktore **jako jedyne dowodza, ze przesiew i os obrazu dzialaja**,

@@ -67,3 +67,14 @@
 
 .dn-pasek-okna-nadmiar { flex: none; margin-left: auto; }
 .dn-pasek-okna-nadmiar[hidden] { display: none; }
+
+/* Przy progu w1 (640 px, rozdz. 9 dokumentacji widoku) z zestawu zostaje sam
+   znak modułu: nazwa oddaje miejsce narzędziom, bo pasek nie ma czego zwinąć
+   poza znak „…", a zwinięcie wszystkich narzędzi pod jeden znak byłoby
+   dalszą drogą do każdego z nich niż skrócenie napisu. */
+@media (max-width: 640px) {
+  .dn-pasek-okna { padding: 0 var(--dn-od-1); }
+  .dn-pasek-okna-modul { padding-right: var(--dn-od-1); }
+  .dn-pasek-okna-modul > [data-pasek-modul-nazwa] { display: none; }
+  .dn-pasek-okna-rozdzielacz { margin: 0; }
+}

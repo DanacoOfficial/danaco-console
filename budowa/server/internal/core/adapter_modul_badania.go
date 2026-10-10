@@ -162,8 +162,8 @@ func (a *adapterBadan) zapytajModel(ctx context.Context, okno, kanal, tresc stri
 }
 
 // Kanał domyślny wybiera się spośród kanałów konta zamawiającego: rejestr
-// procesu niesie kanały wszystkich kont, a własność rozstrzyga zawężone
-// repozytorium (decyzja 34).
+// procesu kluczuje wiersze kontem, a własność kodu rozstrzyga dodatkowo
+// zawężone repozytorium (decyzja 34).
 func (a *adapterBadan) domyslnyKanalBadania(ctx context.Context) (string, error) {
 	if a.kanaly == nil {
 		return "", bladBrakuKanalowBadan()
@@ -172,7 +172,7 @@ func (a *adapterBadan) domyslnyKanalBadania(ctx context.Context) (string, error)
 	if err != nil {
 		return "", err
 	}
-	for _, kanal := range a.kanaly.Kontrakt(true) {
+	for _, kanal := range a.kanaly.Kontrakt(ctx, true) {
 		if _, jest := konta[kanal.Id]; jest {
 			return kanal.Id, nil
 		}

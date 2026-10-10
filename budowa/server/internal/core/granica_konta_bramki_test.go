@@ -149,21 +149,15 @@ func TestKontoDrugieNieSiegaKontaPierwszego(t *testing.T) {
 	zalogujHaslem(t, u, u.zycie, loginDrugiego, hasloDrugiegoTrz)
 }
 
-// zarejestrujKonto zakłada kolejne konto i oddaje drogę potwierdzenia z listu,
-// który po nim przyszedł do skrzynki testowej.
+// zarejestrujKonto zakłada kolejne konto (rejestracja z sieci zakłada już tylko pierwsze, 09.10.2026)
+// i oddaje drogę potwierdzenia z listu, który `auth.recover` wysyła kontu niepotwierdzonemu.
 func zarejestrujKonto(t *testing.T, u uprzazWejscia, login, email, haslo string) string {
 	t.Helper()
 
-	var odpowiedz shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister, shared.AuthRegisterRequest{
-		Login:      login,
-		Email:      email,
-		Password:   haslo,
-		DeviceName: wskaznik("maszyna sprawdzianu"),
-	}, &odpowiedz)
-	if !odpowiedz.Registered {
-		t.Fatalf("rejestracja konta %q oddała stan udany i registered=false naraz", login)
-	}
+	zalozKontoAdapterem(t, u, login, email, haslo, false)
+	var odzyskanie shared.AuthRecoverResponse
+	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRecover,
+		shared.AuthRecoverRequest{Email: email}, &odzyskanie)
 	return drogaZListu(t, u.poczta.Ostatni(t))
 }
 

@@ -15,17 +15,11 @@ import (
 func TestPotwierdzenieAdresuZdejmujeZnacznikPostawionyBezPoczty(t *testing.T) {
 	u := zmontujDrogeWejscia(t, pocztaBrak)
 
-	var rejestracja shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    adresSprawdzianu,
-			Password: hasloPierwsze,
-		}, &rejestracja)
+	// Konto sprzed zmiany z 09.10.2026: nowej rejestracji bez poczty już nie ma.
+	zalozKontoSprzedZmiany(t, u)
 
 	if _, jest := znacznikWSejfie(t, u); !jest {
-		t.Fatal("rejestracja bez poczty nie postawiła znacznika — dalszy pomiar mierzyłby" +
-			" zdejmowanie czegoś, czego nie ma, i meldował to jako wynik")
+		t.Fatal("konto sprzed zmiany nie ma znacznika — dalszy pomiar mierzyłby zdejmowanie czegoś, czego nie ma")
 	}
 
 	droga := wydajDrogeWeryfikacji(t, u)

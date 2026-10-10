@@ -26,6 +26,11 @@ type Definicja struct {
 	Aktywny                bool
 	Kolejnosc              int
 	Utworzono              string
+	// KontoId wskazuje konto Operatora władające wierszem; wiersz sprzed
+	// rozdzielenia kont dostaje konto najstarsze. KontoNajstarsze mówi, że
+	// wiersz sięga także żądanie bez rozpoznanego konta.
+	KontoId         int64
+	KontoNajstarsze bool
 }
 
 // KluczAdaptera wskazuje fabrykę, która zbuduje adapter dla tego wiersza.

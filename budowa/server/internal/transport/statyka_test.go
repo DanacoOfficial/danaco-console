@@ -21,6 +21,7 @@ func pakietProbny(t *testing.T) string {
 		"index.html":           "<!doctype html><title>x</title>",
 		"manifest.json":        `{"name":"x"}`,
 		"manifest.webmanifest": `{"name":"x"}`,
+		"dane.json":            `{"name":"x"}`,
 		"arkusz.css":           "body{}",
 	}
 	for nazwa, tresc := range pliki {
@@ -42,8 +43,9 @@ func odpowiedzStatyki(t *testing.T, katalog, sciezka string) *http.Response {
 func TestStatykaNazywaTypManifestu(t *testing.T) {
 	katalog := pakietProbny(t)
 	oczekiwane := map[string]string{
-		"/manifest.json":        "application/json; charset=utf-8",
+		"/manifest.json":        "application/manifest+json",
 		"/manifest.webmanifest": "application/manifest+json",
+		"/dane.json":            "application/json; charset=utf-8",
 		"/arkusz.css":           "text/css; charset=utf-8",
 		"/":                     "text/html; charset=utf-8",
 	}

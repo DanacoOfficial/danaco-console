@@ -291,9 +291,14 @@
   :root { --pd-szyna: 240px; }
   .pd-siatka { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Poniżej w2 szyna nie mieści się obok płótna, więc staje nad nim pełną
+   szerokością — przesunięcie, nie zniknięcie. Wiersze sesji zostają w toku
+   dokumentu i dojeżdża do nich przewijanie płótna; ukryta szyna zabierała
+   dostęp do sesji, czego rozdz. 9.3 zabrania. Kreska rozdzielająca idzie
+   z prawej krawędzi na dolną, bo szyna leży teraz nad treścią, nie obok. */
 @media (max-width: 960px) {
   .pd-cialo { grid-template-columns: minmax(0, 1fr); }
-  .pd-szyna { display: none; }
+  .pd-szyna { border-right: 0; border-bottom: 1px solid var(--dn-obrys); }
 }
 @media (max-width: 640px) {
   .pd-siatka { grid-template-columns: minmax(0, 1fr); }

@@ -255,7 +255,13 @@ async function powitaj(most: Kanal | undefined): Promise<void> {
     return;
   }
   // Panel z celem przejścia staje w gnieździe dopiero po powrocie powitania.
-  odegrajLaczenie(wynik.wynik?.authenticated === true ? 'w-token' : 'w-laczenie');
+  const zTokenem = wynik.wynik?.authenticated === true;
+  odegrajLaczenie(zTokenem ? 'w-token' : 'w-laczenie');
+  /* Powitanie z ważnym tokenem zastępuje logowanie, więc dalej idzie tą samą
+     drogą: przygotowanie środowiska i odsłonięcie ramy. Bez tego wywołania
+     okno zostawało na odsłonie „rozpoznano zaufane urządzenie" — sesja żyła,
+     a Operator patrzył w ekran, z którego nie było wyjścia. */
+  if (zTokenem) await wejdz(most);
 }
 
 function ustawWariant(widok: string): void {

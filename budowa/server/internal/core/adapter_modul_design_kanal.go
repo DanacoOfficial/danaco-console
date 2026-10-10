@@ -33,11 +33,11 @@ func (a *adapterDesignu) kanalObrazowyZadania(ctx context.Context, wskazany *str
 		kod = strings.TrimSpace(*wskazany)
 	}
 	if kod == "" {
-		return a.pierwszyKanalObrazowy(kluczeKonta, p, wariantow)
+		return a.pierwszyKanalObrazowy(ctx, kluczeKonta, p, wariantow)
 	}
 
 	// Wykaz, nie `Kontrakt(true)`, niesie też wiersze nieczynne.
-	for _, wiersz := range a.kanaly.Wykaz() {
+	for _, wiersz := range a.kanaly.Wykaz(ctx) {
 		if wiersz.Identyfikator() != kod && strings.TrimSpace(wiersz.Kod) != kod {
 			continue
 		}
@@ -59,7 +59,7 @@ func (a *adapterDesignu) kanalObrazowyZadania(ctx context.Context, wskazany *str
 					"na inny kanał; naprawa: włączyć kanał (channel.update enabled=true) albo wskazać inny",
 				p, wariantow, "czynny kanał obrazowy")
 		}
-		if _, gotowy := a.kanaly.Kanal(wiersz.Identyfikator()); !gotowy {
+		if _, gotowy := a.kanaly.Kanal(ctx, wiersz.Identyfikator()); !gotowy {
 			return models.Definicja{}, bladOdmowyGenerowania(shared.ErrorCodeChannelUnavailable,
 				"wskazany kanał obrazowy "+kod+" jest włączony, ale nie ma zbudowanego adaptera — "+
 					"nie ma czym wołać silnika obrazów; naprawa: sprawdzić parametry kanału, "+
@@ -77,17 +77,17 @@ func (a *adapterDesignu) kanalObrazowyZadania(ctx context.Context, wskazany *str
 
 // pierwszyKanalObrazowy szuka domyślnego kanału obrazowego. Brak takiego
 // kanału jest brakiem konfiguracji, nie brakiem produktu.
-func (a *adapterDesignu) pierwszyKanalObrazowy(kluczeKonta map[string]struct{},
+func (a *adapterDesignu) pierwszyKanalObrazowy(ctx context.Context, kluczeKonta map[string]struct{},
 	p shared.DesignPrompt, wariantow int) (models.Definicja, error) {
 
-	for _, wiersz := range a.kanaly.Wykaz() {
+	for _, wiersz := range a.kanaly.Wykaz(ctx) {
 		if !wiersz.Aktywny || wiersz.KluczAdaptera() != models.AdapterObrazy {
 			continue
 		}
 		if _, wlasny := kluczeKonta[wiersz.Kod]; !wlasny {
 			continue
 		}
-		if _, gotowy := a.kanaly.Kanal(wiersz.Identyfikator()); !gotowy {
+		if _, gotowy := a.kanaly.Kanal(ctx, wiersz.Identyfikator()); !gotowy {
 			continue
 		}
 		return wiersz, nil

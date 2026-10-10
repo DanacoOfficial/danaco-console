@@ -17,63 +17,8 @@ import (
 
 // ── droga bez poczty ─────────────────────────────────────────────────────────
 
-// Cztery sprawdziany poniżej trzymają drogę pierwszego uruchomienia na maszynie
-// bez konta nadawczego.
-
-// TestRejestracjaBezPocztyZakladaKontoIStawiaZnacznik mierzy skutek trwały
-// rejestracji bez poczty: wiersz konta, kotwicę hasła i wpis w sejfie, nie samo
-// pole `registered`.
-func TestRejestracjaBezPocztyZakladaKontoIStawiaZnacznik(t *testing.T) {
-	u := zmontujDrogeWejscia(t, pocztaBrak)
-
-	var tresc shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    adresSprawdzianu,
-			Password: hasloPierwsze,
-		}, &tresc)
-
-	if !tresc.Registered {
-		t.Error("rejestracja bez poczty oddała stan udany i registered=false naraz")
-	}
-	if tresc.PendingVerification {
-		t.Error("rejestracja bez poczty oznaczyła konto jako czekające na potwierdzenie —" +
-			" klient pokaże okno wpisania drogi z listu, którego nikt nie wysłał")
-	}
-
-	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM konto_wlasciciela`); ile != 1 {
-		t.Errorf("po rejestracji bez poczty w bazie leży %d kont właściciela, oczekiwane 1", ile)
-	}
-	if ile := liczbaWierszy(t, u,
-		`SELECT COUNT(*) FROM konto_wlasciciela WHERE potwierdzone = 0`); ile != 1 {
-		t.Errorf("kont niepotwierdzonych w bazie: %d, oczekiwane 1 — adresu nikt nie"+
-			" sprawdził i nikt tego stanu nie ma prawa udawać", ile)
-	}
-	if ile := liczbaWierszy(t, u,
-		`SELECT COUNT(*) FROM metoda_uwierzytelnienia WHERE kotwica = 1`); ile != 1 {
-		t.Errorf("kotwic hasła w bazie: %d, oczekiwana 1 — bez niej bramki nie otworzy nic", ile)
-	}
-	// Droga potwierdzenia nie powstaje bez czynności nadania listu, która się
-	// tu nie wykonuje.
-	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM potwierdzenie_tozsamosci`); ile != 0 {
-		t.Errorf("po rejestracji bez poczty leży %d dróg potwierdzenia, oczekiwane 0", ile)
-	}
-	// Rejestracja nie wpuszcza — ani z pocztą, ani bez niej.
-	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM sesja_bramki`); ile != 0 {
-		t.Errorf("rejestracja bez poczty założyła %d sesji bramki", ile)
-	}
-
-	adres, jest := znacznikWSejfie(t, u)
-	if !jest {
-		t.Fatal("bramka nie zapamiętała, że powstała bez poczty — przy następnym wejściu" +
-			" zamknie się przed potwierdzeniem, którego platforma nie miała czym wysłać")
-	}
-	if adres != adresSprawdzianu {
-		t.Errorf("znacznik niesie adres %q, rejestracja podała %q — bez właściwego adresu"+
-			" odmowy nie powiedzą, o który adres idzie", adres, adresSprawdzianu)
-	}
-}
+// Sprawdziany poniżej trzymają konta założone bez konta nadawczego przed 09.10.2026;
+// nowej rejestracji bez poczty nie ma (rejestracja_bez_poczty_test.go).
 
 // TestBezPocztyBramkeOtwieraSamoHaslo pilnuje, że konto założone bez listu
 // naprawdę wpuszcza: dowodem jest token sesji i wiersz w `sesja_bramki`, nie
@@ -81,13 +26,8 @@ func TestRejestracjaBezPocztyZakladaKontoIStawiaZnacznik(t *testing.T) {
 func TestBezPocztyBramkeOtwieraSamoHaslo(t *testing.T) {
 	u := zmontujDrogeWejscia(t, pocztaBrak)
 
-	var rejestracja shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    adresSprawdzianu,
-			Password: hasloPierwsze,
-		}, &rejestracja)
+	// Konto sprzed zmiany z 09.10.2026: nowej rejestracji bez poczty już nie ma.
+	zalozKontoSprzedZmiany(t, u)
 
 	var wejscie shared.AuthLoginResponse
 	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthLogin, shared.AuthLoginRequest{
@@ -132,13 +72,8 @@ func TestBezPocztyBramkeOtwieraSamoHaslo(t *testing.T) {
 func TestBezPocztyPotwierdzenieAdresuCzekaNaDrogeZListu(t *testing.T) {
 	u := zmontujDrogeWejscia(t, pocztaBrak)
 
-	var rejestracja shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    adresSprawdzianu,
-			Password: hasloPierwsze,
-		}, &rejestracja)
+	// Konto sprzed zmiany z 09.10.2026: nowej rejestracji bez poczty już nie ma.
+	zalozKontoSprzedZmiany(t, u)
 
 	// Nadajnik pojawia się po rejestracji tą samą drogą, którą ustawia go
 	// Operator: komendą konfiguracji.
@@ -281,67 +216,8 @@ func TestRejestracjaNieZakladaSesjiIOddajePendingVerification(t *testing.T) {
 	}
 }
 
-/*
-TestRejestracjaOdmawiaTylkoPrzyKolizji pilnuje reguły z rejestru decyzji, poz. 22:
-platforma przyjmuje dowolną liczbę kont, a odmawia wyłącznie wtedy, gdy zajęty
-jest login albo adres. Tożsamość jest własnością wiersza konta, nie instalacji.
-
-Sprawdzian idzie trzema drogami, bo odmowa i przyjęcie różnią się tu jedną
-wartością: konto obce przechodzi, kolizja adresu i kolizja loginu odmawiają.
-*/
-func TestRejestracjaOdmawiaTylkoPrzyKolizji(t *testing.T) {
-	u := zmontujDrogeWejscia(t, pocztaDziala)
-	zarejestrujWlasciciela(t, u)
-
-	// Konto o wolnym loginie i wolnym adresie wchodzi — to jest sedno poz. 22.
-	var drugie shared.AuthRegisterResponse
-	wykonajUdana(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    "drugi",
-			Email:    "drugi@danaco.sprawdzian",
-			Password: hasloDrugie,
-		}, &drugie)
-	if !drugie.Registered {
-		t.Error("konto o wolnym loginie i adresie nie zostało założone")
-	}
-
-	// Adres zajęty odmawia: jedno konto na jeden adres.
-	blad := wykonajOdmowna(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    "trzeci",
-			Email:    adresSprawdzianu,
-			Password: hasloDrugie,
-		})
-	if blad.Code != shared.ErrorCodeConflict {
-		t.Errorf("rejestracja na zajęty adres niesie kod %q, oczekiwany %q",
-			blad.Code, shared.ErrorCodeConflict)
-	}
-
-	// Login zajęty odmawia tak samo — obie wartości są jednoznaczne.
-	blad = wykonajOdmowna(t, u.rdzen, u.zycie, shared.CommandAuthRegister,
-		shared.AuthRegisterRequest{
-			Login:    loginSprawdzianu,
-			Email:    "czwarty@danaco.sprawdzian",
-			Password: hasloDrugie,
-		})
-	if blad.Code != shared.ErrorCodeConflict {
-		t.Errorf("rejestracja na zajęty login niesie kod %q, oczekiwany %q",
-			blad.Code, shared.ErrorCodeConflict)
-	}
-
-	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM konto_wlasciciela`); ile != 2 {
-		t.Errorf("kont w bazie: %d, oczekiwane 2 — weszły oba wolne, odpadły obie kolizje", ile)
-	}
-	// Kotwica jest jedna NA KONTO, nie jedna w tabeli: tak stanowi migracja 406.
-	if ile := liczbaWierszy(t, u,
-		`SELECT COUNT(*) FROM metoda_uwierzytelnienia WHERE kotwica = 1`); ile != 2 {
-		t.Errorf("kotwic bramki w bazie: %d, oczekiwane 2 — po jednej na konto", ile)
-	}
-	if listy := u.poczta.Listy(); len(listy) != 2 {
-		t.Errorf("do skrzynki przyszło %d listów, oczekiwane 2 — odmówiona rejestracja"+
-			" nie ma prawa wysyłać drogi potwierdzenia", len(listy))
-	}
-}
+// TestRejestracjaOdmawiaTylkoPrzyKolizji (reguła poz. 22: dowolna liczba kont z rejestracji) zastąpił
+// 09.10.2026 TestRejestracjaZamknietaGdyPlatformaMaKonto w rejestracja_bez_poczty_test.go.
 
 // ── potwierdzenie adresu ─────────────────────────────────────────────────────
 

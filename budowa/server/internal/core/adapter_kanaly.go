@@ -94,7 +94,7 @@ func (a *adapterKanalow) Wykaz(ctx context.Context, z shared.ChannelListRequest)
 	if err != nil {
 		return shared.ChannelListResponse{}, err
 	}
-	rejestr := a.rejestr.Kontrakt(tylkoCzynne)
+	rejestr := a.rejestr.Kontrakt(ctx, tylkoCzynne)
 	kanaly := make([]shared.Channel, 0, len(rejestr))
 	for _, kanal := range rejestr {
 		if _, jest := konta[kanal.Id]; jest {
@@ -129,14 +129,14 @@ func kanalKonta(ctx context.Context, repozytorium dane.RepozytoriumKanalow,
 	if rejestr == nil || repozytorium == nil {
 		return nil, false
 	}
-	definicja, jest := rejestr.Definicja(klucz)
+	definicja, jest := rejestr.Definicja(ctx, klucz)
 	if !jest {
 		return nil, false
 	}
 	if _, err := repozytorium.PobierzPoKodzie(ctx, definicja.Kod); err != nil {
 		return nil, false
 	}
-	return rejestr.Kanal(klucz)
+	return rejestr.Kanal(ctx, klucz)
 }
 
 func (a *adapterKanalow) odswiez(ctx context.Context) {

@@ -698,12 +698,97 @@ html[data-powloka="przegladarka"] .dn-belka-okno { display: none; }
 
 /* ══ 5 · PROGI ════════════════════════════════════════════════════════════ */
 
+/* Cztery progi rozdz. 9 dokumentacji widoku: w1 640, w2 960, w3 1280 — próg
+   odniesienia — oraz w4 1600. Zapytanie medialne nie przyjmuje var(), więc
+   liczby stoją tu wprost; żetony --dn-bp-w1…w4 niosą te same wartości.
+   Widok od 1280 px w górę zostaje bez zmian. */
+
 @media (max-width: 1400px) { .dn-narzedzia-szukaj { flex-basis: 340px; } }
-@media (max-width: 1200px) {
-  }
+
+/* ── w2 · 960 px — tablet ─────────────────────────────────────────────── */
+
 @media (max-width: 960px) {
   .dn-belka-tytul { display: none; }
   .dn-narzedzia-grupa--drugorzedna { display: none; }
+
+  /* Logotyp zwija się do sygnetu z nazwą marki: człon „Console" powtarza to,
+     co niesie tytuł karty i nazwa okna systemowego, a nazwa marki nie. */
+  .dn-belka-nazwa { text-transform: uppercase; letter-spacing: var(--dn-ls-mono-wersaliki); }
+  .dn-belka-nazwa b { display: none; }
+
+  /* Pole wyszukiwania zwija się do przycisku ikonowego. Pole zostaje w pasie
+     i rozwija się na czas pisania, więc wyszukiwanie nie schodzi z widoku
+     ani nie wymaga osobnej kontrolki. */
+  .dn-narzedzia-szukaj {
+    flex: none;
+    width: var(--dn-wym-ikonowy);
+    min-width: 0;
+    height: var(--dn-wym-ikonowy);
+    border-radius: var(--dn-r-sm);
+    transition: width var(--dn-czas-2) var(--dn-ease);
+  }
+  .dn-narzedzia-szukaj:hover { background: var(--dn-hover); }
+  .dn-narzedzia-szukaj > svg { left: 50%; transform: translateX(-50%); }
+  .dn-narzedzia-szukaj > input {
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: transparent;
+  }
+  .dn-narzedzia-szukaj > input::placeholder { color: transparent; }
+  .dn-narzedzia-szukaj > .dn-szukaj-filtr { display: none; }
+
+  .dn-narzedzia-szukaj:focus-within {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: calc(var(--dn-wym-ikonowy) * 5);
+  }
+  .dn-narzedzia-szukaj:focus-within { background: transparent; }
+  .dn-narzedzia-szukaj:focus-within > svg { left: var(--dn-od-3); transform: none; }
+  .dn-narzedzia-szukaj:focus-within > input {
+    padding: 0 var(--dn-od-3) 0 var(--dn-od-8);
+    border-color: var(--dn-obrys-mocny);
+    background: var(--dn-panel);
+    color: var(--dn-tekst);
+  }
+  .dn-narzedzia-szukaj:focus-within > input::placeholder { color: var(--dn-tekst-3); }
+  .dn-narzedzia-szukaj:focus-within > .dn-szukaj-filtr { display: grid; }
+
+  /* Przyciski prawe schodzą do trzech ikon i rozwinięcia „Więcej": rodzina
+     „widok i powiadomienia" zeszła już przy 1200 px, a dostosowanie pasa ma
+     swoje miejsce w szynie nawigacji. */
+  .dn-narzedzia-dostosuj { display: none; }
+}
+
+/* ── w1 · 640 px — telefon ────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  /* Ze znaku marki zostaje sam sygnet — na nazwę nie ma miejsca obok narzędzi. */
+  .dn-belka-nazwa { display: none; }
+
+  /* Wstążka układa się w tylu wierszach, ilu trzeba. Rodziny „układ",
+     „nawigacja historii" i „treść i przechwytywanie" nie mają odpowiednika
+     w menu aplikacji, więc żadna nie może zejść z pasa. */
+  .dn-narzedzia { flex-wrap: wrap; height: auto; min-height: var(--dn-wym-pasek); }
+
+  /* Dwie ikony i rozwinięcie „Więcej": izolacja kontekstu zostaje
+     wywoływalna z menu aplikacji. */
+  .dn-narzedzia-grupa--prawa:not(.dn-narzedzia-grupa--wiecej) > .dn-nrz-btn:nth-child(n+3) { display: none; }
+
+  /* Pasek stanu pokazuje to, co się mieści: odczyt motywu ustępuje — jego stan
+     niesie przełącznik motywu. Nadmiar pozycji, które dokłada okno modułu,
+     zostaje w zasięgu przesunięciem paska, zamiast ginąć pod obcięciem. */
+  .dn-stan {
+    gap: var(--dn-od-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .dn-stan::-webkit-scrollbar { display: none; }
+  .dn-stan-poz--prawa { display: none; }
+  .dn-stan-poz--prawa + .dn-stan-sep { display: none; }
 }
 
 /* ══ 5 · SZYNA NAWIGACJI — środowiska i moduły ════════════════════════════ */
@@ -1186,8 +1271,11 @@ html[data-powloka="przegladarka"] .dn-belka-okno { display: none; }
 @media (max-width: 1400px) { .dn-narzedzia-grupa--proba-1400 { display: none; } }
 @media (max-width: 1200px) { .dn-narzedzia-grupa--proba-1200 { display: none; } }
 
+/* Rodziny prawej strony zostają na pasie także na wąskim ekranie: zejście
+   całej prawej strony zabierało razem z ikonami rozwinięcie „Więcej", więc
+   funkcje nie miały już skąd być wywołane. Skład prawej strony rozstrzyga
+   próg w2 i w1 w rozdziale 5. */
 @media (max-width: 960px) {
-  .dn-narzedzia-grupa--prawa { display: none; }
   .dn-szyna-poz { width: 36px; height: 36px; }
   .dn-stan-poz--drugorzedna { display: none; }
 }

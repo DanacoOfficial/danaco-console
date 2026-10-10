@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strconv"
 )
 
 type BlokadaFragmentuStudia struct {
@@ -238,25 +239,29 @@ const (
 	                       kopie_wygasanie_godzin, ostatni_zapis, ostatni_zapis_nieudany,
 	                       ostatni_powod_niepowodzenia, podswietlenie_zmian_modelu`
 
+	// Nastawa pracy jest wyborem Operatora, nie własnością maszyny: odstęp
+	// autozapisu i zasada wygasania kopii należą do konta (migracja 500). Napis
+	// okna przychodzi od klienta i jest wspólny między kontami, więc bez tego
+	// warunku dwa konta trafiają w jeden wiersz.
 	nastawaPracyPobierzDokument = `SELECT ` + kolumnyNastawyPracy + `
 	                               FROM nastawa_pracy_studio
-	                               WHERE okno = ? AND dokument_id = ?`
+	                               WHERE okno = ? AND dokument_id = ? AND ` + WarunekKonta
 
 	nastawaPracyPobierzOkno = `SELECT ` + kolumnyNastawyPracy + `
 	                           FROM nastawa_pracy_studio
-	                           WHERE okno = ? AND dokument_id IS NULL`
+	                           WHERE okno = ? AND dokument_id IS NULL AND ` + WarunekKonta
 
 	// Więz UNIQUE stoi na dwóch indeksach częściowych (wiersz dokumentu, wiersz okna),
 	// a ON CONFLICT w SQLite wskazuje jeden zbiór kolumn.
-	nastawaPracyZalozDokument = `INSERT INTO nastawa_pracy_studio (okno, dokument_id)
-	                             SELECT ?, ? WHERE NOT EXISTS
+	nastawaPracyZalozDokument = `INSERT INTO nastawa_pracy_studio (okno, dokument_id, konto_id)
+	                             SELECT ?, ?, ` + WskazanieKonta + ` WHERE NOT EXISTS
 	                                 (SELECT 1 FROM nastawa_pracy_studio
-	                                  WHERE okno = ? AND dokument_id = ?)`
+	                                  WHERE okno = ? AND dokument_id = ? AND ` + WarunekKonta + `)`
 
-	nastawaPracyZalozOkno = `INSERT INTO nastawa_pracy_studio (okno, dokument_id)
-	                         SELECT ?, NULL WHERE NOT EXISTS
+	nastawaPracyZalozOkno = `INSERT INTO nastawa_pracy_studio (okno, dokument_id, konto_id)
+	                         SELECT ?, NULL, ` + WskazanieKonta + ` WHERE NOT EXISTS
 	                             (SELECT 1 FROM nastawa_pracy_studio
-	                              WHERE okno = ? AND dokument_id IS NULL)`
+	                              WHERE okno = ? AND dokument_id IS NULL AND ` + WarunekKonta + `)`
 
 	nastawaPracyZapiszAutozapis = `UPDATE nastawa_pracy_studio SET
 	                                   autozapis_czynny = ?, autozapis_odstep_sekund = ?,
@@ -264,14 +269,14 @@ const (
 	                                   autozapis_przy_przelaczeniu = ?, kopie_ile_zachowac = ?,
 	                                   kopie_wygasanie_godzin = ?,
 	                                   zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-	                               WHERE id = ?`
+	                               WHERE id = ? AND ` + WarunekKonta
 
 	// Skutek zapisu idzie osobnym poleceniem, bo pisze go autozapis, nie Operator.
 	nastawaPracyZapiszSkutek = `UPDATE nastawa_pracy_studio SET
 	                                ostatni_zapis = ?, ostatni_zapis_nieudany = ?,
 	                                ostatni_powod_niepowodzenia = ?,
 	                                zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-	                            WHERE id = ?`
+	                            WHERE id = ? AND ` + WarunekKonta
 )
 
 // ── Blokady fragmentów ──────────────────────────────────────────────────────
@@ -743,9 +748,10 @@ func (r *repozytoriumStudia) NastawaPracy(ctx context.Context, okno string,
 	if err := r.zalozNastaweStudia(ctx, okno, dokumentID); err != nil {
 		return NastawaPracyStudia{}, err
 	}
-	polecenieSQL, argumenty := nastawaPracyPobierzOkno, []any{okno}
+	polecenieSQL, argumenty := nastawaPracyPobierzOkno, []any{okno, KontoOperatora(ctx)}
 	if dokumentID != nil {
-		polecenieSQL, argumenty = nastawaPracyPobierzDokument, []any{okno, *dokumentID}
+		polecenieSQL = nastawaPracyPobierzDokument
+		argumenty = []any{okno, *dokumentID, KontoOperatora(ctx)}
 	}
 	polecenie, err := r.zapytania.przygotuj(ctx, polecenieSQL)
 	if err != nil {
@@ -765,10 +771,11 @@ func (r *repozytoriumStudia) NastawaPracy(ctx context.Context, okno string,
 func (r *repozytoriumStudia) zalozNastaweStudia(ctx context.Context, okno string,
 	dokumentID *int64) error {
 
-	polecenieSQL, argumenty := nastawaPracyZalozOkno, []any{okno, okno}
+	konto := KontoOperatora(ctx)
+	polecenieSQL, argumenty := nastawaPracyZalozOkno, []any{okno, konto, okno, konto}
 	if dokumentID != nil {
 		polecenieSQL = nastawaPracyZalozDokument
-		argumenty = []any{okno, *dokumentID, okno, *dokumentID}
+		argumenty = []any{okno, *dokumentID, konto, okno, *dokumentID, konto}
 	}
 	polecenie, err := r.zapytania.przygotuj(ctx, polecenieSQL)
 	if err != nil {
@@ -790,15 +797,15 @@ func (r *repozytoriumStudia) ZapiszNastaweAutozapisu(ctx context.Context,
 	if err != nil {
 		return err
 	}
-	_, err = polecenie.ExecContext(ctx, liczbaLogiczna(nastawa.AutozapisCzynny),
+	wynik, err := polecenie.ExecContext(ctx, liczbaLogiczna(nastawa.AutozapisCzynny),
 		nastawa.AutozapisOdstepSekund, liczbaLogiczna(nastawa.AutozapisPrzyOdejsciu),
 		liczbaLogiczna(nastawa.AutozapisPrzyZamknieciu),
 		liczbaLogiczna(nastawa.AutozapisPrzyPrzelacz), nastawa.KopieIleZachowac,
-		nastawa.KopieWygasanieGodzin, nastawa.ID)
+		nastawa.KopieWygasanieGodzin, nastawa.ID, KontoOperatora(ctx))
 	if err != nil {
 		return fmt.Errorf("dane: nie można zapisać nastaw autozapisu %d: %w", nastawa.ID, err)
 	}
-	return nil
+	return sprawdzTrafienieZapisu(wynik, "nastawa autozapisu", nastawa.Okno)
 }
 
 func (r *repozytoriumStudia) ZapiszSkutekAutozapisu(ctx context.Context, nastawaID int64,
@@ -811,12 +818,12 @@ func (r *repozytoriumStudia) ZapiszSkutekAutozapisu(ctx context.Context, nastawa
 	if err != nil {
 		return err
 	}
-	if _, err := polecenie.ExecContext(ctx, tekstDoKolumny(chwila),
-		liczbaLogiczna(nieudany), tekstDoKolumny(powod), nastawaID); err != nil {
-
+	wynik, err := polecenie.ExecContext(ctx, tekstDoKolumny(chwila),
+		liczbaLogiczna(nieudany), tekstDoKolumny(powod), nastawaID, KontoOperatora(ctx))
+	if err != nil {
 		return fmt.Errorf("dane: nie można zapisać skutku autozapisu %d: %w", nastawaID, err)
 	}
-	return nil
+	return sprawdzTrafienieZapisu(wynik, "skutek autozapisu", strconv.FormatInt(nastawaID, 10))
 }
 
 // ── Składanie wierszy ───────────────────────────────────────────────────────

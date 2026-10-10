@@ -605,3 +605,9 @@
    czego zamykać, więc przycisk schodzi z pasa — klient stawia znacznik na
    dokumencie, gdy nie widzi powłoki. */
 html[data-powloka="przegladarka"] .we-pas button[data-komunikat-tytul="Zamknięcie aplikacji"] { display: none; }
+
+/* To samo dotyczy trzech kontrolek belki. Warstwa wąskiego ekranu zdejmowała je
+   progiem szerokości, więc na pulpicie w przeglądarce zostawały zwinięcie,
+   rozwinięcie i zamknięcie okna, których nie ma czym wykonać. Znacznik powłoki
+   rozstrzyga to bez względu na szerokość. */
+html[data-powloka="przegladarka"] .we-belka-sterowanie { display: none; }
