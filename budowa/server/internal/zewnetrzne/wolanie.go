@@ -9,13 +9,16 @@ import (
 	"time"
 
 	"danacoconsole/server/internal/session"
+	"danacoconsole/shared"
 )
 
-// Nazwa jest nazwą dla Operatora i wchodzi do treści odmowy.
+// Nazwa jest nazwą dla Operatora i wchodzi do treści odmowy. Nexus jest nazwą polecenia w katalogu programów
+// na danaco-nexus: gdy tor jest włączony, program z tym polem idzie na nexusa, a bez toru zostaje lokalny.
 type Narzedzie struct {
 	Nazwa   string
 	Program string
 	Pakiet  string
+	Nexus   string
 }
 
 type Wynik struct {
@@ -23,11 +26,19 @@ type Wynik struct {
 	Diagnostyka string
 }
 
+// Przyczyna jest wypełniona, gdy brak wynika z toru programów (nexus niedostępny albo program poza przydziałem),
+// i wtedy zastępuje treść o niepełnej instalacji serwera.
 type BrakNarzedzia struct {
 	Narzedzie Narzedzie
+	Przyczyna error
 }
 
+func (b *BrakNarzedzia) Unwrap() error { return b.Przyczyna }
+
 func (b *BrakNarzedzia) Error() string {
+	if b.Przyczyna != nil {
+		return b.Przyczyna.Error()
+	}
 	zdanie := "arsenał: nie ma na tej maszynie programu " + b.Narzedzie.Nazwa +
 		" (" + b.Narzedzie.Program + "), a serwer tej czynności nie wykona bez niego"
 	/* Odmowa nazywa brakujący pakiet, ale nie wydaje polecenia instalacji:
@@ -42,6 +53,9 @@ func (b *BrakNarzedzia) Error() string {
 }
 
 func Stoi(n Narzedzie) bool {
+	if t := aktywnyTor.Load(); t != nil && n.Nexus != "" {
+		return t.stoi(context.Background(), n)
+	}
 	_, jest := Odnajdz(n)
 	return jest
 }
@@ -51,6 +65,9 @@ func Wolaj(ctx context.Context, u session.Uruchamiacz, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,
 	n Narzedzie, argumenty []string, katalog string, limit time.Duration) (Wynik, error) {
 
+	if wynik, obsluzono, err := WolajPrzezTor(ctx, okno, zasady, obszar, n, argumenty, katalog, limit); obsluzono {
+		return wynik, err
+	}
 	if u == nil {
 		return Wynik{}, errors.New("arsenał: serwer nie ma uruchamiacza procesów — " +
 			"narzędzia zewnętrzne nie mają czym wystartować; " +
@@ -91,6 +108,18 @@ func Wolaj(ctx context.Context, u session.Uruchamiacz, okno session.Okno,
 	defer drzewo.Zwolnij()
 
 	return zbierz(ctx, n, uchwyt, drzewo, limit)
+}
+
+// Okno zdalne Operatora zostaje przy dotychczasowej drodze: jego programy stoją na jego hoście, nie na nexusie.
+func WolajPrzezTor(ctx context.Context, okno session.Okno, zasady session.Zasady, obszar session.Obszar,
+	n Narzedzie, argumenty []string, katalog string, limit time.Duration) (Wynik, bool, error) {
+
+	t := aktywnyTor.Load()
+	if t == nil || n.Nexus == "" || okno.SrodowiskoWykonania == shared.ExecutionEnvRemote {
+		return Wynik{}, false, nil
+	}
+	wynik, err := t.wolaj(ctx, zasady, obszar, n, argumenty, katalog, limit)
+	return wynik, true, err
 }
 
 // Pompy ruszają przed czekaniem, inaczej bufor potoku zakleszcza proces.

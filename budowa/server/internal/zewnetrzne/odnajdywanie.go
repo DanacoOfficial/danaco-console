@@ -3,6 +3,7 @@
 package zewnetrzne
 
 import (
+	"context"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,6 +20,9 @@ const katalogPomocnikow = "pomocniki"
 // Kolejność jest rozstrzygnięciem, nie wygodą: wskazanie bezwzględne Operatora,
 // potem pakiet produktu, na końcu ścieżka systemu.
 func Odnajdz(n Narzedzie) (string, bool) {
+	if t := aktywnyTor.Load(); t != nil && n.Nexus != "" {
+		return "nexus:" + n.Nexus, t.stoi(context.Background(), n)
+	}
 	program := strings.TrimSpace(n.Program)
 	if program == "" {
 		return "", false
