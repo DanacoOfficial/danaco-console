@@ -1,4 +1,4 @@
--- Migracja 500 — wagi modeli wiedzy i mowy leżą w katalogu modeli na serwerze
+-- Migracja 501 — wagi modeli wiedzy i mowy leżą w katalogu modeli na serwerze
 -- programów (danaco-nexus), a interpretery wiedzy i mowy są programami z katalogu.
 --
 -- Do tej pory nastawy katalogów wag wskazywały `/opt/danaco-modele/...` na maszynie

@@ -1,4 +1,4 @@
-// Migracja 500: katalogi wag wskazują katalog modeli na serwerze programów, a zapisy wskazujące usunięte
+// Migracja 501: katalogi wag wskazują katalog modeli na serwerze programów, a zapisy wskazujące usunięte
 // środowiska pythonowe znikają razem z wartościami domyślnymi, które do nich prowadziły.
 package store_test
 
@@ -25,12 +25,12 @@ func TestMigracjaProgramowNaNexusieCzysciWskazaniaNaUsunieteSrodowiska(t *testin
 		t.Fatalf("nie można założyć zapisu Operatora: %v", err)
 	}
 
-	tresc, err := os.ReadFile(filepath.Join("migracja_500_programy_na_serwerze_programow.sql"))
+	tresc, err := os.ReadFile(filepath.Join("migracja_501_programy_na_serwerze_programow.sql"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := baza.DB.Exec(string(tresc)); err != nil {
-		t.Fatalf("migracja 500 powtórzona na bazie ze starymi wskazaniami: %v", err)
+		t.Fatalf("migracja 501 powtórzona na bazie ze starymi wskazaniami: %v", err)
 	}
 
 	var domyslna string
