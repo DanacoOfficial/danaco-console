@@ -63,12 +63,16 @@ func narzedzieOdtwarzaniaTwarzy() zewnetrzne.Narzedzie {
 			"z architekturą GFPGAN (gfpganv1_clean_arch, stylegan2_clean_arch z wydania " +
 			"github.com/TencentARC/GFPGAN), wystawione opakowaniem /usr/local/bin/danaco-twarze; " +
 			"wagi w " + katalogWagTwarzy(),
+		Nexus: "danaco-twarze",
 	}
 }
 
 // katalogWagTwarzy oddaje miejsce trzech zestawów wag przebiegu twarzowego:
 // na Linuksie drzewo modeli stoi pod `/opt`, w wydaniu Windows obok rdzenia.
 func katalogWagTwarzy() string {
+	if zewnetrzne.TorAktywny() {
+		return zewnetrzne.ModelNexusa("twarze")
+	}
 	if runtime.GOOS == "windows" {
 		return filepath.Join(katalogWagWindows(), "twarze", "modele")
 	}

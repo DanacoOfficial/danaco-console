@@ -19,7 +19,7 @@ import (
 // narzedzieSyntezyMowy — silnik mowy arsenału serwera, deklarowany w
 // sondzie zależności `zaleznosci_zewnetrzne.go`.
 var narzedzieSyntezyMowy = zewnetrzne.Narzedzie{
-	Nazwa: "eSpeak NG", Program: "espeak-ng", Pakiet: "espeak-ng",
+	Nazwa: "eSpeak NG", Program: "espeak-ng", Pakiet: "espeak-ng", Nexus: "espeak-ng",
 }
 
 const (

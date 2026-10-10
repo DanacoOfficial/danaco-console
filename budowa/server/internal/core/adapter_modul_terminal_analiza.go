@@ -48,15 +48,16 @@ type analizatorPowloki struct {
 // startowa bierze je stąd (`zaleznosci_zewnetrzne.go`).
 var (
 	narzedzieShellCheck = zewnetrzne.Narzedzie{
-		Nazwa: "ShellCheck", Program: "shellcheck", Pakiet: "shellcheck",
+		Nazwa: "ShellCheck", Program: "shellcheck", Pakiet: "shellcheck", Nexus: "shellcheck",
 	}
 	narzedzieShfmt = zewnetrzne.Narzedzie{
-		Nazwa: "shfmt", Program: "shfmt", Pakiet: "shfmt",
+		Nazwa: "shfmt", Program: "shfmt", Pakiet: "shfmt", Nexus: "shfmt",
 	}
 	narzedziePowerShell = zewnetrzne.Narzedzie{
 		Nazwa:   "PowerShell z modułem PSScriptAnalyzer",
 		Program: "pwsh",
 		Pakiet:  "powershell (snap) wraz z modułem PSScriptAnalyzer",
+		Nexus:   "pwsh",
 	}
 	narzedzieNode = zewnetrzne.Narzedzie{
 		Nazwa: "Node.js", Program: "node", Pakiet: "nodejs",

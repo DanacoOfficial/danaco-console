@@ -21,8 +21,9 @@ const (
 )
 
 var (
-	przedrostekAdresu = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9]*:(?://)?)(/.*)$`)
-	przyrostekKlatki  = regexp.MustCompile(`\[[0-9,\-]*\]$`)
+	przedrostekAdresu   = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9]*:(?://)?)(/.*)$`)
+	przyrostekKlatki    = regexp.MustCompile(`\[[0-9,\-]*\]$`)
+	sciezkaWApostrofach = regexp.MustCompile(`'(/[^']+)'`)
 )
 
 type wyjscieZadania struct {
@@ -54,9 +55,9 @@ type budowniczyPlanu struct {
 }
 
 func zbudujPlan(spec specyfikacja, argumenty []string, katalog, korzen string) (*planWywolania, error) {
+	plan := &planWywolania{korzen: korzen}
 	b := &budowniczyPlanu{
-		spec: spec, katalog: katalog,
-		plan:       &planWywolania{korzen: korzen},
+		spec: spec, katalog: katalog, plan: plan,
 		wystawione: map[string]string{},
 	}
 	if err := os.MkdirAll(filepath.Join(korzen, "we"), 0o700); err != nil {
@@ -67,6 +68,12 @@ func zbudujPlan(spec specyfikacja, argumenty []string, katalog, korzen string) (
 	}
 	if spec.Przepisz != nil {
 		argumenty = spec.Przepisz(argumenty)
+	}
+	if spec.WysylajKatalog && katalog != "" {
+		plan.cd = filepath.Join("we", "kat")
+		if err := wystaw(katalog, filepath.Join(korzen, plan.cd)); err != nil {
+			return nil, err
+		}
 	}
 	poprzedni := ""
 	for i, argument := range argumenty {
@@ -81,6 +88,9 @@ func zbudujPlan(spec specyfikacja, argumenty []string, katalog, korzen string) (
 }
 
 func (b *budowniczyPlanu) argument(argument, poprzedni string, ostatni bool) (string, error) {
+	if b.spec.SciezkiWCudzyslowach {
+		return b.przepiszCudzyslowy(argument)
+	}
 	poczatek, token, wyjsciePrzedrostka := b.rozbij(argument)
 	if token == "" {
 		return argument, nil
@@ -105,6 +115,24 @@ func (b *budowniczyPlanu) argument(argument, poprzedni string, ostatni bool) (st
 		return argument, err
 	}
 	return poczatek + adres + nowa + klatka, nil
+}
+
+// Polecenie powłoki programu niesie ścieżki w apostrofach wewnątrz jednego argumentu.
+func (b *budowniczyPlanu) przepiszCudzyslowy(argument string) (string, error) {
+	var blad error
+	wynik := sciezkaWApostrofach.ReplaceAllStringFunc(argument, func(trafienie string) string {
+		sciezka := trafienie[1 : len(trafienie)-1]
+		if _, err := os.Stat(sciezka); blad != nil || err != nil {
+			return trafienie
+		}
+		wystawiona, err := b.wystawWejscie(sciezka)
+		if err != nil {
+			blad = err
+			return trafienie
+		}
+		return "'" + znacznikWe + "/" + wystawiona + "'"
+	})
+	return wynik, blad
 }
 
 // Opcja z wartością po „=" i opcja sklejona z przedrostkiem z specyfikacji niosą ścieżkę w drugiej części;

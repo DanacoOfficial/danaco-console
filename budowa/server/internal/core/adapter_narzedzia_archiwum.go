@@ -37,6 +37,7 @@ func narzedzie7z() zewnetrzne.Narzedzie {
 		Nazwa:   "7-Zip",
 		Program: "7z",
 		Pakiet:  "7zip",
+		Nexus:   "7z",
 	}
 }
 

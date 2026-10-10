@@ -24,7 +24,7 @@ const granicaWydobyciaTekstu = 60 * time.Second
 
 // narzedzieTekstuBiblioteki opisuje binarium arsenału wydobywające tekst z dokumentu PDF programem pdftotext pakietu poppler-utils.
 var narzedzieTekstuBiblioteki = zewnetrzne.Narzedzie{
-	Nazwa: "Poppler (pdftotext)", Program: "pdftotext", Pakiet: "poppler-utils",
+	Nazwa: "Poppler (pdftotext)", Program: "pdftotext", Pakiet: "poppler-utils", Nexus: "pdftotext",
 }
 
 // PorownajTresci obsługuje library.diff.compare, porównując treść dwóch zasobów albo dwóch wersji jednego zasobu.

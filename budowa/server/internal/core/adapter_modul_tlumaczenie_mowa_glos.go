@@ -2,9 +2,11 @@
 package core
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"danacoconsole/server/internal/zewnetrzne"
 )
@@ -15,6 +17,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 		Nazwa:   "piper (synteza mowy)",
 		Program: programPipera(),
 		Pakiet:  "piper-tts (arsenał: /opt/danaco-arsenal/piper)",
+		Nexus:   "piper",
 	}
 	powodPipera := ""
 	switch {
@@ -37,6 +40,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 		Nazwa:   "espeak-ng (synteza zapasowa)",
 		Program: programEspeaka(),
 		Pakiet:  "espeak-ng",
+		Nexus:   "espeak-ng",
 	}
 	if zewnetrzne.Stoi(espeak) {
 		return wyborSyntezatora{silnik: silnikEspeak, narzedzie: espeak, glos: jezyk}, nil
@@ -74,6 +78,9 @@ func programEspeaka() string {
 
 // katalogGlosow wskazuje katalog z plikami `.onnx` — ze zmiennej środowiska albo katalog arsenału syntezy mowy.
 func katalogGlosow() string {
+	if zewnetrzne.TorAktywny() {
+		return zewnetrzne.ModelNexusa("piper")
+	}
 	if wskazany := strings.TrimSpace(os.Getenv(zmiennaGlosowPiper)); wskazany != "" {
 		return wskazany
 	}
@@ -87,15 +94,11 @@ func glosPipera(jezyk string) (string, bool) {
 	if skrot == "" {
 		return "", false
 	}
-	wpisy, err := os.ReadDir(katalog)
+	nazwy, err := nazwyPlikowGlosow(katalog)
 	if err != nil {
 		return "", false
 	}
-	for _, wpis := range wpisy {
-		if wpis.IsDir() {
-			continue
-		}
-		nazwa := wpis.Name()
+	for _, nazwa := range nazwy {
 		if !strings.HasSuffix(strings.ToLower(nazwa), ".onnx") {
 			continue
 		}
@@ -106,6 +109,26 @@ func glosPipera(jezyk string) (string, bool) {
 		return filepath.Join(katalog, nazwa), true
 	}
 	return "", false
+}
+
+// nazwyPlikowGlosow wylicza pliki katalogu głosów — na nexusie przez serwer programów, lokalnie z dysku.
+func nazwyPlikowGlosow(katalog string) ([]string, error) {
+	if zewnetrzne.TorAktywny() {
+		ctx, anuluj := context.WithTimeout(context.Background(), 2*time.Minute)
+		defer anuluj()
+		return zewnetrzne.PlikiNaNexusie(ctx, katalog)
+	}
+	wpisy, err := os.ReadDir(katalog)
+	if err != nil {
+		return nil, err
+	}
+	var nazwy []string
+	for _, wpis := range wpisy {
+		if !wpis.IsDir() {
+			nazwy = append(nazwy, wpis.Name())
+		}
+	}
+	return nazwy, nil
 }
 
 // skrotJezyka sprowadza język panelu do członu, którym zaczynają się nazwy

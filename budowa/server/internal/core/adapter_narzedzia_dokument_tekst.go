@@ -46,6 +46,7 @@ var narzedzieTiki = zewnetrzne.Narzedzie{
 	Program: "java",
 	Pakiet: "środowisko uruchomieniowe Javy (default-jre) wraz z wydaniem Apache Tika " +
 		"w " + katalogTikiTypowy + " albo w katalogu wskazanym zmienną " + zmiennaTiki,
+	Nexus: "tika",
 }
 
 // katalogTiki oddaje katalog, w którym rdzeń szuka wydania Apache Tiki:
@@ -218,7 +219,7 @@ func (a *adapterNarzedziDokumentu) tekstTika(ctx context.Context,
 	zrodlo zrodloDokumentu) (shared.DocumentTextExtractResponse, error) {
 
 	sciezkaKlas, jest := sciezkaKlasTiki()
-	if !jest {
+	if !jest && !zewnetrzne.TorAktywny() {
 		return shared.DocumentTextExtractResponse{}, odmowaBrakuTiki(zrodlo.format)
 	}
 	wyjscie, err := a.wolaj(ctx, narzedzieTiki, []string{

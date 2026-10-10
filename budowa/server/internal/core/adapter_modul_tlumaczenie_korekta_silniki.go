@@ -56,6 +56,7 @@ var narzedzieLanguageToola = zewnetrzne.Narzedzie{
 	Pakiet: "środowisko uruchomieniowe Javy (default-jre) wraz z wydaniem LanguageToola " +
 		"w " + katalogLanguageToolaTypowy + " albo w katalogu wskazanym zmienną " +
 		zmiennaLanguageToola,
+	Nexus: "languagetool",
 }
 
 // narzedzieHunspella opisuje słownik ortograficzny. Pakiet wymienia i program,
@@ -64,12 +65,13 @@ var narzedzieHunspella = zewnetrzne.Narzedzie{
 	Nazwa:   "hunspell",
 	Program: "hunspell",
 	Pakiet:  "hunspell wraz ze słownikiem języka (hunspell-pl, hunspell-en-us)",
+	Nexus:   "hunspell",
 }
 
 // narzedzieVale opisuje analizator prozy wołany jednym plikiem wykonywalnym,
 // bez zależności zewnętrznych do zainstalowania osobno.
 var narzedzieVale = zewnetrzne.Narzedzie{
-	Nazwa: "vale", Program: "vale", Pakiet: "vale (jeden plik wykonywalny z wydania projektu)",
+	Nazwa: "vale", Program: "vale", Pakiet: "vale (jeden plik wykonywalny z wydania projektu)", Nexus: "vale",
 }
 
 // ustalenieSilnika niesie jedno ustalenie zewnętrznego silnika w postaci,
@@ -94,10 +96,14 @@ func (a *adapterTlumaczenia) ustaleniaSilnikow(ctx context.Context,
 	// Oba silniki pisowni pracują tylko wtedy, gdy język panelu ma oznaczenie.
 	oznaczenie := jezykKorekty(jezyk)
 	stoiLanguageTool := oznaczenie != "" &&
-		zewnetrzne.Stoi(narzedzieLanguageToola) && archiwumKorekty() != ""
+		zewnetrzne.Stoi(narzedzieLanguageToola) && (zewnetrzne.TorAktywny() || archiwumKorekty() != "")
 	stoiHunspell := oznaczenie != "" && zewnetrzne.Stoi(narzedzieHunspella)
 	stoiVale := zewnetrzne.Stoi(narzedzieVale)
 	if !stoiLanguageTool && !stoiHunspell && !stoiVale {
+		// Niedostępny serwer programów dałby wynik „brak uwag" tam, gdzie korekty nie wykonano.
+		if err := zewnetrzne.NiedostepnoscToru(); err != nil {
+			return nil, bladKorektyZewnetrznej(err.Error())
+		}
 		return nil, nil
 	}
 

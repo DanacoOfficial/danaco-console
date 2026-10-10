@@ -26,10 +26,10 @@ import (
 // zabrakło.
 var (
 	narzedzieFfprobe = zewnetrzne.Narzedzie{
-		Nazwa: "ffprobe", Program: "ffprobe", Pakiet: "ffmpeg",
+		Nazwa: "ffprobe", Program: "ffprobe", Pakiet: "ffmpeg", Nexus: "ffprobe",
 	}
 	narzedzieFfmpeg = zewnetrzne.Narzedzie{
-		Nazwa: "ffmpeg", Program: "ffmpeg", Pakiet: "ffmpeg",
+		Nazwa: "ffmpeg", Program: "ffmpeg", Pakiet: "ffmpeg", Nexus: "ffmpeg",
 	}
 )
 

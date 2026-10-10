@@ -14,25 +14,25 @@ import (
 // narzedzieOptipng dogniata PNG bez zmiany pikseli, szukając filtrów i dłuższego
 // przebiegu deflate niż koder Go wkompilowany w rachunek podstawowy.
 func narzedzieOptipng() zewnetrzne.Narzedzie {
-	return zewnetrzne.Narzedzie{Nazwa: "OptiPNG", Program: "optipng", Pakiet: "optipng"}
+	return zewnetrzne.Narzedzie{Nazwa: "OptiPNG", Program: "optipng", Pakiet: "optipng", Nexus: "optipng"}
 }
 
 // narzedzieJpegoptim przelicza tablice Huffmana JPEG-a bez zmiany pikseli,
 // tam gdzie koder Go wkompilowany zapisuje tablice domyślne.
 func narzedzieJpegoptim() zewnetrzne.Narzedzie {
-	return zewnetrzne.Narzedzie{Nazwa: "jpegoptim", Program: "jpegoptim", Pakiet: "jpegoptim"}
+	return zewnetrzne.Narzedzie{Nazwa: "jpegoptim", Program: "jpegoptim", Pakiet: "jpegoptim", Nexus: "jpegoptim"}
 }
 
 // narzedziePngquant sprowadza PNG do palety: zapis jest stratny, wołany
 // wyłącznie na wprost żądaną prośbę o stratę jakości obrazu.
 func narzedziePngquant() zewnetrzne.Narzedzie {
-	return zewnetrzne.Narzedzie{Nazwa: "pngquant", Program: "pngquant", Pakiet: "pngquant"}
+	return zewnetrzne.Narzedzie{Nazwa: "pngquant", Program: "pngquant", Pakiet: "pngquant", Nexus: "pngquant"}
 }
 
 // narzedzieCwebp zapisuje WebP z pełnym strojeniem predyktorów, w trybie
 // bezstratnym, bez ruszania pikseli obrazu źródłowego.
 func narzedzieCwebp() zewnetrzne.Narzedzie {
-	return zewnetrzne.Narzedzie{Nazwa: "cwebp", Program: "cwebp", Pakiet: "webp"}
+	return zewnetrzne.Narzedzie{Nazwa: "cwebp", Program: "cwebp", Pakiet: "webp", Nexus: "cwebp"}
 }
 
 // stopienOptipng jest poziomem poszukiwań OptiPNG. `-o2` schodzi z rozmiaru

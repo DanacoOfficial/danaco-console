@@ -23,6 +23,7 @@ func narzedziePowiekszenia() zewnetrzne.Narzedzie {
 		Pakiet: "wydanie realesrgan-ncnn-vulkan z github.com/xinntao/Real-ESRGAN/releases " +
 			"rozpakowane do /usr/local/bin wraz z modelami w " + katalogModeliPowiekszenia() +
 			", oraz mesa-vulkan-drivers dla liczenia na procesorze",
+		Nexus: "realesrgan",
 	}
 }
 
@@ -35,6 +36,7 @@ func narzedzieWycinaniaTla() zewnetrzne.Narzedzie {
 		Program: "rembg",
 		Pakiet: "rembg[cli] w osobnym środowisku pythonowym, wystawiony opakowaniem " +
 			"/usr/local/bin/rembg ustawiającym U2NET_HOME=" + katalogWagWycinania(),
+		Nexus: "rembg",
 	}
 }
 
@@ -96,10 +98,12 @@ func (a *adapterNarzedziObrazuModelu) Powieksz(ctx context.Context,
 	if err != nil {
 		return shared.ImageUpscaleResponse{}, err
 	}
-	if err := sprawdzWagi(filepath.Join(katalogModeliPowiekszenia(), modelPowiekszeniaZdjec+".bin"),
-		modelPowiekszeniaZdjec, "64 MB",
-		"wydania realesrgan-ncnn-vulkan (katalog models)"); err != nil {
-		return shared.ImageUpscaleResponse{}, err
+	if !zewnetrzne.TorAktywny() {
+		if err := sprawdzWagi(filepath.Join(katalogModeliPowiekszenia(), modelPowiekszeniaZdjec+".bin"),
+			modelPowiekszeniaZdjec, "64 MB",
+			"wydania realesrgan-ncnn-vulkan (katalog models)"); err != nil {
+			return shared.ImageUpscaleResponse{}, err
+		}
 	}
 	// Wagi przebiegu twarzowego są sprawdzane teraz, nie po powiększeniu liczonym minutami.
 	if twarze {
@@ -184,7 +188,7 @@ func (a *adapterNarzedziObrazuModelu) UsunTlo(ctx context.Context,
 	if err != nil {
 		return shared.ImageBackgroundRemoveResponse{}, err
 	}
-	if err := sprawdzWagi(filepath.Join(katalogWagWycinania(), opis.plik),
+	if err := sprawdzWagi(sciezkaWagWycinania(nazwaModelu, opis),
 		nazwaModelu, opis.waga, opis.skad); err != nil {
 		return shared.ImageBackgroundRemoveResponse{}, err
 	}

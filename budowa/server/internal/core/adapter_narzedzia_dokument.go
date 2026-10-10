@@ -31,19 +31,19 @@ const (
 // dociągnięcia — Operator ma przeczytać, co zainstalować, a nie szukać sam.
 var (
 	narzedziePandoc = zewnetrzne.Narzedzie{
-		Nazwa: "Pandoc", Program: "pandoc", Pakiet: "pandoc",
+		Nazwa: "Pandoc", Program: "pandoc", Pakiet: "pandoc", Nexus: "pandoc",
 	}
 	narzedziePdfDoTekstu = zewnetrzne.Narzedzie{
-		Nazwa: "poppler (pdftotext)", Program: "pdftotext", Pakiet: "poppler-utils",
+		Nazwa: "poppler (pdftotext)", Program: "pdftotext", Pakiet: "poppler-utils", Nexus: "pdftotext",
 	}
 	narzedziePdfDoObrazu = zewnetrzne.Narzedzie{
-		Nazwa: "poppler (pdftoppm)", Program: "pdftoppm", Pakiet: "poppler-utils",
+		Nazwa: "poppler (pdftoppm)", Program: "pdftoppm", Pakiet: "poppler-utils", Nexus: "pdftoppm",
 	}
 	narzedzieTesseract = zewnetrzne.Narzedzie{
-		Nazwa: "Tesseract OCR", Program: "tesseract", Pakiet: "tesseract-ocr tesseract-ocr-pol",
+		Nazwa: "Tesseract OCR", Program: "tesseract", Pakiet: "tesseract-ocr tesseract-ocr-pol", Nexus: "tesseract",
 	}
 	narzedzieLibreOffice = zewnetrzne.Narzedzie{
-		Nazwa: "LibreOffice", Program: "libreoffice", Pakiet: "libreoffice",
+		Nazwa: "LibreOffice", Program: "libreoffice", Pakiet: "libreoffice", Nexus: "libreoffice",
 	}
 )
 

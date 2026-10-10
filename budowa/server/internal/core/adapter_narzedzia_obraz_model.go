@@ -50,6 +50,9 @@ func katalogModeliPowiekszenia() string {
 // powiększania; opakowanie silnika ustawia zmienną środowiskową na ten sam katalog, który
 // zwraca ta funkcja.
 func katalogWagWycinania() string {
+	if zewnetrzne.TorAktywny() {
+		return zewnetrzne.ModelNexusa("rembg", "models")
+	}
 	if runtime.GOOS == "windows" {
 		return filepath.Join(katalogWagWindows(), "rembg", "modele")
 	}
@@ -167,10 +170,33 @@ func (a *adapterNarzedziObrazuModelu) wolajSilnik(ctx context.Context,
 // Odmowa niesie ścieżkę i wagę pliku, żeby wiadomo było, co dociągnąć i ile to
 // zajmie.
 func sprawdzWagi(sciezka, nazwaModelu, waga, skad string) error {
+	if zewnetrzne.TorAktywny() {
+		return sprawdzWagiNaNexusie(sciezka, nazwaModelu, waga, skad)
+	}
 	opis, err := os.Stat(sciezka)
 	if err == nil && !opis.IsDir() && opis.Size() > 0 {
 		return nil
 	}
+	return bladBrakuWag(sciezka, nazwaModelu, waga, skad)
+}
+
+// sprawdzWagiNaNexusie pyta serwer programów o plik wag w katalogu modeli; niedostępność
+// nexusa jest osobną odmową niż brak pliku, bo naprawia się ją inaczej.
+func sprawdzWagiNaNexusie(sciezka, nazwaModelu, waga, skad string) error {
+	ctx, anuluj := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer anuluj()
+	istnieje, err := zewnetrzne.IstniejeNaNexusie(ctx, sciezka)
+	if err != nil {
+		return bladZapleczaNiedostepnegoModeluObrazu("nie można sprawdzić wag modelu " + nazwaModelu +
+			" na serwerze programów: " + err.Error())
+	}
+	if istnieje[sciezka] {
+		return nil
+	}
+	return bladBrakuWag(sciezka, nazwaModelu, waga, skad)
+}
+
+func bladBrakuWag(sciezka, nazwaModelu, waga, skad string) error {
 	return bladZapleczaNiedostepnegoModeluObrazu("nie ma wag modelu " + nazwaModelu +
 		" — mają leżeć pod " + sciezka + " i ważą około " + waga +
 		"; naprawa: pobrać je z " + skad + " i położyć pod tą ścieżką " +
@@ -181,6 +207,13 @@ func sprawdzWagi(sciezka, nazwaModelu, waga, skad string) error {
 // wymiaryWyniku wyciąga zmierzone wymiary z odłożonego zasobu; brak wymiarów jest odmową,
 // bo kontrakt obiecuje liczby, a wymiary pochodzą z pomiaru pliku, nie z pomnożenia żądanej
 // krotności przez wymiar źródła.
+func sciezkaWagWycinania(nazwaModelu string, opis wagiModelu) string {
+	if zewnetrzne.TorAktywny() {
+		return filepath.Join(katalogWagWycinania(), nazwaModelu, opis.plik)
+	}
+	return filepath.Join(katalogWagWycinania(), opis.plik)
+}
+
 func wymiaryWyniku(zasob shared.DesignAsset) (int, int, error) {
 	if zasob.Width == nil || zasob.Height == nil {
 		return 0, 0, bladPrzetwarzaniaModeluObrazu(

@@ -17,11 +17,22 @@ import (
 	"danacoconsole/server/internal/konfiguracja"
 	"danacoconsole/server/internal/store"
 	"danacoconsole/server/internal/zdalne"
+	"danacoconsole/server/internal/zewnetrzne"
 )
 
 func main() {
 	// Dziennik idzie na wyjście diagnostyczne, bo wyjście standardowe niesie kontrakt roli agent.
 	dziennik := log.New(os.Stderr, "danaco-console ", log.LstdFlags)
+
+	// Tor programów wchodzi przed wykazem zależności, bo wykaz pyta o programy na serwerze programów.
+	wlaczono, err := zewnetrzne.WlaczZeSrodowiska()
+	if err != nil {
+		dziennik.Fatalf("tor programów: %v", err)
+	}
+	if wlaczono {
+		defer zewnetrzne.WylaczTor()
+		dziennik.Printf("tor programów włączony: programy i modele z katalogu na danaco-nexus")
+	}
 
 	// Tryb wypisania wykazu zależności stoi przed odczytem konfiguracji, bo wykaz nie potrzebuje bazy.
 	if core.ZadanoWykazZaleznosci(os.Args[1:]) {

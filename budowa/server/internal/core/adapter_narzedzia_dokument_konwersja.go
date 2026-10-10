@@ -18,7 +18,7 @@ import (
 // narzedzieTypst opisuje silnik składu typst: jeden plik wykonywalny bez własnego drzewa
 // zasobów, mieszczący się w płaskim układzie pomocniczych programów pakowania produktu.
 var narzedzieTypst = zewnetrzne.Narzedzie{
-	Nazwa: "typst", Program: "typst", Pakiet: "typst (jeden plik wykonywalny z wydania projektu)",
+	Nazwa: "typst", Program: "typst", Pakiet: "typst (jeden plik wykonywalny z wydania projektu)", Nexus: "typst",
 }
 
 // czcionkaSkladuTypst jest rodziną czcionek narzucaną składowi typst przez zmienną szablonu

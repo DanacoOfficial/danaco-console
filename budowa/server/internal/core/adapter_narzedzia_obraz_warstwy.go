@@ -6,7 +6,6 @@ import (
 	"context"
 	"image"
 	"image/png"
-	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -48,7 +47,7 @@ func (a *adapterNarzedziObrazuModelu) RozlozNaWarstwy(ctx context.Context,
 	if err != nil {
 		return shared.ImageLayersSplitResponse{}, err
 	}
-	if err := sprawdzWagi(filepath.Join(katalogWagWycinania(), opis.plik),
+	if err := sprawdzWagi(sciezkaWagWycinania(nazwaModelu, opis),
 		nazwaModelu, opis.waga, opis.skad); err != nil {
 		return shared.ImageLayersSplitResponse{}, err
 	}

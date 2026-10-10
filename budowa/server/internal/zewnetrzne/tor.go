@@ -50,6 +50,21 @@ func (t *tor) zamknij() {
 	t.klient.zamknij()
 }
 
+// NiedostepnoscToru zwraca odmowę, gdy tor jest włączony, a serwer programów nie odpowiada; wołający, który bez
+// programów oddałby wynik „nic nie znaleziono", odmawia wtedy zamiast udawać czysty wynik.
+func NiedostepnoscToru() error {
+	t := aktywnyTor.Load()
+	if t == nil {
+		return nil
+	}
+	ctx, anuluj := context.WithTimeout(context.Background(), czasPierwszegoWykazu)
+	defer anuluj()
+	if _, err := t.wykaz.nazwyProgramow(ctx); err != nil {
+		return t.odmowaDostepu(err)
+	}
+	return nil
+}
+
 func (t *tor) stoi(ctx context.Context, n Narzedzie) bool {
 	stoi, err := t.wykaz.Stoi(ctx, n.Nexus)
 	return err == nil && stoi

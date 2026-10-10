@@ -39,7 +39,7 @@ const granicaPomiaruNagrania = 20 * time.Second
 // nagrań. Stoi na serwerze razem z rdzeniem; jego brak jest brakiem pomiaru
 // czasu trwania, a nie odmową całego odczytu metadanych.
 var narzedziePomiaruBiblioteki = zewnetrzne.Narzedzie{
-	Nazwa: "ffprobe", Program: "ffprobe", Pakiet: "ffmpeg",
+	Nazwa: "ffprobe", Program: "ffprobe", Pakiet: "ffmpeg", Nexus: "ffprobe",
 }
 
 // granicaOdczytuMetadanych — program czyta nagłówki i segmenty metadanych,
@@ -50,7 +50,7 @@ const granicaOdczytuMetadanych = 20 * time.Second
 // narzedzieMetadanychBiblioteki opisuje binarium czytające IPTC, XMP i ID3.
 // Jego brak jest brakiem trzech pól opisu, a nie odmową całego odczytu.
 var narzedzieMetadanychBiblioteki = zewnetrzne.Narzedzie{
-	Nazwa: "ExifTool", Program: "exiftool", Pakiet: "libimage-exiftool-perl",
+	Nazwa: "ExifTool", Program: "exiftool", Pakiet: "libimage-exiftool-perl", Nexus: "exiftool",
 }
 
 // metadaneTechniczne czyta metadane osadzone w bajtach zasobu. Odczyt nie

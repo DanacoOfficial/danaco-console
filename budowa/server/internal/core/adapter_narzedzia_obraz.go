@@ -35,6 +35,7 @@ func narzedzieImageMagick(program string) zewnetrzne.Narzedzie {
 		Nazwa:   "ImageMagick",
 		Program: program,
 		Pakiet:  "imagemagick",
+		Nexus:   "magick",
 	}
 }
 

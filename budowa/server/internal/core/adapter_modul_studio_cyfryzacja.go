@@ -882,15 +882,15 @@ func bladBrakuStudio(powod string) error {
 // treści odmowy „nie ma czym", razem z pakietem do dociągnięcia.
 var (
 	narzedzieRozpoznaniaStudia = zewnetrzne.Narzedzie{
-		Nazwa: "Tesseract OCR", Program: "tesseract", Pakiet: "tesseract-ocr tesseract-ocr-pol",
+		Nazwa: "Tesseract OCR", Program: "tesseract", Pakiet: "tesseract-ocr tesseract-ocr-pol", Nexus: "tesseract",
 	}
 	narzedzieArchiwumStudia = zewnetrzne.Narzedzie{
-		Nazwa: "7-Zip", Program: "7z", Pakiet: "p7zip-full",
+		Nazwa: "7-Zip", Program: "7z", Pakiet: "p7zip-full", Nexus: "7z",
 	}
 	narzedzieSkanera = zewnetrzne.Narzedzie{
 		Nazwa: "SANE (scanimage)", Program: "scanimage", Pakiet: "sane-utils",
 	}
 	narzedzieCzyszczeniaSkanu = zewnetrzne.Narzedzie{
-		Nazwa: "unpaper", Program: "unpaper", Pakiet: "unpaper",
+		Nazwa: "unpaper", Program: "unpaper", Pakiet: "unpaper", Nexus: "unpaper",
 	}
 )

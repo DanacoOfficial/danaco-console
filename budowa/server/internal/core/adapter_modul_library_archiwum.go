@@ -41,7 +41,7 @@ const granicaPakowaniaArsenalem = 5 * time.Minute
 // narzedziePakowaniaBiblioteki opisuje binarium arsenału serwerowego, którego
 // wywołanie moduł Library zleca wyłącznie przy pakowaniu formatem 7z.
 var narzedziePakowaniaBiblioteki = zewnetrzne.Narzedzie{
-	Nazwa: "7-Zip", Program: "7z", Pakiet: "p7zip-full",
+	Nazwa: "7-Zip", Program: "7z", Pakiet: "p7zip-full", Nexus: "7z",
 }
 
 // UtrwalArchiwalnie obsługuje `library.preservation.run`: utrwala wskazane
