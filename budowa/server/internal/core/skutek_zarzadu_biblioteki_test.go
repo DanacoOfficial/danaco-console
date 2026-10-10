@@ -1216,6 +1216,7 @@ func TestOdczytMetadanychOsadzonychCzytaId3Programem(t *testing.T) {
 // z nagłówka `dopiszMetadaneOsadzone`: brak programu zostawia pola IPTC, XMP
 // i ID3 puste, a odczyt opisu NIE odmawia i reszta pól przychodzi w komplecie.
 func TestOdczytBezProgramuZostawiaPolaOsadzonePuste(t *testing.T) {
+	pomijPrzyTorzeProgramow(t)
 	t.Setenv("PATH", t.TempDir())
 
 	zmontowany, zycie, _ := zmontujDoPomiaruSkutku(t)

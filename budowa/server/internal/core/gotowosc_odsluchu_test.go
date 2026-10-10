@@ -8,6 +8,7 @@ import (
 // Sprawdzian mierzy, że pomiar odsłuchu mówi prawdę i nazywa oba brakujące silniki, gdy
 // żadnego syntezatora nie ma.
 func TestPomiarOdsluchuNazywaObaBrakiGdyZadnegoSyntezatoraNieMa(t *testing.T) {
+	pomijPrzyTorzeProgramow(t)
 	// Piper i espeak wskazane w nieistniejące ścieżki, a PATH pusty, by gołe nazwy też nic
 	// nie trafiły.
 	t.Setenv("DANACO_PIPER", "/nie/ma/takiego/pipera")

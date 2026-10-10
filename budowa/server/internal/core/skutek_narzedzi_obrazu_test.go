@@ -323,6 +323,7 @@ func TestPomiarNiepodanegoObrazuOdmawiaNazywajacBrak(t *testing.T) {
 // jedynej drodze rodziny bez rachunku wkompilowanego: AVIF ma odmówić zdaniem
 // nazywającym program, nie błędem wewnętrznym.
 func TestKonwersjaDoAvifBezProgramuOdmawiaNazywajacBrak(t *testing.T) {
+	pomijPrzyTorzeProgramow(t)
 	t.Setenv("PATH", t.TempDir())
 
 	zmontowany, zycie, _ := zmontujDoPomiaruSkutku(t)

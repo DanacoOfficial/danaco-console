@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"danacoconsole/server/internal/protocol"
+	"danacoconsole/server/internal/zewnetrzne"
 	"danacoconsole/shared"
 )
 
@@ -92,6 +93,9 @@ func wymagajSilnikaTwarzowego(t *testing.T) {
 
 	if err := sprawdzWagiTwarzy(katalogWagTwarzy()); err != nil {
 		t.Fatalf("wagi przebiegu twarzowego nie stoją na tej maszynie: %v", err)
+	}
+	if zewnetrzne.TorAktywny() {
+		return
 	}
 	if _, err := os.Stat(filepath.Join(katalogModeliPowiekszenia(), modelPowiekszeniaZdjec+".bin")); err != nil {
 		t.Fatalf("wagi Real-ESRGAN nie stoją na tej maszynie: %v", err)

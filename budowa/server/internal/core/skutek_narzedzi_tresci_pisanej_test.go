@@ -16,6 +16,12 @@ import (
 // zabrakło, żeby wynik pominięcia był czytelny w dzienniku.
 func pomijBezProgramu(t *testing.T, nazwa, program string) {
 	t.Helper()
+	if zewnetrzne.TorAktywny() {
+		if program != "java" && !zewnetrzne.Stoi(zewnetrzne.Narzedzie{Nazwa: nazwa, Program: program, Nexus: program}) {
+			t.Skipf("pomiar niewykonany: serwer programów nie ma programu %s (%s)", nazwa, program)
+		}
+		return
+	}
 	if _, err := exec.LookPath(program); err != nil {
 		t.Skipf("pomiar niewykonany: na tej maszynie nie ma programu %s (%s) — %v",
 			nazwa, program, err)
@@ -27,7 +33,7 @@ func pomijBezProgramu(t *testing.T, nazwa, program string) {
 func pomijBezWydaniaJavy(t *testing.T, nazwa, archiwum string) {
 	t.Helper()
 	pomijBezProgramu(t, nazwa, "java")
-	if archiwum == "" {
+	if archiwum == "" && !zewnetrzne.TorAktywny() {
 		t.Skipf("pomiar niewykonany: na tej maszynie nie ma wydania %s", nazwa)
 	}
 }
@@ -126,6 +132,7 @@ func TestOdczytSiegaFormatuSpozaSlownika(t *testing.T) {
 // wydania Tiki nie ma, odmowa ma nazwać brakujące ARCHIWUM i drogę naprawy —
 // bo naprawą nie jest tu instalacja Javy.
 func TestOdczytPozaSlownikiemNazywaBrakWydania(t *testing.T) {
+	pomijPrzyTorzeProgramow(t)
 	pomijBezProgramu(t, narzedzieTiki.Nazwa, narzedzieTiki.Program)
 	t.Setenv(zmiennaTiki, t.TempDir())
 	zmontowany, zycie, _ := zmontujDoPomiaruSkutku(t)
@@ -199,6 +206,7 @@ func TestKorektaSiegaSlownikaJezyka(t *testing.T) {
 // słownik, którym mierzono. Nieobecność LanguageToola jest tu wywołana
 // pustym katalogiem w zmiennej.
 func TestKorektaPisowniSchodziNaSlownikSystemu(t *testing.T) {
+	pomijPrzyTorzeProgramow(t)
 	pomijBezProgramu(t, narzedzieHunspella.Nazwa, narzedzieHunspella.Program)
 	t.Setenv(zmiennaLanguageToola, t.TempDir())
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)

@@ -3,6 +3,7 @@ package core
 
 import (
 	"context"
+	"os"
 	"strings"
 	"testing"
 
@@ -11,6 +12,9 @@ import (
 
 func wlaczTorNiedostepny(t *testing.T) {
 	t.Helper()
+	if os.Getenv(zewnetrzne.ZmiennaSerwerProgramow) != "" {
+		t.Skip("zestaw idzie przez prawdziwy serwer programów; sprawdzian zakłada niedostępny")
+	}
 	err := zewnetrzne.WlaczTor(zewnetrzne.UstawieniaToru{
 		SerwerMCP: "/nie/ma/serwera.py", Interpreter: "/nie/ma/interpretera",
 	})
