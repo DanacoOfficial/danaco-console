@@ -169,6 +169,12 @@ da się wskazać w kodzie.
    - [23.3 Tabele bazy istotne dla instalacji](#233-tabele-bazy-istotne-dla-instalacji)
    - [23.4 Wykaz kwestii pozostawionych do decyzji Operatora](#234-wykaz-kwestii-pozostawionych-do-decyzji-operatora)
    - [23.5 Słownik pojęć użytych w dokumencie](#235-słownik-pojęć-użytych-w-dokumencie)
+24. [Programy i modele na serwerze programów](#24-programy-i-modele-na-serwerze-programów)
+   - [24.1 Co idzie na serwer programów, a co zostaje na maszynie rdzenia](#241-co-idzie-na-serwer-programów-a-co-zostaje-na-maszynie-rdzenia)
+   - [24.2 Zmienne środowiskowe](#242-zmienne-środowiskowe)
+   - [24.3 Niedostępność serwera programów](#243-niedostępność-serwera-programów)
+   - [24.4 Modele wskaźnika znaczenia i mowy](#244-modele-wskaźnika-znaczenia-i-mowy)
+   - [24.5 Dźwięk](#245-dźwięk)
 
 ---
 
@@ -3310,6 +3316,62 @@ nośnika ani w zbiorze dokumentacji, ani wśród źródeł normatywnych — każ
 w miejscu swojego wystąpienia, a zestawienie ograniczeń całego produktu niesie
 [Opis produktu](README.md) rozdz. 18. **[DO DECYZJI OPERATORA]** — czy wykaz ma otrzymać
 własne opracowanie zbioru dokumentacji, czy pojęcie ma zniknąć ze słownika.
+
+## 24. Programy i modele na serwerze programów
+
+Rdzeń wywołuje programy zewnętrzne (konwersja dokumentów, rozpoznawanie pisma, obróbka obrazu i dźwięku, korekta
+językowa, synteza i rozpoznawanie mowy, wyszukiwanie po znaczeniu) na serwerze programów, czyli w katalogu programów
+na danaco-nexus, przez serwer MCP `danaco-programy`. Rdzeń nie instaluje tych programów ani modeli na własnej maszynie.
+
+### 24.1 Co idzie na serwer programów, a co zostaje na maszynie rdzenia
+
+| Idzie na serwer programów | Zostaje na maszynie rdzenia |
+|---|---|
+| Pandoc, LibreOffice, typst, pdftotext, pdftoppm, Tesseract, Apache Tika | Chromium modułu Browser, Lighthouse, Pa11y, autocannon |
+| LanguageTool, hunspell, vale | narzędzia programistyczne działające na repozytoriach Operatora (gofmt, gopls, eslint i inne) |
+| ffmpeg, ffprobe, exiftool, 7z, unpaper | Terminal i budowanie: go, node, npm, kubectl, docker |
+| ImageMagick, optipng, jpegoptim, pngquant, cwebp | pwsh skanera i druku Windows, scanimage, lp, picocom, telnet |
+| Real-ESRGAN, rembg, poprawa twarzy | okna ze środowiskiem wykonania `remote` — programy stoją na hoście Operatora |
+| Piper, espeak-ng, rozpoznawanie mowy (faster-whisper) | |
+| osadzenia, przesiew i oś obrazu wskaźnika znaczenia | |
+| shellcheck, shfmt, PSScriptAnalyzer | |
+
+Pliki wejściowe jadą na serwer programów razem z wywołaniem, a pliki wynikowe wracają pod te same ścieżki,
+pod którymi program zapisałby je lokalnie. Katalog zadania na serwerze programów znika po pobraniu wyników.
+
+### 24.2 Zmienne środowiskowe
+
+| Zmienna | Znaczenie |
+|---|---|
+| `DANACO_PROGRAMY_MCP` | ścieżka skryptu serwera MCP `danaco-programy`; pusta zmienna wyłącza tor i programy wracają do lokalnego odnajdywania |
+| `DANACO_PROGRAMY_PRZYDZIAL` | ścieżka pliku przydziału programów tego miejsca; serwer MCP pokazuje i uruchamia tylko programy z przydziału |
+| `DANACO_PROGRAMY_INTERPRETER` | interpreter skryptu serwera MCP; domyślnie `python3` |
+| `DANACO_PROGRAMY_KATALOG` | lokalna kopia katalogu programów, którą serwer MCP odświeża z nexusa; domyślnie pamięć podręczna konta |
+| `DANACO_PROGRAMY_MODELE` | katalog modeli na nexusie; domyślnie `/danaco-nexus/danaco-programs/modele` |
+
+Połączenie z serwerem programów używa SSH konta usługi rdzenia (alias `danaco-nexus`), tym samym mechanizmem co
+serwer MCP uruchamiany przez Claude Code. Dostępność programu rdzeń ustala z wykazu serwera MCP (narzędzia `dzialy`
+i `lista`), więc funkcja jest dostępna wtedy, gdy przydział miejsca dopuszcza jej program, a nie wtedy, gdy plik leży na dysku.
+
+### 24.3 Niedostępność serwera programów
+
+Gdy serwer programów nie odpowiada, funkcje oparte na programach kończą się odmową z kodem `channel_unavailable`,
+nazwą serwera i naprawą (łączność z danaco-nexus, klucz SSH konta usługi, zmienna `DANACO_PROGRAMY_MCP`). Rdzeń nie
+schodzi po cichu na lokalny zamiennik programu, który przeniesiono na serwer programów. Korekta językowa odmawia
+zamiast zwrócić „brak uwag”, gdy jej silników nie da się ustalić.
+
+### 24.4 Modele wskaźnika znaczenia i mowy
+
+Nastawy `wiedza_katalog_modeli`, `wiedza_katalog_przesiewu`, `wiedza_katalog_obrazu` i `mowa_katalog_modeli` wskazują
+domyślnie katalogi w `/danaco-nexus/danaco-programs/modele`. Interpretery `wiedza_program` i `mowa_program` w stanie
+domyślnym (pusta wartość) oznaczają środowiska `python-wiedza` i `python-mowa` z katalogu programów. Model rozpoznawania
+mowy leży w układzie płaskim (plik `model.bin` w katalogu), więc nastawa `mowa_model` nie wybiera wtedy innego rozmiaru.
+
+### 24.5 Dźwięk
+
+Nagranie przeznaczone do rozpoznawania mowy jedzie na serwer programów tak samo jak każdy inny plik wejściowy.
+Reguła „dźwięk nie opuszcza maszyny Operatora” dotyczyła wersji natywnej i nie obowiązuje: przenoszenie plików
+dźwiękowych do hosta zdalnego Operatora nie jest już odrzucane.
 
 ---
 
