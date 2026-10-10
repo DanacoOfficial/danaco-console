@@ -170,11 +170,13 @@ ${zrzuty([
   pozycji przycięło.</p>
 
   <h2>Dyktowanie</h2>
-  <p>Mowa zamieniana na tekst <strong>lokalnie</strong> — dźwięk nie opuszcza maszyny.
+  <p>Mowa zamieniana na tekst silnikiem, który stoi na <strong>serwerze programów</strong>.
   Rdzeń niesie pomocnik rozpoznawania mowy, ale <strong>samego silnika nie dostarcza</strong>:
-  potrzebny jest Python z pakietem <code>faster-whisper</code>, zakładany osobno
-  (<code>python -m pip install -r wymagania.txt</code>). Dopóki go nie ma, rdzeń mówi wprost,
-  że dyktowanie jest niedostępne i czego brakuje — zamiast oddawać zmyślony zapis.</p>`,
+  potrzebny jest Python z pakietem <code>faster-whisper</code> i model, dostępne w katalogu programów,
+  do którego rdzeń sięga przez serwer MCP <code>danaco-programy</code>. Bez serwera programów silnik
+  zakłada się osobno na maszynie rdzenia (<code>python -m pip install -r wymagania.txt</code>).
+  Dopóki silnika nie ma, rdzeń mówi wprost, że dyktowanie jest niedostępne i czego brakuje —
+  zamiast oddawać zmyślony zapis.</p>`,
   },
   {
     adres: 'moduly.html',

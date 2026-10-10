@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"danacoconsole/server/internal/dane"
-	"danacoconsole/server/internal/mowa"
 )
 
 // Kierunek ruchu bajtów względem maszyny rdzenia — wartości kolumny
@@ -34,9 +33,6 @@ func PrzeniesPlik(kontekst context.Context, nazwaHosta, idOkna string,
 	if kierunek != Wyslanie && kierunek != Pobranie {
 		return fmt.Errorf("zdalne: kierunek przeniesienia %q spoza słownika "+
 			"(wyslanie|pobranie)", string(kierunek))
-	}
-	if err := odmowDzwieku(sciezkaLokalna, sciezkaZdalna); err != nil {
-		return err
 	}
 	host, err := hostZRejestru(kontekst, nazwaHosta)
 	if err != nil {
@@ -66,20 +62,6 @@ func PrzeniesPlik(kontekst context.Context, nazwaHosta, idOkna string,
 			zrodlo, cel, err, strings.TrimSpace(string(wyjscie)))
 	}
 	return odnotujPrzeniesienie(kontekst, host, idOkna, kierunek, zrodlo, cel, rozmiar(sciezkaLokalna))
-}
-
-// odmowDzwieku egzekwuje regułę o nagraniach — po obu końcach
-// drogi, bo pobranie nagrania Z hosta byłoby tym samym ruchem w drugą stronę.
-func odmowDzwieku(sciezki ...string) error {
-	for _, sciezka := range sciezki {
-		if mowa.FormatPrzyjmowany(sciezka) {
-			return fmt.Errorf("zdalne: plik %s nie został przeniesiony, bo jest nagraniem "+
-				"dźwięku (wykaz formatów mowa.FormatyNagran), a dźwięk nie opuszcza maszyny "+
-				"Operatora — rozstrzygnięcie Właściciela; transkrypcję wykonuje silnik mowy "+
-				"na maszynie serwera i do hosta zdalnego jedzie wyłącznie tekst", sciezka)
-		}
-	}
-	return nil
 }
 
 // Metoda adresSCP składa zdalny koniec drogi w postaci adresu użytkownika,
