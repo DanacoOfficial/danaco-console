@@ -44,6 +44,7 @@ type planWywolania struct {
 	wyjscia   []wyjscieZadania
 	podmiany  []podmianaSciezki
 	cd        string
+	stdin     bool
 }
 
 type budowniczyPlanu struct {
@@ -75,6 +76,15 @@ func zbudujPlan(spec specyfikacja, argumenty []string, katalog, korzen string) (
 			return nil, err
 		}
 	}
+	argumenty, plikStdin := wydzielStdin(spec, argumenty)
+	if plikStdin != "" {
+		nowy, err := b.argument(plikStdin, "", false)
+		if err != nil {
+			return nil, err
+		}
+		plan.argumenty = append(plan.argumenty, nowy)
+		plan.stdin = true
+	}
 	poprzedni := ""
 	for i, argument := range argumenty {
 		nowy, err := b.argument(argument, poprzedni, spec.OstatniWyjscie && i == len(argumenty)-1)
@@ -85,6 +95,19 @@ func zbudujPlan(spec specyfikacja, argumenty []string, katalog, korzen string) (
 		poprzedni = argument
 	}
 	return b.plan, nil
+}
+
+// Program, który czyta tekst ze standardowego wejścia zamiast z opcji pliku, dostaje plik jako stdin.
+func wydzielStdin(spec specyfikacja, argumenty []string) ([]string, string) {
+	for i := 0; i+1 < len(argumenty); i++ {
+		for _, opcja := range spec.StdinZOpcji {
+			if argumenty[i] == opcja {
+				reszta := append(append([]string(nil), argumenty[:i]...), argumenty[i+2:]...)
+				return reszta, argumenty[i+1]
+			}
+		}
+	}
+	return argumenty, ""
 }
 
 func (b *budowniczyPlanu) argument(argument, poprzedni string, ostatni bool) (string, error) {

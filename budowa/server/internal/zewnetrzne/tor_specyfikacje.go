@@ -11,6 +11,7 @@ type specyfikacja struct {
 	SciezkiWzgledne      bool
 	SasiedniePy          bool
 	WysylajKatalog       bool
+	StdinZOpcji          []string
 	SciezkiWCudzyslowach bool
 	KluczeJson           []string
 	Przepisz             func(argumenty []string) []string
@@ -31,7 +32,7 @@ var specyfikacje = map[string]specyfikacja{
 	"cwebp":         {OpcjeWyjscia: []string{"-o"}},
 	"7z":            {PrzedrostkiWyjscia: []string{"-o"}, SciezkiWzgledne: true},
 	"realesrgan":    {OpcjeWyjscia: []string{"-o"}, Przepisz: przepiszRealesrgan},
-	"piper":         {OpcjeWyjscia: []string{"-f"}},
+	"piper":         {OpcjeWyjscia: []string{"-f"}, StdinZOpcji: []string{"-i", "--input-file", "--input_file"}},
 	"espeak-ng":     {OpcjeWyjscia: []string{"-w"}},
 	"python-wiedza": {KluczeJson: []string{"obrazy"}},
 	"python-mowa":   {SasiedniePy: true},

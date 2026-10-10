@@ -173,7 +173,7 @@ func TestOdwrocenieZamieniaSciezkiWejscIWyjsc(t *testing.T) {
 }
 
 func TestSzablonPoleceniaNieNiesieDanychOperatora(t *testing.T) {
-	szablon := szablonProgramu("magick", 2, "we/kat")
+	szablon := szablonProgramu("magick", 2, "we/kat", false)
 	for _, oczekiwane := range []string{`"$WY/o0" "$WY/o1"`, `cd "$WE/we/kat"`, `magick "${A[@]}"`, "exit $?"} {
 		if !strings.Contains(szablon, oczekiwane) {
 			t.Errorf("w szablonie brakuje %q:\n%s", oczekiwane, szablon)
@@ -202,5 +202,24 @@ func TestKatalogWolaniaValeJedzieCalyIZNiegoStartuje(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(plan.korzen, "we", "kat", ".vale.ini")); err != nil {
 		t.Fatalf("konfiguracja Vale powinna jechać z katalogiem: %v", err)
+	}
+}
+
+func TestPlikTekstuZOpcjiIJestStdinemProgramu(t *testing.T) {
+	katalog := t.TempDir()
+	tekst := filepath.Join(katalog, "tekst.txt")
+	zapiszPlik(t, tekst, "Dzień dobry")
+
+	plan := planTestowy(t, "piper", []string{"-m", "/danaco-nexus/modele/gosia.onnx", "-i", tekst, "-f", filepath.Join(katalog, "mowa.wav")}, "")
+	if !plan.stdin || !strings.HasPrefix(plan.argumenty[0], znacznikWe+"/we/") {
+		t.Fatalf("plik z opcji -i powinien jechać jako pierwszy argument i stdin: %+v", plan.argumenty)
+	}
+	for _, argument := range plan.argumenty[1:] {
+		if argument == "-i" || strings.HasSuffix(argument, "tekst.txt") {
+			t.Fatalf("opcja -i i jej wartość nie mogą zostać w argumentach programu: %v", plan.argumenty)
+		}
+	}
+	if szablon := szablonProgramu("piper", 1, "", true); !strings.Contains(szablon, `piper "${A[@]:1}" < "${A[0]}"`) {
+		t.Fatalf("szablon nie przekierowuje stdin: %s", szablon)
 	}
 }

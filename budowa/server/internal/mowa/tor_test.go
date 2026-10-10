@@ -43,3 +43,14 @@ func TestPomocnikBezToruStartujeLokalnie(t *testing.T) {
 		t.Fatalf("pomocnik bez toru powinien iść dotychczasową drogą, jest: %v", err)
 	}
 }
+
+func TestPytanieOGotowoscNiesieModelIKatalogModeli(t *testing.T) {
+	argumenty := argumentyGotowosci("small", "/danaco-nexus/danaco-programs/modele/mowa")
+	oczekiwane := []string{"--wersja", "--model", "small", "--katalog-modeli", "/danaco-nexus/danaco-programs/modele/mowa"}
+	if strings.Join(argumenty, " ") != strings.Join(oczekiwane, " ") {
+		t.Fatalf("argumenty gotowości: %v", argumenty)
+	}
+	if bez := argumentyGotowosci("small", " "); len(bez) != 3 {
+		t.Fatalf("bez katalogu modeli pomocnik szuka w pamięci podręcznej biblioteki: %v", bez)
+	}
+}

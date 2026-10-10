@@ -115,7 +115,7 @@ func (t *tor) wykonaj(ctx context.Context, n Narzedzie, polecenie session.Polece
 		return Wynik{}, errors.New("arsenał: nie można zapisać argumentów dla " + n.Nazwa + ": " + err.Error())
 	}
 
-	kod, tekst, err := t.uruchom(ctx, szablonProgramu(n.Nexus, len(plan.wyjscia), plan.cd), korzen, limit)
+	kod, tekst, err := t.uruchom(ctx, szablonProgramu(n.Nexus, len(plan.wyjscia), plan.cd, plan.stdin), korzen, limit)
 	if err != nil {
 		return Wynik{}, &BrakNarzedzia{Narzedzie: n, Przyczyna: t.odmowaDostepu(err)}
 	}
@@ -201,7 +201,7 @@ func skrocTekst(tekst string, granica int) string {
 	return tekst[:granica] + "…"
 }
 
-func szablonProgramu(program string, wyjscia int, katalog string) string {
+func szablonProgramu(program string, wyjscia int, katalog string, stdin bool) string {
 	var szablon strings.Builder
 	szablon.WriteString(`mkdir -p "$WY/_meta"`)
 	for i := 0; i < wyjscia; i++ {
@@ -212,6 +212,10 @@ func szablonProgramu(program string, wyjscia int, katalog string) string {
 	if katalog != "" {
 		szablon.WriteString(`cd "$WE/` + filepath.ToSlash(katalog) + `"; `)
 	}
-	szablon.WriteString(program + ` "${A[@]}" > "$WY/_meta/wyjscie" 2> "$WY/_meta/diagnostyka"; exit $?`)
+	if stdin {
+		szablon.WriteString(program + ` "${A[@]:1}" < "${A[0]}" > "$WY/_meta/wyjscie" 2> "$WY/_meta/diagnostyka"; exit $?`)
+	} else {
+		szablon.WriteString(program + ` "${A[@]}" > "$WY/_meta/wyjscie" 2> "$WY/_meta/diagnostyka"; exit $?`)
+	}
 	return szablon.String()
 }

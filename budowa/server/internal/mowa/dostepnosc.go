@@ -49,12 +49,23 @@ func (s *Silnik) Dostepnosc(ctx context.Context, okno session.Okno,
 	}
 
 	wynik, err := Uruchom(ctx, s.uruchamiacz, okno, zasady, obszar,
-		pomocnik, pomocnik.Argumenty(przelacznikWersji), s.katalogPracy(obszar),
+		pomocnik, pomocnik.Argumenty(argumentyGotowosci(s.ustawienia.Model, s.ustawienia.KatalogModeli)...),
+		s.katalogPracy(obszar),
 		granicaSprawdzenia)
 	if err != nil {
 		return Dostepnosc{Powod: powodZUruchomienia(err, wynik)}, nil
 	}
 	return odczytajDostepnosc(wynik)
+}
+
+// argumentyGotowosci nakazuje pomocnikowi szukać modelu tam, gdzie go szuka rozpoznawanie; bez katalogu modeli
+// pytanie o gotowość sprawdzałoby pamięć podręczną konta, w której wag może nie być.
+func argumentyGotowosci(model, katalogModeli string) []string {
+	argumenty := []string{przelacznikWersji, przelacznikModelu, model}
+	if strings.TrimSpace(katalogModeli) != "" {
+		argumenty = append(argumenty, przelacznikKataloguModel, katalogModeli)
+	}
+	return argumenty
 }
 
 // odczytajDostepnosc rozbiera odpowiedź pomocnika; odpowiedź czytana jest

@@ -36,8 +36,11 @@ def main():
         import cv2
         import torch
         from facexlib.utils.face_restoration_helper import FaceRestoreHelper
-        from gfpgan_clean import GFPGANv1Clean
         from torchvision.transforms.functional import normalize
+        try:
+            from gfpgan.archs.gfpganv1_clean_arch import GFPGANv1Clean
+        except ImportError:
+            from gfpgan_clean import GFPGANv1Clean
     except ImportError as blad:
         odpowiedz({"ok": False, "powod": "środowisko pomocnika nie ma biblioteki: " + str(blad)})
 
