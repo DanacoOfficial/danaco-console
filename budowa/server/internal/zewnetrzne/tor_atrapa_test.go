@@ -140,7 +140,6 @@ func (a *atrapaSerwera) uruchom(id any, argumenty map[string]any) {
 		limit = ustawiony
 	}
 	zadanie, _ := os.MkdirTemp("", "atrapa-nexus-")
-	defer os.RemoveAll(zadanie)
 	we, wy := filepath.Join(zadanie, "we"), filepath.Join(zadanie, "wy")
 	os.MkdirAll(we, 0o755)
 	os.MkdirAll(wy, 0o755)
@@ -163,6 +162,7 @@ func (a *atrapaSerwera) uruchom(id any, argumenty map[string]any) {
 	if len(wyjscie) > 0 {
 		tekst += "\n\n--- stdout ---\n" + string(wyjscie)
 	}
+	os.RemoveAll(zadanie)
 	a.tekst(id, tekst)
 
 	a.mu.Lock()
