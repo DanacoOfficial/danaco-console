@@ -25,7 +25,7 @@ esac
 # Wydanie podglądu stoi za bramą uwierzytelnienia podstawowego (Caddyfile),
 # więc sprawdzenie pod adresem musi się nią przedstawić. Hasło leży poza
 # repozytorium, w pliku czytelnym dla grupy wdrożeniowej.
-PLIK_DOSTEPU=/danaco-server/danaco-config/secrets/danaco-console/podglad.dostep
+PLIK_DOSTEPU=/etc/danaco/secrets/danaco-console/podglad.dostep
 POSWIADCZENIE=()
 if [ "$WYDANIE" = podglad ] && [ -r "$PLIK_DOSTEPU" ]; then
 	POSWIADCZENIE=(-u "operator:$(cat "$PLIK_DOSTEPU")")
