@@ -10,6 +10,7 @@ set -euo pipefail
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUDOWA="$KORZEN/budowa"
 DRZEWO_WDROZENIA=/danaco-server/danaco-projects/danaco-console/environments/production/app
+PUNKT_PRZYWRACANIA=/danaco-server/danaco-projects/danaco-console/releases
 
 WYDANIE="${1:-}"
 case "$WYDANIE" in
@@ -73,7 +74,9 @@ printf '  odcisk pakietu: %s\n' "$ODCISK"
 
 krok "kopia bazy"
 if [ -f "$DANE/danaco-console.db" ]; then
-	KOPIA="$DANE/danaco-console.db.przed-wdrozeniem-$ZNACZNIK"
+	mkdir -p "$PUNKT_PRZYWRACANIA"
+	rm -f -- "$PUNKT_PRZYWRACANIA"/poprzednia-baza-"$WYDANIE"-*.db
+	KOPIA="$PUNKT_PRZYWRACANIA/poprzednia-baza-$WYDANIE-$ZNACZNIK.db"
 	# Kopia idzie drogą `.backup` biblioteki SQLite, nie kopiowaniem pliku:
 	# baza pracuje w trybie WAL, więc sam plik bez dziennika bywa niespójny.
 	sudo -n python3 -c "
@@ -101,8 +104,10 @@ krok "podmiana"
 sudo -n mkdir -p "$CEL/klient"
 sudo -n rsync -a --delete "$BUDOWA/klient/dist/" "$CEL/klient/dist/"
 if [ "$BEZ_RDZENIA" = nie ] && [ -f /tmp/danaco-console-"$ZNACZNIK" ]; then
+	mkdir -p "$PUNKT_PRZYWRACANIA"
+	rm -f -- "$PUNKT_PRZYWRACANIA"/poprzedni-rdzen-"$WYDANIE"-*
 	[ -f "$CEL/danaco-console" ] &&
-		sudo -n cp -a "$CEL/danaco-console" "$CEL/danaco-console.przed-$ZNACZNIK"
+		sudo -n cp -a "$CEL/danaco-console" "$PUNKT_PRZYWRACANIA/poprzedni-rdzen-$WYDANIE-$ZNACZNIK"
 	sudo -n install -m 0755 /tmp/danaco-console-"$ZNACZNIK" "$CEL/danaco-console"
 	printf '  rdzeń podmieniony\n'
 else
