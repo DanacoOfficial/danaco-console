@@ -9,7 +9,7 @@ const katalogKlienta = new URL('.', import.meta.url).pathname;
 
 const katalogRepozytorium = new URL('../../', import.meta.url).pathname;
 
-const KATALOG_ZASOBOW = new URL('../../design/zasoby/', import.meta.url);
+const KATALOG_ZASOBOW = new URL('../design/zasoby/', import.meta.url);
 
 const PLIKI_BIBLIOTEKI = [
   'wspolne.js',
@@ -116,39 +116,39 @@ const DATA_SKLADANIA = new Date().toISOString().slice(0, 10);
 const WNETRZA_OKIEN = [
   {
     gniazdo: 'dn-tresc-okna',
-    prototyp: '../../design/05-okna/przeplyw/centrum-dowodzenia.html',
+    prototyp: '../design/05-okna/przeplyw/centrum-dowodzenia.html',
     otwarcie: '<div class="dn-obszar">',
     zamkniecie: '<!-- /dn-obszar -->',
   },
   // Osobny prototyp na środowisko, bo kafle niosą własne znaki modułów.
   {
     gniazdo: 'dn-tresc-przedsionek-talkin',
-    prototyp: '../../design/05-okna/srodowiska/talkin-przedsionek.html',
+    prototyp: '../design/05-okna/srodowiska/talkin-przedsionek.html',
     otwarcie: '<div class="pd-cialo">',
     zamkniecie: null,
   },
   {
     gniazdo: 'dn-tresc-przedsionek-workspace',
-    prototyp: '../../design/05-okna/srodowiska/workspace-przedsionek.html',
+    prototyp: '../design/05-okna/srodowiska/workspace-przedsionek.html',
     otwarcie: '<div class="pd-cialo">',
     zamkniecie: null,
   },
   {
     gniazdo: 'dn-tresc-przedsionek-codestudio',
-    prototyp: '../../design/05-okna/srodowiska/codestudio-przedsionek.html',
+    prototyp: '../design/05-okna/srodowiska/codestudio-przedsionek.html',
     otwarcie: '<div class="pd-cialo">',
     zamkniecie: null,
   },
   {
     gniazdo: 'dn-tresc-przedsionek-multitaskingai',
-    prototyp: '../../design/05-okna/srodowiska/multitaskingai-przedsionek.html',
+    prototyp: '../design/05-okna/srodowiska/multitaskingai-przedsionek.html',
     otwarcie: '<div class="pd-cialo">',
     zamkniecie: null,
   },
   // Okno Ustawień niesie sekcję Konto, do której odsyłają listy zmiany adresu.
   {
     gniazdo: 'dn-tresc-ustawienia',
-    prototyp: '../../design/05-okna/platformowe/ustawienia.html',
+    prototyp: '../design/05-okna/platformowe/ustawienia.html',
     otwarcie: '<main class="us-plotno" id="us-plotno">',
     zamkniecie: '</main>',
   },
@@ -156,13 +156,13 @@ const WNETRZA_OKIEN = [
      z menu Ustawień i zamyka się, zostawiając widok pod spodem nietknięty. */
   {
     gniazdo: 'dn-tresc-konfiguracja',
-    prototyp: '../../design/05-okna/platformowe/konfiguracja.html',
+    prototyp: '../design/05-okna/platformowe/konfiguracja.html',
     otwarcie: '<div class="kf-nakladka"',
     zamkniecie: null,
   },
   {
     gniazdo: 'dn-tresc-studio',
-    prototyp: '../../design/05-okna/moduly/studio.html',
+    prototyp: '../design/05-okna/moduly/studio.html',
     otwarcie: '<main class="st-okno-robocze"',
     zamkniecie: '</main>',
   },
@@ -170,85 +170,85 @@ const WNETRZA_OKIEN = [
   // roboczego do jego znacznika zamykającego.
   {
     gniazdo: 'dn-tresc-design',
-    prototyp: '../../design/05-okna/moduly/design.html',
+    prototyp: '../design/05-okna/moduly/design.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-terminal',
-    prototyp: '../../design/05-okna/moduly/terminal.html',
+    prototyp: '../design/05-okna/moduly/terminal.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-browser',
-    prototyp: '../../design/05-okna/moduly/browser.html',
+    prototyp: '../design/05-okna/moduly/browser.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-research',
-    prototyp: '../../design/05-okna/moduly/research.html',
+    prototyp: '../design/05-okna/moduly/research.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-translate',
-    prototyp: '../../design/05-okna/moduly/translate.html',
+    prototyp: '../design/05-okna/moduly/translate.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-developer',
-    prototyp: '../../design/05-okna/moduly/developer.html',
+    prototyp: '../design/05-okna/moduly/developer.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-roundtable',
-    prototyp: '../../design/05-okna/moduly/roundtable.html',
+    prototyp: '../design/05-okna/moduly/roundtable.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-apps',
-    prototyp: '../../design/05-okna/moduly/apps.html',
+    prototyp: '../design/05-okna/moduly/apps.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-automations',
-    prototyp: '../../design/05-okna/moduly/automations.html',
+    prototyp: '../design/05-okna/moduly/automations.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-assistant',
-    prototyp: '../../design/05-okna/moduly/assistant.html',
+    prototyp: '../design/05-okna/moduly/assistant.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-diagnostics',
-    prototyp: '../../design/05-okna/moduly/diagnostics.html',
+    prototyp: '../design/05-okna/moduly/diagnostics.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-library',
-    prototyp: '../../design/05-okna/moduly/library.html',
+    prototyp: '../design/05-okna/moduly/library.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-workspace',
-    prototyp: '../../design/05-okna/moduly/workspace.html',
+    prototyp: '../design/05-okna/moduly/workspace.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },
   {
     gniazdo: 'dn-tresc-agents',
-    prototyp: '../../design/05-okna/moduly/agents.html',
+    prototyp: '../design/05-okna/moduly/agents.html',
     otwarcie: '<div class="sta-obszar"',
     zamkniecie: '<!-- /sta-obszar -->',
   },

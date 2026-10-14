@@ -3,12 +3,12 @@
 # i przed odbiorem terenu; do tej pory istniała wyłącznie jako proza w dokumencie,
 # więc nikt jej nie przechodził i nikt tego nie zauważał.
 #
-# Użycie: bash narzedzia/drabina.sh [szybka|pelna]
+# Użycie: bash tools/console/drabina.sh [szybka|pelna]
 #   szybka — format, budowa, dyscyplina; sekundy, nadaje się pod hook
 #   pelna  — szybka wraz ze sprawdzianami rdzenia i klienta; minuty
 set -uo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TRYB="${1:-szybka}"
 NIEPOWODZEN=0
 
@@ -44,7 +44,7 @@ szczebel_pomiaru() {
 cd "$KORZEN"
 
 szczebel "Format plików Go"
-NIESFORMATOWANE="$(find budowa narzedzia -name '*.go' -not -path '*/node_modules/*' -print0 2>/dev/null |
+NIESFORMATOWANE="$(find apps/console tools/console -name '*.go' -not -path '*/node_modules/*' -print0 2>/dev/null |
 	xargs -0 gofmt -l 2>/dev/null)"
 if [ -z "$NIESFORMATOWANE" ]; then
 	zdany "gofmt nie zgłasza żadnego pliku"
@@ -53,14 +53,14 @@ else
 fi
 
 szczebel "Budowa rdzenia"
-if (cd budowa/server && go build ./... 2>&1); then
+if (cd apps/console/server && go build ./... 2>&1); then
 	zdany "go build ./... przechodzi"
 else
 	oblany "go build ./... nie przechodzi"
 fi
 
 szczebel "Analiza statyczna rdzenia"
-if (cd budowa/server && go vet ./... 2>&1 | head -20); then
+if (cd apps/console/server && go vet ./... 2>&1 | head -20); then
 	zdany "go vet bez zastrzeżeń"
 else
 	oblany "go vet zgłasza zastrzeżenia"
@@ -98,12 +98,12 @@ else
 fi
 
 szczebel "Świeżość wytworów kontraktu"
-if [ -d budowa/shared/gen ]; then
+if [ -d apps/console/shared/gen ]; then
 	# Komplet wytworow generatora. Rejestr komend klienta powstaje poza shared/,
 	# wiec pominiecie go zostawialoby rozjazd kontraktu z wiazaniem bez kontroli.
-	WYTWORY="budowa/shared/contract.go budowa/shared/contract.ts budowa/klient/src/wiazanie/rejestr-komend.ts"
+	WYTWORY="apps/console/shared/contract.go apps/console/shared/contract.ts apps/console/klient/src/wiazanie/rejestr-komend.ts"
 	PRZED="$(git status --porcelain $WYTWORY 2>/dev/null | wc -l)"
-	if (cd budowa/klient && npm run kontrakt >/dev/null 2>&1); then
+	if (cd apps/console/klient && npm run kontrakt >/dev/null 2>&1); then
 		PO="$(git status --porcelain $WYTWORY 2>/dev/null | wc -l)"
 		if [ "$PRZED" = "$PO" ]; then
 			zdany "wytwory kontraktu są świeże wobec contract.json"
@@ -136,8 +136,8 @@ fi
 
 if [ "$TRYB" = "pelna" ]; then
 	szczebel "Sprawdziany klienta"
-	if grep -q '"testy"' budowa/klient/package.json; then
-		if (cd budowa/klient && npm run testy 2>&1 | tail -3); then
+	if grep -q '"testy"' apps/console/klient/package.json; then
+		if (cd apps/console/klient && npm run testy 2>&1 | tail -3); then
 			zdany "sprawdziany klienta przechodzą"
 		else
 			oblany "sprawdziany klienta nie przechodzą"
@@ -158,7 +158,7 @@ if [ "$TRYB" = "pelna" ]; then
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
 	if DANACO_MODELE="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \
-		go test -C budowa/server -count=1 -timeout 40m ./... 2>&1 | tail -5; then
+		go test -C apps/console/server -count=1 -timeout 40m ./... 2>&1 | tail -5; then
 		zdany "sprawdziany rdzenia przechodzą"
 	else
 		oblany "sprawdziany rdzenia nie przechodzą"

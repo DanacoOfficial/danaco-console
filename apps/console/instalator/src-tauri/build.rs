@@ -12,7 +12,7 @@ const ZMIENNA_UZYTKOWNIKA: &str = "DANACO_KANAL_UZYTKOWNIK";
 const ZMIENNA_HASLA: &str = "DANACO_KANAL_HASLO";
 
 fn main() {
-    let zrodlo = Path::new("../../../design/zasoby");
+    let zrodlo = Path::new("../../design/zasoby");
     let cel = Path::new("../interfejs/warstwa/zasoby");
 
     println!("cargo:rerun-if-changed={}", zrodlo.display());

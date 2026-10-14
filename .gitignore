@@ -1,3 +1,56 @@
+# Wzorzec .gitignore repozytorium projektu w układzie monorepo (plan przebudowy, P11 krok 3; B1 §6, B2 U1).
+# Kopiowany do repositories/danaco-<projekt>/.gitignore; reguły własne projektu dopisuje się na końcu.
+
+# Zależności i środowiska języków
+node_modules/
+.pnpm-store/
+.venv/
+.venv-*/
+.danaco-venv/
+__pycache__/
+*.pyc
+# Katalogi o nazwach ogólnych zakotwiczone w korzeniu (R10 weryfikacji P11): `src/data/`, `design/…/build/` aplikacji
+# bywają kodem. Wyniki budowy, dane i dzienniki programu w podkatalogu dopisuje się jawnie w regułach projektu na końcu,
+# np. `/services/<produkt>/<usługa>/data/`. Kontrola po zmianie: `git ls-files -ci --exclude-standard` = 0.
+/target/
+/vendor/
+
+# Wyniki budowy (miejsce: build/ projektu, poza repozytorium)
+dist/
+/build/
+/out/
+.next/
+.turbo/
+coverage/
+
+# Dane, dzienniki i wydania (miejsce: environments/ i releases/ projektu)
+/data/
+/logs/
+*.log
+/releases/
+/environments/
+
+# Sekrety (miejsce: /etc/danaco/secrets/danaco-<projekt>/); wzory bez wartości wolno śledzić
+.env
+.env.*
+!.env.example
+!.env.przyklad
+_backups_env_*
+*.pem
+*.key
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*
+
+# Narzędzia pracy (nie są częścią projektu)
+.claude/worktrees/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# --- danaco-console (reguły projektu, dotychczasowe) ---
 # Sekrety
 .env
 .env.local
@@ -8,14 +61,14 @@
 node_modules/
 dist/
 target/
-budowa/danaco-console
-budowa/danaco-console.exe
+/apps/console/danaco-console
+/apps/console/danaco-console.exe
 
 # Rdzen wkladany do pakietu powloki. Wytwor budowy, nie zrodlo — wazy
 # ponad 80 MB i dwa takie pliki weszly juz raz do historii repozytorium.
-budowa/desktop/src-tauri/zasoby-natywne/rdzen/
-budowa/desktop/src-tauri/zasoby-natywna-linux/rdzen/
-budowa/instalator/src-tauri/zasoby-natywne/rdzen/
+/apps/console/desktop/src-tauri/zasoby-natywne/rdzen/
+/apps/console/desktop/src-tauri/zasoby-natywna-linux/rdzen/
+/apps/console/instalator/src-tauri/zasoby-natywne/rdzen/
 
 # Stan lokalny
 *.db
@@ -33,4 +86,4 @@ __pycache__/
 
 # Zlozone instalatory. Wytwor budowy, nie zrodlo — powstaje skryptem
 # ze zrodel repozytorium i wazy megabajty, wiec do historii nie wchodzi.
-budowa/wydania/
+/apps/console/wydania/
