@@ -1,4 +1,4 @@
-# repositories/danaco-console/tools — narzędzia pracy z projektem
+# danaco-console/repository/tools — narzędzia pracy z projektem
 
 ## Cel
 Katalog `tools/` monorepo `danaco-console`: narzędzia pracy z projektem (skrypty administracyjne, budowy, kopii, kontroli), nie są częścią wydania usług.

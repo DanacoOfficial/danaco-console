@@ -1,4 +1,4 @@
-# repositories/danaco-console/services — usługi projektu
+# danaco-console/repository/services — usługi projektu
 
 ## Cel
 Katalog `services/` monorepo `danaco-console`: usługi projektu (`services/<produkt>/<usługa>`) uruchamiane z wydania przez `environments/<etap>/current`.

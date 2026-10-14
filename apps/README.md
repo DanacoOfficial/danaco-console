@@ -1,4 +1,4 @@
-# repositories/danaco-console/apps — aplikacje projektu
+# danaco-console/repository/apps — aplikacje projektu
 
 ## Cel
 Katalog `apps/` monorepo `danaco-console`: aplikacje projektu (`apps/<produkt>/<aplikacja>`).
