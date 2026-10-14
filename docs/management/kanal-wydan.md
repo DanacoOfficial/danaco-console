@@ -62,7 +62,7 @@ wartość z rozstrzygnięcia 29 (`prowadzenie/decyzje.md`):
 | co | wartość |
 |---|---|
 | maszyna wdrożenia | `danaco-system`, 57.128.253.74 — ta sama, na której stoi kanał pobrań |
-| nasłuch rdzenia | `127.0.0.1:17870` — jednostka systemd pakietu (`DANACO_ADRES=127.0.0.1`, `DANACO_PORT=17870`, `DANACO_WYMOG_LOGOWANIA=true`) |
+| nasłuch rdzenia | `127.0.0.1:17870` — jednostka systemd pakietu (`DANACO_ADRES=127.0.0.1`, `DANACO_PORT=17870`, `DANACO_LOGIN_REQUIRED=true`) |
 | nazwa i port na świat | `console.danaco-group.pl:443` przez Caddy, TLS z ACME; TLS kończy się na Caddy, rdzeń nie potrzebuje `DANACO_TLS_*` |
 | wskazanie w wydaniu | `DANACO_HOST_WDROZENIA=console.danaco-group.pl`, `DANACO_PORT_WDROZENIA=443`, `DANACO_SCHEMAT_WDROZENIA=https` |
 | podgląd budowy | 51.75.62.180:80 — wyłącznie podgląd, nigdy cel wydania |

@@ -314,7 +314,7 @@ budowie instalatora NSIS.
 Na stacji deweloperskiej rdzeń nasłuchuje na pętli zwrotnej i tam zdejmuje wymóg logowania sam z siebie:
 każdy proces tej maszyny jest Operatorem. Nasłuch na interfejsie sieciowym rozstrzyga rozstrzygnięcie 29
 (`prowadzenie/decyzje.md`): rdzeń wdrożenia stoi na `127.0.0.1:17870` z jawnym
-`DANACO_WYMOG_LOGOWANIA=true` w jednostce systemd, a na świat wystawia go odwrotne proxy Caddy jako
+`DANACO_LOGIN_REQUIRED=true` w jednostce systemd, a na świat wystawia go odwrotne proxy Caddy jako
 `console.danaco-group.pl:443` z TLS z ACME. Port 17870 nie jest otwierany na zaporze;
 `DANACO_WSZYSTKIE_INTERFEJSY=1` nie wchodzi do wdrożenia. Bez jawnego wymogu Caddy wystawiłoby konsolę
 publicznie bez bramki — rdzeń na pętli zwrotnej nie odróżnia proxy od procesu lokalnego.
@@ -737,7 +737,7 @@ C:\Users\<Operator>\AppData\Local\DanacoConsole
 
 Katalog zakładany jest przy starcie wraz z brakującymi katalogami nadrzędnymi; katalog już istniejący
 nie jest modyfikowany. Ustawienie własnej ścieżki odbywa się przełącznikiem `--dane` albo zmienną
-`DANACO_KATALOG_DANYCH`.
+`DANACO_DATA_DIR`.
 
 Wewnątrz katalogu danych leży **jeden plik bazy**:
 
@@ -1066,7 +1066,7 @@ C:\Users\<Operator>\AppData\Local\DanacoConsole\danaco-console.db
 ```
 
 **Nie istnieje przełącznik ani zmienna wskazująca sam plik bazy.** Jedyną drogą przeniesienia trwałości
-jest zmiana katalogu danych (`--dane` albo `DANACO_KATALOG_DANYCH`). Decyzja jest świadoma: jeden
+jest zmiana katalogu danych (`--dane` albo `DANACO_DATA_DIR`). Decyzja jest świadoma: jeden
 katalog niesie całą trwałość, więc kopia zapasowa i przenosiny sprowadzają się do operacji na katalogu.
 
 Otwarcie bazy (`store/baza.go`, funkcja `Otworz`) przebiega tak:
@@ -1537,13 +1537,13 @@ Wszystkie nazwy noszą przedrostek `DANACO_`:
 | --- | --- | --- |
 | `DANACO_ROLA` | `--role` | `all` |
 | `DANACO_PORT` | `--port` | `17870` |
-| `DANACO_KATALOG_DANYCH` | `--dane` | `%LOCALAPPDATA%\DanacoConsole` |
+| `DANACO_DATA_DIR` | `--dane` | `%LOCALAPPDATA%\DanacoConsole` |
 | `DANACO_KATALOG_KLIENTA` | `--klient` | `client\dist` (ścieżka względna) |
 | `DANACO_KATALOG_PROFILI` | `--profile` | wartość pusta |
 
 Powłoka natywna czyta dodatkowo pięć zmiennych **na własny użytek**
 (`desktop/src-tauri/src/ustawienia.rs`, `rdzen/pakiet_klienta.rs` oraz `rdzen/dziennik.rs`) — nie są to
-zmienne rdzenia, lecz zmienne procesu powłoki. Dwie z nich (`DANACO_PORT` i `DANACO_KATALOG_DANYCH`)
+zmienne rdzenia, lecz zmienne procesu powłoki. Dwie z nich (`DANACO_PORT` i `DANACO_DATA_DIR`)
 noszą nazwy wspólne z rdzeniem: powłoka je **wyłącznie czyta**, aby trafić w to samo miejsce, w które
 trafia rdzeń, i nigdy nie rozstrzyga ich za rdzeń.
 
@@ -1553,7 +1553,7 @@ trafia rdzeń, i nigdy nie rozstrzyga ich za rdzeń.
 | `DANACO_RDZEN` | jawnie wskazana ścieżka binarki rdzenia | wyszukanie w miejscach znanych powłoce |
 | `DANACO_ADRES_INTERFEJSU` | jawnie wskazany adres interfejsu (serwer deweloperski albo rdzeń) | rozstrzygnięcie wewnętrzne powłoki |
 | `DANACO_KATALOG_KLIENTA` | katalog pakietu przekazywany rdzeniowi uruchamianemu w tle | wyszukanie `client/dist` obok binarki rdzenia |
-| `DANACO_KATALOG_DANYCH` | katalog, w którym powłoka zakłada plik dziennika rdzenia `rdzen-powloki.log` (rozdział 21.1) | `%LOCALAPPDATA%\DanacoConsole`; poza Windows `$HOME/DanacoConsole`; gdy brak i tej zmiennej — `./DanacoConsole` względem katalogu roboczego |
+| `DANACO_DATA_DIR` | katalog, w którym powłoka zakłada plik dziennika rdzenia `rdzen-powloki.log` (rozdział 21.1) | `%LOCALAPPDATA%\DanacoConsole`; poza Windows `$HOME/DanacoConsole`; gdy brak i tej zmiennej — `./DanacoConsole` względem katalogu roboczego |
 
 Powłoka traktuje wartość pustą (także złożoną z samych spacji) jak brak ustawienia.
 
@@ -1569,7 +1569,7 @@ zatrzymuje start komunikatem `DANACO_PORT: wartość "…" nie jest liczbą`. Wa
 zatrzymuje start na sprawdzeniu spójności. **Ostrzeżenie z rozdziału 8.4 obowiązuje: zmiana tej
 zmiennej bez odpowiadającej zmiany po stronie klienta rozspaja interfejs z rdzeniem.**
 
-**`DANACO_KATALOG_DANYCH`** — katalog danych rdzenia, w którym leży plik bazy `danaco-console.db`
+**`DANACO_DATA_DIR`** — katalog danych rdzenia, w którym leży plik bazy `danaco-console.db`
 (rozdział 9.1), a przy pracy z powłoką natywną także plik dziennika rdzenia `rdzen-powloki.log`
 (rozdział 21.1) — powłoka czyta tę samą zmienną, aby założyć dziennik w tym samym miejscu, w którym
 rdzeń trzyma bazę. Wartość pusta oznacza wartość domyślną rozstrzyganą trzystopniowo (rozdział 6.3).
@@ -1680,7 +1680,7 @@ z `packaging/drzewo/`, jednostka `danaco-console.service`, rozstrzygnięcie 29 r
 wyłącznie przy składaniu instalki. Pełny wykaz nazw prowadzi nadal `ZmienneSrodowiska` i wzorzec
 `budowa/.env.example`; poniżej te, bez których wdrożenie nie stanie albo stanie niezabezpieczone.
 
-**`DANACO_KLUCZ_SEJFU`** — ścieżka pliku klucza pieczętującego sejf poświadczeń (hasła IMAP/SMTP,
+**`DANACO_ENCRYPTION_KEY`** — ścieżka pliku klucza pieczętującego sejf poświadczeń (hasła IMAP/SMTP,
 klucze API; `server/internal/dane/sejf_poswiadczen.go`). Plik niesie 32 bajty albo 64 znaki
 szesnastkowe; poza Windows rdzeń przyjmuje wyłącznie prawa `0400` i przy innych odmawia otwarcia sejfu
 komunikatem `dane: sejf: klucz … ma prawa …, wymagane 0400`. Jednostka systemd wskazuje
@@ -2802,7 +2802,7 @@ rdzenia przepada — brak dziennika nie jest bramą.
 
 Ścieżki dziennika **nie trzeba zgadywać**. Powłoka wylicza ją funkcją `dziennik::sciezka` i podaje
 w opisie uchwytu rdzenia — polu `sciezka_dziennika` struktury opisu (`rdzen/uruchomienie.rs`). Jest to
-droga pewna także wtedy, gdy katalog danych został przesunięty zmienną `DANACO_KATALOG_DANYCH`
+droga pewna także wtedy, gdy katalog danych został przesunięty zmienną `DANACO_DATA_DIR`
 (rozdział 12.1): opis uchwytu wskazuje miejsce faktyczne, nie domyślne.
 
 Wniosek praktyczny jest odwrotny do intuicji: **przy pracy z powłoką natywną należy czytać plik
@@ -3120,7 +3120,7 @@ w czasie pracy, czy wyłącznie w czasie budowy.
 | `budowa/desktop/src-tauri/Cargo.toml` | budowa powłoki | wersja Rust, cechy Tauri, profil wydania |
 | `budowa/shared/contract.json` | generowanie kontraktu | jedno źródło nazw komend, zdarzeń i narzędzi |
 | `%LOCALAPPDATA%\DanacoConsole\danaco-console.db` | **każdy start i praca rdzenia** | **jedyne miejsce konfiguracji dziedzinowej**: kanały, konta, dostępy, ustawienia, tożsamość |
-| `/etc/danaco-console/sejf.klucz` (serwer) | pierwsze użycie sejfu po starcie | klucz sejfu poświadczeń wskazany `DANACO_KLUCZ_SEJFU`; `postinst` zakłada go z prawami `0400`, gdy go nie ma (rozdz. 12.6) |
+| `/etc/danaco-console/sejf.klucz` (serwer) | pierwsze użycie sejfu po starcie | klucz sejfu poświadczeń wskazany `DANACO_ENCRYPTION_KEY`; `postinst` zakłada go z prawami `0400`, gdy go nie ma (rozdz. 12.6) |
 | `/etc/danaco-console/srodowisko` (serwer) | start jednostki systemd | nastawy Operatora czytane `EnvironmentFile`: TLS, `DANACO_SEKRET_NAWIAZANIA`, konto nadawcze (rozdz. 12.6) |
 | katalogi `CLAUDE_CONFIG_DIR` kont | każde wywołanie kanału `cli` | poświadczenia programu `claude`; poza produktem i poza bazą |
 
@@ -3343,8 +3343,8 @@ pod którymi program zapisałby je lokalnie. Katalog zadania na serwerze program
 
 | Zmienna | Znaczenie |
 |---|---|
-| `DANACO_PROGRAMY_MCP` | ścieżka skryptu serwera MCP `danaco-programy`; pusta zmienna wyłącza tor i programy wracają do lokalnego odnajdywania |
-| `DANACO_PROGRAMY_PRZYDZIAL` | ścieżka pliku przydziału programów tego miejsca; serwer MCP pokazuje i uruchamia tylko programy z przydziału |
+| `DANACO_PROGRAMS_MCP` | ścieżka skryptu serwera MCP `danaco-programy`; pusta zmienna wyłącza tor i programy wracają do lokalnego odnajdywania |
+| `DANACO_PROGRAMS_ASSIGNMENT` | ścieżka pliku przydziału programów tego miejsca; serwer MCP pokazuje i uruchamia tylko programy z przydziału |
 | `DANACO_PROGRAMY_INTERPRETER` | interpreter skryptu serwera MCP; domyślnie `python3` |
 | `DANACO_PROGRAMY_KATALOG` | lokalna kopia katalogu programów, którą serwer MCP odświeża z nexusa; domyślnie pamięć podręczna konta |
 | `DANACO_PROGRAMY_MODELE` | katalog modeli na nexusie; domyślnie `/danaco-nexus/danaco-programs/modele` |
@@ -3356,7 +3356,7 @@ i `lista`), więc funkcja jest dostępna wtedy, gdy przydział miejsca dopuszcza
 ### 24.3 Niedostępność serwera programów
 
 Gdy serwer programów nie odpowiada, funkcje oparte na programach kończą się odmową z kodem `channel_unavailable`,
-nazwą serwera i naprawą (łączność z danaco-nexus, klucz SSH konta usługi, zmienna `DANACO_PROGRAMY_MCP`). Rdzeń nie
+nazwą serwera i naprawą (łączność z danaco-nexus, klucz SSH konta usługi, zmienna `DANACO_PROGRAMS_MCP`). Rdzeń nie
 schodzi po cichu na lokalny zamiennik programu, który przeniesiono na serwer programów. Korekta językowa odmawia
 zamiast zwrócić „brak uwag”, gdy jej silników nie da się ustalić.
 

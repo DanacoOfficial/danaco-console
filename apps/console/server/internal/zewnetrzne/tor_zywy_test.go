@@ -1,5 +1,5 @@
 // Próba na żywo: każdy program przepięty na tor woła prawdziwy serwer programów i dostaje prawdziwe pliki,
-// z argumentami w kształcie, w jakim wołają je adaptery rdzenia. Bez zmiennej DANACO_PROGRAMY_MCP próba się pomija.
+// z argumentami w kształcie, w jakim wołają je adaptery rdzenia. Bez zmiennej DANACO_PROGRAMS_MCP próba się pomija.
 package zewnetrzne
 
 import (

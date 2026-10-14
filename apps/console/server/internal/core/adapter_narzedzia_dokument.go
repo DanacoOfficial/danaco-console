@@ -75,7 +75,7 @@ func nowyAdapterNarzedziDokumentu(uruchamiacz session.Uruchamiacz) *adapterNarze
 }
 
 // ZKatalogiemDanych przestawia magazyn wyników na katalog wskazany
-// konfiguracją procesu (przełącznik `-dane`, zmienna `DANACO_KATALOG_DANYCH`).
+// konfiguracją procesu (przełącznik `-dane`, zmienna `DANACO_DATA_DIR`).
 func (a *adapterNarzedziDokumentu) ZKatalogiemDanych(katalog string) *adapterNarzedziDokumentu {
 	if strings.TrimSpace(katalog) != "" {
 		a.magazyn = magazynZasobowDesignu(katalog)

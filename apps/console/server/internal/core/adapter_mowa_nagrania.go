@@ -215,7 +215,7 @@ func (a *adapterMowy) katalogNagran() (string, error) {
 	if podstawa == "" {
 		return "", bladZapleczaNagran("serwer nie zna katalogu danych — nie ma gdzie zapisać " +
 			"nagrania; naprawa: wskazać katalog danych przełącznikiem -dane albo zmienną " +
-			"DANACO_KATALOG_DANYCH")
+			"DANACO_DATA_DIR")
 	}
 	katalog := filepath.Join(podstawa, katalogNagranMowy)
 	if err := os.MkdirAll(katalog, 0o700); err != nil {

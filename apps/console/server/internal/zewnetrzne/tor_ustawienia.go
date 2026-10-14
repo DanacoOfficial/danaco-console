@@ -11,9 +11,9 @@ import (
 )
 
 const (
-	ZmiennaSerwerProgramow      = "DANACO_PROGRAMY_MCP"
+	ZmiennaSerwerProgramow      = "DANACO_PROGRAMS_MCP"
 	ZmiennaInterpreterProgramow = "DANACO_PROGRAMY_INTERPRETER"
-	ZmiennaPrzydzialProgramow   = "DANACO_PROGRAMY_PRZYDZIAL"
+	ZmiennaPrzydzialProgramow   = "DANACO_PROGRAMS_ASSIGNMENT"
 	ZmiennaKatalogProgramow     = "DANACO_PROGRAMY_KATALOG"
 	ZmiennaModeleProgramow      = "DANACO_PROGRAMY_MODELE"
 )

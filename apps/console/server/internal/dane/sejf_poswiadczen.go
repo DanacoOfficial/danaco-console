@@ -29,7 +29,7 @@ const przedrostekOdwolania = "sejf:"
 // zmiennaKlucza wskazuje plik klucza pieczętującego sejf. Na serwerze wdrożenia
 // klucz leży poza katalogiem danych: kopia bazy ani kopia katalogu danych nie
 // wystarczą do odczytania haseł IMAP/SMTP i kluczy API.
-const zmiennaKlucza = "DANACO_KLUCZ_SEJFU"
+const zmiennaKlucza = "DANACO_ENCRYPTION_KEY"
 
 // nazwaPlikuKlucza to klucz własny rdzenia, zakładany w katalogu danych przy
 // pierwszym użyciu sejfu, gdy zmienna nie wskazuje klucza. Instalacja na

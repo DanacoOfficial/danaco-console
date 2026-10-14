@@ -1,5 +1,5 @@
 // Próba na żywo silnika mowy przez tor programów, na ustawieniach domyślnych: gotowość i transkrypcja nagrania.
-// Nagranie wskazuje zmienna DANACO_MOWA_NAGRANIE; bez niej i bez DANACO_PROGRAMY_MCP próba się pomija.
+// Nagranie wskazuje zmienna DANACO_MOWA_NAGRANIE; bez niej i bez DANACO_PROGRAMS_MCP próba się pomija.
 package mowa
 
 import (

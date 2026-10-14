@@ -449,7 +449,7 @@ Rdzeń odczytuje dokładnie pięć zmiennych środowiska. Warstwy ustalania wart
 |---|---|---|
 | `DANACO_ROLA` | `--role` | rola procesu: `hub`, `agent`, `all` |
 | `DANACO_PORT` | `--port` | port nasłuchu rdzenia |
-| `DANACO_KATALOG_DANYCH` | `--dane` | katalog danych; puste = `%LOCALAPPDATA%\DanacoConsole` |
+| `DANACO_DATA_DIR` | `--dane` | katalog danych; puste = `%LOCALAPPDATA%\DanacoConsole` |
 | `DANACO_KATALOG_KLIENTA` | `--klient` | katalog pakietu interfejsu |
 | `DANACO_KATALOG_PROFILI` | `--profile` | katalog profili kanału głównego |
 

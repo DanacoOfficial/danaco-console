@@ -22,12 +22,12 @@
 # DANACO_TLS_KLUCZ=/etc/danaco-console/tls/serwer.key
 
 # ── Wymóg logowania ──────────────────────────────────────────────────────────
-# Jednostka ustawia DANACO_WYMOG_LOGOWANIA=true i ten wpis MUSI zostać: bez
+# Jednostka ustawia DANACO_LOGIN_REQUIRED=true i ten wpis MUSI zostać: bez
 # niego rdzeń na pętli zwrotnej uznaje każde połączenie za Operatora, a Caddy
 # wystawia go publicznie — konsola stałaby w sieci bez bramki. Wartość logiczna
 # Go (true|false); „tak" zatrzymuje start. Ustawienie false jest odrzucane
 # i wypisane w dzienniku startu.
-DANACO_WYMOG_LOGOWANIA=true
+DANACO_LOGIN_REQUIRED=true
 
 # ── Sekret nawiązania gniazda ────────────────────────────────────────────────
 # Rdzeń porównuje wartość z parametrem `sekret` adresu gniazda albo nagłówkiem
@@ -40,7 +40,7 @@ DANACO_WYMOG_LOGOWANIA=true
 # Plik klucza pieczętującego sejf: 32 bajty albo 64 znaki szesnastkowe, prawa
 # 0400, właściciel danaco-console. Jednostka wskazuje go sama, a postinst zakłada
 # brakujący. Inna ścieżka — wyłącznie poza katalogiem danych.
-# DANACO_KLUCZ_SEJFU=/etc/danaco-console/sejf.klucz
+# DANACO_ENCRYPTION_KEY=/etc/danaco-console/sejf.klucz
 
 # ── Pochodzenia gniazda ──────────────────────────────────────────────────────
 # Dodatkowe wzorce nagłówka Origin przyjmowane przy nawiązaniu gniazda;
@@ -56,7 +56,7 @@ DANACO_WYMOG_LOGOWANIA=true
 # odzyskania konta. To NIE jest skrzynka Operatora. Brak tych wartości nie
 # wstrzymuje startu — wstrzymuje wyłącznie rejestrację, odmową nazywającą brak.
 # DANACO_NADAWCA_HOST=smtp.firma.pl
-# DANACO_NADAWCA_PORT=587
+# DANACO_SENDER_PORT=587
 # DANACO_NADAWCA_UZYTKOWNIK=konsola@firma.pl
 # DANACO_NADAWCA_SEKRET=
 # DANACO_NADAWCA_ADRES=konsola@firma.pl

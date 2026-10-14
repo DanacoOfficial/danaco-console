@@ -1558,7 +1558,7 @@ rozstrzygnięcia Właściciela (audyt, rozdział 5, pozycja 10).**
 Sejf poświadczeń jest pieczętowany AES-256-GCM kluczem spoza bazy. Klucz
 pochodzi z dwóch źródeł, w tej kolejności:
 
-1. plik wskazany zmienną `DANACO_KLUCZ_SEJFU` (prawa 0400, 32 bajty albo
+1. plik wskazany zmienną `DANACO_ENCRYPTION_KEY` (prawa 0400, 32 bajty albo
    64 znaki szesnastkowe) — droga serwera wdrożenia, plik poza katalogiem
    danych, np. `/etc/danaco-console/sejf.klucz`;
 2. bez zmiennej — plik `sejf.klucz` w katalogu danych, założony przez rdzeń
@@ -1636,7 +1636,7 @@ Na Windows plik klucza własnego `sejf.klucz` niesie klucz zapieczętowany DPAPI
 w zakresie użytkownika (`CryptProtectData`, bez okna dialogowego), ze
 znacznikiem postaci `danaco-klucz-dpapi-v1`. Kopia katalogu danych na inne konto
 albo inną maszynę nie otwiera sejfu. Poza Windows zostaje plik 0400 z 26.
-Klucz ze zmiennej `DANACO_KLUCZ_SEJFU` (serwer) pozostaje jawnym zapisem
+Klucz ze zmiennej `DANACO_ENCRYPTION_KEY` (serwer) pozostaje jawnym zapisem
 szesnastkowym — tam chroni go system plików i brak dostępu do maszyny.
 
 ## 31. Poświadczenie serwera narzędzi zastępuje sekret nawiązania
@@ -1865,7 +1865,7 @@ w ogóle (`limitPolaczen = 512`), więc gniazda przed bramką nie wypchną pracy
 uwierzytelnionej, a zapas pokrywa powrót po zerwaniu przy kilku oknach naraz.
 
 **Konsekwencje.** Liczba wiąże wyłącznie instalację z wymogiem logowania —
-wdrożenie serwerowe, gdzie pakiet stawia `DANACO_WYMOG_LOGOWANIA=true`.
+wdrożenie serwerowe, gdzie pakiet stawia `DANACO_LOGIN_REQUIRED=true`.
 Na pętli zwrotnej bez bramki nie zmienia niczego.
 
 ## 40. Eksport i import komponentu zostają poza wydaniem

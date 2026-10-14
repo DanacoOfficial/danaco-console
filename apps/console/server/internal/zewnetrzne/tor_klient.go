@@ -21,8 +21,8 @@ const (
 	wersjaProtokoluMcp   = "2025-06-18"
 	czasUzgodnieniaMcp   = 90 * time.Second
 	rozmiarOgonaStderr   = 2048
-	zmiennaPrzydzialuMcp = "DANACO_PRZYDZIAL"
-	zmiennaKatalogMcp    = "DANACO_KATALOG"
+	zmiennaPrzydzialuMcp = "DANACO_ASSIGNMENT"
+	zmiennaKatalogMcp    = "DANACO_CATALOG"
 )
 
 var errNieWyslano = errors.New("zlecenie nie zostało wysłane")

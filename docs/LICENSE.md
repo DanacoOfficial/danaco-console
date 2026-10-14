@@ -421,7 +421,7 @@ normatywnego Kontraktu).
 **Katalog danych** — katalog systemu plików, w którym Rdzeń przechowuje
 trwałość Oprogramowania. Domyślnym katalogiem danych jest
 `%LOCALAPPDATA%\DanacoConsole`; katalog może zostać wskazany zmienną środowiska
-`DANACO_KATALOG_DANYCH` albo argumentem wywołania `--dane`.
+`DANACO_DATA_DIR` albo argumentem wywołania `--dane`.
 
 **Baza** — jeden plik bazy danych SQLite o nazwie `danaco-console.db`
 umieszczony w Katalogu danych, stanowiący całość trwałości Rdzenia.
@@ -595,7 +595,7 @@ w tle i otwiera okno interfejsu; komunikacja Klienta z Rdzeniem odbywa się po
 połączeniu WebSocket, domyślnie na porcie **17870**. Konfiguracja Rdzenia jest
 przyjmowana warstwowo — wartość domyślna, następnie zmienna środowiska,
 następnie argument wywołania — a zmiennymi rozpoznawanymi przez Rdzeń są
-wyłącznie: `DANACO_ROLA`, `DANACO_PORT`, `DANACO_KATALOG_DANYCH`,
+wyłącznie: `DANACO_ROLA`, `DANACO_PORT`, `DANACO_DATA_DIR`,
 `DANACO_KATALOG_KLIENTA` oraz `DANACO_KATALOG_PROFILI`.
 
 Konfiguracja pakietu instalacyjnego Powłoki wskazuje nazwę produktu
@@ -1528,7 +1528,7 @@ do Wydania już posiadanego.
 Całość trwałości Oprogramowania mieści się w **jednym pliku bazy SQLite**
 o nazwie `danaco-console.db`, umieszczonym w Katalogu danych. Katalogiem danych
 jest domyślnie `%LOCALAPPDATA%\DanacoConsole`; wskazanie innego katalogu
-następuje zmienną środowiska `DANACO_KATALOG_DANYCH` albo argumentem
+następuje zmienną środowiska `DANACO_DATA_DIR` albo argumentem
 wywołania `--dane`. Zmiana Katalogu danych przenosi całość trwałości — nie
 istnieje drugie, niezależne miejsce zapisu.
 

@@ -5,7 +5,7 @@
 -- wśród nich poziomu opisującego sam program — a nastawy takie istnieją i są
 -- używane: wymóg logowania, adres i postać nasłuchu. Bez tego poziomu wymóg
 -- logowania da się ustawić wyłącznie przy starcie rdzenia (przełącznik wiersza
--- poleceń `--wymog-logowania` albo zmienna `DANACO_WYMOG_LOGOWANIA`), bo nie ma
+-- poleceń `--wymog-logowania` albo zmienna `DANACO_LOGIN_REQUIRED`), bo nie ma
 -- poziomu, na którym wolno by go zapisać, ani drogi, którą zapis dotarłby do
 -- warstwy nasłuchu bez restartu.
 --

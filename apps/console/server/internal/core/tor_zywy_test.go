@@ -1,4 +1,4 @@
-// Cały zestaw sprawdzianów rdzenia można puścić przez tor programów: z zmienną DANACO_PROGRAMY_MCP programy z polem
+// Cały zestaw sprawdzianów rdzenia można puścić przez tor programów: z zmienną DANACO_PROGRAMS_MCP programy z polem
 // Nexus idą na serwer programów, a te same sprawdziany mierzą skutek. Bez zmiennej nic się nie zmienia.
 package core
 

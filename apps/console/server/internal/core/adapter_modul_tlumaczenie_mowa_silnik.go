@@ -146,7 +146,7 @@ func (a *adapterTlumaczenia) katalogNagran() (string, error) {
 	podstawa := strings.TrimSpace(a.katalogDanych)
 	if podstawa == "" {
 		return "", bladBrakuSyntezatora("serwer nie zna katalogu danych — nie ma gdzie zapisać nagrania; " +
-			"naprawa: wskazać katalog danych przełącznikiem -dane albo zmienną DANACO_KATALOG_DANYCH")
+			"naprawa: wskazać katalog danych przełącznikiem -dane albo zmienną DANACO_DATA_DIR")
 	}
 	katalog := filepath.Join(podstawa, katalogSyntezyMowy)
 	if err := os.MkdirAll(katalog, 0o755); err != nil {

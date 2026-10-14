@@ -11,7 +11,7 @@ set -e
 
 KONTO=danaco-console
 KATALOG_DANYCH=/var/lib/danaco-console
-# Ta sama ścieżka co DANACO_KLUCZ_SEJFU w jednostce systemd.
+# Ta sama ścieżka co DANACO_ENCRYPTION_KEY w jednostce systemd.
 KLUCZ_SEJFU=/etc/danaco-console/sejf.klucz
 ARSENAL=/opt/danaco-console/scripts/arsenal-serwera.sh
 

@@ -1363,7 +1363,7 @@ rzeczywiście czyta.
 |---|---|---|---|
 | `DANACO_ROLA` | `--role` | rola procesu: `hub` \| `agent` \| `all` | `all` |
 | `DANACO_PORT` | `--port` | port nasłuchu rdzenia | `17870` |
-| `DANACO_KATALOG_DANYCH` | `--dane` | katalog danych rdzenia (baza SQLite i pozostała trwałość) | `%LOCALAPPDATA%\DanacoConsole` |
+| `DANACO_DATA_DIR` | `--dane` | katalog danych rdzenia (baza SQLite i pozostała trwałość) | `%LOCALAPPDATA%\DanacoConsole` |
 | `DANACO_KATALOG_KLIENTA` | `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `client\dist` względem katalogu roboczego procesu |
 | `DANACO_KATALOG_PROFILI` | `--profile` | katalog profili kanału głównego (konta rotacji) | puste — pula kont startuje pusta |
 
@@ -1817,7 +1817,7 @@ nie istnieje — sprawdziany Go żyją obok kodu, a sprawdziany interfejsu w drz
 └── danaco-console.db            jedyny plik trwałości (SQLite, tryb WAL)
 ```
 
-Zmiana katalogu danych (`DANACO_KATALOG_DANYCH` albo `--dane`) przenosi całą trwałość,
+Zmiana katalogu danych (`DANACO_DATA_DIR` albo `--dane`) przenosi całą trwałość,
 bez osobnego przełącznika. Katalogi profili kanału głównego (`CLAUDE_CONFIG_DIR`)
 leżą poza tym drzewem i są wskazywane zmienną `DANACO_KATALOG_PROFILI` albo wpisami
 kont.

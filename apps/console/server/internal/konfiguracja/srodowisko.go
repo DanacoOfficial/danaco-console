@@ -11,7 +11,7 @@ import (
 const (
 	zmiennaRola           = "DANACO_ROLA"
 	zmiennaPort           = "DANACO_PORT"
-	zmiennaKatalogDanych  = "DANACO_KATALOG_DANYCH"
+	zmiennaKatalogDanych  = "DANACO_DATA_DIR"
 	zmiennaKatalogKlienta = "DANACO_KATALOG_KLIENTA"
 	zmiennaKatalogProfili = "DANACO_KATALOG_PROFILI"
 	// Nazwy zmiennych brzegu transportu: adres nasłuchu, wystawienie na
@@ -22,7 +22,7 @@ const (
 	zmiennaCertyfikatTLS       = "DANACO_TLS_CERTYFIKAT"
 	zmiennaKluczTLS            = "DANACO_TLS_KLUCZ"
 	zmiennaPochodzenia         = "DANACO_POCHODZENIA"
-	zmiennaWymogLogowania      = "DANACO_WYMOG_LOGOWANIA"
+	zmiennaWymogLogowania      = "DANACO_LOGIN_REQUIRED"
 	// Zniesienie bramki i sekret nawiązania czyta warstwa transportu wprost
 	// ze środowiska procesu (transport.ZmiennaZniesieniaBramki,
 	// transport.ZmiennaSekretuNawiazania); tu stoją kopie nazw na potrzeby
@@ -31,14 +31,14 @@ const (
 	zmiennaSekretNawiazania = "DANACO_SEKRET_NAWIAZANIA"
 	// Plik klucza sejfu poświadczeń; czyta go pakiet dane. Puste = klucz
 	// własny rdzenia w katalogu danych.
-	zmiennaKluczSejfu = "DANACO_KLUCZ_SEJFU"
+	zmiennaKluczSejfu = "DANACO_ENCRYPTION_KEY"
 
 	// Konto nadawcze platformy, nie skrzynka operatora. Idą nim dwa listy
 	// systemowe: potwierdzenie adresu przy rejestracji i droga odzyskania
 	// konta. Jest osobne od skrzynki operatora, aby utrata dostępu do niej
 	// nie odcinała drogi odzyskania.
 	zmiennaNadawcaHost       = "DANACO_NADAWCA_HOST"
-	zmiennaNadawcaPort       = "DANACO_NADAWCA_PORT"
+	zmiennaNadawcaPort       = "DANACO_SENDER_PORT"
 	zmiennaNadawcaUzytkownik = "DANACO_NADAWCA_UZYTKOWNIK"
 	zmiennaNadawcaSekret     = "DANACO_NADAWCA_SEKRET"
 	zmiennaNadawcaAdres      = "DANACO_NADAWCA_ADRES"
