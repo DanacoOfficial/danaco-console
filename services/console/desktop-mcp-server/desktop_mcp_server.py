@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # =============================================================================
-# most_pulpit.py — most MCP „mcp-danaco-pulpit-console"
+# desktop_mcp_server.py — serwer MCP „mcp-danaco-pulpit-console"
 #
 # Wspólny most dla aplikacji pulpitowych Danaco Console i Danaco Pilot.
 # Transport: stdio (klient uruchamia proces przez SSH i rozmawia stdin/stdout).
@@ -79,7 +79,7 @@ def n_stan_systemu() -> str:
                 "wolne": round(uzycie.free / 2**30, 1),
             },
             "obciążenie": [round(x, 2) for x in obciazenie],
-            "tryb_mostu": TRYB,
+            "tryb_serwera_mcp": TRYB,
         },
         ensure_ascii=False,
         indent=2,

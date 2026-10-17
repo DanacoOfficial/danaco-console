@@ -14,16 +14,16 @@ type adapterTozsamosciAgenta struct {
 	agenci  dane.RepozytoriumAgentow
 	warstwy dane.RepozytoriumWarstwAgenta
 	// mosty podaje konfiguracje MCP konektorów eksperta. Port opcjonalny — bez niego brak mostów.
-	mosty zrodloMostowAgenta
+	serweryMcp zrodloSerwerowMcpAgenta
 }
 
-// zrodloMostowAgenta podaje konfiguracje MCP konektorów eksperta.
+// zrodloSerwerowMcpAgenta podaje konfiguracje MCP konektorów eksperta.
 //
 // Osobny port, bo konektory eksperta wiążą się z punktami dostępu, a te
 // prowadzi inne repozytorium. Wpięcie opcjonalne: brak mostów nie unieważnia
 // reszty tożsamości.
-type zrodloMostowAgenta interface {
-	MostyAgenta(ctx context.Context, kodAgenta string) ([]string, error)
+type zrodloSerwerowMcpAgenta interface {
+	SerweryMcpAgenta(ctx context.Context, kodAgenta string) ([]string, error)
 }
 
 func nowyAdapterTozsamosciAgenta(agenci dane.RepozytoriumAgentow,
@@ -32,9 +32,9 @@ func nowyAdapterTozsamosciAgenta(agenci dane.RepozytoriumAgentow,
 	return &adapterTozsamosciAgenta{agenci: agenci, warstwy: warstwy}
 }
 
-// ZMostami dokłada źródło konfiguracji MCP konektorów eksperta jako port opcjonalny wpinany do adaptera.
-func (a *adapterTozsamosciAgenta) ZMostami(m zrodloMostowAgenta) *adapterTozsamosciAgenta {
-	a.mosty = m
+// ZSerweramiMcp dokłada źródło konfiguracji MCP konektorów eksperta jako port opcjonalny wpinany do adaptera.
+func (a *adapterTozsamosciAgenta) ZSerweramiMcp(m zrodloSerwerowMcpAgenta) *adapterTozsamosciAgenta {
+	a.serweryMcp = m
 	return a
 }
 
@@ -63,9 +63,9 @@ func (a *adapterTozsamosciAgenta) TozsamoscAgenta(ctx context.Context,
 			tozsamosc.Warstwy = warstwy
 		}
 	}
-	if a.mosty != nil {
-		if mosty, err := a.mosty.MostyAgenta(ctx, kod); err == nil {
-			tozsamosc.KonfiguracjeMCP = mosty
+	if a.serweryMcp != nil {
+		if serweryMcp, err := a.serweryMcp.SerweryMcpAgenta(ctx, kod); err == nil {
+			tozsamosc.KonfiguracjeMCP = serweryMcp
 		}
 	}
 	return tozsamosc, nil

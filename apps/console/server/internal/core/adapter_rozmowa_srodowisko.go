@@ -18,10 +18,10 @@ func (a *adapterRozmowy) ZKatalogiemRoboczym(k *KatalogRoboczy) *adapterRozmowy 
 	return a
 }
 
-// ZMostami wpina składacz konfiguracji mostów MCP okna rozmowy do zapytania
+// ZSerweramiMcp wpina składacz konfiguracji mostów MCP okna rozmowy do zapytania
 // kierowanego do kanału modelu.
-func (a *adapterRozmowy) ZMostami(m *mostyOkna) *adapterRozmowy {
-	a.mosty = m
+func (a *adapterRozmowy) ZSerweramiMcp(m *serweryMcpOkna) *adapterRozmowy {
+	a.serweryMcp = m
 	return a
 }
 
@@ -42,10 +42,10 @@ func (a *adapterRozmowy) uzupelnijSrodowisko(ctx context.Context, okno session.O
 		return
 	}
 	zapytanie.KatalogSesji = a.katalogSesji(okno)
-	if a.mosty != nil {
+	if a.serweryMcp != nil {
 		// Konfiguracja MCP okna niesie mosty z nadań i narzędzia platformy pod jednym przełącznikiem.
 		zapytanie.KonfiguracjaMCP = a.zKonfiguracjaZestawu(ctx, okno,
-			a.mosty.tekstZNarzedziami(ctx, okno.Id))
+			a.serweryMcp.tekstZNarzedziami(ctx, okno.Id))
 	}
 	a.uzupelnijWykonanie(ctx, okno, zapytanie)
 }

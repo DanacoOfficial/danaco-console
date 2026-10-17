@@ -67,34 +67,34 @@ export function zwiazWejscie(podany?: Kanal): void {
   document.addEventListener('keydown', naKlawisz);
   zwiazStanPolaczenia(kanal(podany));
   zwiazZmianeUwierzytelnienia();
-  const most = kanal(podany);
+  const kanalRdzenia = kanal(podany);
   poMontazu(() => {
-    if (most === undefined) return;
-    zwiazMetody(most);
-    zwiazPasPrzygotowania(most);
-    zwiazPrzedsionek(most);
+    if (kanalRdzenia === undefined) return;
+    zwiazMetody(kanalRdzenia);
+    zwiazPasPrzygotowania(kanalRdzenia);
+    zwiazPrzedsionek(kanalRdzenia);
     zwiazSzukanieWOknie();
   });
   gotowosc(() => {
-    void powitaj(most);
+    void powitaj(kanalRdzenia);
   });
 }
 
 // Zerwanie po powitaniu pokazuje wariant błędu; powrót łączności odgrywa łączenie.
-function zwiazStanPolaczenia(most: Kanal | undefined): void {
-  if (most === undefined) return;
-  most.naStan((stan) => {
+function zwiazStanPolaczenia(kanalRdzenia: Kanal | undefined): void {
+  if (kanalRdzenia === undefined) return;
+  kanalRdzenia.naStan((stan) => {
     if (!powitanoRaz || !oknoWejsciaStoi()) return;
     if (stan === 'polaczony') {
-      void powitajPonownie(most);
+      void powitajPonownie(kanalRdzenia);
       return;
     }
     if (stan === 'rozlaczony' || stan === 'ponawianie') ustawWariant('w-blad');
   });
 }
 
-async function powitajPonownie(most: Kanal): Promise<void> {
-  const wynik = await zadajPowitanie(most, tozsamoscKlienta(), tokenSesji() || undefined);
+async function powitajPonownie(kanalRdzenia: Kanal): Promise<void> {
+  const wynik = await zadajPowitanie(kanalRdzenia, tozsamoscKlienta(), tokenSesji() || undefined);
   if (!oknoWejsciaStoi()) return;
   if (!wynik.udany) {
     ustawWariant('w-blad');
@@ -200,14 +200,14 @@ function naKlikniecie(zdarzenie: MouseEvent): void {
   const grupa = czynnosc.dataset.idzGrupa ?? null;
   const pas = czynnosc.closest<HTMLElement>('.we-pas');
   const widok = (pas?.dataset.widok ?? '') as Widok;
-  const most = kanal();
+  const kanalRdzenia = kanal();
 
-  if (pas === null || most === undefined || !wolaRdzen(widok)) {
+  if (pas === null || kanalRdzenia === undefined || !wolaRdzen(widok)) {
     idz(dokad, grupa);
     return;
   }
   zdarzenie.preventDefault();
-  void wykonaj(most, widok, dokad, grupa);
+  void wykonaj(kanalRdzenia, widok, dokad, grupa);
 }
 
 // Enter w polu wchodzi tak samo jak naciśnięcie czynności głównej pasa.
@@ -241,13 +241,13 @@ function idz(dokad: string, grupa: string | null): void {
   else s.dnPrzelaczWidok?.(dokad, grupa);
 }
 
-async function powitaj(most: Kanal | undefined): Promise<void> {
-  if (most === undefined) {
+async function powitaj(kanalRdzenia: Kanal | undefined): Promise<void> {
+  if (kanalRdzenia === undefined) {
     ustawWariant('w-blad');
     domknijEkranStartowy();
     return;
   }
-  const wynik = await zadajPowitanie(most, tozsamoscKlienta(), tokenSesji() || undefined);
+  const wynik = await zadajPowitanie(kanalRdzenia, tozsamoscKlienta(), tokenSesji() || undefined);
   powitanoRaz = true;
   domknijEkranStartowy();
   if (!wynik.udany) {
@@ -261,7 +261,7 @@ async function powitaj(most: Kanal | undefined): Promise<void> {
      drogą: przygotowanie środowiska i odsłonięcie ramy. Bez tego wywołania
      okno zostawało na odsłonie „rozpoznano zaufane urządzenie" — sesja żyła,
      a Operator patrzył w ekran, z którego nie było wyjścia. */
-  if (zTokenem) await wejdz(most);
+  if (zTokenem) await wejdz(kanalRdzenia);
 }
 
 function ustawWariant(widok: string): void {
@@ -289,8 +289,8 @@ async function opiszWskazanieRdzenia(): Promise<void> {
 function naPonowienie(zdarzenie: MouseEvent): void {
   const cel = zdarzenie.target;
   if (!(cel instanceof Element) || cel.closest('#btn-ponow') === null) return;
-  const most = kanal();
-  if (most === undefined) return;
+  const kanalRdzenia = kanal();
+  if (kanalRdzenia === undefined) return;
   const pole = document.querySelector<HTMLInputElement>(
     '.we-panel[data-widok="w-blad"] input[data-adres-rdzenia]',
   );
@@ -299,7 +299,7 @@ function naPonowienie(zdarzenie: MouseEvent): void {
     void przyjmijWskazanie(adres);
     return;
   }
-  most.wznowPolaczenie();
+  kanalRdzenia.wznowPolaczenie();
 }
 
 async function przyjmijWskazanie(adres: string): Promise<void> {
@@ -347,7 +347,7 @@ function domknijGdyPokazany(): void {
 }
 
 async function wykonaj(
-  most: Kanal,
+  kanalRdzenia: Kanal,
   widok: Widok,
   dokad: string,
   grupa: string | null,
@@ -358,31 +358,31 @@ async function wykonaj(
   switch (widok) {
     case 'logowanie':
     case 'logowanie-blad':
-      await zaloguj(most, panel, widok);
+      await zaloguj(kanalRdzenia, panel, widok);
       return;
     case 'rejestracja':
-      await zarejestruj(most, panel, dokad, grupa);
+      await zarejestruj(kanalRdzenia, panel, dokad, grupa);
       return;
     case 'kod':
-      await potwierdz(most, panel);
+      await potwierdz(kanalRdzenia, panel);
       return;
     case 'odzyskiwanie-adres':
-      await odzyskaj(most, panel, dokad, grupa);
+      await odzyskaj(kanalRdzenia, panel, dokad, grupa);
       return;
     case 'odzyskiwanie-kod':
       drogaOdzyskania = zbierzKod(panel);
       idz(dokad, grupa);
       return;
     case 'odzyskiwanie-haslo':
-      await ustawHaslo(most, panel, dokad, grupa);
+      await ustawHaslo(kanalRdzenia, panel, dokad, grupa);
       return;
   }
 }
 
-async function zaloguj(most: Kanal, panel: HTMLElement, widok: Widok): Promise<void> {
+async function zaloguj(kanalRdzenia: Kanal, panel: HTMLElement, widok: Widok): Promise<void> {
   const przedrostek = widok === 'logowanie' ? 'log' : 'blad';
   ostatniLogin = wartosc(`${przedrostek}-login`);
-  const wynik = await wywolaj(most, Command.AuthLogin, {
+  const wynik = await wywolaj(kanalRdzenia, Command.AuthLogin, {
     method: AuthMethodKind.Password,
     login: ostatniLogin,
     secret: wartosc(`${przedrostek}-haslo`),
@@ -394,18 +394,18 @@ async function zaloguj(most: Kanal, panel: HTMLElement, widok: Widok): Promise<v
     return;
   }
   zapamietajMetody(wynik.wynik?.methods);
-  await wejdz(most);
+  await wejdz(kanalRdzenia);
 }
 
 async function zarejestruj(
-  most: Kanal,
+  kanalRdzenia: Kanal,
   panel: HTMLElement,
   dokad: string,
   grupa: string | null,
 ): Promise<void> {
   // Droga przez kod aktywacji pomija ekran logowania, a pasek stanu nazywa Operatora.
   ostatniLogin = wartosc('rej-login');
-  const wynik = await wywolaj(most, Command.AuthRegister, {
+  const wynik = await wywolaj(kanalRdzenia, Command.AuthRegister, {
     login: ostatniLogin,
     email: wartosc('rej-email'),
     password: wartosc('rej-haslo'),
@@ -424,8 +424,8 @@ async function zarejestruj(
   idz(dokad, grupa);
 }
 
-async function potwierdz(most: Kanal, panel: HTMLElement): Promise<void> {
-  const wynik = await wywolaj(most, Command.AuthVerify, {
+async function potwierdz(kanalRdzenia: Kanal, panel: HTMLElement): Promise<void> {
+  const wynik = await wywolaj(kanalRdzenia, Command.AuthVerify, {
     token: zbierzKod(panel),
     deviceId: urzadzenieTrwale(),
     keepSignedIn: trwalaSesja(panel),
@@ -434,16 +434,16 @@ async function potwierdz(most: Kanal, panel: HTMLElement): Promise<void> {
     pokazOdmowe(panel, napis('usterki.naglowekKod'), wynik.blad);
     return;
   }
-  await wejdz(most);
+  await wejdz(kanalRdzenia);
 }
 
 async function odzyskaj(
-  most: Kanal,
+  kanalRdzenia: Kanal,
   panel: HTMLElement,
   dokad: string,
   grupa: string | null,
 ): Promise<void> {
-  const wynik = await wywolaj(most, Command.AuthRecover, { email: wartosc('odz-email') });
+  const wynik = await wywolaj(kanalRdzenia, Command.AuthRecover, { email: wartosc('odz-email') });
   if (!wynik.udany) {
     pokazOdmowe(panel, napis('usterki.naglowekKod'), wynik.blad);
     return;
@@ -452,12 +452,12 @@ async function odzyskaj(
 }
 
 async function ustawHaslo(
-  most: Kanal,
+  kanalRdzenia: Kanal,
   panel: HTMLElement,
   dokad: string,
   grupa: string | null,
 ): Promise<void> {
-  const wynik = await wywolaj(most, Command.AuthReset, {
+  const wynik = await wywolaj(kanalRdzenia, Command.AuthReset, {
     token: drogaOdzyskania,
     newPassword: wartosc('odz-haslo'),
   });
@@ -473,21 +473,21 @@ async function ustawHaslo(
 
 /* Wejście po wydaniu tokenu prowadzi przez etap przygotowania: dopiero jego
    domknięcie odsłania powłokę, w której stoi wybór środowiska. */
-async function wejdz(most: Kanal): Promise<void> {
+async function wejdz(kanalRdzenia: Kanal): Promise<void> {
   idz('przygotowanie', 'etap');
-  await przygotujSrodowisko(most, () => {
-    void otworzPowloke(most);
+  await przygotujSrodowisko(kanalRdzenia, () => {
+    void otworzPowloke(kanalRdzenia);
   });
 }
 
-async function otworzPowloke(most: Kanal): Promise<void> {
+async function otworzPowloke(kanalRdzenia: Kanal): Promise<void> {
   if (powlokaOdsloniona) return;
   powlokaOdsloniona = true;
-  await wywolaj(most, Command.EnvironmentList, { includeModules: true });
+  await wywolaj(kanalRdzenia, Command.EnvironmentList, { includeModules: true });
   document.querySelector('[data-rama-aplikacji]')?.removeAttribute('hidden');
   document.querySelector('[data-wejscie]')?.setAttribute('hidden', '');
-  await zwiazPowloke({ login: ostatniLogin, nazwaOkna: 'Danaco Console' }, most);
-  zwiazCentrum(most);
+  await zwiazPowloke({ login: ostatniLogin, nazwaOkna: 'Danaco Console' }, kanalRdzenia);
+  zwiazCentrum(kanalRdzenia);
 }
 
 function wartosc(id: string): string {

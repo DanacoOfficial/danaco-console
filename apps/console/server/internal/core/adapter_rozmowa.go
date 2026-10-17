@@ -30,7 +30,7 @@ type adapterRozmowy struct {
 	dolozeniaSesji      DolozeniaNarzedziSesji
 	zgloszoneZestawy    sync.Map
 	katalog             *KatalogRoboczy
-	mosty               *mostyOkna
+	serweryMcp          *serweryMcpOkna
 	ciaglosc            CiagloscRozmowy
 	wykonanie           ParametryWykonania
 	konfiguracja        CzytelnikKonfiguracjiSesji
@@ -130,8 +130,8 @@ func (a *adapterRozmowy) prowadzTure(kontekst context.Context, okno session.Okno
 		if powod == nil {
 			return
 		}
-		if a != nil && a.mosty != nil && a.mosty.dziennik != nil {
-			a.mosty.dziennik.Printf("tura okna %q przerwana usterką serwera: %v\n%s",
+		if a != nil && a.serweryMcp != nil && a.serweryMcp.dziennik != nil {
+			a.serweryMcp.dziennik.Printf("tura okna %q przerwana usterką serwera: %v\n%s",
 				okno.Id, powod, debug.Stack())
 		}
 	}()

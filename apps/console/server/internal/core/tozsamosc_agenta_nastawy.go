@@ -15,7 +15,7 @@ func nastawyAgenta(zapytanie *models.Zapytanie, tozsamosc TozsamoscAgenta) {
 	}
 	nalozModel(zapytanie, tozsamosc)
 	nalozUstawienia(zapytanie, tozsamosc)
-	nalozMosty(zapytanie, tozsamosc)
+	nalozSerweryMcp(zapytanie, tozsamosc)
 }
 
 // nalozModel podmienia model i kanał okna na wskazane przez eksperta. Podmiana, nie dopisanie — model jest jeden. Ekspert bez wskazanego modelu nie rusza tego, co ustawiło okno. Kanał idzie z modelem, bo agent.model.set ustawia je razem.
@@ -36,8 +36,8 @@ func nalozUstawienia(zapytanie *models.Zapytanie, tozsamosc TozsamoscAgenta) {
 	zapytanie.PlikUstawien = tozsamosc.UstawieniaJSON
 }
 
-// nalozMosty dokłada konfiguracje MCP konektorów eksperta. Dokłada, nie podmienia: droga --mcp-config jest wieloelementowa z założenia, więc mosty eksperta dopisują się na końcu, a nadania okna nie znikają przez wybór eksperta.
-func nalozMosty(zapytanie *models.Zapytanie, tozsamosc TozsamoscAgenta) {
+// nalozSerweryMcp dokłada konfiguracje MCP konektorów eksperta. Dokłada, nie podmienia: droga --mcp-config jest wieloelementowa z założenia, więc mosty eksperta dopisują się na końcu, a nadania okna nie znikają przez wybór eksperta.
+func nalozSerweryMcp(zapytanie *models.Zapytanie, tozsamosc TozsamoscAgenta) {
 	for _, konfiguracja := range tozsamosc.KonfiguracjeMCP {
 		if strings.TrimSpace(konfiguracja) == "" {
 			continue

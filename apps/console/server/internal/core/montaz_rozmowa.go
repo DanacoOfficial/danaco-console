@@ -57,7 +57,7 @@ func zlozRozmowe(s skladRozmowy) (*adapterRozmowy, *session.Petla) {
 		ZAgentami(nowyAdapterTozsamosciAgenta(s.repozytoria.Agenci, s.repozytoria.WarstwyAgenta)).
 		ZKatalogiemRoboczym(s.katalog).
 		// Dziennik idzie do składacza mostów, gdy brakuje binarium serwera narzędzi.
-		ZMostami(noweMostyOkna(s.repozytoria.Nadania, s.repozytoria.PunktyDostepu, s.repozytoria.Okna).
+		ZSerweramiMcp(noweSerweryMcpOkna(s.repozytoria.Nadania, s.repozytoria.PunktyDostepu, s.repozytoria.Okna).
 			ZDziennikiem(s.montaz.Dziennik)).
 		// Rozstrzygacz podaje nakład rozumowania i kanał zapasowy; rejestr tłumaczy kod na model.
 		ZParametramiWykonania(noweWykonanieZKonfiguracji(s.rozstrzygacz, s.repozytoria.Kanaly)).

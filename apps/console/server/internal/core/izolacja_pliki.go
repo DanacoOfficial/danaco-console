@@ -30,7 +30,7 @@ type guardPlikow struct {
 // wszystko — pełny dostęp w ramach uprawnień Operatora jest stanem wyjściowym
 // platformy.
 func nowyGuardPlikow(zasady session.Zasady, katalogWlasny string,
-	nadania []NadanieMostu) *guardPlikow {
+	nadania []NadanieSerweraMcp) *guardPlikow {
 
 	return &guardPlikow{
 		zasady:   zasady,
@@ -41,7 +41,7 @@ func nowyGuardPlikow(zasady session.Zasady, katalogWlasny string,
 
 // korzenieDozwolone wylicza korzenie katalogów jawnie dozwolonych oknu wraz z trybem, gdzie brak
 // wiersza nadania znaczy brak uprawnienia, nie awarię odczytu.
-func korzenieDozwolone(nadania []NadanieMostu) []korzenDozwolony {
+func korzenieDozwolone(nadania []NadanieSerweraMcp) []korzenDozwolony {
 	korzenie := make([]korzenDozwolony, 0, len(nadania))
 	for _, nadanie := range nadania {
 		if !nadanie.Nadanie.Enabled || !nadanie.Punkt.Enabled {

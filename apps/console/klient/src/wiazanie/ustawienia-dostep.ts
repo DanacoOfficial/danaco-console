@@ -274,7 +274,7 @@ async function dolozPunkt(kanal: Kanal, sekcja: Element): Promise<void> {
       { klucz: 'urzadzenie', etykieta: 'Urządzenie' },
       { klucz: 'gospodarz', etykieta: 'Gospodarz' },
       { klucz: 'adres', etykieta: 'Adres mostu' },
-      { klucz: 'most', etykieta: 'Nazwa mostu' },
+      { klucz: 'nazwaSerweraMcp', etykieta: 'Nazwa mostu' },
       { klucz: 'poswiadczenie', etykieta: 'Poświadczenie' },
     ],
     wykonanie: 'Dołóż punkt',
@@ -289,7 +289,7 @@ async function dolozPunkt(kanal: Kanal, sekcja: Element): Promise<void> {
     ...(wartosci.urzadzenie === '' ? {} : { deviceId: wartosci.urzadzenie }),
     ...(wartosci.gospodarz === '' ? {} : { host: wartosci.gospodarz }),
     ...(wartosci.adres === '' ? {} : { endpoint: wartosci.adres }),
-    ...(wartosci.most === '' ? {} : { bridgeName: wartosci.most }),
+    ...(wartosci.nazwaSerweraMcp === '' ? {} : { bridgeName: wartosci.nazwaSerweraMcp }),
     ...(wartosci.poswiadczenie === '' ? {} : { credential: wartosci.poswiadczenie }),
     enabled: true,
   });
@@ -318,7 +318,7 @@ async function poprawPunkt(kanal: Kanal, sekcja: Element, identyfikator: string)
       { klucz: 'urzadzenie', etykieta: 'Urządzenie', wartosc: punkt.deviceId ?? '' },
       { klucz: 'gospodarz', etykieta: 'Gospodarz', wartosc: punkt.host ?? '' },
       { klucz: 'adres', etykieta: 'Adres mostu', wartosc: punkt.endpoint ?? '' },
-      { klucz: 'most', etykieta: 'Nazwa mostu', wartosc: punkt.bridgeName ?? '' },
+      { klucz: 'nazwaSerweraMcp', etykieta: 'Nazwa mostu', wartosc: punkt.bridgeName ?? '' },
       { klucz: 'poswiadczenie', etykieta: 'Nowe poświadczenie' },
       {
         klucz: 'czynny',
@@ -339,7 +339,7 @@ async function poprawPunkt(kanal: Kanal, sekcja: Element, identyfikator: string)
     deviceId: wartosci.urzadzenie ?? '',
     host: wartosci.gospodarz ?? '',
     endpoint: wartosci.adres ?? '',
-    bridgeName: wartosci.most ?? '',
+    bridgeName: wartosci.nazwaSerweraMcp ?? '',
     ...(wartosci.poswiadczenie === '' ? {} : { credential: wartosci.poswiadczenie }),
     enabled: wartosci.czynny !== 'nie',
   });

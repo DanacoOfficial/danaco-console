@@ -26,4 +26,4 @@ PYTHON="$(command -v python3)"
 [[ -x "$PYTHON" ]] || { echo "BŁĄD: brak python3" >&2; exit 1; }
 
 cd "$KATALOG"
-exec "$PYTHON" most_pulpit.py
+exec "$PYTHON" desktop_mcp_server.py

@@ -64,7 +64,7 @@ type uprawnieniaCLI struct {
 }
 
 // wpisSerweraMCP jest jedną pozycją mapy mcpServers napisu --mcp-config. Kształt
-// jest szerszy niż WpisMostu (most_mcp.go): niesie i program stdio, i adres
+// jest szerszy niż WpisSerweraMcp (mcp_servers.go): niesie i program stdio, i adres
 // serwera sieciowego, bo obszar mcp konfiguracji sesji zna oba transporty.
 type wpisSerweraMCP struct {
 	Type    string            `json:"type,omitempty"`

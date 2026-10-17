@@ -89,7 +89,7 @@ func zlozPorty(s skladPortow) Porty {
 
 	asystent := nowyAdapterAsystenta(s.repozytoria.Asystent).
 		ZKanalami(s.kanaly).ZSesjami(s.nadzorca).ZWyjsciem(s.szynaZdarzen, s.zycie).
-		ZMowa(s.mowa).ZMostami(s.rozmowa.mosty).ZDomknieciemZastanych()
+		ZMowa(s.mowa).ZSerweramiMcp(s.rozmowa.serweryMcp).ZDomknieciemZastanych()
 
 	overlayAod := nowyAdapterOverlayAod(s.nadzorca, s.telemetria, s.obecnosc).
 		ZRozmowa(s.telemetria.OwinRozmowe(s.rozmowa)).

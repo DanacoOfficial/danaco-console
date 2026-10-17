@@ -7,22 +7,22 @@ import (
 	"danacoconsole/shared"
 )
 
-// AdresPolaczeniaMostu to rozłożony adres maszyny: konto, nazwa hosta, port
+// AdresPolaczeniaSerweraMcp to rozłożony adres maszyny: konto, nazwa hosta, port
 // i odwołanie do klucza. Odwołanie, nie treść klucza — poświadczenie zostaje
 // w sejfie i nigdy nie przechodzi przez tę strukturę.
-type AdresPolaczeniaMostu struct {
+type AdresPolaczeniaSerweraMcp struct {
 	Uzytkownik string
 	Host       string
 	Port       string
 	Klucz      string
 }
 
-// AdresMostu wyprowadza adres połączenia z punktu dostępu. Pierwszeństwo ma pole endpoint, bo
+// AdresSerweraMcp wyprowadza adres połączenia z punktu dostępu. Pierwszeństwo ma pole endpoint, bo
 // tylko ono niesie konto i port; pole host uzupełnia nazwę maszyny, gdy endpoint jej nie podał.
-func AdresMostu(punkt shared.AccessPoint) AdresPolaczeniaMostu {
-	adres := AdresPolaczeniaMostu{
-		Uzytkownik: UzytkownikMostuDomyslny,
-		Port:       PortMostuDomyslny,
+func AdresSerweraMcp(punkt shared.AccessPoint) AdresPolaczeniaSerweraMcp {
+	adres := AdresPolaczeniaSerweraMcp{
+		Uzytkownik: UzytkownikSerweraMcpDomyslny,
+		Port:       PortSerweraMcpDomyslny,
 		Host:       tekstPunktu(punkt.Host),
 		Klucz:      tekstPunktu(punkt.CredentialRef),
 	}
@@ -38,7 +38,7 @@ func AdresMostu(punkt shared.AccessPoint) AdresPolaczeniaMostu {
 
 // rozlozAdres rozbiera zapis [ssh://][konto@]host[:port] na części. Zapis pusty
 // zostawia adres bez zmian.
-func rozlozAdres(adres *AdresPolaczeniaMostu, endpoint string) {
+func rozlozAdres(adres *AdresPolaczeniaSerweraMcp, endpoint string) {
 	reszta := strings.TrimSpace(endpoint)
 	reszta = strings.TrimPrefix(reszta, "ssh://")
 	if reszta == "" {
@@ -68,31 +68,31 @@ func portPoprawny(tekst string) bool {
 	return err == nil && numer > 0 && numer <= 65535
 }
 
-// KluczWpisuMostu zwraca klucz pozycji `mcpServers` dla punktu dostępu:
+// KluczWpisuSerweraMcp zwraca klucz pozycji `mcpServers` dla punktu dostępu:
 // stały prefiks mostu konsoli i identyfikator maszyny.
-func KluczWpisuMostu(punkt shared.AccessPoint) string {
-	return PrefiksMostuKonsoli + identyfikatorMaszyny(punkt)
+func KluczWpisuSerweraMcp(punkt shared.AccessPoint) string {
+	return PrefiksSerweraMcpKonsoli + identyfikatorMaszyny(punkt)
 }
 
 // identyfikatorMaszyny wyprowadza człon rozróżniający klucz wpisu. Pierwszeństwo ma nazwa mostu
 // po stronie klienta, dalej nazwa hosta, a na końcu identyfikator wiersza punktu — zawsze niepusty.
 func identyfikatorMaszyny(punkt shared.AccessPoint) string {
 	kandydaci := []string{
-		strings.TrimPrefix(tekstPunktu(punkt.BridgeName), PrefiksMostuKonsoli),
+		strings.TrimPrefix(tekstPunktu(punkt.BridgeName), PrefiksSerweraMcpKonsoli),
 		tekstPunktu(punkt.Host),
 		punkt.Id,
 	}
 	for _, kandydat := range kandydaci {
-		if nazwa := nazwaKluczaMostu(kandydat); nazwa != "" {
+		if nazwa := nazwaKluczaSerweraMcp(kandydat); nazwa != "" {
 			return nazwa
 		}
 	}
 	return NazwaMaszynyZastepcza
 }
 
-// nazwaKluczaMostu sprowadza tekst do postaci bezpiecznej dla klucza wpisu: małe litery, cyfry
+// nazwaKluczaSerweraMcp sprowadza tekst do postaci bezpiecznej dla klucza wpisu: małe litery, cyfry
 // i kreska. Znak spoza tego zbioru jest zamieniany na kreskę, a nie przenoszony.
-func nazwaKluczaMostu(tekst string) string {
+func nazwaKluczaSerweraMcp(tekst string) string {
 	budowana := strings.Builder{}
 	for _, znak := range strings.ToLower(strings.TrimSpace(tekst)) {
 		switch {

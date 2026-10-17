@@ -18,7 +18,7 @@ Monorepo w układzie `apps/<produkt>/<aplikacja>`, `services/<produkt>/<usługa>
 | `apps/console/witryna` | Witryna produktu |
 | `apps/console/design` | Warstwa projektowa: marka, okna, zasoby |
 | `apps/console/packaging`, `apps/console/scripts` | Pakiet serwera `.deb` i skrypty składania instalek |
-| `services/console/mcp-bridge` | Serwer MCP pulpitu uruchamiany na danaco-server przez SSH |
+| `services/console/desktop-mcp-server` | Serwer MCP pulpitu uruchamiany na danaco-server przez SSH |
 | `tools/console` | Drabina weryfikacji, validatory dyscypliny, skrypty wdrożenia i terenów |
 | `deploy` | Przepis wydania dla `danaco-managed-deploy --project` |
 | `docs` | Dokumentacja: architektura, moduły, instalacja, licencja |

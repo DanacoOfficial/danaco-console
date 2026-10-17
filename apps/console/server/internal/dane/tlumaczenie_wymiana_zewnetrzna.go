@@ -448,16 +448,16 @@ func (r *repozytoriumTlumaczen) PozycjePakietu(ctx context.Context,
 	return pozycje, wiersze.Err()
 }
 
-// MostTlumaczenia to wiersz `most_tlumaczenia` — wiązanie okna z dokumentem,
+// PowiazanieTlumaczenia to wiersz `most_tlumaczenia` — wiązanie okna z dokumentem,
 // z którego okno wzięło materiał.
-type MostTlumaczenia struct {
+type PowiazanieTlumaczenia struct {
 	OknoID        int64
 	DokumentKod   string
 	Zakotwiczenie *string
 }
 
-// ZapiszMost zakłada wiązanie okna tłumaczenia z dokumentem albo przestawia zastane wiązanie na nowy dokument.
-func (r *repozytoriumTlumaczen) ZapiszMost(ctx context.Context, most MostTlumaczenia) error {
+// ZapiszPowiazanie zakłada wiązanie okna tłumaczenia z dokumentem albo przestawia zastane wiązanie na nowy dokument.
+func (r *repozytoriumTlumaczen) ZapiszPowiazanie(ctx context.Context, powiazanie PowiazanieTlumaczenia) error {
 	wynik, err := r.db.ExecContext(ctx, `INSERT INTO most_tlumaczenia
 		(okno_id, dokument_kod, zakotwiczenie, zaktualizowano) VALUES (?, ?, ?, ?)
 		ON CONFLICT(okno_id) DO UPDATE SET
@@ -466,30 +466,30 @@ func (r *repozytoriumTlumaczen) ZapiszMost(ctx context.Context, most MostTlumacz
 		WHERE EXISTS (SELECT 1 FROM okno_tlumaczenia
 		               WHERE okno_tlumaczenia.id = most_tlumaczenia.okno_id
 		                 AND `+WarunekKonta+`)`,
-		most.OknoID, most.DokumentKod, tekstDoKolumny(most.Zakotwiczenie),
+		powiazanie.OknoID, powiazanie.DokumentKod, tekstDoKolumny(powiazanie.Zakotwiczenie),
 		time.Now().UnixMilli(), KontoOperatora(ctx))
 	if err != nil {
-		return fmt.Errorf("dane: nie można zapisać mostu okna %d: %w", most.OknoID, err)
+		return fmt.Errorf("dane: nie można zapisać mostu okna %d: %w", powiazanie.OknoID, err)
 	}
-	return sprawdzTrafienieZapisu(wynik, "most okna tłumaczenia", most.DokumentKod)
+	return sprawdzTrafienieZapisu(wynik, "most okna tłumaczenia", powiazanie.DokumentKod)
 }
 
-// Most oddaje wiązanie okna z dokumentem tłumaczenia po identyfikatorze okna. Brak wiersza wraca jako ErrBrakWiersza.
-func (r *repozytoriumTlumaczen) Most(ctx context.Context, oknoID int64) (MostTlumaczenia, error) {
-	var most MostTlumaczenia
+// Powiazanie oddaje wiązanie okna z dokumentem tłumaczenia po identyfikatorze okna. Brak wiersza wraca jako ErrBrakWiersza.
+func (r *repozytoriumTlumaczen) Powiazanie(ctx context.Context, oknoID int64) (PowiazanieTlumaczenia, error) {
+	var powiazanie PowiazanieTlumaczenia
 	var zakotwiczenie sql.NullString
 	err := r.db.QueryRowContext(ctx,
 		`SELECT m.okno_id, m.dokument_kod, m.zakotwiczenie
 		   FROM most_tlumaczenia m
 		   JOIN okno_tlumaczenia o ON o.id = m.okno_id
 		  WHERE m.okno_id = ? AND `+WarunekKonta,
-		oknoID, KontoOperatora(ctx)).Scan(&most.OknoID, &most.DokumentKod, &zakotwiczenie)
+		oknoID, KontoOperatora(ctx)).Scan(&powiazanie.OknoID, &powiazanie.DokumentKod, &zakotwiczenie)
 	if errors.Is(err, sql.ErrNoRows) {
-		return MostTlumaczenia{}, ErrBrakWiersza
+		return PowiazanieTlumaczenia{}, ErrBrakWiersza
 	}
 	if err != nil {
-		return MostTlumaczenia{}, fmt.Errorf("dane: nieczytelny most okna %d: %w", oknoID, err)
+		return PowiazanieTlumaczenia{}, fmt.Errorf("dane: nieczytelny most okna %d: %w", oknoID, err)
 	}
-	most.Zakotwiczenie = tekstZKolumny(zakotwiczenie)
-	return most, nil
+	powiazanie.Zakotwiczenie = tekstZKolumny(zakotwiczenie)
+	return powiazanie, nil
 }

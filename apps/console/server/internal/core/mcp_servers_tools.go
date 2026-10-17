@@ -11,21 +11,21 @@ import (
 
 // tekstZNarzedziami zwraca konfigurację MCP okna powiększoną o wpis serwera narzędzi, przepuszczając
 // każdy krok dalej zamiast przerywać na braku nadań albo identyfikatora.
-func (m *mostyOkna) tekstZNarzedziami(ctx context.Context, idOkna string) string {
+func (m *serweryMcpOkna) tekstZNarzedziami(ctx context.Context, idOkna string) string {
 	dotychczasowy := m.Tekst(ctx, idOkna)
 	polecenie, argumenty, srodowisko, powod, jest := narzedzia.Wpis(idOkna)
 	if !jest {
 		m.zglosBrakNarzedzi(idOkna, powod)
 		return dotychczasowy
 	}
-	konfiguracja := KonfiguracjaMostu{McpServers: map[string]WpisMostu{}}
+	konfiguracja := KonfiguracjaSerweraMcp{McpServers: map[string]WpisSerweraMcp{}}
 	if dotychczasowy != "" {
 		if err := json.Unmarshal([]byte(dotychczasowy), &konfiguracja); err != nil {
 			return dotychczasowy
 		}
 	}
-	konfiguracja.McpServers[narzedzia.KluczWpisu] = WpisMostu{
-		Type:    RodzajWpisuMostu,
+	konfiguracja.McpServers[narzedzia.KluczWpisu] = WpisSerweraMcp{
+		Type:    RodzajWpisuSerweraMcp,
 		Command: polecenie,
 		Args:    argumenty,
 		Env:     srodowisko,
@@ -39,7 +39,7 @@ func (m *mostyOkna) tekstZNarzedziami(ctx context.Context, idOkna string) string
 
 // zglosBrakNarzedzi wpisuje do dziennika rdzenia powód, dla którego okno prowadzi turę bez
 // sterowania platformą, raz na powód, nie raz na turę.
-func (m *mostyOkna) zglosBrakNarzedzi(idOkna, powod string) {
+func (m *serweryMcpOkna) zglosBrakNarzedzi(idOkna, powod string) {
 	if m == nil || m.dziennik == nil || powod == "" || idOkna == "" {
 		return
 	}

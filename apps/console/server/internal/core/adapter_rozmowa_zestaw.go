@@ -77,7 +77,7 @@ func zZestawemTury(tekst string, argumenty []string) string {
 	if len(argumenty) == 0 {
 		return tekst
 	}
-	var konfiguracja KonfiguracjaMostu
+	var konfiguracja KonfiguracjaSerweraMcp
 	if err := json.Unmarshal([]byte(tekst), &konfiguracja); err != nil {
 		return tekst
 	}
@@ -106,11 +106,11 @@ func (a *adapterRozmowy) zKonfiguracjaZestawu(ctx context.Context, okno session.
 
 // zglosZestaw wpisuje do dziennika rdzenia powód, dla którego zestaw narzędzi tury jest taki, jaki jest; kluczem jest sam powód, raz na powód, nie raz na turę.
 func (a *adapterRozmowy) zglosZestaw(powod, wzorzec string, wartosci ...any) {
-	if a == nil || a.mosty == nil || a.mosty.dziennik == nil || powod == "" {
+	if a == nil || a.serweryMcp == nil || a.serweryMcp.dziennik == nil || powod == "" {
 		return
 	}
 	if _, juzBylo := a.zgloszoneZestawy.LoadOrStore(powod, true); juzBylo {
 		return
 	}
-	a.mosty.dziennik.Printf(wzorzec, wartosci...)
+	a.serweryMcp.dziennik.Printf(wzorzec, wartosci...)
 }

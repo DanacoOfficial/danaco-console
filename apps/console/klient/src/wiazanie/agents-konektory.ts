@@ -52,7 +52,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
   let konektory: AgentConnector[] = [];
   let plugins: AgentPlugin[] = [];
   let katalog: Extension[] = [];
-  let mosty: AccessPoint[] = [];
+  let serweryMcp: AccessPoint[] = [];
 
   function wypelnijWiersz(
     identyfikator: string,
@@ -117,7 +117,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     if (widoczneKonektory.length + widocznePlugins.length + katalog.length === 0) {
       pustka(tresc, 'Ekspert nie ma podłączonego rozszerzenia tego rodzaju.');
     }
-    tekst(baner, `Punkty dostępu z rdzenia: ${mosty.length}. Menu podręczne zdejmuje pozycję.`);
+    tekst(baner, `Punkty dostępu z rdzenia: ${serweryMcp.length}. Menu podręczne zdejmuje pozycję.`);
   }
 
   async function wczytaj(): Promise<void> {
@@ -133,14 +133,14 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     });
     const wykazPlugin = await wywolaj(stan.kanal, Command.AgentPluginList, { agentId: agent.id });
     const wykazKatalogu = await wywolaj(stan.kanal, Command.ExtensionList, { agentId: agent.id });
-    const wykazMostow = await wywolaj(stan.kanal, Command.AccessPointList, {
+    const wykazSerwerowMcp = await wywolaj(stan.kanal, Command.AccessPointList, {
       kind: AccessPointKind.McpBridge,
       enabledOnly: true,
     });
     konektory = wykazKonektorow.udany ? wykazKonektorow.wynik?.connectors ?? [] : [];
     plugins = wykazPlugin.udany ? wykazPlugin.wynik?.plugins ?? [] : [];
     katalog = wykazKatalogu.udany ? wykazKatalogu.wynik?.extensions ?? [] : [];
-    mosty = wykazMostow.udany ? wykazMostow.wynik?.points ?? [] : [];
+    serweryMcp = wykazSerwerowMcp.udany ? wykazSerwerowMcp.wynik?.points ?? [] : [];
     pokaz(agent);
   }
 
@@ -166,13 +166,13 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
 
   // Punkt dostępu wskazuje most MCP: rdzeń oddaje ich wykaz, a konfiguracja
   // pozycji katalogu jest jedynym miejscem, w którym wskazanie się zapisuje.
-  async function wskazMost(wiersz: HTMLElement): Promise<void> {
+  async function wskazSerwerMcp(wiersz: HTMLElement): Promise<void> {
     const identyfikator = wiersz.dataset.rozszerzenie ?? '';
-    const most = mosty[0];
-    if (identyfikator === '' || most === undefined) return;
+    const serwerMcp = serweryMcp[0];
+    if (identyfikator === '' || serwerMcp === undefined) return;
     const wynik = await wywolaj(stan.kanal, Command.ExtensionConfigure, {
       extensionId: identyfikator,
-      config: { accessPointId: most.id },
+      config: { accessPointId: serwerMcp.id },
     });
     if (!wynik.udany) {
       oglos('Katalog rozszerzeń', wynik.blad?.message ?? 'Rdzeń odrzucił konfigurację.', 'blad');
@@ -243,7 +243,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
         agentId: agent.id,
         name: nazwa,
         kind: (filtr === 'mcp' ? AgentConnectorKind.Mcp : AgentConnectorKind.Api),
-        accessPointId: filtr === 'mcp' ? mosty[0]?.id : undefined,
+        accessPointId: filtr === 'mcp' ? serweryMcp[0]?.id : undefined,
       });
     if (!wynik.udany) {
       oglos('Rozszerzenia', wynik.blad?.message ?? 'Rdzeń odrzucił podłączenie.', 'blad');
@@ -274,7 +274,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     const cel = zdarzenie.target;
     if (!(cel instanceof Element)) return;
     const wiersz = cel.closest<HTMLElement>('.pk-wiersz[data-rodzaj-wpisu="katalog"]');
-    if (wiersz !== null) void wskazMost(wiersz);
+    if (wiersz !== null) void wskazSerwerMcp(wiersz);
   }, stan.przy);
 
   tresc.addEventListener('contextmenu', (zdarzenie) => {

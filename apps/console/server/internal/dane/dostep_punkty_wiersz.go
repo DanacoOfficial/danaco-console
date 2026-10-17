@@ -54,7 +54,7 @@ func odczytajPunktDostepu(wiersz skaner) (PunktDostepu, error) {
 	var aktywny int
 	err := wiersz.Scan(&punkt.ID, &punkt.Kod, &punkt.Nazwa, &punkt.Opis, &rodzaj, &urzadzenie,
 		&punkt.Host, &punkt.Port, &punkt.Uzytkownik, &punkt.SciezkaKlucza, &punkt.PolecenieStartu,
-		&punkt.NazwaMostu, &odwolanie, &tryb, &stan, &sprawdzono, &aktywny, &punkt.Kolejnosc,
+		&punkt.NazwaSerweraMcp, &odwolanie, &tryb, &stan, &sprawdzono, &aktywny, &punkt.Kolejnosc,
 		&punkt.Utworzono, &punkt.Zaktualizowano)
 	if err != nil {
 		return PunktDostepu{}, err
@@ -83,10 +83,10 @@ func uzupelnijSlownikiPunktu(punkt PunktDostepu, rodzaj, tryb, stan string) (Pun
 	return punkt, nil
 }
 
-// argumentyTrybuMostu zwraca słownictwo trybu jednego punktu. Brak wierszy nie
+// argumentyTrybuSerweraMcp zwraca słownictwo trybu jednego punktu. Brak wierszy nie
 // jest błędem — most `mcp-danaco-pulpit-console` bez argumentu wchodzi w odczyt,
 // więc uruchomienie ma dokąd sięgnąć po wartość domyślną.
-func argumentyTrybuMostu(ctx context.Context, z *zapytania, punktID int64) (map[shared.AccessMode]string, error) {
+func argumentyTrybuSerweraMcp(ctx context.Context, z *zapytania, punktID int64) (map[shared.AccessMode]string, error) {
 	polecenie, err := z.przygotuj(ctx, listaArgumentowTrybu)
 	if err != nil {
 		return nil, err
@@ -146,9 +146,9 @@ func zapiszArgumentyTrybu(ctx context.Context, z *zapytania, transakcja *sql.Tx,
 	return nil
 }
 
-// AdresMostu składa adres uruchomienia mostu z pól połączenia. Punkt, który nie
+// AdresSerweraMcp składa adres uruchomienia mostu z pól połączenia. Punkt, który nie
 // jest mostem, adresu nie ma — katalog lokalny leży na urządzeniu, nie za SSH.
-func (p PunktDostepu) AdresMostu() string {
+func (p PunktDostepu) AdresSerweraMcp() string {
 	if p.Rodzaj != shared.AccessPointKindMcpBridge || p.Host == "" {
 		return ""
 	}

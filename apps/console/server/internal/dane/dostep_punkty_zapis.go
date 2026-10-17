@@ -73,7 +73,7 @@ func (r *repozytoriumPunktowDostepu) Dodaj(ctx context.Context, punkt PunktDoste
 		}
 		wynik, err := polecenie.ExecContext(ctx, punkt.Kod, punkt.Nazwa, punkt.Opis,
 			wartosci.rodzaj, liczbaDoKolumny(urzadzenie), punkt.Host, portPunktu(punkt),
-			punkt.Uzytkownik, punkt.SciezkaKlucza, punkt.PolecenieStartu, punkt.NazwaMostu,
+			punkt.Uzytkownik, punkt.SciezkaKlucza, punkt.PolecenieStartu, punkt.NazwaSerweraMcp,
 			tekstDoKolumny(punkt.PoswiadczenieOdwolanie), wartosci.tryb, wartosci.stan,
 			liczbaLogiczna(punkt.Aktywny), punkt.Kolejnosc, KontoOperatora(ctx))
 		if err != nil {
@@ -108,7 +108,7 @@ func (r *repozytoriumPunktowDostepu) Aktualizuj(ctx context.Context, punkt Punkt
 		}
 		wynik, err := polecenie.ExecContext(ctx, punkt.Nazwa, punkt.Opis, wartosci.rodzaj,
 			liczbaDoKolumny(urzadzenie), punkt.Host, portPunktu(punkt), punkt.Uzytkownik,
-			punkt.SciezkaKlucza, punkt.PolecenieStartu, punkt.NazwaMostu,
+			punkt.SciezkaKlucza, punkt.PolecenieStartu, punkt.NazwaSerweraMcp,
 			tekstDoKolumny(punkt.PoswiadczenieOdwolanie), wartosci.tryb,
 			liczbaLogiczna(punkt.Aktywny), punkt.Kolejnosc, punkt.ID, KontoOperatora(ctx))
 		if err != nil {
@@ -223,8 +223,8 @@ func portPunktu(punkt PunktDostepu) int {
 	if punkt.Port > 0 {
 		return punkt.Port
 	}
-	return domyslnyPortMostu
+	return domyslnyPortSerweraMcp
 }
 
-// domyslnyPortMostu odpowiada wartości domyślnej kolumny portu mostu ustawionej w schemacie bazy danych.
-const domyslnyPortMostu = 22
+// domyslnyPortSerweraMcp odpowiada wartości domyślnej kolumny portu mostu ustawionej w schemacie bazy danych.
+const domyslnyPortSerweraMcp = 22

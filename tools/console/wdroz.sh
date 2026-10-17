@@ -118,7 +118,7 @@ fi
 if [ "$WYDANIE" != studio ]; then
 	sudo -n cp "$KORZEN/tools/console/pomiar-ekranu.html" "$CEL/klient/dist/pomiar.html"
 fi
-sudo -n chown -R admin:danaco-projekty "$CEL/klient"
+sudo -n chown -R danaco-official:danaco-projekty "$CEL/klient"
 
 krok "restart jednostki"
 sudo -n systemctl restart "$JEDNOSTKA"

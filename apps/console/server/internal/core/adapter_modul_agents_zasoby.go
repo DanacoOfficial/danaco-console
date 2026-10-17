@@ -48,7 +48,7 @@ func (a *adapterAgentow) DodajKonektor(ctx context.Context,
 		return shared.AgentConnectorAddResponse{}, err
 	}
 	kodPunktu := strings.TrimSpace(wartoscTekstu(z.AccessPointId))
-	numerPunktu, err := a.punktMostu(ctx, z.Kind, kodPunktu)
+	numerPunktu, err := a.punktSerweraMcp(ctx, z.Kind, kodPunktu)
 	if err != nil {
 		return shared.AgentConnectorAddResponse{}, err
 	}
@@ -83,10 +83,10 @@ func (a *adapterAgentow) UstawUprawnienie(ctx context.Context,
 	return shared.AgentPermissionSetResponse{Permissions: uprawnieniaKontraktu(zapisany.Uprawnienia)}, nil
 }
 
-// punktMostu przekłada kod punktu dostępu na numer wiersza. Konektor rodzaju
+// punktSerweraMcp przekłada kod punktu dostępu na numer wiersza. Konektor rodzaju
 // mcp bez wskazania mostu jest odrzucany, bo adres serwera nie ma gdzie
 // zamieszkać poza katalogiem punktów dostępu.
-func (a *adapterAgentow) punktMostu(ctx context.Context,
+func (a *adapterAgentow) punktSerweraMcp(ctx context.Context,
 	rodzaj shared.AgentConnectorKind, kod string) (*int64, error) {
 
 	if kod == "" {

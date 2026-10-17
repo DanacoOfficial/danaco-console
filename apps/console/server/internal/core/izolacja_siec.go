@@ -19,18 +19,18 @@ type guardSieci struct {
 // nowyGuardSieci składa straż z zasad izolacji i kompletu nadań okna. Zakres
 // wyłączony daje straż przepuszczającą wszystko — wspólny dostęp sieciowy
 // serwera jest stanem wyjściowym platformy.
-func nowyGuardSieci(zasady session.Zasady, nadania []NadanieMostu) *guardSieci {
+func nowyGuardSieci(zasady session.Zasady, nadania []NadanieSerweraMcp) *guardSieci {
 	return &guardSieci{zasady: zasady, hosty: hostyNadan(nadania)}
 }
 
 // hostyNadan wylicza maszyny jawnie nadane oknu. Odsiew nadań nieczynnych
 // i punktów niebędących maszyną robi uporzadkowaneNadania, a nazwę maszyny
-// wyprowadza AdresMostu — ten sam kod, który składa wpis mostu w konfiguracji
+// wyprowadza AdresSerweraMcp — ten sam kod, który składa wpis mostu w konfiguracji
 // MCP.
-func hostyNadan(nadania []NadanieMostu) map[string]struct{} {
+func hostyNadan(nadania []NadanieSerweraMcp) map[string]struct{} {
 	hosty := make(map[string]struct{}, len(nadania))
 	for _, nadanie := range uporzadkowaneNadania(nadania) {
-		if host := strings.ToLower(strings.TrimSpace(AdresMostu(nadanie.Punkt).Host)); host != "" {
+		if host := strings.ToLower(strings.TrimSpace(AdresSerweraMcp(nadanie.Punkt).Host)); host != "" {
 			hosty[host] = struct{}{}
 		}
 	}
@@ -59,7 +59,7 @@ func (s *guardSieci) sprawdzAdres(adres string) error {
 // mosty przepuszcza wykaz punktów mostowych podawany procesowi modelu. Most
 // spoza nadań okna zatrzymuje złożenie konfiguracji — wykaz obcięty po cichu
 // dawałby Operatorowi obraz niezgodny z tym, co dostał proces.
-func (s *guardSieci) mosty(punkty []shared.AccessPoint) ([]shared.AccessPoint, error) {
+func (s *guardSieci) serweryMcp(punkty []shared.AccessPoint) ([]shared.AccessPoint, error) {
 	if s == nil || !s.zasady.DostepSieciowy {
 		return punkty, nil
 	}
@@ -67,7 +67,7 @@ func (s *guardSieci) mosty(punkty []shared.AccessPoint) ([]shared.AccessPoint, e
 		if punkt.Kind != shared.AccessPointKindMcpBridge {
 			continue
 		}
-		if err := s.sprawdzAdres(AdresMostu(punkt).Host); err != nil {
+		if err := s.sprawdzAdres(AdresSerweraMcp(punkt).Host); err != nil {
 			return nil, err
 		}
 	}

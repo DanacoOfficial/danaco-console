@@ -34,7 +34,7 @@ type adapterAsystenta struct {
 	// mowa rozpoznaje nagranie, gdy Operator nie dosłał tekstu, zależność opcjonalna widziana portem.
 	mowa Mowa
 	// mosty składają konfigurację MCP okna, którym model zlecenia dostaje sterowanie platformą.
-	mosty *mostyOkna
+	serweryMcp *serweryMcpOkna
 	// zycie jest kontekstem rdzenia, nie połączenia — tura biegnie dłużej niż komenda i jej nie przerywa.
 	zycie context.Context
 	// biegi wiążą kod zlecenia z przerwaniem tury, sterowanie zmienia biegnącą turę, nie sam wiersz.

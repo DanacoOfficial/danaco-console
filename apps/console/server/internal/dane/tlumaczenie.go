@@ -123,8 +123,8 @@ type RepozytoriumTlumaczen interface {
 	PakietPrzekazania(ctx context.Context, kod string) (PakietPrzekazania, error)
 	ZalozZleceniePakietu(ctx context.Context, kod string, oknoID int64, pozycje []PozycjaPakietuTlumaczenia) error
 	PozycjePakietu(ctx context.Context, kod string) ([]PozycjaPakietuTlumaczenia, error)
-	ZapiszMost(ctx context.Context, most MostTlumaczenia) error
-	Most(ctx context.Context, oknoID int64) (MostTlumaczenia, error)
+	ZapiszPowiazanie(ctx context.Context, powiazanie PowiazanieTlumaczenia) error
+	Powiazanie(ctx context.Context, oknoID int64) (PowiazanieTlumaczenia, error)
 }
 
 const (

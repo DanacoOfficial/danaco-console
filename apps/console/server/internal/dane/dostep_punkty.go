@@ -26,7 +26,7 @@ type PunktDostepu struct {
 	Uzytkownik             string
 	SciezkaKlucza          string
 	PolecenieStartu        string
-	NazwaMostu             string
+	NazwaSerweraMcp        string
 	PoswiadczenieOdwolanie *string
 	TrybDomyslny           shared.AccessMode
 	Stan                   shared.AccessPointStatus
@@ -156,7 +156,7 @@ func (r *repozytoriumPunktowDostepu) uzupelnijPunkt(ctx context.Context,
 	if err != nil {
 		return PunktDostepu{}, err
 	}
-	argumenty, err := argumentyTrybuMostu(ctx, r.zapytania, punkt.ID)
+	argumenty, err := argumentyTrybuSerweraMcp(ctx, r.zapytania, punkt.ID)
 	if err != nil {
 		return PunktDostepu{}, err
 	}

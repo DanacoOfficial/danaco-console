@@ -13,7 +13,7 @@ import (
 // KorzenieNadania zwraca korzenie obowiązujące dla nadania: podzbiór wskazany
 // w nadaniu, a przy jego braku — komplet korzeni punktu. Korzenie nadania są
 // zawężane do korzeni punktu, bo nadanie nie sięga poza punkt.
-func KorzenieNadania(nadanie NadanieMostu) []string {
+func KorzenieNadania(nadanie NadanieSerweraMcp) []string {
 	if len(nadanie.Nadanie.Roots) == 0 {
 		return niepusteKorzenie(nadanie.Punkt.Roots)
 	}
@@ -51,8 +51,8 @@ func niepusteKorzenie(korzenie []string) []string {
 // a resztę porządkuje po kolejności nadania. Porządek jest rozstrzygający dla
 // przyrostków rozróżniających klucze, więc ten sam zbiór zawsze daje te same
 // klucze.
-func uporzadkowaneNadania(nadania []NadanieMostu) []NadanieMostu {
-	wybrane := make([]NadanieMostu, 0, len(nadania))
+func uporzadkowaneNadania(nadania []NadanieSerweraMcp) []NadanieSerweraMcp {
+	wybrane := make([]NadanieSerweraMcp, 0, len(nadania))
 	for _, nadanie := range nadania {
 		if nadanie.Punkt.Kind != shared.AccessPointKindMcpBridge {
 			continue
@@ -74,7 +74,7 @@ func uporzadkowaneNadania(nadania []NadanieMostu) []NadanieMostu {
 // kluczUnikalny zwraca klucz niezajęty w mapie. Dwie maszyny o tej samej nazwie
 // dostają klucze rozróżnione przyrostkiem, bo klucz powtórzony wyparłby wpis
 // poprzedni i okno straciłoby jeden z dostępów.
-func kluczUnikalny(klucz string, zajete map[string]WpisMostu) string {
+func kluczUnikalny(klucz string, zajete map[string]WpisSerweraMcp) string {
 	if _, jest := zajete[klucz]; !jest {
 		return klucz
 	}

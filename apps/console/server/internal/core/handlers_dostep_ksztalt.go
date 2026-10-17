@@ -54,8 +54,8 @@ func rozlozAdresPunktu(punkt *dane.PunktDostepu, host, endpoint *string) {
 		punkt.Host = wartoscTekstu(host)
 		return
 	}
-	adres := AdresMostu(shared.AccessPoint{Id: punkt.Kod, Host: host, Endpoint: endpoint,
-		BridgeName: tekstOpcjonalny(punkt.NazwaMostu)})
+	adres := AdresSerweraMcp(shared.AccessPoint{Id: punkt.Kod, Host: host, Endpoint: endpoint,
+		BridgeName: tekstOpcjonalny(punkt.NazwaSerweraMcp)})
 	punkt.Host = adres.Host
 	punkt.Uzytkownik = adres.Uzytkownik
 	if port, err := strconv.Atoi(adres.Port); err == nil {

@@ -1962,7 +1962,7 @@ Rozdział ról jest ścisły i warto go zapamiętać:
 - **punkt dostępu** mówi, **gdzie** stoi maszyna (adres, konto, port, odwołanie do klucza),
 - **nadanie okna** mówi, **w jakim trybie** i **do których korzeni** sięga to jedno okno.
 
-Generator wpisów (`core/most_mcp.go`) jest w całości zbiorem funkcji czystych: dane wchodzą, tekst
+Generator wpisów (`core/mcp_servers.go`) jest w całości zbiorem funkcji czystych: dane wchodzą, tekst
 JSON wychodzi. Nie ma tam ani jednego połączenia sieciowego, ani jednego wywołania `ssh` — kształt
 konfiguracji da się sprawdzić bez maszyny po drugiej stronie.
 
@@ -1979,7 +1979,7 @@ wymaga dla tego rodzaju **niepustej kolumny `host`**. Pola wykorzystywane przez 
 | `bridgeName` | `nazwa_mostu` | nazwa mostu |
 | `defaultMode` | `tryb_domyslny` | `read` albo `write` |
 
-Rozkład adresu (`core/most_mcp_adres.go`) obsługuje przedrostek `ssh://`, część `konto@` oraz `:port`,
+Rozkład adresu (`core/mcp_servers_address.go`) obsługuje przedrostek `ssh://`, część `konto@` oraz `:port`,
 przy czym za port uznawany jest wyłącznie zapis będący liczbą — dzięki temu adres IPv6 albo ścieżka
 nie zostaną pomylone z portem. Wartości brakujące schodzą na domyślne mostu, nie na odmowę złożenia
 wpisu.
@@ -2033,7 +2033,7 @@ występuje tylko przy niepustej liście korzeni.
 
 ### 15.4 Stałe mostu i ich konsekwencje
 
-Generator posługuje się zestawem **stałych wpisanych w kod** (`core/most_mcp.go`). Ich znajomość jest
+Generator posługuje się zestawem **stałych wpisanych w kod** (`core/mcp_servers.go`). Ich znajomość jest
 warunkiem poprawnego wdrożenia, bo wyznaczają wymagania wobec maszyny po drugiej stronie:
 
 | Stała | Wartość | Konsekwencja |

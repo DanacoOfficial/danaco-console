@@ -49,8 +49,8 @@ export function adresGniazdaRdzenia(adresHttp: string): string | null {
  * Pustka znaczy: strona stoi poza powłoką albo powłoka wskazania nie ma.
  */
 export function adresGniazdaOdPowloki(): string | null {
-  const most = globalThis as { DanacoAdresRdzenia?: string };
-  const adres = most.DanacoAdresRdzenia ?? '';
+  const globalne = globalThis as { DanacoAdresRdzenia?: string };
+  const adres = globalne.DanacoAdresRdzenia ?? '';
   return adres === '' ? null : adresGniazdaRdzenia(adres);
 }
 
@@ -59,8 +59,8 @@ export function adresGniazdaOdPowloki(): string | null {
  * rdzenia. Pustka znaczy stronę poza powłoką albo rdzeń bez sekretu.
  */
 export function sekretNawiazaniaOdPowloki(): string | null {
-  const most = globalThis as { DanacoSekretNawiazania?: unknown };
-  const sekret = most.DanacoSekretNawiazania;
+  const globalne = globalThis as { DanacoSekretNawiazania?: unknown };
+  const sekret = globalne.DanacoSekretNawiazania;
   return typeof sekret === 'string' && sekret !== '' ? sekret : null;
 }
 

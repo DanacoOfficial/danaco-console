@@ -10,9 +10,9 @@ import (
 	"danacoconsole/server/internal/dane"
 )
 
-// mostyOkna składa konfigurację mostów z repozytoriów warstwy danych. Dziennik i rejestr
+// serweryMcpOkna składa konfigurację mostów z repozytoriów warstwy danych. Dziennik i rejestr
 // zgłoszonych braków służą wyłącznie wpisowi serwera narzędzi, powiedzianemu raz na powód.
-type mostyOkna struct {
+type serweryMcpOkna struct {
 	nadania        dane.RepozytoriumNadan
 	punkty         dane.RepozytoriumPunktowDostepu
 	okna           dane.RepozytoriumOkien
@@ -23,40 +23,40 @@ type mostyOkna struct {
 // ZDziennikiem wskazuje dziennik rdzenia, do którego idą meldunki o braku
 // serwera narzędzi. Bez niego składacz działa tak samo, tylko milczy — dlatego
 // jest osobnym krokiem, a nie argumentem konstruktora.
-func (m *mostyOkna) ZDziennikiem(dziennik *log.Logger) *mostyOkna {
+func (m *serweryMcpOkna) ZDziennikiem(dziennik *log.Logger) *serweryMcpOkna {
 	if m != nil {
 		m.dziennik = dziennik
 	}
 	return m
 }
 
-// noweMostyOkna wiąże składacz z trzema repozytoriami. Nadanie niesie numery
+// noweSerweryMcpOkna wiąże składacz z trzema repozytoriami. Nadanie niesie numery
 // wierszy okna i punktu, a rdzeń posługuje się ich identyfikatorami trwałymi.
-func noweMostyOkna(nadania dane.RepozytoriumNadan, punkty dane.RepozytoriumPunktowDostepu,
-	okna dane.RepozytoriumOkien) *mostyOkna {
+func noweSerweryMcpOkna(nadania dane.RepozytoriumNadan, punkty dane.RepozytoriumPunktowDostepu,
+	okna dane.RepozytoriumOkien) *serweryMcpOkna {
 
-	return &mostyOkna{nadania: nadania, punkty: punkty, okna: okna}
+	return &serweryMcpOkna{nadania: nadania, punkty: punkty, okna: okna}
 }
 
 // Tekst zwraca konfigurację MCP okna w postaci tekstu JSON. Okno bez nadań
 // czynnych daje napis pusty — wywołujący nie zapisuje wtedy pliku i nie podaje
 // przełącznika `--mcp-config`.
-func (m *mostyOkna) Tekst(ctx context.Context, idOkna string) string {
-	nadania := m.nadaniaMostow(ctx, idOkna)
+func (m *serweryMcpOkna) Tekst(ctx context.Context, idOkna string) string {
+	nadania := m.nadaniaSerwerowMcp(ctx, idOkna)
 	if len(nadania) == 0 {
 		return ""
 	}
-	tekst, err := TekstKonfiguracjiMostu(nadania)
+	tekst, err := TekstKonfiguracjiSerweraMcp(nadania)
 	if err != nil {
 		return ""
 	}
 	return tekst
 }
 
-// nadaniaMostow czyta zbiór nadań okna i wiąże każde z jego punktem. Punkty
+// nadaniaSerwerowMcp czyta zbiór nadań okna i wiąże każde z jego punktem. Punkty
 // rodzaju localDirectory i wpisy wygaszone odsiewa sam generator, więc tutaj
 // przechodzi wszystko, co ma wiersz punktu.
-func (m *mostyOkna) nadaniaMostow(ctx context.Context, idOkna string) []NadanieMostu {
+func (m *serweryMcpOkna) nadaniaSerwerowMcp(ctx context.Context, idOkna string) []NadanieSerweraMcp {
 	if m == nil || m.nadania == nil || m.punkty == nil || m.okna == nil || idOkna == "" {
 		return nil
 	}
@@ -69,13 +69,13 @@ func (m *mostyOkna) nadaniaMostow(ctx context.Context, idOkna string) []NadanieM
 		return nil
 	}
 	punkty := map[int64]dane.PunktDostepu{}
-	nadania := make([]NadanieMostu, 0, len(wiersze))
+	nadania := make([]NadanieSerweraMcp, 0, len(wiersze))
 	for _, wiersz := range wiersze {
 		punkt, jest := m.punkt(ctx, punkty, wiersz.PunktDostepuID)
 		if !jest {
 			continue
 		}
-		nadania = append(nadania, NadanieMostu{
+		nadania = append(nadania, NadanieSerweraMcp{
 			Punkt:         punktKontraktu(punkt),
 			Nadanie:       nadanieKontraktu(wiersz, punkt.Kod, idOkna),
 			ArgumentTrybu: punkt.ArgumentTrybu(wiersz.Tryb),
@@ -87,7 +87,7 @@ func (m *mostyOkna) nadaniaMostow(ctx context.Context, idOkna string) []NadanieM
 // punkt odczytuje wiersz punktu, korzystając z pamięci podręcznej przebiegu:
 // okno bywa związane z kilkoma nadaniami tego samego mostu (odczyt i zapis
 // osobno), więc bez niej ten sam wiersz szedłby z bazy wielokrotnie.
-func (m *mostyOkna) punkt(ctx context.Context, pamiec map[int64]dane.PunktDostepu,
+func (m *serweryMcpOkna) punkt(ctx context.Context, pamiec map[int64]dane.PunktDostepu,
 	punktID int64) (dane.PunktDostepu, bool) {
 
 	if punkt, jest := pamiec[punktID]; jest {

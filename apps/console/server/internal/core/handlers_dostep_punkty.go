@@ -62,7 +62,7 @@ func (a *adapterPunktowDostepu) Dodaj(ctx context.Context,
 	}
 	punkt := dane.PunktDostepu{
 		Kod: kod, Nazwa: z.Name, Opis: wartoscTekstu(z.Description), Rodzaj: z.Kind,
-		UrzadzenieID: urzadzenie, NazwaMostu: wartoscTekstu(z.BridgeName),
+		UrzadzenieID: urzadzenie, NazwaSerweraMcp: wartoscTekstu(z.BridgeName),
 		PoswiadczenieOdwolanie: odwolanie, TrybDomyslny: z.DefaultMode,
 		Stan: shared.AccessPointStatusUnknown, Aktywny: z.Enabled == nil || *z.Enabled,
 		Korzenie: z.Roots,
@@ -158,7 +158,7 @@ func zastosujZmianePunktu(punkt *dane.PunktDostepu, z shared.AccessPointUpdateRe
 		punkt.UrzadzenieID = urzadzenie
 	}
 	if z.BridgeName != nil {
-		punkt.NazwaMostu = *z.BridgeName
+		punkt.NazwaSerweraMcp = *z.BridgeName
 	}
 	if z.Host != nil || z.Endpoint != nil {
 		rozlozAdresPunktu(punkt, z.Host, z.Endpoint)

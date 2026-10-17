@@ -92,8 +92,8 @@ type Tlumaczenie interface {
 	// --- wymiana zewnętrzna (`*_wymiana_zewnetrzna.go`) ---
 	ZlozPakietPrzekazania(ctx context.Context, z shared.TranslateHandoffBuildRequest) (shared.TranslateHandoffBuildResponse, error)
 	PrzyjmijPakietPrzekazania(ctx context.Context, z shared.TranslateHandoffReceiveRequest) (shared.TranslateHandoffReceiveResponse, error)
-	PrzyjmijZrodloMostu(ctx context.Context, z shared.TranslateBridgeSourceReceiveRequest) (shared.TranslateBridgeSourceReceiveResponse, error)
-	OdesljWynikMostu(ctx context.Context, z shared.TranslateBridgeResultSendRequest) (shared.TranslateBridgeResultSendResponse, error)
+	PrzyjmijZrodloSerweraMcp(ctx context.Context, z shared.TranslateBridgeSourceReceiveRequest) (shared.TranslateBridgeSourceReceiveResponse, error)
+	OdesljWynikSerweraMcp(ctx context.Context, z shared.TranslateBridgeResultSendRequest) (shared.TranslateBridgeResultSendResponse, error)
 	WydajWytwor(ctx context.Context, z shared.TranslateArtifactPublishRequest) (shared.TranslateArtifactPublishResponse, error)
 	WykazKrokow(ctx context.Context, z shared.TranslateStepListRequest) (shared.TranslateStepListResponse, error)
 }
@@ -196,8 +196,8 @@ func zarejestrujTlumaczenie(r *Rejestr, m Tlumaczenie, e *emiter) {
 	// wymiana zewnętrzna
 	r.Zarejestruj(shared.CommandTranslateHandoffBuild, obsluz(m.ZlozPakietPrzekazania))
 	r.Zarejestruj(shared.CommandTranslateHandoffReceive, obsluz(m.PrzyjmijPakietPrzekazania))
-	r.Zarejestruj(shared.CommandTranslateBridgeSourceReceive, obsluz(m.PrzyjmijZrodloMostu))
-	r.Zarejestruj(shared.CommandTranslateBridgeResultSend, obsluz(m.OdesljWynikMostu))
+	r.Zarejestruj(shared.CommandTranslateBridgeSourceReceive, obsluz(m.PrzyjmijZrodloSerweraMcp))
+	r.Zarejestruj(shared.CommandTranslateBridgeResultSend, obsluz(m.OdesljWynikSerweraMcp))
 	r.Zarejestruj(shared.CommandTranslateArtifactPublish, obsluz(m.WydajWytwor))
 	r.Zarejestruj(shared.CommandTranslateStepList, obsluz(m.WykazKrokow))
 
