@@ -18,7 +18,7 @@ aplikacja) JEDNOSTKA=danaco-console;         DANE=/danaco-server/danaco-projects
 studio)    JEDNOSTKA=danaco-console-studio;  DANE=/danaco-server/danaco-projects/danaco-console/environments/production/data/studio;  ADRES=https://console2.danaco-group.pl ;;
 podglad)   JEDNOSTKA=danaco-console-podglad; DANE=/danaco-server/danaco-projects/danaco-console/environments/production/data/podglad; ADRES=https://console3.danaco-group.pl ;;
 *)
-	echo "użycie: wdroz.sh {aplikacja|studio|podglad} [--bez-budowy] [--bez-rdzenia]" >&2
+	echo "użycie: deploy.sh {aplikacja|studio|podglad} [--bez-budowy] [--bez-rdzenia]" >&2
 	exit 2
 	;;
 esac
@@ -116,7 +116,7 @@ fi
 # Strona pomiaru ekranu jedzie na wydania, na których prowadzi się odbiór
 # z urządzenia fizycznego. Nic jej nie woła z produktu; stoi pod własnym adresem.
 if [ "$WYDANIE" != studio ]; then
-	sudo -n cp "$KORZEN/tools/console/pomiar-ekranu.html" "$CEL/klient/dist/pomiar.html"
+	sudo -n cp "$KORZEN/tools/console/screen-measurement.html" "$CEL/klient/dist/pomiar.html"
 fi
 sudo -n chown -R danaco-official:danaco-projekty "$CEL/klient"
 

@@ -1274,7 +1274,7 @@ ze **to juz sie stalo**:
 | `models--BAAI--bge-reranker-v2-m3` **3,6 GB** | `/opt/danaco-modele/reranker` 2,2 GB |
 | `models--openai--clip-vit-large-patch14` **1,6 GB** | `/opt/danaco-modele/clip` 1,6 GB |
 
-**Przyczyna:** stale `katalogNiewskazany` w `internal/wiedza/ustawienia.go` sa
+**Przyczyna:** stale `katalogNiewskazany` w `internal/wiedza/settings.go` sa
 puste, a migracja 402 zalozyla wartosci domyslne **rowne im co do znaku** —
 swiadomie, zeby nie stworzyc dwoch prawd. Pusta wartosc znaczy dla biblioteki
 „uzyj pamieci podrecznej", wiec pobiera.
@@ -1284,7 +1284,7 @@ To ten sam stan, ktory dla osadzarki naprawila migracja 401, wskazujac
 stala w `internal/wiedza/` i wiersz katalogu w migracji — rozdzielenie ich
 stworzyloby dwie prawdy.
 
-**Domkniete 28.08.** Stala w `internal/wiedza/ustawienia.go` i migracja 404 zmienily sie
+**Domkniete 28.08.** Stala w `internal/wiedza/settings.go` i migracja 404 zmienily sie
 w jednej rewizji, a druga rewizja wciagnela oba klucze do petli `ustawienia()` w
 `adapter_modul_wiedza.go` — bez tego migracja byla dla dzialajacego rdzenia bezskutkowa,
 co wykazala kontrola. Sprawdzian odtwarzajacy wskazuje uszkodzony katalog wag nastawa
@@ -1310,7 +1310,7 @@ argumentu pada. Uwaga do drabiny weryfikacji: repozytorium nie ma skryptu drabin
 
 ### Warstwa `obowiazkowa-apt` wykazu zaleznosci niesie proze
 
-`WarstwaZaleznosci` w `zaleznosci_wykaz_wydruk.go` traktuje `default` jako apt,
+`WarstwaZaleznosci` w `dependencies_list_print.go` traktuje `default` jako apt,
 wiec do tej warstwy wpadaja podpowiedzi zdaniem: „srodowisko uruchomieniowe Javy
 (default-jre) wraz z...", „pip install ruff" i trzy inne.
 
@@ -1532,7 +1532,7 @@ obrazow. Przy bibliotece rzedu setek zapytanie zajmie odpowiednio wiecej, a sufi
 **Zdjete 28.08 przegladem pomiarowym.** apps/console/server/internal/store/migracja_402_nastawy_przesiewu_i_obrazu.sql wstawia wiersze `definicja_ustawienia` dla wszystkich czterech kluczy (wiedza_model_przesiewu, wiedza_katalog_przesiewu, wiedza_model_obrazu, wiedza_katalog_obrazu), wraz z definicja_ustawienia_zasieg (globalny) i definicja_ustawienia_os (platform); migracja_404_katalogi_przesiewu_i_obrazu_stojace.sql doklada domyslne sciezki katalogow. Migracje wchodza automatycznie przez `//go:embed migracja_*.sql` (zrodlo_migracji.go:16-17), bez recznego wpiecia. git log potwierdza commit 61abba24 "Cztery nastawy przesiewu i obrazu dostaja wiersz w katalogu" oraz 4cfe99b2 "Wskazuje stojace wagi przesiewu i osi obrazu zamiast pustej sciezki". `config.set` ma dzis wiersze do sprawdzenia dla wszystkich czterech kluczy.
 
 `wiedza_model_przesiewu`, `wiedza_katalog_przesiewu`, `wiedza_model_obrazu`,
-`wiedza_katalog_obrazu` maja klucze i wartosci domyslne w `wiedza/ustawienia.go`,
+`wiedza_katalog_obrazu` maja klucze i wartosci domyslne w `wiedza/settings.go`,
 ale nie maja wierszy `definicja_ustawienia`. Zdolnosc dziala, bo rozstrzyganie
 czyta zapis niezaleznie od katalogu — ale `config.set` odmawia klucza spoza
 katalogu, wiec **Operator nie ustawi katalogu wag z okna konfiguracji**.
@@ -1582,7 +1582,7 @@ zabraloby zabezpieczenie w chwili, gdy adapter zostanie wpiety.
 
 ### Wagi mowy stoja poza katalogiem modeli — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Katalog /opt/danaco-modele/mowa istnieje (utworzony 27.08, 464 MB) i zawiera models--Systran--faster-whisper-small; `apps/console/server/internal/mowa/ustawienia.go:38` ma dziś `KatalogModeliDomyslny = "/opt/danaco-modele/mowa"` (zgodnie z opisem w zgłoszeniu 'katalog nieistniejący'), a `migracja_075_mowa.sql` niesie wiersz definicja_ustawienia dla `mowa_katalog_modeli`. `~/.cache/huggingface/hub/` (ls) już NIE zawiera `models--Systran--faster-whisper-small` — wagi zostały fizycznie przeniesione, a kod wskazuje ten sam katalog. Domknięcie opisane w zgłoszeniu ('teren obejmujący przeniesienie wag i ustawienia.go') zaszło.
+**Zdjete 28.08 przegladem pomiarowym.** Katalog /opt/danaco-modele/mowa istnieje (utworzony 27.08, 464 MB) i zawiera models--Systran--faster-whisper-small; `apps/console/server/internal/mowa/settings.go:38` ma dziś `KatalogModeliDomyslny = "/opt/danaco-modele/mowa"` (zgodnie z opisem w zgłoszeniu 'katalog nieistniejący'), a `migracja_075_mowa.sql` niesie wiersz definicja_ustawienia dla `mowa_katalog_modeli`. `~/.cache/huggingface/hub/` (ls) już NIE zawiera `models--Systran--faster-whisper-small` — wagi zostały fizycznie przeniesione, a kod wskazuje ten sam katalog. Domknięcie opisane w zgłoszeniu ('teren obejmujący przeniesienie wag i ustawienia.go') zaszło.
 
 Teren `nastawy-wdrozenia` slusznie **nie zalozyl** trzeciej nastawy. Zgloszenie
 podawalo `/opt/danaco-modele/mowa`, a takiego katalogu na maszynie nie ma -
@@ -1591,7 +1591,7 @@ w tym `models--Systran--faster-whisper-small`, stoi w `~/.cache/huggingface`.
 
 Nastawa wskazujaca katalog nieistniejacy sprowadzilaby silnik mowy do pobierania
 od nowa, czyli **pogorszyla stan**. Domkniecie wymaga terenu obejmujacego zarazem
-przeniesienie wag na dysku i `internal/mowa/ustawienia.go`, ktory lezal poza
+przeniesienie wag na dysku i `internal/mowa/settings.go`, ktory lezal poza
 wykazem tamtego terenu.
 
 ### Sprawdziany rdzenia sa na granicy domyslnego limitu czasu
@@ -1607,7 +1607,7 @@ skrocenie najwolniejszych sprawdzianow jest osobna praca.
 
 ### Sciezka wag na wdrozeniu - obawa rozstrzygnieta pozycja 8 — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Rozstrzygnięcie stoi i nic go nie podważa. `docs/management/decyzje.md` sekcja '## 8. Model wdrożenia: wyłącznie hybryda' (linie 670-721) ma `Stan: obowiązuje`, wprost stwierdza że rdzeń biegnie na serwerze Danaco a u Operatora tylko cienka powłoka Windows (pkt 1a, 2, 5). Kod: `apps/console/server/internal/wiedza/ustawienia.go:53` ma `KatalogModeliDomyslny = "/opt/danaco-modele/embedder"`, a katalog `/opt/danaco-modele/embedder` fizycznie stoi na tej maszynie (serwerze) z wagami (pytorch_model.bin 2,27 GB, ls -la). Ścieżka linuksowa jest więc poprawną ścieżką serwera wdrożenia, zgodnie z zapisem 'obawa znika'.
+**Zdjete 28.08 przegladem pomiarowym.** Rozstrzygnięcie stoi i nic go nie podważa. `docs/management/decyzje.md` sekcja '## 8. Model wdrożenia: wyłącznie hybryda' (linie 670-721) ma `Stan: obowiązuje`, wprost stwierdza że rdzeń biegnie na serwerze Danaco a u Operatora tylko cienka powłoka Windows (pkt 1a, 2, 5). Kod: `apps/console/server/internal/wiedza/settings.go:53` ma `KatalogModeliDomyslny = "/opt/danaco-modele/embedder"`, a katalog `/opt/danaco-modele/embedder` fizycznie stoi na tej maszynie (serwerze) z wagami (pytorch_model.bin 2,27 GB, ls -la). Ścieżka linuksowa jest więc poprawną ścieżką serwera wdrożenia, zgodnie z zapisem 'obawa znika'.
 
 Wykonawca zglosil, ze `/opt/danaco-modele/embedder` jako wartosc domyslna jest
 wlasnoscia tej maszyny, a jedyna postacia produktu jest hybryda Windows 11.
@@ -1706,7 +1706,7 @@ miejsce. Zauważone przy terenie `warunek-ukonczenia-zadania`, poza jego zakrese
 
 ### Granica 15 s w uprzęży kontraktu jest ciasna dla warstwy skanera — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Stala `granicaKomendySprawdzianu` w apps/console/server/internal/core/zgodnosc_kontraktu_test.go:26 wynosi dzis `10 * time.Minute`, nie 15 s, i jest uzywana konsekwentnie: zgodnosc_kontraktu_test.go:192,231, skutek_zdolnosci_wyszukiwania_test.go:129 oraz blokady_skutek_test.go:103 (to sa dokladnie pliki wskazane w zgloszeniu). Komentarz przy stalej (linie 17-25) wprost tlumaczy podniesienie: granica obejmuje "najwolniejsza zmierzona komende liczaca modelem na procesorze ... okolo stu dziewiedziesieciu sekund". grep "15 \* time.Second" w internal/core/*.go trafia tylko w cztery NIEZWIAZANE stale (adapter_kanaly_sprawdzenie.go, adapter_modul_extension_protokol.go, przegladarka_pobieranie.go, skutek_terminala_test.go) — zadna nie jest generyczna uprzeza zgodnosci kontraktu. git log potwierdza commity 1a3c537a "Granica komendy w uprzezy wychodzi z granicy warstwy" i 9cdec8aa "Ujednolica granice czasu uprzezy i znosi obejscie komend z wagami". Nowa granica 10 min jest daleko powyzej ~14,8 s czynnosci skanera, wiec opisany konflikt nie wystepuje.
+**Zdjete 28.08 przegladem pomiarowym.** Stala `granicaKomendySprawdzianu` w apps/console/server/internal/core/zgodnosc_kontraktu_test.go:26 wynosi dzis `10 * time.Minute`, nie 15 s, i jest uzywana konsekwentnie: zgodnosc_kontraktu_test.go:192,231, skutek_zdolnosci_wyszukiwania_test.go:129 oraz blokady_skutek_test.go:103 (to sa dokladnie pliki wskazane w zgloszeniu). Komentarz przy stalej (linie 17-25) wprost tlumaczy podniesienie: granica obejmuje "najwolniejsza zmierzona komende liczaca modelem na procesorze ... okolo stu dziewiedziesieciu sekund". grep "15 \* time.Second" w internal/core/*.go trafia tylko w cztery NIEZWIAZANE stale (adapter_channels_check.go, adapter_modul_extension_protokol.go, przegladarka_pobieranie.go, skutek_terminala_test.go) — zadna nie jest generyczna uprzeza zgodnosci kontraktu. git log potwierdza commity 1a3c537a "Granica komendy w uprzezy wychodzi z granicy warstwy" i 9cdec8aa "Ujednolica granice czasu uprzezy i znosi obejscie komend z wagami". Nowa granica 10 min jest daleko powyzej ~14,8 s czynnosci skanera, wiec opisany konflikt nie wystepuje.
 
 Ustalenie zmierzone przez teren `odmowy-skanera` i potwierdzone przez kontrolę.
 Generyczna uprząż zgodności kontraktu woła każdą komendę rdzenia z twardym
@@ -1769,7 +1769,7 @@ zamiast użyć stojących 4,3 GB.
 | `mowa_katalog_modeli` | `/opt/danaco-modele/mowa` | wagi mowy stoją w pamięci podręcznej konta, które uruchomiło rdzeń |
 
 Wag mowy dotyczy osobne ustalenie: 464 MB modelu `faster-whisper-small` stoi
-dziś w pamięci podręcznej pod katalogiem domowym, bo `mowa/ustawienia.go` przy
+dziś w pamięci podręcznej pod katalogiem domowym, bo `mowa/settings.go` przy
 pustej nastawie zostawia miejsce bibliotece, podczas gdy `wiedza/pomocnik.go`
 przy pustej nastawie **przypina** wagi do katalogu danych rdzenia — droga
 wołania procesu nie dziedziczy środowiska, więc pomocnik nie zna nawet `HOME`.

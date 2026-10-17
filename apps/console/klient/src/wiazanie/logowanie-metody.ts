@@ -1,7 +1,7 @@
 // Wykaz metod wejścia w kaflach odsłony logowania: stan metody bierze się
 // z odpowiedzi rdzenia, a kafel zakłada ją, zdejmuje albo nią wchodzi.
 import { AuthMethodKind, Command, type AuthMethod } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { tokenSesji } from '../protokol/token-sesji.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';

@@ -1,4 +1,4 @@
-// Moduł Apps: typ adaptera, konstruktor i komenda `apps.architecture.define`. Warsztat i wdrożenia stoją w adapter_modul_aplikacje_wdrozenie.go i adapter_modul_aplikacje_uchwyty.go. Zastrzeżenia walidacji są przechowywane, nie wyliczane.
+// Moduł Apps: typ adaptera, konstruktor i komenda `apps.architecture.define`. Warsztat i wdrożenia stoją w adapter_apps_deployment.go i adapter_modul_aplikacje_uchwyty.go. Zastrzeżenia walidacji są przechowywane, nie wyliczane.
 package core
 
 import (

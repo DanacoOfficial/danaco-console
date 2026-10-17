@@ -1,7 +1,7 @@
 // Miary debaty w oknie Roundtable: punkty zgody, zbieżność tur, sedno sporu,
 // zmiana stanowisk, trafność deklaracji i skupiska opinii.
 import { Command } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { cialoPanelu, wykazPanelu } from './okno-modulu.ts';

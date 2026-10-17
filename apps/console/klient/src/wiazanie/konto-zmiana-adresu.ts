@@ -1,7 +1,7 @@
 // Wiązanie zmiany adresu konta: zamówienie, potwierdzenie kodem i wycofanie.
 import { AuthMethodKind, Command } from '../../../shared/contract.ts';
 import type { AuthMethod } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { urzadzenieTrwale } from './wejscie-katalog.ts';

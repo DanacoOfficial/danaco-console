@@ -1,7 +1,7 @@
 /* Zachowania brane dotąd z `design/zasoby/prototyp.js`: powiadomienie, widoki,
    zakładki, menu i okno modalne. Reszta tamtej warstwy nie wchodzi. */
 
-import { godzinaZycia, KSZTALTY_ZNAKU, type RodzajOgloszenia } from '../model/powiadomienie.ts';
+import { godzinaZycia, KSZTALTY_ZNAKU, type RodzajOgloszenia } from '../model/notification.ts';
 
 interface StykOkna {
   dnToast?: (tytul: string, tresc: string, rodzaj: string, ms: number) => void;

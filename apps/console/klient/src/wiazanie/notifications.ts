@@ -10,7 +10,7 @@ import {
   type NotificationState,
 } from '../../../shared/contract.ts';
 import { zglosUchwyt } from '../polaczenie/rozdzielacz-zdarzen.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 

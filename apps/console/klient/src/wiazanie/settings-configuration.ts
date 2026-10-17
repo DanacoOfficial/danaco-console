@@ -2,7 +2,7 @@
 // w czterech sekcjach oraz nastawy sesji wraz z ich zasięgiem.
 import { Command, ConfigScope, SessionConfigArea } from '../../../shared/contract.ts';
 import type { IdentityCategory, IdentityLayerContent } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { zapytajWOknieModalnym } from './pytanie-modalne.ts';

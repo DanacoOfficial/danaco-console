@@ -18,7 +18,7 @@ import (
 // ── droga bez poczty ─────────────────────────────────────────────────────────
 
 // Sprawdziany poniżej trzymają konta założone bez konta nadawczego przed 09.10.2026;
-// nowej rejestracji bez poczty nie ma (rejestracja_bez_poczty_test.go).
+// nowej rejestracji bez poczty nie ma (registration_without_mail_test.go).
 
 // TestBezPocztyBramkeOtwieraSamoHaslo pilnuje, że konto założone bez listu
 // naprawdę wpuszcza: dowodem jest token sesji i wiersz w `sesja_bramki`, nie
@@ -217,7 +217,7 @@ func TestRejestracjaNieZakladaSesjiIOddajePendingVerification(t *testing.T) {
 }
 
 // TestRejestracjaOdmawiaTylkoPrzyKolizji (reguła poz. 22: dowolna liczba kont z rejestracji) zastąpił
-// 09.10.2026 TestRejestracjaZamknietaGdyPlatformaMaKonto w rejestracja_bez_poczty_test.go.
+// 09.10.2026 TestRejestracjaZamknietaGdyPlatformaMaKonto w registration_without_mail_test.go.
 
 // ── potwierdzenie adresu ─────────────────────────────────────────────────────
 

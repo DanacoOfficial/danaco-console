@@ -2,11 +2,11 @@
 // oraz spis nastaw, które platforma w ogóle zna.
 import { Command } from '../../../shared/contract.ts';
 import type { HistoryEntry, SettingDefinition } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { grupaKatalogu, komorka, komorkaCzynnosci, wypelnijWybor, zdanieWiersza }
-  from './ustawienia-katalog.ts';
+  from './settings-catalog.ts';
 import { zapytajWOknieModalnym } from './pytanie-modalne.ts';
 
 const NAGLOWEK = 'Historia i nastawy';

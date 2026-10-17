@@ -2,7 +2,7 @@
 // komend kontraktu. Wykaz rodzin bierze się z rejestru komend, więc żadna
 // rodzina nie wypada poza zasięg; etykiety znane niosą nazwę czytelną.
 
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { zwiazKatalogModulu } from './katalog-modulu.ts';
 import { REJESTR_KOMEND } from './rejestr-komend.ts';
 

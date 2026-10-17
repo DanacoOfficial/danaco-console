@@ -1,7 +1,7 @@
 // Wspólny stan i pomocniki okna Library. Znacznik Właściciela nie zna stanu
 // „brak danych", więc miejsce po wzorze niesie jedno zdanie niegotowości.
 import type { LibraryFile } from '../../../shared/contract.ts';
-import type { Wynik } from '../protokol/kanal.ts';
+import type { Wynik } from '../protokol/channel.ts';
 
 export const ZDANIE_PUSTO = 'Rdzeń nie podał jeszcze danych dla tego panelu.';
 

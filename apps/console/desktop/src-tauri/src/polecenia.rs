@@ -6,7 +6,7 @@ use tauri::{AppHandle, State};
 use crate::aktualizacja::{self, Odmowa, Przebieg};
 use crate::dialog_katalogu;
 use crate::rdzen::{self, OpisRdzenia};
-use crate::ustawienia::Ustawienia;
+use crate::settings::Ustawienia;
 use crate::wskazanie::{self, Wskazanie};
 
 /// Otwiera natywne okno wyboru katalogu i zwraca wskazaną ścieżkę, oddając brak przy

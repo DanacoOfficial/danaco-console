@@ -2,7 +2,7 @@
 // dołożenie, poprawa, wskazanie domyślnego i zdjęcie konta.
 import { AccountKind, Command } from '../../../shared/contract.ts';
 import type { Account } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { zapytajWOknieModalnym } from './pytanie-modalne.ts';

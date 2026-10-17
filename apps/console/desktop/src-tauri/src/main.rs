@@ -11,13 +11,13 @@ mod nastawy;
 mod okno;
 mod polecenia;
 mod rdzen;
-mod sekret;
-mod ustawienia;
+mod secret;
+mod settings;
 mod wskazanie;
 mod zamkniecie;
 mod zasobnik;
 
-use ustawienia::Ustawienia;
+use settings::Ustawienia;
 
 fn main() {
     // Instaluje hak paniki jako pierwszą instrukcję, by przechwycić panikę składania aplikacji.

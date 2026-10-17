@@ -146,7 +146,7 @@ let szablon = null;
 
 export async function wczytajSzkielet() {
   if (szablon === null) {
-    szablon = await readFile(join(KATALOG, '..', 'portfolio', 'szkielet-kanalu.html'), 'utf8');
+    szablon = await readFile(join(KATALOG, '..', 'portfolio', 'channel-skeleton.html'), 'utf8');
   }
   return szablon;
 }

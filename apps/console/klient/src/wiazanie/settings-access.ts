@@ -2,7 +2,7 @@
 // dołożenie, poprawa, sprawdzenie punktu oraz nadanie i zdjęcie dostępu.
 import { AccessMode, AccessPointKind, Command } from '../../../shared/contract.ts';
 import type { AccessGrant, AccessPoint } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import {
@@ -11,7 +11,7 @@ import {
   komorkaCzynnosci,
   wypelnijWybor,
   zdanieWiersza,
-} from './ustawienia-katalog.ts';
+} from './settings-catalog.ts';
 import { zapytajWOknieModalnym } from './pytanie-modalne.ts';
 
 const NAGLOWEK = 'Dostęp do maszyn';

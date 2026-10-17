@@ -11,7 +11,7 @@ use tauri::{App, Manager};
 use crate::dziennik;
 use crate::okno;
 use crate::rdzen;
-use crate::ustawienia::Ustawienia;
+use crate::settings::Ustawienia;
 use crate::zasobnik;
 
 /// Proces poboczny rdzenia, gdy powłoka go wystartowała; zamknięcie powłoki go wygasza.

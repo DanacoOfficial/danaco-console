@@ -8,7 +8,7 @@ import {
   type SessionPresence,
 } from '../../../shared/contract.ts';
 import { miaraSesji } from '../model/miary.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';

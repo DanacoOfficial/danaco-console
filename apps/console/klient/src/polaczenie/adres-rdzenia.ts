@@ -1,12 +1,12 @@
 // Adres rdzenia: ścieżka WebSocket i port nasłuchu.
 
-// Równa `SciezkaGniazdaDomyslna` z `transport/ustawienia.go` w rdzeniu.
+// Równa `SciezkaGniazdaDomyslna` z `transport/settings.go` w rdzeniu.
 const SCIEZKA_GNIAZDA = '/ws';
 
-// Równy `PortDomyslny` z `konfiguracja/ustawienia.go` w rdzeniu.
+// Równy `PortDomyslny` z `konfiguracja/settings.go` w rdzeniu.
 const PORT_RDZENIA_LOKALNEGO = 17870;
 
-// Równy `ParametrSekretu` z `transport/ustawienia.go` w rdzeniu.
+// Równy `ParametrSekretu` z `transport/settings.go` w rdzeniu.
 const PARAMETR_SEKRETU = 'sekret';
 
 export function adresRdzeniaLokalnego(port: number = PORT_RDZENIA_LOKALNEGO): string {

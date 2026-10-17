@@ -1,7 +1,7 @@
 // Etap trzeci drogi wejścia: przygotowanie środowiska pracy. Wykaz etapów
 // i pasek postępu idą za odpowiedziami rdzenia.
 import { Command, SessionStatus } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { zapomnijTokenSesji } from '../protokol/token-sesji.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';

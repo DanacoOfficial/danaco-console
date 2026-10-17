@@ -1,7 +1,7 @@
 // Czynności okna Diagnostics: odczyt dziennika rdzenia i analiza błędów.
 import { Command, LogLevel } from '../../../shared/contract.ts';
 import type { LogEntry } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
 import { oglos } from './ogloszenie.ts';

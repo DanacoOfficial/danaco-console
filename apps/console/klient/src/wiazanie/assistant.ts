@@ -6,7 +6,7 @@ import {
   type AssistantActivityEntry,
 } from '../../../shared/contract.ts';
 import type { Odsubskrybuj } from '../polaczenie/magistrala-zdarzen.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import {
   cialoPanelu,
@@ -19,7 +19,7 @@ import {
 import { zwiazKatalogModulu } from './katalog-modulu.ts';
 import { zwiazGlosAsystenta } from './assistant-glos.ts';
 import { zwiazOknoAsystenta } from './assistant-okno.ts';
-import { zwiazPoczteAsystenta } from './assistant-poczta.ts';
+import { zwiazPoczteAsystenta } from './assistant-mail.ts';
 import { zwiazSchowekAsystenta } from './assistant-schowek.ts';
 import { oglos } from './ogloszenie.ts';
 

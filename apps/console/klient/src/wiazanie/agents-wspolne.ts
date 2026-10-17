@@ -1,7 +1,7 @@
 // Wspólne części okna Agents: stanowisko eksperta i pomocniki węzłów prototypu.
 
 import type { Agent } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 
 export interface StanowiskoEkspertow {
   kanal: Kanal;

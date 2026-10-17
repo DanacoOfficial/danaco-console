@@ -7,7 +7,7 @@ import {
   type ConnectionHelloResponse,
   type ErrorInfo,
 } from '../../../shared/contract.ts';
-import type { Kanal, Wynik } from './kanal.ts';
+import type { Kanal, Wynik } from './channel.ts';
 import { czyTekst, sprawdzKsztalt } from './ksztalt-odpowiedzi.ts';
 import { zapomnijTokenSesji } from './token-sesji.ts';
 import type { TozsamoscKlienta } from './tozsamosc-klienta.ts';

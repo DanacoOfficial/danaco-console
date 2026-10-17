@@ -6,7 +6,7 @@ import {
   Command,
   EventType,
 } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { zadajPowitanie } from '../protokol/powitanie.ts';
 import { tokenSesji, urzadzenieSesji, zapomnijTokenSesji } from '../protokol/token-sesji.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
@@ -20,7 +20,7 @@ import { odmowaLogowania, odmowaRejestracji, pokazOdmowe } from './wejscie-odmow
 import { przygotujSrodowisko, zwiazPasPrzygotowania } from './wejscie-przygotowanie.ts';
 import { powlokaStoi, stanRdzenia, wskazRdzen, wskazanieRdzenia } from './wejscie-powloka.ts';
 import { zapamietajMetody, zwiazMetody } from './logowanie-metody.ts';
-import { zwiazPrzedsionek } from './przedsionek.ts';
+import { zwiazPrzedsionek } from './environment-lobby.ts';
 import { zwiazSzukanieWOknie } from './szukanie-w-oknie.ts';
 
 interface EkranStartowy {

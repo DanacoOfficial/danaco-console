@@ -1,5 +1,5 @@
 import type { Command, RequestOf, ResponseOf } from '../../../shared/contract.ts';
-import type { Kanal, Wynik } from './kanal.ts';
+import type { Kanal, Wynik } from './channel.ts';
 
 /**
  * Wywołanie komendy kontraktu jako obietnica. Kanał rozdaje wynik przez

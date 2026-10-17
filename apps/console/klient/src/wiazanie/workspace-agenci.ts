@@ -5,7 +5,7 @@
  */
 
 import { Command, type Agent, type WorkspaceDashboard } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { odmien } from './workspace-projekt.ts';

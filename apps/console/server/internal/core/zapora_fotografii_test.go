@@ -37,7 +37,7 @@ var wolaniaWlasneProcesu = []string{
 
 // plikiDesignuZOdczytemPisma to jedyny wyjątek tej zapory: Tesseract rozpoznaje pismo w design.mockup.import, bo czytnika liter w czystym Go nie ma, a biblioteka Go dla obrazu i wektora istnieje wszędzie indziej.
 var plikiDesignuZOdczytemPisma = map[string]string{
-	"adapter_modul_design_makiety_zrzut.go": "tesseract",
+	"adapter_design_mockup_screenshot.go": "tesseract",
 }
 
 // najmniejszaLiczbaPlikowDesign to podłoga liczby plików obszaru Design, jaką obie zapory tego pliku muszą przejrzeć; stan repozytorium niesie 41 takich plików. Samo zero nie łapie erozji, w której prefiks traci większość plików, a jeden pozostały jest czysty.

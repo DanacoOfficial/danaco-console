@@ -31,7 +31,7 @@ var plikiWlasnegoExecuUzasadnione = map[string]string{
 	"core/adapter_modul_extension_integracje.go": "program z manifestu rozszerzenia, nie z deklaracji rdzenia",
 	"core/adapter_modul_developer_narzedzia.go":  "sonda wersji narzędzia po ścieżce już rozwiązanej",
 	"injection/rozruch.go":                       "jedyny spawner platformy — port session.Uruchamiacz, którym idzie zewnetrzne.Wolaj, kończy się tutaj",
-	"zewnetrzne/tor_klient.go":                   "trwały proces serwera MCP programów — samo jest odnogą Wolaj: izolację okna i granicę czasu nakłada tor przed wołaniem",
+	"zewnetrzne/nexus_client.go":                   "trwały proces serwera MCP programów — samo jest odnogą Wolaj: izolację okna i granicę czasu nakłada tor przed wołaniem",
 	"zdalne/pliki.go":                            "przenosiny scp bez drzwi: arsenał zbiera wyjście pod obowiązkową granicą czasu, a spawner platformy leży po stronie kanału, której pakiet zdalne nie importuje",
 }
 

@@ -1055,7 +1055,7 @@ przełącznika:
 i przerwany po stronie okna, a rozstrzyga to jedna metoda:
 `server/internal/models/zapytanie.go` — `WybranyModel(d)` zwraca wskazanie okna,
 a w jego braku model z wiersza rejestru kanałów (`d.Model`). Wynik trafia przez
-`server/internal/core/adapter_kanal_cli.go` do pola `Model` ustawień wstrzyknięcia,
+`server/internal/core/adapter_cli_channel.go` do pola `Model` ustawień wstrzyknięcia,
 a `server/internal/injection/argumenty.go` dopisuje z niego przełącznik `--model`.
 **Przełącznik jest zatem podawany zawsze, ilekroć wiersz `kanal_modelu` niesie
 identyfikator modelu** — a niesie go zawsze, bo kolumna `identyfikator_modelu`

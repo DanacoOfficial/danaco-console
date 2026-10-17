@@ -6,10 +6,10 @@ use std::sync::{Arc, Mutex};
 
 use crate::dziennik;
 use crate::nastawy::{self, Nastawy};
-use crate::sekret;
+use crate::secret;
 
 /// Port nasłuchu rdzenia. Musi być równy `PortDomyslny`
-/// z `server/internal/konfiguracja/ustawienia.go` (17870) — tamten plik jest
+/// z `server/internal/konfiguracja/settings.go` (17870) — tamten plik jest
 /// źródłem prawdy, ta stała jest jego jedyną kopią po stronie Rust powłoki.
 pub const PORT_DOMYSLNY: u16 = 17870;
 
@@ -29,7 +29,7 @@ pub const ZMIENNA_HOST_RDZENIA: &str = "DANACO_HOST_RDZENIA";
 /// wyżej niż `HOST_WDROZENIA`.
 pub const ZMIENNA_SCHEMAT_RDZENIA: &str = "DANACO_SCHEMAT_RDZENIA";
 /// Zmienna niosąca sekret nawiązania gniazda. Ta sama nazwa co
-/// `ZmiennaSekretuNawiazania` w `server/internal/transport/ustawienia.go`:
+/// `ZmiennaSekretuNawiazania` w `server/internal/transport/settings.go`:
 /// rdzeń porównuje wartość spod tej zmiennej z wartością podaną przy
 /// uaktualnieniu gniazda, więc obie strony muszą czytać tę samą nazwę.
 /// Odpowiednika wpisywanego w instalkę sekret nie ma — wartość wkompilowana
@@ -184,7 +184,7 @@ impl Ustawienia {
                 .as_deref()
                 .and_then(Schemat::z_tekstu),
             sekret_ze_srodowiska: niepusta(ZMIENNA_SEKRET_NAWIAZANIA),
-            sekret_wytworzony: sekret::wytworz(),
+            sekret_wytworzony: secret::wytworz(),
             sekret_procesu: Arc::new(Mutex::new(None)),
             zapisane: Arc::new(Mutex::new(nastawy::czytaj())),
         };

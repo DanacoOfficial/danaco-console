@@ -56,7 +56,7 @@ const zapasTestRunner = 15 * time.Second
 // własnych warstw. Wykaz jest RĘCZNY i musi taki być: rdzeń nie zna dziś cechy
 // „komenda sięga po model". Rozpoznanie po `zewnetrzne.Wolaj` nie rozstrzyga —
 // tą samą drogą idą Pandoc i ffmpeg, które modelu nie ruszają. Wykaz zależności
-// (`zaleznosci_zewnetrzne.go`) wiąże program z ZAKRESEM podanym zdaniem, więc
+// (`external_dependencies.go`) wiąże program z ZAKRESEM podanym zdaniem, więc
 // wyjęcie z niego nazw komend byłoby czytaniem prozy. Ręczne jest tu wyłącznie
 // PAROWANIE komendy z warstwą — wartości granic pochodzą z warstw i zmieniają
 // się razem z nimi, więc uprząż nie niesie drugiej prawdy o czasie modelu.

@@ -262,7 +262,7 @@ ${zrzuty([
   nie niedopatrzeniem.</p>
 
 ${zrzuty([
-  ['platformowe-ustawienia', 'Ustawienia — kanały modelu, poświadczenia, zasady retencji.'],
+  ['platform-settings', 'Ustawienia — kanały modelu, poświadczenia, zasady retencji.'],
   ['platformowe-konfiguracja', 'Konfiguracja — ustawienia wdrożenia po stronie rdzenia.'],
 ])}
 

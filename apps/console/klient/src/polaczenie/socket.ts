@@ -33,7 +33,7 @@ interface RamkaOdlozona {
   nadana: number;
 }
 
-// Rdzeń trzyma 256 ramek na gniazdo (`transport/ustawienia.go`,
+// Rdzeń trzyma 256 ramek na gniazdo (`transport/settings.go`,
 // `pojemnoscKolejkiDomyslna`); ponad sufit najstarsza ramka wraca porzucona.
 const SUFIT_KOLEJKI = 256;
 

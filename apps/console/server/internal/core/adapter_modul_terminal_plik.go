@@ -30,7 +30,7 @@ const granicaCzasuOdczytuZdalnego = 30 * time.Second
 
 // narzedzieSSH jest programem powłoki zdalnej. Deklaracja stoi tutaj, bo tu
 // leży pierwsza czynność, która woła `ssh` poza kartą; sonda startowa bierze ją
-// z tego miejsca (`zaleznosci_zewnetrzne.go`), zamiast wypisywać nazwę drugi raz.
+// z tego miejsca (`external_dependencies.go`), zamiast wypisywać nazwę drugi raz.
 var narzedzieSSH = zewnetrzne.Narzedzie{
 	Nazwa:   "OpenSSH",
 	Program: "ssh",

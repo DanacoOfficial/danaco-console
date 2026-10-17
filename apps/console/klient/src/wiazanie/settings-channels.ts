@@ -2,7 +2,7 @@
 // rozmawiają z dostawcą — dołożenie, poprawa i zdjęcie kanału.
 import { Command } from '../../../shared/contract.ts';
 import type { Channel } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import {
@@ -10,7 +10,7 @@ import {
   komorka,
   komorkaCzynnosci,
   zdanieWiersza,
-} from './ustawienia-katalog.ts';
+} from './settings-catalog.ts';
 import { zapytajWOknieModalnym } from './pytanie-modalne.ts';
 
 const NAGLOWEK = 'Kanały modeli';

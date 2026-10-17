@@ -13,7 +13,7 @@ import {
   zalozDziennikNieznanych,
   type DziennikNieznanych,
 } from '../polaczenie/dziennik-nieznanych.ts';
-import type { PowodPorzucenia, Transport } from '../polaczenie/gniazdo.ts';
+import type { PowodPorzucenia, Transport } from '../polaczenie/socket.ts';
 import { utworzMagistrale, type Odsubskrybuj } from '../polaczenie/magistrala-zdarzen.ts';
 import type { StanPolaczenia } from '../polaczenie/stan-polaczenia.ts';
 import { czyOdpowiedz, czyUdana, tresc, zbudujKoperte } from './koperta.ts';

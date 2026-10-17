@@ -2,7 +2,7 @@
 // zmiana i grupowanie kart. Panel wystawiał dotąd sam wykaz kart z zamknięciem.
 
 import { Command, type BrowserSnapshot, type BrowserTab } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import {
   adresWymagany,

@@ -6,7 +6,7 @@
  */
 import { EventType, NotificationWeight, type EventPayloadOf } from '../../../shared/contract.ts';
 import { zglosUchwyt, zwiazRozdzielacz } from '../polaczenie/rozdzielacz-zdarzen.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { sesjaKlienta } from '../protokol/sesja.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
 import { oglos } from './ogloszenie.ts';

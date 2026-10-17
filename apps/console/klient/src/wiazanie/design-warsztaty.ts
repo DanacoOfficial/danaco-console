@@ -1,7 +1,7 @@
 // Warsztaty Design: sześć grup czynności katalogu wraz z ich polami wchodzi
 // w panel roboczy prototypu, a wynik wywołania wraca w ten sam panel.
 
-import type { Wynik } from '../protokol/kanal.ts';
+import type { Wynik } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import {

@@ -914,7 +914,7 @@ kolejności:
 
 | Kolejność | Warstwa | Źródło |
 | --- | --- | --- |
-| 1 | wartości domyślne | `Domyslna` w `konfiguracja/ustawienia.go` |
+| 1 | wartości domyślne | `Domyslna` w `konfiguracja/settings.go` |
 | 2 | zmienne środowiska | `zastosujSrodowisko` w `konfiguracja/srodowisko.go` |
 | 3 | argumenty wywołania | `zastosujArgumenty` w `konfiguracja/argumenty.go` |
 
@@ -997,7 +997,7 @@ pracy zdalnej, której v2.0 nie posiada.
 
 ### 8.4 Port i adres gniazda
 
-Portem domyślnym jest **17870** — stała `PortDomyslny` w `konfiguracja/ustawienia.go`. Zmienia się go
+Portem domyślnym jest **17870** — stała `PortDomyslny` w `konfiguracja/settings.go`. Zmienia się go
 przełącznikiem `--port` albo zmienną `DANACO_PORT`.
 
 **Ostrzeżenie o rozspojeniu.** Ta sama liczba jest zapisana po stronie klienta jako stała
@@ -1245,7 +1245,7 @@ wartością słownikową bez drogi wykonawczej. **[BRAK]**
 ### 10.2 Komendy kontraktu do zarządzania rejestrem
 
 Rejestrem zarządzają cztery komendy kontraktu, obsługiwane przez rdzeń po WebSocket
-(`core/adapter_kanaly.go`):
+(`core/adapter_channels.go`):
 
 | Komenda | Treść żądania | Treść wyniku |
 | --- | --- | --- |
@@ -2916,7 +2916,7 @@ Get-Process -Id <OwningProcess>
 usługi — zmienić port, pamiętając o **podwójnej zmianie** opisanej w rozdziale 8.4 (rdzeń **i** klient).
 
 **Uwaga o zakresie nasłuchu.** Pusty adres nasłuchu znaczy pętlę zwrotną (`127.0.0.1`,
-`transport/ustawienia.go`); nasłuch na wszystkich interfejsach wymaga jawnego
+`transport/settings.go`); nasłuch na wszystkich interfejsach wymaga jawnego
 `DANACO_WSZYSTKIE_INTERFEJSY=1` i włącza wymóg logowania sam z siebie. Wdrożenie z rozstrzygnięcia 29
 nasłuchu nie poszerza: rdzeń stoi na `127.0.0.1:17870` z jawnym wymogiem logowania, a na świat wystawia
 go Caddy (rozdział 2.4). Reguła zapory dla portu 17870 nie jest potrzebna.

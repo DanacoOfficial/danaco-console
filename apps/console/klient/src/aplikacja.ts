@@ -5,8 +5,8 @@ import {
   adresRdzeniaLokalnego,
   czyPochodzeniePowloki,
 } from './polaczenie/adres-rdzenia.ts';
-import { utworzTransport } from './polaczenie/gniazdo.ts';
-import { utworzKanal } from './protokol/kanal.ts';
+import { utworzTransport } from './polaczenie/socket.ts';
+import { utworzKanal } from './protokol/channel.ts';
 import { zadajPowitanie, zapomnijPowitanie } from './protokol/powitanie.ts';
 import { sesjaKlienta } from './protokol/sesja.ts';
 import { pilnujTokenu, tokenSesji, zapomnijTokenSesji } from './protokol/token-sesji.ts';

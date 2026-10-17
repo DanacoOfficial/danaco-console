@@ -4,7 +4,7 @@
 use serde::Serialize;
 
 use crate::rdzen::nasluch;
-use crate::ustawienia::{Schemat, Ustawienia, ZMIENNA_SCHEMAT_RDZENIA};
+use crate::settings::{Schemat, Ustawienia, ZMIENNA_SCHEMAT_RDZENIA};
 
 /// Stan wskazania oddawany interfejsowi, złożony ze schematu, hosta, portu,
 /// gotowego adresu i warstwy pochodzenia.

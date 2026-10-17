@@ -2,7 +2,7 @@
 // i wydanie kalendarza. Komendy `workspace.canvas.get`,
 // `workspace.knowledge.graph.get` i `workspace.calendar.export`.
 import { Command } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { cialoPanelu, przyjmij, type WezlyWorkspace } from './workspace-wezly.ts';

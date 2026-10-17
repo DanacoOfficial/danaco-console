@@ -4,7 +4,7 @@
 use std::net::{TcpStream, ToSocketAddrs};
 use std::time::Duration;
 
-use crate::ustawienia::{gospodarz_w_adresie, Schemat};
+use crate::settings::{gospodarz_w_adresie, Schemat};
 
 /// Czas oczekiwania na pojedynczą próbę połączenia z gniazdem rdzenia przy rozpoznawaniu jego bieżącego stanu.
 const CZAS_PROBY: Duration = Duration::from_millis(250);

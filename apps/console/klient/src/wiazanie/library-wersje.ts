@@ -1,7 +1,7 @@
 // Panel „Versioning Panel" wobec wersji rdzenia. Prototyp nie ma pola wyboru
 // pliku wersji, więc nową wersję niesie upuszczenie pliku z dysku na panel.
 import { Command, type LibraryDiff, type LibraryVersion } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import {

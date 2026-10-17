@@ -2,7 +2,7 @@
 // obróbka pojedynczego pliku — nagrania, dokumentu i archiwum.
 import { Command, KnowledgeScope, MediaOperationKind } from '../../../shared/contract.ts';
 import type { KnowledgeHit } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
 import { oglos } from './ogloszenie.ts';

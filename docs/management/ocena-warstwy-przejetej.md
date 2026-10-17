@@ -40,7 +40,7 @@ gdy niesie odwołanie do `document.*`, `HTMLElement` i pokrewnych, `querySelecto
 `customElements` albo `ShadowRoot`. Miara szersza — obejmująca `window.*`,
 `localStorage`, `addEventListener` i zdarzenia wskaźnika — daje wyniki
 zafałszowane: `protokol/uzgodnienie.ts` trafia pod nią wyłącznie za sprawą
-nazwy komendy `window.create` w komentarzu, a `polaczenie/gniazdo.ts` — za
+nazwy komendy `window.create` w komentarzu, a `polaczenie/socket.ts` — za
 sprawą `addEventListener` wołanego na gnieździe WebSocket, nie na dokumencie.
 Wszystkie liczby poniżej pochodzą z miary węższej.
 
@@ -133,7 +133,7 @@ nazewnictwo, nie rozstrzygnięcie — obserwator przenosi identyfikatory
 z kontraktu i nie zakłada, ile okien ani kart istnieje. Warstwa przechodzi.
 
 **Do naprawy przy przeniesieniu, bez zmiany rozstrzygnięcia.**
-`polaczenie/gniazdo.ts` wiersz 46 niesie
+`polaczenie/socket.ts` wiersz 46 niesie
 `gniazdo.addEventListener('error', () => this.gniazdo?.close())`. Pod
 implementacją WebSocket Node 22 (undici) wywołanie `close()` na gnieździe
 w stanie nawiązywania wyzwala kolejne zdarzenie `error`, a to kolejne
@@ -517,7 +517,7 @@ zapis na poziomie window   → polityka dla okna: {"value":"high","scope":"windo
 ```
 
 Wartość zapisana na kondygnacji sesji **nie obowiązuje** karty tej sesji.
-Powodem jest `server/internal/core/adapter_ustawienia.go`, funkcja
+Powodem jest `server/internal/core/adapter_settings.go`, funkcja
 `kontekstZasiegu` (wiersz 75), która buduje kontekst rozstrzygania wypełniając
 wyłącznie pole `Okno`, podczas gdy `server/internal/konfig/kontekst_zasiegu.go`
 przewiduje siedem pól kondygnacji. Żądanie `ConfigGetRequest` nie ma pól, którymi
@@ -747,7 +747,7 @@ domysłem.
    powodzeniem i zostawia `manual`. Wynik wyglądający dobrze jest tu brakiem
    sprawdzenia podanym jako wynik.
 
-10. **`polaczenie/gniazdo.ts` wiersz 46 wpada w nieskończoną rekurencję pod Node.**
+10. **`polaczenie/socket.ts` wiersz 46 wpada w nieskończoną rekurencję pod Node.**
     Szczegół w rozdziale 4.1. Pod Chromium ta ścieżka jest poprawna.
 
 11. **`protokol/uzgodnienie.ts` zakłada sesję przy nawiązaniu połączenia**, co

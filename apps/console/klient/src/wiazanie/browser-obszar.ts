@@ -8,7 +8,7 @@ import {
   Command,
   type BrowserDownloadAction,
 } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import {
   dolozPrzycisk,

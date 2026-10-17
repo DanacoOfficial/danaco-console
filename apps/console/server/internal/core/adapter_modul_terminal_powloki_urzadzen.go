@@ -14,7 +14,7 @@ import (
 )
 
 // Programy powłok urządzeniowych. Deklaracje stoją tu, a sonda startowa bierze
-// je stąd (`zaleznosci_zewnetrzne.go`) — nazwa wypisana drugi raz rozjechałaby
+// je stąd (`external_dependencies.go`) — nazwa wypisana drugi raz rozjechałaby
 // się z pierwszą przy pierwszej zmianie pakietu.
 var (
 	narzedzieDocker = zewnetrzne.Narzedzie{

@@ -6,7 +6,7 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 use crate::dialog_katalogu;
 use crate::okno;
 use crate::rdzen;
-use crate::ustawienia::Ustawienia;
+use crate::settings::Ustawienia;
 use crate::zamkniecie;
 
 /// Identyfikatory pozycji menu zasobnika — jedyne miejsce, w którym te napisy nazw pozycji występują.

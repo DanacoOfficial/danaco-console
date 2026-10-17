@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 
 use crate::dziennik;
-use crate::ustawienia::{Ustawienia, ZMIENNA_PORT, ZMIENNA_SEKRET_NAWIAZANIA};
+use crate::settings::{Ustawienia, ZMIENNA_PORT, ZMIENNA_SEKRET_NAWIAZANIA};
 
 /// Nazwa pliku wykonywalnego rdzenia obok powłoki. Ustala ją katalog programu
 /// rdzenia (`server/cmd/danaco-console`); powłoka szuka go w swoim katalogu,

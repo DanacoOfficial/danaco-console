@@ -13,7 +13,7 @@ import {
   type WorkspaceMemoryEntry,
   type WorkspaceSearchHit,
 } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { data } from './okno-modulu.ts';

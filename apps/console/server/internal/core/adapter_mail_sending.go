@@ -48,7 +48,7 @@ func (a *adapterPoczty) ZapiszSzkic(ctx context.Context,
 
 // Wyslij nadaje list — obsługuje `mail.send`. Oddaje trzy wartości: odpowiedź
 // kontraktu, wiadomość dla zdarzenia `mail.changed` i błąd (uzasadnienie przy
-// deklaracji portu w `handlers_poczta.go`).
+// deklaracji portu w `handlers_mail.go`).
 func (a *adapterPoczty) Wyslij(ctx context.Context,
 	z shared.MailSendRequest) (shared.MailSendResponse, shared.MailMessage, error) {
 

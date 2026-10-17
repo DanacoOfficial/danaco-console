@@ -15,12 +15,12 @@ import {
   type Module,
   type Session,
 } from '../../../shared/contract.ts';
-import type { Kanal, Wynik } from '../protokol/kanal.ts';
+import type { Kanal, Wynik } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { miaraModulow, miaraSesji } from '../model/miary.ts';
 import { zwiazWyborModulu } from './wybor-modulu.ts';
 import { oglos } from './ogloszenie.ts';
-import { zwiazPowiadomienia } from './powiadomienia.ts';
+import { zwiazPowiadomienia } from './notifications.ts';
 import { zwiazBadania, zwolnijBadania } from './research.ts';
 import { zwiazTlumaczenie, zwolnijTlumaczenie } from './translate.ts';
 import { zwiazDebate, zwolnijDebate } from './roundtable.ts';
@@ -76,12 +76,12 @@ import { zwiazAgents, zwolnijAgents } from './agents.ts';
 import { zwiazDesign, zwolnijDesign } from './design.ts';
 import { zwiazTerminal, zwolnijTerminal } from './terminal.ts';
 import { dolozPozycjeSesji, prowadzNarzedziaSesji, zamknijSesje } from './sesja-narzedzia.ts';
-import { zwiazDostepUstawien } from './ustawienia-dostep.ts';
-import { zwiazHistorieUstawien } from './ustawienia-historia.ts';
-import { zwiazKonfiguracjeUstawien } from './ustawienia-konfiguracja.ts';
-import { zwiazNawiazania } from './ustawienia-nawiazania.ts';
-import { zwiazKanalyUstawien } from './ustawienia-kanaly.ts';
-import { zwiazKontaUstawien } from './ustawienia-konta.ts';
+import { zwiazDostepUstawien } from './settings-access.ts';
+import { zwiazHistorieUstawien } from './settings-history.ts';
+import { zwiazKonfiguracjeUstawien } from './settings-configuration.ts';
+import { zwiazNawiazania } from './settings-connections.ts';
+import { zwiazKanalyUstawien } from './settings-channels.ts';
+import { zwiazKontaUstawien } from './settings-accounts.ts';
 import { zwiazPrzegladarke, zwolnijPrzegladarke } from './browser.ts';
 import { otworzOperacjePlatformy } from './platforma-operacje.ts';
 import { zglosUchwyt } from './zdarzenia.ts';

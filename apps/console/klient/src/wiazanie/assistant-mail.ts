@@ -2,7 +2,7 @@
 // pracuje — panel zadań pokazuje podsumowanie poczty jako jedną ze swoich prac.
 import { Command, MailProtocol } from '../../../shared/contract.ts';
 import type { MailAccount, MailMessage } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';

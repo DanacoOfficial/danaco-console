@@ -438,7 +438,7 @@ rozpakowaniu), katalog `programy-wlasne`, wykaz wersji npm oraz
 
 Rdzeń sprawdza je przy starcie i melduje `zależności zewnętrzne: 55 z 55
 obecnych`. Wykaz wraz ze zdaniem, co bez którego przestaje działać, stoi
-w `server/internal/core/zaleznosci_zewnetrzne.go` — jedyne źródło prawdy.
+w `server/internal/core/external_dependencies.go` — jedyne źródło prawdy.
 Leżą w czterech miejscach i każde przenosi się inaczej:
 
 | gdzie | ile | jak odtworzyć |

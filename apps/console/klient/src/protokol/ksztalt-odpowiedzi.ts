@@ -1,5 +1,5 @@
 import { ErrorCode, type ErrorInfo } from '../../../shared/contract.ts';
-import type { Wynik } from './kanal.ts';
+import type { Wynik } from './channel.ts';
 
 /**
  * Sprawdzian kształtu odpowiedzi w warstwie protokołu. Kanał nie waliduje

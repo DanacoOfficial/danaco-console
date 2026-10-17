@@ -3,7 +3,7 @@
 
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
-use crate::ustawienia::Ustawienia;
+use crate::settings::Ustawienia;
 
 use crate::zamkniecie;
 
@@ -20,7 +20,7 @@ pub fn otworz(aplikacja: &AppHandle) -> tauri::Result<WebviewWindow> {
     stoi puste, dopóki nie dostanie odpowiedzi — animacja startowa nie
     miałaby kiedy stanąć. Sekret idzie tą samą drogą, bo gniazdo z rdzeniem
     otwiera strona, nie powłoka: rdzeń porównuje wartość przed uaktualnieniem
-    gniazda (`transport/ustawienia.go`, `ParametrSekretu`). */
+    gniazda (`transport/settings.go`, `ParametrSekretu`). */
     let ustawienia = aplikacja.try_state::<Ustawienia>();
     let wskazanie = ustawienia
         .as_ref()

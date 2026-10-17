@@ -1,7 +1,7 @@
 // Wykaz urządzeń w oknie Ustawień: wiersze z rdzenia i odłączanie tokenu.
 import { Command } from '../../../shared/contract.ts';
 import type { Device } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 

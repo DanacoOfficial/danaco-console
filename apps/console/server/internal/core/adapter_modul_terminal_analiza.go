@@ -45,7 +45,7 @@ type analizatorPowloki struct {
 
 // narzedzieShellCheck, narzedzieShfmt i narzedziePowerShell są programami
 // analizy zmierzonymi na maszynie rdzenia. Deklaracje stoją tutaj, a sonda
-// startowa bierze je stąd (`zaleznosci_zewnetrzne.go`).
+// startowa bierze je stąd (`external_dependencies.go`).
 var (
 	narzedzieShellCheck = zewnetrzne.Narzedzie{
 		Nazwa: "ShellCheck", Program: "shellcheck", Pakiet: "shellcheck", Nexus: "shellcheck",

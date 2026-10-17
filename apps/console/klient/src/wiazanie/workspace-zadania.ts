@@ -14,7 +14,7 @@ import {
   type WorkspaceScheduleBar,
   type WorkspaceTask,
 } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { data } from './okno-modulu.ts';
 import { oglos } from './ogloszenie.ts';
