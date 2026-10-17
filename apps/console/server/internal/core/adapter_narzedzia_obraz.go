@@ -51,7 +51,7 @@ type adapterNarzedziObrazu struct {
 }
 
 // nowyAdapterNarzedziObrazu wiąże port z repozytorium modułu Design i magazynem
-// jego zasobów. Uruchamiacz oraz izolacja wchodzą osobno metodą ZArsenalem, bo
+// jego zasobów. Launcher oraz izolacja wchodzą osobno metodą ZArsenalem, bo
 // montaż zna je dopiero po złożeniu warstwy kanału.
 func nowyAdapterNarzedziObrazu(repozytorium dane.RepozytoriumDesignu,
 	katalogDanych string) *adapterNarzedziObrazu {

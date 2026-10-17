@@ -35,7 +35,7 @@ const (
 	hasloDrugie      = "haslo-drugie-9028"
 )
 
-// uprzazWejscia trzyma wszystko, czym mierzy się skutek drogi wejścia: rdzeń,
+// testRunnerWejscia trzyma wszystko, czym mierzy się skutek drogi wejścia: rdzeń,
 // jego kontekst życia, bazę pod nim i skrzynkę, do której idą listy. Poczta
 // jest zerowa bez działającego odbiornika, sprawdzian ma wtedy stanąć od razu.
 type testRunnerWejscia struct {

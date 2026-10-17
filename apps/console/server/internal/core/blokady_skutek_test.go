@@ -24,7 +24,7 @@ const (
 		"Uwagi redakcyjne do Umowa numer 17/2026 bez znaczenia prawnego."
 )
 
-// blokadaUprzazSprawdzianu trzyma zmontowany rdzeń, kontekst cyklu życia
+// blokadaTestRunnerSprawdzianu trzyma zmontowany rdzeń, kontekst cyklu życia
 // sprawdzianu, niezależne połączenie pomiarowe z bazą danych oraz
 // identyfikator dokumentu, na którym prowadzone są sprawdziany blokad.
 type blokadaTestRunnerSprawdzianu struct {

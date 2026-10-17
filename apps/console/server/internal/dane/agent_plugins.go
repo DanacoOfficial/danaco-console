@@ -13,13 +13,13 @@ import (
 	"sync/atomic"
 )
 
-// przedrostekWtyczki znakuje kod wtyczki eksperta. Konektor ma „ak-”
+// przedrostekPlugin znakuje kod wtyczki eksperta. Konektor ma „ak-”
 // (`core/adapter_modul_agents_przeklad.go`); wtyczka jest bytem odrębnym, więc
 // dostaje własny przedrostek, po którym widać ją w dzienniku bez zaglądania
 // do tabeli.
 const przedrostekPlugin = "aw-"
 
-// licznikWtyczek rozróżnia kody wytworzone w tej samej milisekundzie przez
+// licznikPlugin rozróżnia kody wytworzone w tej samej milisekundzie przez
 // równoległe wywołania — wzorzec `core/identyfikator.go`.
 var licznikPlugin atomic.Uint64
 
@@ -47,7 +47,7 @@ var (
 	                      ORDER BY a.kod, w.nazwa, w.kod`
 )
 
-// DodajWtyczke przypisuje ekspertowi wtyczkę i oddaje zapisany wiersz. Wstawienie
+// DodajPlugin przypisuje ekspertowi wtyczkę i oddaje zapisany wiersz. Wstawienie
 // i odczyt zwracanego wiersza idą w jednej transakcji, żeby oddany wpis był
 // dokładnie tym, który właśnie powstał, a nie stanem zastanym chwilę później.
 func (r *repozytoriumWarstwAgenta) DodajPlugin(ctx context.Context, kodAgenta, nazwa string,
@@ -90,7 +90,7 @@ func (r *repozytoriumWarstwAgenta) DodajPlugin(ctx context.Context, kodAgenta, n
 	return zapisana, nil
 }
 
-// UsunWtyczke odłącza wtyczkę od eksperta i zwraca informację, czy wiersz istniał; warunek na numer eksperta
+// UsunPlugin odłącza wtyczkę od eksperta i zwraca informację, czy wiersz istniał; warunek na numer eksperta
 // pilnuje, żeby kod wtyczki cudzej nie skasował wiersza innego eksperta.
 func (r *repozytoriumWarstwAgenta) UsunPlugin(ctx context.Context,
 	kodAgenta, kodPlugin string) (bool, error) {
@@ -115,7 +115,7 @@ func (r *repozytoriumWarstwAgenta) UsunPlugin(ctx context.Context,
 	return zdjete > 0, nil
 }
 
-// Wtyczki zwraca wtyczki eksperta w porządku nazw — tak samo jak wykaz
+// Plugins zwraca wtyczki eksperta w porządku nazw — tak samo jak wykaz
 // konektorów. Ekspert bez wtyczek oddaje wykaz pusty, nie błąd.
 func (r *repozytoriumWarstwAgenta) Plugins(ctx context.Context, kodAgenta string) ([]PluginAgenta, error) {
 	numer, err := r.numerAgenta(ctx, kodAgenta)
@@ -146,7 +146,7 @@ func (r *repozytoriumWarstwAgenta) Plugins(ctx context.Context, kodAgenta string
 	return zebrane, nil
 }
 
-// odczytajWtyczke składa strukturę wtyczki eksperta wprost z jednego wiersza wyniku zapytania do bazy.
+// odczytajPlugin składa strukturę wtyczki eksperta wprost z jednego wiersza wyniku zapytania do bazy.
 func odczytajPlugin(wiersz skaner) (PluginAgenta, error) {
 	var wpis PluginAgenta
 	var zrodlo, wersja sql.NullString
@@ -162,7 +162,7 @@ func odczytajPlugin(wiersz skaner) (PluginAgenta, error) {
 	return wpis, nil
 }
 
-// nowyKodWtyczki składa kod trwały wtyczki z licznika i części losowej. Gdy
+// nowyKodPlugin składa kod trwały wtyczki z licznika i części losowej. Gdy
 // źródło losowe zawiedzie, wystarcza część licznikowa — brak losowości nie ma
 // prawa wstrzymać zapisu. Kształt jest ten sam co w
 // `core/identyfikator.go:nowyIdentyfikator`.
@@ -175,7 +175,7 @@ func nowyKodPlugin() string {
 	return przedrostekPlugin + strconv.FormatUint(kolejny, 36) + "-" + hex.EncodeToString(losowe)
 }
 
-// WtyczkiWszystkich oddaje wtyczki wszystkich ekspertów jednym zapytaniem, tą samą drogą co WarstwyWszystkich; ekspert bez wtyczek nie dostaje wpisu.
+// PluginsWszystkich oddaje wtyczki wszystkich ekspertów jednym zapytaniem, tą samą drogą co WarstwyWszystkich; ekspert bez wtyczek nie dostaje wpisu.
 func (r *repozytoriumWarstwAgenta) PluginsWszystkich(
 	ctx context.Context,
 ) (map[string][]PluginAgenta, error) {

@@ -54,7 +54,7 @@ type Zapytanie struct {
 	// NaZdarzenieZaczepu oddaje zdarzenie zaczepu odczytane ze strumienia
 	// warstwie składania.
 	NaZdarzenieZaczepu func(ZdarzenieZaczepu)
-	// Ustawienia i Nakladka opisują to wywołanie.
+	// Ustawienia i Overlay opisują to wywołanie.
 	Ustawienia Ustawienia
-	Nakladka   Nakladka
+	Overlay    Overlay
 }

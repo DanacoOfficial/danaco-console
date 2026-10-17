@@ -11,7 +11,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// poleUprzazSprawdzianu składa adapter modułu nad bazą sprawdzianu, gotowy do
+// poleTestRunnerSprawdzianu składa adapter modułu nad bazą sprawdzianu, gotowy do
 // wywołania komend odczytu i wstawiania pól dokumentu.
 func poleTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
 	t.Helper()

@@ -11,7 +11,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// wejscieUprzazSprawdzianu składa adapter modułu Studia razem z bazą danych
+// wejscieTestRunnerSprawdzianu składa adapter modułu Studia razem z bazą danych
 // sprawdzianu, gotowy do wniesienia i odczytu dokumentu w teście.
 func wejscieTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context) {
 	t.Helper()

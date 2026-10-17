@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: uruchomienie gita przez port session.Uruchamiacz i złożenie wyniku czynności ze stanem repozytorium.
+// Odpowiedzialność pliku: uruchomienie gita przez port session.Launcher i złożenie wyniku czynności ze stanem repozytorium.
 package core
 
 import (

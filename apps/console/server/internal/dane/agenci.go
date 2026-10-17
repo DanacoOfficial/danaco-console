@@ -29,7 +29,7 @@ type Agent struct {
 	ImieWlasne          string
 	Favikon             string
 	UstawieniaJSON      string
-	TrybNakladki        string
+	TrybOverlay         string
 	Widocznosc          string
 	PoziomyPamieci      []string
 	LimitPodagentow     int
@@ -172,7 +172,7 @@ func odczytajAgenta(wiersz skaner) (Agent, error) {
 	err := wiersz.Scan(&agent.ID, &agent.Kod, &agent.Nazwa, &agent.Opis,
 		&agent.InstrukcjeSystemowe, &kanal, &model, &transport, &agent.ParametryJSON,
 		&agent.Wersja, &aktywny, &agent.Utworzono, &agent.Zaktualizowano,
-		&agent.ImieWlasne, &agent.Favikon, &agent.UstawieniaJSON, &agent.TrybNakladki,
+		&agent.ImieWlasne, &agent.Favikon, &agent.UstawieniaJSON, &agent.TrybOverlay,
 		&agent.Widocznosc, &agent.LimitPodagentow)
 	if err != nil {
 		return Agent{}, err

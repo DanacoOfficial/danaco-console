@@ -1476,7 +1476,7 @@ tabeli `konto` i pustym katalogu profili pula startuje pusta.
 ### 11.5 Nakładka tożsamości
 
 **Nakładka tożsamości** to prompt systemowy składany z warstw i podawany programowi `claude`
-(`injection/nakladka.go`). Mechanizm działa od końca do końca. **[DZIAŁA]**
+(`injection/overlay.go`). Mechanizm działa od końca do końca. **[DZIAŁA]**
 
 Trzy warstwy, w stałej kolejności krytyczności:
 

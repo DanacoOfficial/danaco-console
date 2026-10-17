@@ -40,7 +40,7 @@ func (k *KanalAPI) zbudujZadanie(ctx context.Context, z Zapytanie) (*http.Reques
 // scalone z obiektem cialo_dodatkowe wiersza.
 func (k *KanalAPI) zbudujCialo(z Zapytanie) ([]byte, error) {
 	wiadomosci := make([]map[string]string, 0, len(z.Historia)+2)
-	if prompt := z.Nakladka.PromptSystemowy(); prompt != "" {
+	if prompt := z.Overlay.PromptSystemowy(); prompt != "" {
 		wiadomosci = append(wiadomosci, map[string]string{"role": "system", "content": prompt})
 	}
 	// Pamięć rozmowy idzie między promptem systemowym a wypowiedzią bieżącą;

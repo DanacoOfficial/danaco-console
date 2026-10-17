@@ -166,7 +166,7 @@ func (a *adapterRozmowy) prowadzTure(kontekst context.Context, okno session.Okno
 	if a.ciaglosc != nil {
 		zapytanie.Wznowienie = a.ciaglosc.Przypomnij(kontekst, okno.Id)
 	}
-	zapytanie.Nakladka = a.nakladkaOkna(kontekst, okno)
+	zapytanie.Overlay = a.overlayOkna(kontekst, okno)
 	a.uzupelnijSrodowisko(kontekst, okno, &zapytanie)
 	// Kolejność nakładek: środowisko okna, konfiguracja sesji, ekspert — późniejsza wygrywa.
 	a.uzupelnijKonfiguracje(kontekst, okno, &zapytanie)

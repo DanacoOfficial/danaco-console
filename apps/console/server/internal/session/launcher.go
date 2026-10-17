@@ -21,7 +21,7 @@ type UchwytProcesu interface {
 	Ubij() error
 }
 
-// Uruchamiacz startuje proces okna według podanego polecenia, jest implementowany przez warstwę kanału modelu, a pakiet session zna wyłącznie ten interfejs.
+// Launcher startuje proces okna według podanego polecenia, jest implementowany przez warstwę kanału modelu, a pakiet session zna wyłącznie ten interfejs.
 type Launcher interface {
 	UruchomProces(ctx context.Context, o Okno, p Polecenie) (UchwytProcesu, error)
 }

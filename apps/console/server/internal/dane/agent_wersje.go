@@ -26,7 +26,7 @@ type WersjaAgenta struct {
 	ImieWlasne          string
 	Favikon             string
 	UstawieniaJSON      string
-	TrybNakladki        string
+	TrybOverlay         string
 	Aktywny             bool
 	// Autor niesie napis, nie klucz konta: wartości to operator albo restore.
 	Autor string
@@ -147,7 +147,7 @@ func (r *repozytoriumWersjiAgenta) Przywroc(ctx context.Context, kodAgenta strin
 		if _, err := zapis.ExecContext(ctx, zrodlo.Nazwa, zrodlo.Opis, zrodlo.InstrukcjeSystemowe,
 			tekstDoKolumny(zrodlo.KanalKod), tekstDoKolumny(zrodlo.Model),
 			tekstDoKolumny(zrodlo.Transport), zrodlo.ParametryJSON, zrodlo.ImieWlasne,
-			zrodlo.Favikon, zrodlo.UstawieniaJSON, zrodlo.TrybNakladki, zrodlo.Widocznosc,
+			zrodlo.Favikon, zrodlo.UstawieniaJSON, zrodlo.TrybOverlay, zrodlo.Widocznosc,
 			kodAgenta, KontoOperatora(ctx)); err != nil {
 			return fmt.Errorf("dane: nie można przywrócić wersji %d eksperta %q: %w",
 				numer, kodAgenta, err)
@@ -250,7 +250,7 @@ func odczytajWersjeAgenta(wiersz skaner) (WersjaAgenta, error) {
 	var poziomy string
 	err := wiersz.Scan(&wersja.Identyfikator, &wersja.Numer, &wersja.Nazwa, &wersja.Opis, &wersja.InstrukcjeSystemowe,
 		&kanal, &model, &transport, &wersja.ParametryJSON, &wersja.ImieWlasne, &wersja.Favikon,
-		&wersja.UstawieniaJSON, &wersja.TrybNakladki, &aktywny, &wersja.Autor, &wersja.Powod,
+		&wersja.UstawieniaJSON, &wersja.TrybOverlay, &aktywny, &wersja.Autor, &wersja.Powod,
 		&wersja.Zapisano, &wersja.Widocznosc, &poziomy)
 	if err != nil {
 		return WersjaAgenta{}, err
@@ -308,7 +308,7 @@ func roznicaWersji(przed, po WersjaAgenta) []string {
 		{"imie_wlasne", przed.ImieWlasne, po.ImieWlasne},
 		{"favikon", przed.Favikon, po.Favikon},
 		{"ustawienia_json", przed.UstawieniaJSON, po.UstawieniaJSON},
-		{"tryb_nakladki", przed.TrybNakladki, po.TrybNakladki},
+		{"tryb_nakladki", przed.TrybOverlay, po.TrybOverlay},
 	}
 	for _, para := range porownaj {
 		if para.przed != para.po {

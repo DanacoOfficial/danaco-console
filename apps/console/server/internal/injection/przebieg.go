@@ -26,8 +26,8 @@ func wykonajPrzebieg(kontekst context.Context, z Zapytanie, konto Konto, proba i
 
 	// argv składamy z materializowanych ustawień, a prowenancję z pierwotnych,
 	// przed materializacją.
-	argv := Argumenty(zmaterializowane, z.Nakladka)
-	prowenancja := ZlozProwenancje(z.Ustawienia, z.Nakladka, argv, konto, proba, powod)
+	argv := Argumenty(zmaterializowane, z.Overlay)
+	prowenancja := ZlozProwenancje(z.Ustawienia, z.Overlay, argv, konto, proba, powod)
 	if err := wyslij(kontekst, na, FragmentProwenancji(z.IdOkna, z.IdWiadomosci, prowenancja)); err != nil {
 		return przebieg{}, err
 	}

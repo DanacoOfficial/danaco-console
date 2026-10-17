@@ -19,7 +19,7 @@ import (
 
 // Sprawdziany warstwy nasłuchu idą przez prawdziwe gniazdo, nie przez atrapę biblioteki.
 
-// rdzenAtrapa jest realizacją interfejsu Rdzen po stronie sprawdzianu. Transport
+// rdzenMock jest realizacją interfejsu Rdzen po stronie sprawdzianu. Transport
 // nie zna rdzenia — zna wyłącznie ten interfejs — więc atrapa jest tu bytem
 // pełnoprawnym, a nie namiastką.
 type rdzenMock struct {

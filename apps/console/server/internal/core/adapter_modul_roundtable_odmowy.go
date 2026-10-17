@@ -319,7 +319,7 @@ func odmowaBrakuMagazynuDebaty() error {
 			"naprawa: podpiąć katalog danych przy składaniu serwera (ZKatalogiemDanych)."))
 }
 
-// odmowaBrakuUruchamiacza odmawia czynności wymagającej programu serwerowego,
+// odmowaBrakuLauncher odmawia czynności wymagającej programu serwerowego,
 // gdy rdzeń nie ma uruchamiacza procesów, i wskazuje warstwę kanału jako
 // brakującą zależność.
 func odmowaBrakuLauncher() error {

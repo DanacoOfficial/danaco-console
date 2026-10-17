@@ -165,7 +165,7 @@ func migawkaWersjiKontraktu(w dane.WersjaAgenta) shared.AgentVersionSnapshot {
 		SystemPrompt: wskaznikTekstu(w.InstrukcjeSystemowe),
 		DisplayName:  wskaznikTekstu(w.ImieWlasne),
 		Favicon:      wskaznikTekstu(w.Favikon),
-		Mode:         trybWarstwyKontraktu(w.TrybNakladki),
+		Mode:         trybWarstwyKontraktu(w.TrybOverlay),
 		MemoryLevels: poziomyKontraktu(w.PoziomyPamieci),
 		Visibility:   widocznoscKontraktu(w.Widocznosc),
 	}

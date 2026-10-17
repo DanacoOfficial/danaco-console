@@ -38,7 +38,7 @@ export function zwiazNawiazania(kanal: Kanal, korzen: Element): void {
     if (czynnosc === null) {
       if (cel.closest('#us-aod-przelacz') !== null) {
         zdarzenie.stopPropagation();
-        void przelaczNakladke(kanal, sekcja);
+        void przelaczOverlay(kanal, sekcja);
       }
       return;
     }
@@ -211,7 +211,7 @@ async function odczytajStanAod(kanal: Kanal, sekcja: Element): Promise<void> {
 
 /* Przełącznik makiety nie miał czego przełączać: wyciszenie czasowe jest
    jedyną nastawą nakładki, którą Ustawienia zakładają i znoszą jednym ruchem. */
-async function przelaczNakladke(kanal: Kanal, sekcja: Element): Promise<void> {
+async function przelaczOverlay(kanal: Kanal, sekcja: Element): Promise<void> {
   const stojace = await wywolaj(kanal, Command.AodMuteGet, {});
   if (!stojace.udany || stojace.wynik === undefined) {
     oglos(NAGLOWEK_AOD, stojace.blad?.message ?? 'Wykaz wyciszeń nie doszedł.',

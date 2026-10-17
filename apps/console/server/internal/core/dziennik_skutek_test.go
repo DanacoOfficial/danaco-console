@@ -16,7 +16,7 @@ const dziennikSkutekTresc = "Akapit pierwszy bez zmian.\n" +
 	"Akapit drugi do poprawy.\n" +
 	"Akapit trzeci bez zmian."
 
-// dziennikSkutekUprzaz składa rdzeń, dokument i połączenie pomiarowe do bazy,
+// dziennikSkutekTestRunner składa rdzeń, dokument i połączenie pomiarowe do bazy,
 // wspólne dla sprawdzianów tego pliku.
 type dziennikSkutekTestRunner struct {
 	*blokadaTestRunnerSprawdzianu

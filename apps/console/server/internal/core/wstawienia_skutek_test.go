@@ -10,7 +10,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// obiektUprzazSprawdzianu składa adapter modułu nad bazą sprawdzianu, gotowy
+// obiektTestRunnerSprawdzianu składa adapter modułu nad bazą sprawdzianu, gotowy
 // do wywołania komend wstawiania i usuwania obiektów dokumentu.
 func obiektTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
 	t.Helper()

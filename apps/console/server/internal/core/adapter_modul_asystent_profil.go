@@ -42,9 +42,9 @@ func uzupelnijProfil(profil dane.ProfilAsystenta, zapytanie *models.Zapytanie) {
 		return
 	}
 	if warstwa := warstwaProfilu(profil); warstwa != "" {
-		zapytanie.Nakladka.ProfilRoli = zlozWarstwe(zapytanie.Nakladka.ProfilRoli, warstwa)
+		zapytanie.Overlay.ProfilRoli = zlozWarstwe(zapytanie.Overlay.ProfilRoli, warstwa)
 		// Prompt wbudowany zostaje w mocy, tryb rusza się wyłącznie, gdy profil ma co dopisać.
-		zapytanie.Nakladka.Tryb = injection.TrybDopisz
+		zapytanie.Overlay.Tryb = injection.TrybDopisz
 	}
 	if profil.KanalModelu != nil && strings.TrimSpace(*profil.KanalModelu) != "" {
 		zapytanie.Kanal = strings.TrimSpace(*profil.KanalModelu)

@@ -17,10 +17,10 @@ type Zasiegi struct {
 	Okno       string `json:"windowId"`
 }
 
-// Nakladka jest warstwową treścią systemową wywołania, uporządkowaną wg
+// Overlay jest warstwową treścią systemową wywołania, uporządkowaną wg
 // krytyczności: konstytucja → profil/rola → ekspertyza zadaniowa.
 // Każda warstwa pochodzi z konfiguracji; pakiet nie zna żadnej jej treści.
-type Nakladka struct {
+type Overlay struct {
 	Konstytucja string `json:"constitution,omitempty"`
 	ProfilRoli  string `json:"roleProfile,omitempty"`
 	Ekspertyza  string `json:"expertise,omitempty"`
@@ -32,7 +32,7 @@ type Nakladka struct {
 // PromptSystemowy skleja warstwy w jeden prompt systemowy z zachowaniem
 // kolejności krytyczności. Brak warstwy nie jest błędem — nakładka pusta daje
 // pusty prompt i wywołanie idzie dalej.
-func (n Nakladka) PromptSystemowy() string {
+func (n Overlay) PromptSystemowy() string {
 	warstwy := make([]string, 0, 3)
 	for _, warstwa := range []string{n.Konstytucja, n.ProfilRoli, n.Ekspertyza} {
 		if strings.TrimSpace(warstwa) != "" {
@@ -44,7 +44,7 @@ func (n Nakladka) PromptSystemowy() string {
 
 // Skrot zwraca skrót diagnostyczny nakładki, złożony ze wszystkich jej warstw
 // treści systemowej, do celów dziennika.
-func (n Nakladka) Skrot() string {
+func (n Overlay) Skrot() string {
 	return SkrotTresci(n.Konstytucja, n.ProfilRoli, n.Ekspertyza)
 }
 
@@ -152,7 +152,7 @@ type Zapytanie struct {
 	TrybUprawnien       shared.PermissionMode `json:"permissionMode,omitempty"`
 	RolaOkna            shared.WindowRole     `json:"windowRole,omitempty"`
 
-	Nakladka   Nakladka          `json:"overlay"`
+	Overlay    Overlay           `json:"overlay"`
 	Ustawienia map[string]string `json:"settings,omitempty"`
 }
 

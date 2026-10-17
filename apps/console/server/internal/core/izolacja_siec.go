@@ -10,13 +10,13 @@ import (
 	"danacoconsole/shared"
 )
 
-// strazSieci rozstrzyga, czy adres mieści się w obszarze sieciowym okna komunikacji tego rdzenia platformy.
+// guardSieci rozstrzyga, czy adres mieści się w obszarze sieciowym okna komunikacji tego rdzenia platformy.
 type guardSieci struct {
 	zasady session.Zasady
 	hosty  map[string]struct{}
 }
 
-// nowaStrazSieci składa straż z zasad izolacji i kompletu nadań okna. Zakres
+// nowyGuardSieci składa straż z zasad izolacji i kompletu nadań okna. Zakres
 // wyłączony daje straż przepuszczającą wszystko — wspólny dostęp sieciowy
 // serwera jest stanem wyjściowym platformy.
 func nowyGuardSieci(zasady session.Zasady, nadania []NadanieMostu) *guardSieci {

@@ -303,9 +303,9 @@ func bialaStronaSprawdzianu(obraz image.Image) bool {
 	return true
 }
 
-// TestRoznicaWizualnaWskazujeObszarIDajeNakladke wykazuje, że porównanie
+// TestRoznicaWizualnaWskazujeObszarIDajeOverlay wykazuje, że porównanie
 // wizualne widzi zmianę i odkłada nakładkę, którą da się odkodować.
-func TestRoznicaWizualnaWskazujeObszarIDajeNakladke(t *testing.T) {
+func TestRoznicaWizualnaWskazujeObszarIDajeOverlay(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 
 	kodDokumentu := dokumentSprawdzianuStudia(t, zmontowany, zycie, "treść wyjściowa")

@@ -71,68 +71,68 @@ async function otworzKonfiguracje(kanal: Kanal, korzen: Element): Promise<void> 
       'ostrzezenie');
     return;
   }
-  const nakladka = szablon.content.cloneNode(true) as DocumentFragment;
-  const korzenNakladki = nakladka.firstElementChild;
-  dokument.body.appendChild(nakladka);
-  if (korzenNakladki === null) return;
-  zwiazNakladke(kanal, korzenNakladki);
-  dolozPrzyciskModelu(korzenNakladki);
-  await wypelnijTozsamosc(kanal, korzenNakladki);
-  await odczytajNastawy(kanal, korzenNakladki);
-  await pokazObowiazujace(kanal, korzenNakladki);
+  const overlay = szablon.content.cloneNode(true) as DocumentFragment;
+  const korzenOverlay = overlay.firstElementChild;
+  dokument.body.appendChild(overlay);
+  if (korzenOverlay === null) return;
+  zwiazOverlay(kanal, korzenOverlay);
+  dolozPrzyciskModelu(korzenOverlay);
+  await wypelnijTozsamosc(kanal, korzenOverlay);
+  await odczytajNastawy(kanal, korzenOverlay);
+  await pokazObowiazujace(kanal, korzenOverlay);
   oglos(NAGLOWEK, 'Konfiguracja otwarta.');
 }
 
-function zwiazNakladke(kanal: Kanal, nakladka: Element): void {
-  nakladka.addEventListener('click', (zdarzenie) => {
+function zwiazOverlay(kanal: Kanal, overlay: Element): void {
+  overlay.addEventListener('click', (zdarzenie) => {
     const cel = zdarzenie.target;
     if (!(cel instanceof Element)) return;
     if (cel.closest('[data-zamknij-konfig]') !== null) {
       zdarzenie.stopPropagation();
-      nakladka.remove();
+      overlay.remove();
       return;
     }
     const nawigacja = cel.closest<HTMLElement>('[data-nav-sekcja]');
     if (nawigacja !== null) {
       zdarzenie.stopPropagation();
-      pokazSekcje(nakladka, nawigacja.dataset.navSekcja ?? '');
+      pokazSekcje(overlay, nawigacja.dataset.navSekcja ?? '');
       return;
     }
     const zapis = cel.closest<HTMLElement>('[data-konfig-zapisz]');
     if (zapis !== null) {
       zdarzenie.stopPropagation();
-      void zapiszDokument(kanal, nakladka, zapis.dataset.konfigZapisz ?? '');
+      void zapiszDokument(kanal, overlay, zapis.dataset.konfigZapisz ?? '');
       return;
     }
     const zdjecie = cel.closest<HTMLElement>('[data-konfig-zdejmij]');
     if (zdjecie !== null) {
       zdarzenie.stopPropagation();
-      void zdejmijDokument(kanal, nakladka, zdjecie.dataset.konfigZdejmij ?? '');
+      void zdejmijDokument(kanal, overlay, zdjecie.dataset.konfigZdejmij ?? '');
       return;
     }
     if (cel.closest('[data-konfig-przywroc]') !== null) {
       zdarzenie.stopPropagation();
-      void przywrocDomyslne(kanal, nakladka);
+      void przywrocDomyslne(kanal, overlay);
       return;
     }
     if (cel.closest('[data-konfig-model]') !== null) {
       zdarzenie.stopPropagation();
-      void wskazModelWiodacy(kanal, nakladka);
+      void wskazModelWiodacy(kanal, overlay);
     }
   });
 }
 
-function pokazSekcje(nakladka: Element, oznaczenie: string): void {
-  for (const sekcja of nakladka.querySelectorAll<HTMLElement>('.kf-sekcja')) {
+function pokazSekcje(overlay: Element, oznaczenie: string): void {
+  for (const sekcja of overlay.querySelectorAll<HTMLElement>('.kf-sekcja')) {
     sekcja.hidden = sekcja.id !== oznaczenie;
   }
 }
 
-function polaSekcji(nakladka: Element, oznaczenie: string): HTMLTextAreaElement | null {
-  return nakladka.querySelector<HTMLTextAreaElement>(`#${oznaczenie} .kf-textarea`);
+function polaSekcji(overlay: Element, oznaczenie: string): HTMLTextAreaElement | null {
+  return overlay.querySelector<HTMLTextAreaElement>(`#${oznaczenie} .kf-textarea`);
 }
 
-async function wypelnijTozsamosc(kanal: Kanal, nakladka: Element): Promise<void> {
+async function wypelnijTozsamosc(kanal: Kanal, overlay: Element): Promise<void> {
   const spis = await wywolaj(kanal, Command.IdentityCategoryList, {});
   if (!spis.udany || spis.wynik === undefined) {
     oglos(NAGLOWEK, spis.blad?.message ?? 'Wykaz kategorii tożsamości nie doszedł.',
@@ -141,10 +141,10 @@ async function wypelnijTozsamosc(kanal: Kanal, nakladka: Element): Promise<void>
   }
   const kategorie = spis.wynik.categories;
   const kategoria = kategorie.find((poz) => poz.id === KOD_KATEGORII);
-  const pole = polaSekcji(nakladka, SEKCJA_DOKUMENTU);
+  const pole = polaSekcji(overlay, SEKCJA_DOKUMENTU);
   if (kategoria !== undefined && pole !== null) {
-    podpiszSekcje(nakladka, SEKCJA_DOKUMENTU, kategoria);
-    dolozCzynnosciSekcji(nakladka, SEKCJA_DOKUMENTU, kategoria.id);
+    podpiszSekcje(overlay, SEKCJA_DOKUMENTU, kategoria);
+    dolozCzynnosciSekcji(overlay, SEKCJA_DOKUMENTU, kategoria.id);
     await wczytajDokument(kanal, pole, kategoria.id);
   }
   oglos(NAGLOWEK, `Kategorii tożsamości: ${String(kategorie.length)};`
@@ -154,13 +154,13 @@ async function wypelnijTozsamosc(kanal: Kanal, nakladka: Element): Promise<void>
 /* Sekcja podpisuje się nazwą kategorii z rdzenia: makieta nosi nazwy własne,
    a obowiązuje ta, pod którą rdzeń prowadzi treść. */
 function podpiszSekcje(
-  nakladka: Element,
+  overlay: Element,
   oznaczenie: string,
   kategoria: IdentityCategory,
 ): void {
-  const etykieta = nakladka.querySelector(`#${oznaczenie} .kf-pole-etyk`);
+  const etykieta = overlay.querySelector(`#${oznaczenie} .kf-pole-etyk`);
   if (etykieta !== null) etykieta.textContent = kategoria.name;
-  const zasieg = nakladka.querySelector(`#${oznaczenie} .kf-pole-zasieg`);
+  const zasieg = overlay.querySelector(`#${oznaczenie} .kf-pole-zasieg`);
   if (zasieg !== null) zasieg.textContent = `warstwa: ${kategoria.layer}`;
 }
 
@@ -186,11 +186,11 @@ async function wczytajDokument(
 }
 
 function dolozCzynnosciSekcji(
-  nakladka: Element,
+  overlay: Element,
   oznaczenie: string,
   idKategorii: string,
 ): void {
-  const sekcja = nakladka.querySelector(`#${oznaczenie} .kf-sekcja-cialo`);
+  const sekcja = overlay.querySelector(`#${oznaczenie} .kf-sekcja-cialo`);
   if (sekcja === null || sekcja.querySelector('[data-konfig-zapisz]') !== null) return;
   const dokument = sekcja.ownerDocument;
   const pasek = dokument.createElement('div');
@@ -223,10 +223,10 @@ function przyciskCzynnosci(
 
 async function zapiszDokument(
   kanal: Kanal,
-  nakladka: Element,
+  overlay: Element,
   idKategorii: string,
 ): Promise<void> {
-  const pole = nakladka.querySelector<HTMLTextAreaElement>(
+  const pole = overlay.querySelector<HTMLTextAreaElement>(
     `.kf-textarea[data-kategoria="${idKategorii}"]`);
   if (pole === null) {
     oglos(NAGLOWEK, 'Nakładka nie ma pola tej kategorii.', 'ostrzezenie');
@@ -242,15 +242,15 @@ async function zapiszDokument(
     return;
   }
   oglos(NAGLOWEK, 'Dokument tożsamości zapisany.');
-  await pokazObowiazujace(kanal, nakladka);
+  await pokazObowiazujace(kanal, overlay);
 }
 
 async function zdejmijDokument(
   kanal: Kanal,
-  nakladka: Element,
+  overlay: Element,
   idKategorii: string,
 ): Promise<void> {
-  const pole = nakladka.querySelector<HTMLTextAreaElement>(
+  const pole = overlay.querySelector<HTMLTextAreaElement>(
     `.kf-textarea[data-kategoria="${idKategorii}"]`);
   const idDokumentu = pole?.dataset.dokument ?? '';
   if (idDokumentu === '') {
@@ -269,20 +269,20 @@ async function zdejmijDokument(
     pole.dataset.dokument = '';
   }
   oglos(NAGLOWEK, 'Dokument tożsamości zdjęty; warstwa przestaje obowiązywać.');
-  await pokazObowiazujace(kanal, nakladka);
+  await pokazObowiazujace(kanal, overlay);
 }
 
 /* Podgląd mówi, co obowiązuje po złożeniu wszystkich warstw — to jedyne miejsce,
    w którym widać wynik, a nie samą treść wpisaną w polu. */
-async function pokazObowiazujace(kanal: Kanal, nakladka: Element): Promise<void> {
-  const podglad = nakladka.querySelector('.kf-podglad');
+async function pokazObowiazujace(kanal: Kanal, overlay: Element): Promise<void> {
+  const podglad = overlay.querySelector('.kf-podglad');
   if (podglad === null) return;
   const tozsamosc = await wywolaj(kanal, Command.IdentityEffectiveGet, {});
   const nastawy = await wywolaj(kanal, Command.ConfigEffectiveGet, {
     scope: ConfigScope.Application,
   });
   if (tozsamosc.udany && tozsamosc.wynik !== undefined) {
-    pokazWarstwy(nakladka, tozsamosc.wynik.layers);
+    pokazWarstwy(overlay, tozsamosc.wynik.layers);
   }
   const dokument = podglad.ownerDocument;
   podglad.replaceChildren();
@@ -304,7 +304,7 @@ async function pokazObowiazujace(kanal: Kanal, nakladka: Element): Promise<void>
 
 /* Przywrócenie zdejmuje nastawy z zasięgu aplikacji: sesje i okna zachowują
    własne, węższe nastawy, bo te stoją w innym zasięgu. */
-async function przywrocDomyslne(kanal: Kanal, nakladka: Element): Promise<void> {
+async function przywrocDomyslne(kanal: Kanal, overlay: Element): Promise<void> {
   const wynik = await wywolaj(kanal, Command.ConfigReset, {
     scope: ConfigScope.Application,
   });
@@ -314,13 +314,13 @@ async function przywrocDomyslne(kanal: Kanal, nakladka: Element): Promise<void> 
     return;
   }
   oglos(NAGLOWEK, 'Nastawy zasięgu aplikacji przywrócone do domyślnych.');
-  await odczytajNastawy(kanal, nakladka);
-  await pokazObowiazujace(kanal, nakladka);
+  await odczytajNastawy(kanal, overlay);
+  await pokazObowiazujace(kanal, overlay);
 }
 
 /* Nastawy sesji czyta się osobno od tożsamości: to dwie różne warstwy, które
    spotykają się dopiero w podglądzie obowiązującym. */
-async function odczytajNastawy(kanal: Kanal, nakladka: Element): Promise<void> {
+async function odczytajNastawy(kanal: Kanal, overlay: Element): Promise<void> {
   const wynik = await wywolaj(kanal, Command.ConfigSessionGet, {
     scope: ConfigScope.Application,
     areas: [SessionConfigArea.Model, SessionConfigArea.Permissions],
@@ -329,7 +329,7 @@ async function odczytajNastawy(kanal: Kanal, nakladka: Element): Promise<void> {
     oglos(NAGLOWEK, wynik.blad?.message ?? 'Nastawy sesji nie doszły.', 'ostrzezenie');
     return;
   }
-  const wybor = nakladka.querySelector<HTMLSelectElement>('select[data-model]');
+  const wybor = overlay.querySelector<HTMLSelectElement>('select[data-model]');
   if (wybor === null) return;
   const model = wynik.wynik?.config.model?.primaryModel ?? '';
   /* Nastawa z rdzenia bywa spoza wykazu makiety, więc wchodzi jako własna
@@ -345,13 +345,13 @@ async function odczytajNastawy(kanal: Kanal, nakladka: Element): Promise<void> {
 
 /* Profil i Ekspertyza są w makiecie tylko do odczytu, więc dostają to, co
    rdzeń podaje jako warstwy obowiązujące — inaczej stałyby na treści makiety. */
-function pokazWarstwy(nakladka: Element, warstwy: readonly IdentityLayerContent[]): void {
+function pokazWarstwy(overlay: Element, warstwy: readonly IdentityLayerContent[]): void {
   const gniazda: ReadonlyArray<readonly [string, number]> = [
     ['kf-sek-profil', 1],
     ['kf-sek-ekspertyza', 2],
   ];
   for (const [oznaczenie, numer] of gniazda) {
-    const podglad = nakladka.querySelector(`#${oznaczenie} .kf-podglad`);
+    const podglad = overlay.querySelector(`#${oznaczenie} .kf-podglad`);
     if (podglad === null) continue;
     const warstwa = warstwy[numer];
     podglad.textContent = warstwa === undefined
@@ -363,10 +363,10 @@ function pokazWarstwy(nakladka: Element, warstwy: readonly IdentityLayerContent[
 
 /* Makieta pokazuje wykaz modeli, ale niczego nim nie zapisuje: przycisk obok
    wykazu domyka drogę od wskazania do nastawy w rdzeniu. */
-function dolozPrzyciskModelu(nakladka: Element): void {
-  const wybor = nakladka.querySelector('select[data-model]');
+function dolozPrzyciskModelu(overlay: Element): void {
+  const wybor = overlay.querySelector('select[data-model]');
   if (wybor === null) return;
-  const przycisk = nakladka.ownerDocument.createElement('button');
+  const przycisk = overlay.ownerDocument.createElement('button');
   przycisk.type = 'button';
   przycisk.className = 'dn-btn dn-btn--atrament dn-btn--sm';
   przycisk.dataset.konfigModel = 'wiodacy';
@@ -376,8 +376,8 @@ function dolozPrzyciskModelu(nakladka: Element): void {
 
 /* Jednostką zapisu jest obszar, nie pole: zapis obszaru modelu zostawia
    uprawnienia nietknięte, więc pytanie obejmuje wyłącznie model wiodący. */
-async function wskazModelWiodacy(kanal: Kanal, nakladka: Element): Promise<void> {
-  const wybor = nakladka.querySelector<HTMLSelectElement>('select[data-model]');
+async function wskazModelWiodacy(kanal: Kanal, overlay: Element): Promise<void> {
+  const wybor = overlay.querySelector<HTMLSelectElement>('select[data-model]');
   const odpowiedz = await zapytajWOknieModalnym({
     tytul: 'Model wiodący zasięgu aplikacji',
     opis: 'Wskazanie obowiązuje sesje, które nie mają własnego modelu.',
@@ -414,6 +414,6 @@ async function wskazModelWiodacy(kanal: Kanal, nakladka: Element): Promise<void>
     + (pominiete.length > 0
       ? `, pól bez obsługi dostawcy: ${String(pominiete.length)}.`
       : '.'));
-  await odczytajNastawy(kanal, nakladka);
-  await pokazObowiazujace(kanal, nakladka);
+  await odczytajNastawy(kanal, overlay);
+  await pokazObowiazujace(kanal, overlay);
 }

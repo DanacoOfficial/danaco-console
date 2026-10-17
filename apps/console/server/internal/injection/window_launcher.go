@@ -13,12 +13,12 @@ import (
 	"danacoconsole/shared"
 )
 
-// uruchamiaczOkien wypełnia port session.Uruchamiacz, uruchamiając procesy
+// launcherOkien wypełnia port session.Launcher, uruchamiając procesy
 // okien komunikacji platformy.
 type launcherOkien struct{}
 
-// UruchamiaczOkien zwraca uruchamiacz procesów okien dla warstwy sesji.
-// Wynik podaje się nadzorcy przy montażu: session.ZUruchamiaczem(...).
+// LauncherOkien zwraca uruchamiacz procesów okien dla warstwy sesji.
+// Wynik podaje się nadzorcy przy montażu: session.ZLauncher(...).
 func LauncherOkien() session.Launcher {
 	return launcherOkien{}
 }

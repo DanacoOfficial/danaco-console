@@ -10,7 +10,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// StrazEksperta rozstrzyga, czy ekspert może działać w danym miejscu. Port stoi po stronie odbiorcy: pytają go adapter okien przy nałożeniu eksperta i adapter podagentów przy powołaniu. Straż niewpięta nie zmienia niczego.
+// GuardEksperta rozstrzyga, czy ekspert może działać w danym miejscu. Port stoi po stronie odbiorcy: pytają go adapter okien przy nałożeniu eksperta i adapter podagentów przy powołaniu. Straż niewpięta nie zmienia niczego.
 type GuardEksperta interface {
 	// SprawdzModulOkna odmawia, gdy zakres eksperta nie obejmuje modułu tego
 	// okna. Nil znaczy „wolno".
@@ -19,7 +19,7 @@ type GuardEksperta interface {
 	GranicaPodagentowEksperta(ctx context.Context, kodEksperta string) (int, bool)
 }
 
-// strazEksperta wypełnia port trzema repozytoriami: biblioteką (uprawnienia
+// guardEksperta wypełnia port trzema repozytoriami: biblioteką (uprawnienia
 // i granica podagentów), zakresem (moduły zastosowania) i katalogiem modułów
 // (przekład numeru wiersza okna na kod modułu).
 type guardEksperta struct {
@@ -29,7 +29,7 @@ type guardEksperta struct {
 
 var _ GuardEksperta = (*guardEksperta)(nil)
 
-// NowaStrazEksperta wiąże straż z biblioteką ekspertów i katalogiem modułów, tworząc gotowy do użycia port StrazEksperta.
+// NowyGuardEksperta wiąże straż z biblioteką ekspertów i katalogiem modułów, tworząc gotowy do użycia port GuardEksperta.
 func NowyGuardEksperta(biblioteka dane.RepozytoriumAgentow,
 	moduly dane.RepozytoriumModulow) *guardEksperta {
 

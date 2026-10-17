@@ -79,7 +79,7 @@ func (a *adapterAgentow) UsunWarstwe(ctx context.Context,
 	return shared.AgentLayerRemoveResponse{Agent: ekspert}, nil
 }
 
-// DodajWtyczke przypisuje ekspertowi wtyczkę (`agent.plugin.add`). Wtyczka jest
+// DodajPlugin przypisuje ekspertowi wtyczkę (`agent.plugin.add`). Wtyczka jest
 // katalogiem rozszerzeń powłoki, nie drogą do usługi — dlatego nie ma tu ani
 // wskazania punktu dostępu, ani sprawdzenia mostu, które ma konektor.
 func (a *adapterAgentow) DodajPlugin(ctx context.Context,
@@ -99,7 +99,7 @@ func (a *adapterAgentow) DodajPlugin(ctx context.Context,
 	return shared.AgentPluginAddResponse{Plugin: pluginKontraktu(zapisana)}, nil
 }
 
-// UsunWtyczke odłącza wtyczkę od eksperta (`agent.plugin.remove`). Wtyczka, której
+// UsunPlugin odłącza wtyczkę od eksperta (`agent.plugin.remove`). Wtyczka, której
 // nie ma, kończy się tym samym stanem — wynik niesie eksperta, nie odmowę.
 func (a *adapterAgentow) UsunPlugin(ctx context.Context,
 	z shared.AgentPluginRemoveRequest) (shared.AgentPluginRemoveResponse, error) {
@@ -121,7 +121,7 @@ func (a *adapterAgentow) UsunPlugin(ctx context.Context,
 	return shared.AgentPluginRemoveResponse{Agent: ekspert}, nil
 }
 
-// WykazWtyczek oddaje wtyczki eksperta wraz z definicją (agent.plugin.list).
+// WykazPlugin oddaje wtyczki eksperta wraz z definicją (agent.plugin.list).
 // Osobna komenda, bo Agent.pluginIds niesie same identyfikatory, bez nazwy,
 // źródła i wersji.
 func (a *adapterAgentow) WykazPlugin(ctx context.Context,
@@ -237,9 +237,9 @@ func (a *adapterAgentow) tozsamosciWykazu(
 	return warstwy, plugins
 }
 
-// zapiszTrybNakladki utrwala tryb nałożenia instrukcji eksperta (Agent.mode)
+// zapiszTrybOverlay utrwala tryb nałożenia instrukcji eksperta (Agent.mode)
 // tą samą drogą co tożsamość własna eksperta.
-func (a *adapterAgentow) zapiszTrybNakladki(
+func (a *adapterAgentow) zapiszTrybOverlay(
 	ctx context.Context, kod string, tryb *shared.IdentityMode,
 ) error {
 	if tryb == nil {
@@ -248,7 +248,7 @@ func (a *adapterAgentow) zapiszTrybNakladki(
 	if a == nil || a.warstwy == nil {
 		return nil
 	}
-	if err := a.warstwy.UstawTrybNakladki(ctx, kod, string(*tryb)); err != nil {
+	if err := a.warstwy.UstawTrybOverlay(ctx, kod, string(*tryb)); err != nil {
 		return bladWskazania(err, "ekspert", kod)
 	}
 	return nil

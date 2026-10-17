@@ -42,7 +42,7 @@ const (
 	nazwaKonfiguracjiVale = ".vale.ini"
 
 	// nazwaTresciKorekty jest nazwą pliku, którym treść panelu jedzie do
-	// programów. Wszystkie trzy czytają PLIK, a port `session.Uruchamiacz` nie
+	// programów. Wszystkie trzy czytają PLIK, a port `session.Launcher` nie
 	// wystawia wejścia procesu — tak samo jak przy syntezie mowy.
 	nazwaTresciKorekty = "panel.md"
 )

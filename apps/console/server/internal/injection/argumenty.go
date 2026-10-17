@@ -14,7 +14,7 @@ var argumentyStale = []string{
 
 // Argumenty buduje wiersz argumentów programu `claude`; przełącznik pojawia
 // się wyłącznie wtedy, gdy odpowiadające mu ustawienie jest wypełnione.
-func Argumenty(u Ustawienia, n Nakladka) []string {
+func Argumenty(u Ustawienia, n Overlay) []string {
 	argv := make([]string, 0, len(argumentyStale)+2*len(u.Katalogi)+16)
 	argv = append(argv, argumentyStale...)
 	argv = dopisz(argv, "--model", u.Model)

@@ -37,7 +37,7 @@ func nadanieSprawdzianu(korzenie []string, tryb shared.AccessMode,
 	}
 }
 
-// TestStrazPlikowPrzepuszczaWlasnyKatalogOkna sprawdza punkt wyjścia: własny
+// TestGuardPlikowPrzepuszczaWlasnyKatalogOkna sprawdza punkt wyjścia: własny
 // katalog roboczy okna jest dozwolony bez żadnego nadania.
 func TestGuardPlikowPrzepuszczaWlasnyKatalogOkna(t *testing.T) {
 	wlasny := t.TempDir()
@@ -57,7 +57,7 @@ func TestGuardPlikowPrzepuszczaWlasnyKatalogOkna(t *testing.T) {
 	}
 }
 
-// TestStrazPlikowOdrzucaSciezkeSpozaObszaru mierzy odmowę zwykłą oraz odmowę
+// TestGuardPlikowOdrzucaSciezkeSpozaObszaru mierzy odmowę zwykłą oraz odmowę
 // przy wyjściu w górę drzewa. Wyjście w górę jest przypadkiem właściwym: ścieżka
 // złożona z członów modelu dochodzi do straży dokładnie w tej postaci.
 func TestGuardPlikowOdrzucaSciezkeSpozaObszaru(t *testing.T) {
@@ -266,7 +266,7 @@ func mostSprawdzianu(host string, czynne bool) NadanieMostu {
 	}
 }
 
-// TestStrazSieciPrzepuszczaWylacznieMaszynyNadane jest sprawdzianem granicy
+// TestGuardSieciPrzepuszczaWylacznieMaszynyNadane jest sprawdzianem granicy
 // wyjścia rdzenia na świat. Wykaz maszyn bierze się z nadań okna, więc maszyna
 // spoza nadań ma odpaść niezależnie od tego, w jakim zapisie przyszła.
 func TestGuardSieciPrzepuszczaWylacznieMaszynyNadane(t *testing.T) {

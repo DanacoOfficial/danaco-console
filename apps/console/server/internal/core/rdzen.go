@@ -54,7 +54,7 @@ func (r *Rdzen) ZObserwatoremNiepowodzen(o ObserwatorNiepowodzen) *Rdzen {
 	return r
 }
 
-// ZeStrazaZakresow wpina straż zakresów narzędzi, która rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
+// ZeGuardZakresow wpina straż zakresów narzędzi, która rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
 func (r *Rdzen) ZeGuardZakresow(s GuardZakresowNarzedzi) *Rdzen {
 	r.guard = s
 	return r

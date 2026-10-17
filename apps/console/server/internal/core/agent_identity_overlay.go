@@ -10,14 +10,14 @@ import (
 
 // Scalenie warstw eksperta z nakładką osi idzie jednym składaczem, jedną drogą do procesu.
 
-// nakladkaZAgentem dopisuje tożsamość eksperta do nakładki wyliczonej z osi. Ekspert dopisuje, nigdy nie zastępuje: warstwy eksperta dokładają się do paczki wbudowanej. Instrukcje systemowe eksperta lądują przed konstytucją eksperta, po treści osi.
-func nakladkaZAgentem(nakladka models.Nakladka, tozsamosc TozsamoscAgenta) models.Nakladka {
+// overlayZAgentem dopisuje tożsamość eksperta do nakładki wyliczonej z osi. Ekspert dopisuje, nigdy nie zastępuje: warstwy eksperta dokładają się do paczki wbudowanej. Instrukcje systemowe eksperta lądują przed konstytucją eksperta, po treści osi.
+func overlayZAgentem(overlay models.Overlay, tozsamosc TozsamoscAgenta) models.Overlay {
 	if tozsamosc.Pusta() || !wnosiTresc(tozsamosc) {
-		return nakladka
+		return overlay
 	}
 	// Warstwa zerowa przed warstwami — kolejność dopisywania jest kolejnością w prompcie.
 	if instrukcje := strings.TrimSpace(tozsamosc.InstrukcjeSystemowe); instrukcje != "" {
-		nakladka.Konstytucja = zlozWarstwe(nakladka.Konstytucja, instrukcje)
+		overlay.Konstytucja = zlozWarstwe(overlay.Konstytucja, instrukcje)
 	}
 	for _, warstwa := range tozsamosc.Warstwy {
 		if !warstwa.Aktywna {
@@ -27,15 +27,15 @@ func nakladkaZAgentem(nakladka models.Nakladka, tozsamosc TozsamoscAgenta) model
 		if tresc == "" {
 			continue
 		}
-		cel := celWarstwy(&nakladka, warstwa.Warstwa)
+		cel := celWarstwy(&overlay, warstwa.Warstwa)
 		if cel == nil {
 			continue
 		}
 		*cel = zlozWarstwe(*cel, tresc)
 	}
 	// Prompt wbudowany zostaje w mocy; ekspert dopisuje się do niego, więc przełącznik jest dopisujący.
-	nakladka.Tryb = injection.TrybDopisz
-	return nakladka
+	overlay.Tryb = injection.TrybDopisz
+	return overlay
 }
 
 // wnosiTresc mówi, czy ekspert ma w ogóle co dopisać, licząc warstwę zerową tak samo jak trzy pozostałe. Ekspert bez treści nie rusza trybu silnika — obowiązuje wtedy rozstrzygnięcie osi, bo brak zdania nie jest zdaniem.
@@ -51,8 +51,8 @@ func wnosiTresc(tozsamosc TozsamoscAgenta) bool {
 	return false
 }
 
-// celWarstwy wskazuje pole nakładki odpowiadające nazwie warstwy z bazy, domykając rozjazd nazw między tabelą agent_warstwa a strukturą models.Nakladka. Nazwa spoza trójki daje nil, czyli warstwę pominiętą.
-func celWarstwy(n *models.Nakladka, nazwa string) *string {
+// celWarstwy wskazuje pole nakładki odpowiadające nazwie warstwy z bazy, domykając rozjazd nazw między tabelą agent_warstwa a strukturą models.Overlay. Nazwa spoza trójki daje nil, czyli warstwę pominiętą.
+func celWarstwy(n *models.Overlay, nazwa string) *string {
 	switch shared.IdentityLayer(nazwa) {
 	case shared.IdentityLayerConstitution:
 		return &n.Konstytucja

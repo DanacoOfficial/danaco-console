@@ -41,19 +41,19 @@ type Warstwa struct {
 	Tresc string
 }
 
-// Nakladka jest złożeniem warstw promptu systemowego w jeden gotowy do
+// Overlay jest złożeniem warstw promptu systemowego w jeden gotowy do
 // podania programowi prompt tekstowy.
-type Nakladka struct {
+type Overlay struct {
 	// Tryb rozstrzyga, czy nakładka dopisuje się do promptu, czy go zastępuje.
 	Tryb string
 	// Warstwy w dowolnej kolejności podania; Prompt układa je wg krytyczności.
 	Warstwy []Warstwa
 }
 
-// NowaNakladka składa nakładkę, pomijając warstwy puste. Brak warstwy nie jest
+// NowyOverlay składa nakładkę, pomijając warstwy puste. Brak warstwy nie jest
 // błędem i niczego nie wstrzymuje — kanał ruszy z samą powłoką.
-func NowaNakladka(tryb string, warstwy ...Warstwa) Nakladka {
-	n := Nakladka{Tryb: tryb}
+func NowyOverlay(tryb string, warstwy ...Warstwa) Overlay {
+	n := Overlay{Tryb: tryb}
 	for _, w := range warstwy {
 		if strings.TrimSpace(w.Tresc) == "" {
 			continue
@@ -65,7 +65,7 @@ func NowaNakladka(tryb string, warstwy ...Warstwa) Nakladka {
 
 // Uporzadkowane zwraca warstwy ułożone wg krytyczności. Sortowanie
 // jest stabilne, więc warstwy nienazwane zachowują kolejność podania.
-func (n Nakladka) Uporzadkowane() []Warstwa {
+func (n Overlay) Uporzadkowane() []Warstwa {
 	w := make([]Warstwa, len(n.Warstwy))
 	copy(w, n.Warstwy)
 	sort.SliceStable(w, func(i, j int) bool {
@@ -83,7 +83,7 @@ func pozycjaWarstwy(nazwa string) int {
 
 // Prompt skleja warstwy w jeden prompt systemowy. Pusta nakładka daje pusty
 // napis, a wtedy kanał nie podaje żadnego przełącznika promptu.
-func (n Nakladka) Prompt() string {
+func (n Overlay) Prompt() string {
 	uporzadkowane := n.Uporzadkowane()
 	czesci := make([]string, 0, len(uporzadkowane))
 	for _, w := range uporzadkowane {
@@ -94,7 +94,7 @@ func (n Nakladka) Prompt() string {
 
 // NazwyWarstw zwraca wykaz nazw warstw nakładki w kolejności ich złożenia,
 // przeznaczony do prowenancji.
-func (n Nakladka) NazwyWarstw() []string {
+func (n Overlay) NazwyWarstw() []string {
 	uporzadkowane := n.Uporzadkowane()
 	nazwy := make([]string, 0, len(uporzadkowane))
 	for _, w := range uporzadkowane {
@@ -105,7 +105,7 @@ func (n Nakladka) NazwyWarstw() []string {
 
 // Skrot jest skrótem SHA-256 złożonego promptu. Służy wyłącznie diagnostyce
 // prowenancji: niczego nie dopuszcza i niczego nie blokuje.
-func (n Nakladka) Skrot() string {
+func (n Overlay) Skrot() string {
 	prompt := n.Prompt()
 	if prompt == "" {
 		return ""
@@ -116,7 +116,7 @@ func (n Nakladka) Skrot() string {
 
 // Przelacznik zwraca przełącznik programu właściwy trybowi nakładki oraz
 // informację, czy w ogóle jest co podawać.
-func (n Nakladka) Przelacznik() (string, string, bool) {
+func (n Overlay) Przelacznik() (string, string, bool) {
 	prompt := n.Prompt()
 	if prompt == "" {
 		return "", "", false

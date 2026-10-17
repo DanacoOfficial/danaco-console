@@ -91,13 +91,13 @@ func zlozPorty(s skladPortow) Porty {
 		ZKanalami(s.kanaly).ZSesjami(s.nadzorca).ZWyjsciem(s.szynaZdarzen, s.zycie).
 		ZMowa(s.mowa).ZMostami(s.rozmowa.mosty).ZDomknieciemZastanych()
 
-	nakladkaAod := nowyAdapterNakladkiAod(s.nadzorca, s.telemetria, s.obecnosc).
+	overlayAod := nowyAdapterOverlayAod(s.nadzorca, s.telemetria, s.obecnosc).
 		ZRozmowa(s.telemetria.OwinRozmowe(s.rozmowa)).
 		ZAsystentem(asystent).
 		ZPodpowiedziami(akcje).
 		ZKontekstem(przenoszenie).
 		ZUrzadzeniami(s.repozytoria.Urzadzenia).
-		ZWyciszeniami(s.repozytoria.WyciszeniaNakladki)
+		ZWyciszeniami(s.repozytoria.WyciszeniaOverlay)
 
 	okna := nowyAdapterOkien(s.nadzorca).ZTrwaloscia(s.trwalosc).ZPetla(s.petla).
 		ZPrzerwaniemTury(s.rozmowa.PrzerwijTure, s.rozmowa.CzyTuraWBiegu).
@@ -221,8 +221,8 @@ func zlozPorty(s skladPortow) Porty {
 			ZNadajnikiem(s.nadajnik).
 			ZAdresemKonsoli(s.montaz.Konfiguracja.AdresKonsoli).
 			ZNastawamiPlatformy(s.ustawienia),
-		Urzadzenia:  nowyAdapterUrzadzen(s.repozytoria.Uwierzytelnienie),
-		NakladkaAod: nakladkaAod,
+		Urzadzenia: nowyAdapterUrzadzen(s.repozytoria.Uwierzytelnienie),
+		OverlayAod: overlayAod,
 		Rozszerzenia: nowyAdapterRozszerzen(s.repozytoria.Rozszerzenia()).
 			ZKatalogiemDostepu(s.repozytoria.PunktyDostepu, s.repozytoria.Agenci).
 			ZMagazynemRozszerzen(katalogDanych).

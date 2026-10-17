@@ -16,7 +16,7 @@ type WarstwyEksperta interface {
 	UsunWarstwe(ctx context.Context, z shared.AgentLayerRemoveRequest) (shared.AgentLayerRemoveResponse, error)
 	DodajPlugin(ctx context.Context, z shared.AgentPluginAddRequest) (shared.AgentPluginAddResponse, error)
 	UsunPlugin(ctx context.Context, z shared.AgentPluginRemoveRequest) (shared.AgentPluginRemoveResponse, error)
-	// WykazWtyczek oddaje wtyczki eksperta wraz z ich definicją, nie tylko identyfikatorami.
+	// WykazPlugin oddaje wtyczki eksperta wraz z ich definicją, nie tylko identyfikatorami.
 	WykazPlugin(ctx context.Context, z shared.AgentPluginListRequest) (shared.AgentPluginListResponse, error)
 	// EkspertPelny oddaje eksperta wraz z warstwami i wtyczkami, dla rozgłoszenia po dodaniu
 	// wtyczki.

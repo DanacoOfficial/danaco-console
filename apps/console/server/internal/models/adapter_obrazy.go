@@ -104,7 +104,7 @@ func (k *kanalObrazow) sprawdzPoswiadczenie(ctx context.Context) error {
 // treścią, oddzielona pustą linią.
 func poleceniePromptu(z Zapytanie) string {
 	czesci := make([]string, 0, 2)
-	if prompt := z.Nakladka.PromptSystemowy(); strings.TrimSpace(prompt) != "" {
+	if prompt := z.Overlay.PromptSystemowy(); strings.TrimSpace(prompt) != "" {
 		czesci = append(czesci, prompt)
 	}
 	if strings.TrimSpace(z.Tresc) != "" {

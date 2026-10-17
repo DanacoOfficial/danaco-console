@@ -46,7 +46,7 @@ import (
 // model dostaje granicę własną — patrz `granicaKomendyNeuronowej` niżej.
 const granicaKomendySprawdzianu = granicaWykazuUrzadzen + zapasTestRunner
 
-// zapasUprzezy to nadwyżka uprzęży ponad granicę warstwy: tyle trwa montaż
+// zapasTestRunner to nadwyżka uprzęży ponad granicę warstwy: tyle trwa montaż
 // rdzenia i droga koperty wokół samej czynności. Stała stoi osobno, bo tę samą
 // nadwyżkę dolicza się do każdej granicy warstwy, a nie tylko do skanera —
 // wartość podana w dwóch miejscach rozjechałaby się przy pierwszej zmianie.
@@ -104,7 +104,7 @@ func granicaSprawdzianuKomendy(komenda shared.MessageType) time.Duration {
 	return granicaKomendySprawdzianu
 }
 
-// TestUprzazDajeKomendzieNeuronowejCzasJejWarstwy pilnuje tego, po co osobna
+// TestRunnerDajeKomendzieNeuronowejCzasJejWarstwy pilnuje tego, po co osobna
 // granica powstała: komenda licząca modelem ma zmieścić się w uprzęży, zamiast
 // zostać urwana w połowie liczenia.
 //

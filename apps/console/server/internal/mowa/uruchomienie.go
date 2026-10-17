@@ -21,7 +21,7 @@ type Wynik struct {
 	Diagnostyka string
 }
 
-// Uruchom przeprowadza pomocnika przez port session.Uruchamiacz; limit
+// Uruchom przeprowadza pomocnika przez port session.Launcher; limit
 // czasu jest obowiązkowy, bo pomocnik bez granicy nie kończy się nigdy.
 func Uruchom(ctx context.Context, u session.Launcher, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,

@@ -27,23 +27,23 @@ func (a *adapterRozmowy) ZAgentami(z ZrodloTozsamosciAgenta) *adapterRozmowy {
 	return a
 }
 
-// nakladkaOkna liczy nakładkę obowiązującą okna rozmowy: oś modelu i oś konta
+// overlayOkna liczy nakładkę obowiązującą okna rozmowy: oś modelu i oś konta
 // bierze wskazanie okna, a błąd odczytu daje nakładkę pustą, nie zerwanie
 // tury.
-func (a *adapterRozmowy) nakladkaOkna(ctx context.Context, okno session.Okno) models.Nakladka {
+func (a *adapterRozmowy) overlayOkna(ctx context.Context, okno session.Okno) models.Overlay {
 	if a == nil || okno.Id == "" {
-		return models.Nakladka{}
+		return models.Overlay{}
 	}
-	nakladka := models.Nakladka{}
+	overlay := models.Overlay{}
 	if a.tozsamosc != nil {
 		idOkna := okno.Id
 		wynik, err := a.tozsamosc.Obowiazujaca(ctx,
 			shared.IdentityEffectiveGetRequest{WindowId: &idOkna})
 		if err == nil {
-			nakladka = nakladkaZapytania(wynik)
+			overlay = overlayZapytania(wynik)
 		}
 	}
-	return nakladkaZAgentem(nakladka, a.tozsamoscAgenta(ctx, okno))
+	return overlayZAgentem(overlay, a.tozsamoscAgenta(ctx, okno))
 }
 
 // tozsamoscAgenta zwraca tożsamość eksperta wskazanego przez okno rozmowy,
@@ -64,10 +64,10 @@ func (a *adapterRozmowy) uzupelnijAgenta(ctx context.Context, okno session.Okno,
 	nastawyAgenta(zapytanie, a.tozsamoscAgenta(ctx, okno))
 }
 
-// nakladkaZapytania przekłada nakładkę obowiązującą na trzy warstwy zapytania
+// overlayZapytania przekłada nakładkę obowiązującą na trzy warstwy zapytania
 // kanału, tak aby prompt złożony tutaj był tym samym ciągiem bajtów co prompt
 // składacza.
-func nakladkaZapytania(wynik shared.IdentityEffectiveGetResponse) models.Nakladka {
+func overlayZapytania(wynik shared.IdentityEffectiveGetResponse) models.Overlay {
 	warstwy := map[shared.IdentityLayer][]string{}
 	for _, warstwa := range wynik.Layers {
 		if strings.TrimSpace(warstwa.Content) == "" {
@@ -75,10 +75,10 @@ func nakladkaZapytania(wynik shared.IdentityEffectiveGetResponse) models.Nakladk
 		}
 		warstwy[warstwa.Layer] = append(warstwy[warstwa.Layer], warstwa.Content)
 	}
-	return models.Nakladka{
+	return models.Overlay{
 		Konstytucja: strings.Join(warstwy[shared.IdentityLayerConstitution], spoinaWarstw),
 		ProfilRoli:  strings.Join(warstwy[shared.IdentityLayerProfile], spoinaWarstw),
 		Ekspertyza:  strings.Join(warstwy[shared.IdentityLayerExpertise], spoinaWarstw),
-		Tryb:        NakladkaSilnika(wynik).Tryb,
+		Tryb:        OverlaySilnika(wynik).Tryb,
 	}
 }

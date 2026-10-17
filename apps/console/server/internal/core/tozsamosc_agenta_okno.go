@@ -11,7 +11,7 @@ import (
 
 // Utrwalenie wyboru eksperta w wierszu okna: drugie ogniwo obok pamięci nadzorcy, nie druga prawda.
 
-// ZeStrazaEksperta wpina straż zakresu eksperta. Bez niej nałożenie idzie bez
+// ZeGuardEksperta wpina straż zakresu eksperta. Bez niej nałożenie idzie bez
 // sprawdzenia — stanem wyjściowym platformy jest pełny dostęp.
 func (a *adapterOkien) ZeGuardEksperta(guard GuardEksperta) *adapterOkien {
 	a.guard = guard

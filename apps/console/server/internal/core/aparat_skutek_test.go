@@ -9,7 +9,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// aparatUprzazSprawdzianu składa adapter modułu i dokument z dwoma nagłówkami
+// aparatTestRunnerSprawdzianu składa adapter modułu i dokument z dwoma nagłówkami
 // rozdziałów, gotowy do sprawdzianów spisu treści, przypisów i bibliografii.
 func aparatTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
 	t.Helper()

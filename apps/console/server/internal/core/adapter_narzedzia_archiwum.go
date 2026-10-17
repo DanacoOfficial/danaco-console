@@ -52,7 +52,7 @@ type adapterNarzedziArchiwum struct {
 }
 
 // nowyAdapterNarzedziArchiwum wiąże port z repozytorium modułu Design
-// i magazynem jego zasobów. Uruchamiacz oraz izolacja wchodzą osobno
+// i magazynem jego zasobów. Launcher oraz izolacja wchodzą osobno
 // (`ZArsenalem`), bo montaż zna je dopiero po złożeniu warstwy kanału.
 func nowyAdapterNarzedziArchiwum(repozytorium dane.RepozytoriumDesignu,
 	katalogDanych string) *adapterNarzedziArchiwum {

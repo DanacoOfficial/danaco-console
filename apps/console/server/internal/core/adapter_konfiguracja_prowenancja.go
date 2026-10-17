@@ -54,13 +54,13 @@ func (a *adapterProwenancjiKonfiguracji) ProwenancjaWywolania(ctx context.Contex
 	}
 
 	zapytanie := a.zapytanieProwenancji(ctx, okno)
-	nakladka := nakladkaKanaluGlownego(zapytanie)
+	overlay := overlayKanaluGlownego(zapytanie)
 	return shared.ConfigExplainGetResponse{
-		Argv:         argvProwenancji(definicja, ustawieniaKanaluGlownego(definicja, zapytanie), nakladka),
-		SystemPrompt: nakladka.Prompt(),
+		Argv:         argvProwenancji(definicja, ustawieniaKanaluGlownego(definicja, zapytanie), overlay),
+		SystemPrompt: overlay.Prompt(),
 		Settings:     ustawieniaProwenancji(zapytanie.PlikUstawien),
 		// Suma kontrolna dotyczy samej konstytucji, nie całej nakładki roli i ekspertyzy zadaniowej.
-		ConstitutionHash: models.SkrotTresci(zapytanie.Nakladka.Konstytucja),
+		ConstitutionHash: models.SkrotTresci(zapytanie.Overlay.Konstytucja),
 	}, nil
 }
 
@@ -74,7 +74,7 @@ func (a *adapterProwenancjiKonfiguracji) zapytanieProwenancji(ctx context.Contex
 	if a.rozmowa.ciaglosc != nil {
 		zapytanie.Wznowienie = a.rozmowa.ciaglosc.Przypomnij(ctx, okno.Id)
 	}
-	zapytanie.Nakladka = a.rozmowa.nakladkaOkna(ctx, okno)
+	zapytanie.Overlay = a.rozmowa.overlayOkna(ctx, okno)
 	a.rozmowa.uzupelnijSrodowisko(ctx, okno, &zapytanie)
 	a.rozmowa.uzupelnijKonfiguracje(ctx, okno, &zapytanie)
 	// Ekspert okna nakłada model, ustawienia i mosty MCP w tej samej kolejności co w turze.
@@ -114,7 +114,7 @@ func (a *adapterProwenancjiKonfiguracji) oknoProwenancji(idOkna, idSesji *string
 }
 
 // argvProwenancji składa wiersz wywołania procesu modelu; kanał bez procesu nie ma wiersza, a adaptery `echo` i `api` oddają dla niego pustą tablicę.
-func argvProwenancji(d models.Definicja, u injection.Ustawienia, n injection.Nakladka) []string {
+func argvProwenancji(d models.Definicja, u injection.Ustawienia, n injection.Overlay) []string {
 	if !kanalZProcesem(d) {
 		return []string{}
 	}

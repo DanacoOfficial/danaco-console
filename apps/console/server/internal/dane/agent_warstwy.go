@@ -21,7 +21,7 @@ type WarstwaAgenta struct {
 	Zaktualizowano string
 }
 
-// WtyczkaAgenta to wiersz `agent_wtyczka`. `Kod` jest identyfikatorem trwałym
+// PluginAgenta to wiersz `agent_wtyczka`. `Kod` jest identyfikatorem trwałym
 // i odpowiada polu `AgentPlugin.id` kontraktu; `AgentKod` niesie kod eksperta,
 // bo warstwy wyższe wskazują eksperta kodem, nie numerem wiersza.
 type PluginAgenta struct {
@@ -46,11 +46,11 @@ type RepozytoriumWarstwAgenta interface {
 	DodajPlugin(ctx context.Context, kodAgenta, nazwa string, zrodlo, wersja *string) (PluginAgenta, error)
 	UsunPlugin(ctx context.Context, kodAgenta, kodPlugin string) (bool, error)
 	Plugins(ctx context.Context, kodAgenta string) ([]PluginAgenta, error)
-	// WtyczkiWszystkich oddaje wtyczki wszystkich ekspertów — z tego samego powodu.
+	// PluginsWszystkich oddaje wtyczki wszystkich ekspertów — z tego samego powodu.
 	PluginsWszystkich(ctx context.Context) (map[string][]PluginAgenta, error)
 	UstawTozsamosc(ctx context.Context, kodAgenta, imieWlasne, favikon string) error
-	// UstawTrybNakladki zapisuje tryb nałożenia instrukcji; wartość spoza katalogu odrzuca warunek CHECK.
-	UstawTrybNakladki(ctx context.Context, kodAgenta, tryb string) error
+	// UstawTrybOverlay zapisuje tryb nałożenia instrukcji; wartość spoza katalogu odrzuca warunek CHECK.
+	UstawTrybOverlay(ctx context.Context, kodAgenta, tryb string) error
 }
 
 const (
@@ -80,7 +80,7 @@ const (
 	                                zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 	                          WHERE kod = ? AND ` + WarunekKonta
 
-	zapiszTrybNakladki = `UPDATE agent
+	zapiszTrybOverlay = `UPDATE agent
 	                         SET tryb_nakladki = ?,
 	                             zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 	                       WHERE kod = ? AND ` + WarunekKonta
@@ -270,11 +270,11 @@ func (r *repozytoriumWarstwAgenta) WarstwyWszystkich(
 	return zebrane, nil
 }
 
-// UstawTrybNakladki zapisuje tryb nałożenia instrukcji eksperta jako pole eksperta, nie warstwy; wartość spoza katalogu odrzuca warunek CHECK bazy.
-func (r *repozytoriumWarstwAgenta) UstawTrybNakladki(ctx context.Context,
+// UstawTrybOverlay zapisuje tryb nałożenia instrukcji eksperta jako pole eksperta, nie warstwy; wartość spoza katalogu odrzuca warunek CHECK bazy.
+func (r *repozytoriumWarstwAgenta) UstawTrybOverlay(ctx context.Context,
 	kodAgenta, tryb string) error {
 
-	polecenie, err := r.zapytania.przygotuj(ctx, zapiszTrybNakladki)
+	polecenie, err := r.zapytania.przygotuj(ctx, zapiszTrybOverlay)
 	if err != nil {
 		return err
 	}

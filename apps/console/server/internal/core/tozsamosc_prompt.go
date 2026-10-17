@@ -11,7 +11,7 @@ import (
 )
 
 // spoinaWarstw łączy warstwy nakładki. Ta sama spoina co w silniku nakładki —
-// prompt złożony tutaj i prompt złożony przez injection.Nakladka.Prompt() mają
+// prompt złożony tutaj i prompt złożony przez injection.Overlay.Prompt() mają
 // być tym samym ciągiem bajtów, co potwierdza test składania.
 const spoinaWarstw = "\n\n"
 
@@ -44,8 +44,8 @@ func warstwaSilnika(warstwa shared.IdentityLayer) string {
 	}
 }
 
-// zlozNakladke buduje odpowiedź kontraktu z katalogu kategorii i zebranych treści, ustalając tryb i odcisk promptu.
-func zlozNakladke(kategorie []shared.IdentityCategory, dokumenty []shared.IdentityDocument,
+// zlozOverlay buduje odpowiedź kontraktu z katalogu kategorii i zebranych treści, ustalając tryb i odcisk promptu.
+func zlozOverlay(kategorie []shared.IdentityCategory, dokumenty []shared.IdentityDocument,
 	trybDomyslny shared.IdentityMode) shared.IdentityEffectiveGetResponse {
 
 	wybrane := wybierzTresci(kategorie, dokumenty)
@@ -123,10 +123,10 @@ func odciskPromptu(prompt string) string {
 	return hex.EncodeToString(suma[:])
 }
 
-// NakladkaSilnika przekłada nakładkę obowiązującą na nakładkę silnika wraz
+// OverlaySilnika przekłada nakładkę obowiązującą na nakładkę silnika wraz
 // z trybem. Silnik zostaje nietknięty, a rozstrzygnięcie „zastąpić czy dopisać"
 // przychodzi z danych katalogu, nie z kodu kanału.
-func NakladkaSilnika(wynik shared.IdentityEffectiveGetResponse) injection.Nakladka {
+func OverlaySilnika(wynik shared.IdentityEffectiveGetResponse) injection.Overlay {
 	warstwy := make([]injection.Warstwa, 0, len(wynik.Layers))
 	for _, warstwa := range wynik.Layers {
 		warstwy = append(warstwy, injection.Warstwa{
@@ -134,7 +134,7 @@ func NakladkaSilnika(wynik shared.IdentityEffectiveGetResponse) injection.Naklad
 			Tresc: warstwa.Content,
 		})
 	}
-	return injection.NowaNakladka(trybSilnika(wynik.Mode), warstwy...)
+	return injection.NowyOverlay(trybSilnika(wynik.Mode), warstwy...)
 }
 
 // trybSilnika przekłada tryb kontraktu na tryb silnika nakładki: ZASTAP na

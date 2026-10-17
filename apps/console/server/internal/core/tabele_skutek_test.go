@@ -12,7 +12,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// tabelaUprzazSprawdzianu składa adapter modułu nad bazą sprawdzianu.
+// tabelaTestRunnerSprawdzianu składa adapter modułu nad bazą sprawdzianu.
 //
 // Adapter woła się wprost, bo wpięcie tych komend do rejestru robi prowadzący
 // odcinek — sprawdzian nie ma prawa czekać na cudzą robotę, żeby zmierzyć swoją.

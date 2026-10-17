@@ -18,14 +18,14 @@ type korzenDozwolony struct {
 	Zapis bool
 }
 
-// strazPlikow rozstrzyga, czy ścieżka mieści się w obszarze plikowym okna komunikacji tego rdzenia platformy.
+// guardPlikow rozstrzyga, czy ścieżka mieści się w obszarze plikowym okna komunikacji tego rdzenia platformy.
 type guardPlikow struct {
 	zasady   session.Zasady
 	wlasny   string
 	korzenie []korzenDozwolony
 }
 
-// nowaStrazPlikow składa straż z zasad izolacji, własnego katalogu roboczego
+// nowyGuardPlikow składa straż z zasad izolacji, własnego katalogu roboczego
 // okna i kompletu nadań tego okna. Zakres wyłączony daje straż przepuszczającą
 // wszystko — pełny dostęp w ramach uprawnień Operatora jest stanem wyjściowym
 // platformy.

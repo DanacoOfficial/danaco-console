@@ -38,7 +38,7 @@ func (a *adapterNarzedziObrazu) Zloz(ctx context.Context,
 	if err != nil {
 		return shared.ImageComposeResponse{}, err
 	}
-	zrodloNakladki, err := a.zrodloZZasobu(ctx, strings.TrimSpace(z.OverlayAssetId))
+	zrodloOverlay, err := a.zrodloZZasobu(ctx, strings.TrimSpace(z.OverlayAssetId))
 	if err != nil {
 		return shared.ImageComposeResponse{}, err
 	}
@@ -47,12 +47,12 @@ func (a *adapterNarzedziObrazu) Zloz(ctx context.Context,
 	if err != nil {
 		return shared.ImageComposeResponse{}, err
 	}
-	nakladka, err := odczytajObrazZlozenia(zrodloNakladki.sciezka, "nakładki")
+	overlay, err := odczytajObrazZlozenia(zrodloOverlay.sciezka, "nakładki")
 	if err != nil {
 		return shared.ImageComposeResponse{}, err
 	}
 
-	nakladka = przeskalujNakladke(nakladka, z.Scale)
+	overlay = przeskalujOverlay(overlay, z.Scale)
 
 	// Podstawa wchodzi do bufora RGBA, bo dekodowany obraz bywa niemalowalny.
 	plotno := image.NewRGBA(podstawa.Bounds())
@@ -65,7 +65,7 @@ func (a *adapterNarzedziObrazu) Zloz(ctx context.Context,
 	}
 	przesuniecie := image.Pt(wartoscLiczby(z.X), wartoscLiczby(z.Y))
 
-	if err := zmieszajNakladke(plotno, nakladka, przesuniecie, krycie, tryb); err != nil {
+	if err := zmieszajOverlay(plotno, overlay, przesuniecie, krycie, tryb); err != nil {
 		return shared.ImageComposeResponse{}, err
 	}
 
@@ -101,14 +101,14 @@ func odczytajObrazZlozenia(sciezka, rola string) (image.Image, error) {
 	return obraz, nil
 }
 
-// przeskalujNakladke zmienia rozmiar nakładki krotnością z żądania. Brak
+// przeskalujOverlay zmienia rozmiar nakładki krotnością z żądania. Brak
 // krotności i krotność 1 zostawiają nakładkę nietkniętą, a filtr CatmullRom
 // jest brany zarówno przy pomniejszaniu, jak i powiększaniu.
-func przeskalujNakladke(nakladka image.Image, krotnosc *float64) image.Image {
+func przeskalujOverlay(overlay image.Image, krotnosc *float64) image.Image {
 	if krotnosc == nil || *krotnosc <= 0 || math.Abs(*krotnosc-1) < 0.0001 {
-		return nakladka
+		return overlay
 	}
-	granice := nakladka.Bounds()
+	granice := overlay.Bounds()
 	szerokosc := int(math.Round(float64(granice.Dx()) * *krotnosc))
 	wysokosc := int(math.Round(float64(granice.Dy()) * *krotnosc))
 	if szerokosc < 1 || wysokosc < 1 {
@@ -116,10 +116,10 @@ func przeskalujNakladke(nakladka image.Image, krotnosc *float64) image.Image {
 		return image.NewRGBA(image.Rect(0, 0, 0, 0))
 	}
 	if szerokosc*wysokosc > granicaPikseliZlozenia {
-		return nakladka
+		return overlay
 	}
 	cel := image.NewRGBA(image.Rect(0, 0, szerokosc, wysokosc))
-	rysowanie.CatmullRom.Scale(cel, cel.Bounds(), nakladka, granice, rysowanie.Over, nil)
+	rysowanie.CatmullRom.Scale(cel, cel.Bounds(), overlay, granice, rysowanie.Over, nil)
 	return cel
 }
 
@@ -140,17 +140,17 @@ func krycieZlozenia(procent *int) float64 {
 	}
 }
 
-// zmieszajNakladke rysuje nakładkę na płótnie piksel po pikselu, własną pętlą
+// zmieszajOverlay rysuje nakładkę na płótnie piksel po pikselu, własną pętlą
 // zamiast `draw.Draw`, bo tryby mieszania inne niż zwykły nie mają odpowiednika
 // w bibliotece standardowej. Barwy liczy bez wstępnego mnożenia przez alfę.
-func zmieszajNakladke(plotno *image.RGBA, nakladka image.Image, przesuniecie image.Point,
+func zmieszajOverlay(plotno *image.RGBA, overlay image.Image, przesuniecie image.Point,
 	krycie float64, tryb shared.ImageBlendMode) error {
 
 	mieszanie, err := funkcjaMieszania(tryb)
 	if err != nil {
 		return err
 	}
-	granice := nakladka.Bounds()
+	granice := overlay.Bounds()
 	for y := granice.Min.Y; y < granice.Max.Y; y++ {
 		for x := granice.Min.X; x < granice.Max.X; x++ {
 			celX := przesuniecie.X + (x - granice.Min.X)
@@ -158,7 +158,7 @@ func zmieszajNakladke(plotno *image.RGBA, nakladka image.Image, przesuniecie ima
 			if !(image.Point{X: celX, Y: celY}).In(plotno.Bounds()) {
 				continue
 			}
-			gornaR, gornaG, gornaB, gornaA := skladoweNiePrzemnozone(nakladka.At(x, y))
+			gornaR, gornaG, gornaB, gornaA := skladoweNiePrzemnozone(overlay.At(x, y))
 			udzial := gornaA * krycie
 			if udzial <= 0 {
 				continue

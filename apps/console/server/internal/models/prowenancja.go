@@ -9,10 +9,10 @@ import (
 
 // Tryby podania nakładki — te same napisy, którymi posługuje się kanał główny przy budowie wywołania modelu.
 const (
-	// trybNakladkiDopisz dokłada nakładkę do promptu programu, zamiast go zastępować treścią nowej warstwy.
-	trybNakladkiDopisz = "dopisz"
-	// trybNakladkiZastap zastępuje prompt programu treścią nakładki w całości, bez dopisywania jakichkolwiek warstw wcześniejszych.
-	trybNakladkiZastap = "zastap"
+	// trybOverlayDopisz dokłada nakładkę do promptu programu, zamiast go zastępować treścią nowej warstwy.
+	trybOverlayDopisz = "dopisz"
+	// trybOverlayZastap zastępuje prompt programu treścią nakładki w całości, bez dopisywania jakichkolwiek warstw wcześniejszych.
+	trybOverlayZastap = "zastap"
 )
 
 // Nazwy warstw nakładki w kolejności krytyczności — zgodne z nazwami
@@ -35,12 +35,12 @@ type Prowenancja struct {
 	Argv []string `json:"argv"`
 	// PromptSystemowy — pełna treść nakładki przekazana modelowi.
 	PromptSystemowy string `json:"systemPrompt"`
-	// TrybNakladki — dopisanie albo zastąpienie promptu (dopisz/zastap).
-	TrybNakladki string `json:"overlayMode"`
-	// WarstwyNakladki — nazwy warstw nakładki w kolejności złożenia.
-	WarstwyNakladki []string `json:"overlayLayers"`
-	// SkrotNakladki — skrót nakładki, sha256 w zapisie szesnastkowym.
-	SkrotNakladki string `json:"overlayHash"`
+	// TrybOverlay — dopisanie albo zastąpienie promptu (dopisz/zastap).
+	TrybOverlay string `json:"overlayMode"`
+	// WarstwyOverlay — nazwy warstw nakładki w kolejności złożenia.
+	WarstwyOverlay []string `json:"overlayLayers"`
+	// SkrotOverlay — skrót nakładki, sha256 w zapisie szesnastkowym.
+	SkrotOverlay string `json:"overlayHash"`
 	// Model — identyfikator modelu przekazany kanałowi.
 	Model string `json:"model"`
 	// ModelZapasowy — model rezerwowy wskazany oknu.
@@ -90,10 +90,10 @@ type Prowenancja struct {
 func ProwenancjaZapytania(z Zapytanie, d Definicja) Prowenancja {
 	return Prowenancja{
 		Program:             d.KluczAdaptera(),
-		PromptSystemowy:     z.Nakladka.PromptSystemowy(),
-		TrybNakladki:        trybNakladki(z.Nakladka),
-		WarstwyNakladki:     nazwyWarstw(z.Nakladka),
-		SkrotNakladki:       z.Nakladka.Skrot(),
+		PromptSystemowy:     z.Overlay.PromptSystemowy(),
+		TrybOverlay:         trybOverlay(z.Overlay),
+		WarstwyOverlay:      nazwyWarstw(z.Overlay),
+		SkrotOverlay:        z.Overlay.Skrot(),
 		Model:               z.WybranyModel(d),
 		ModelZapasowy:       z.ModelZapasowy,
 		Naklad:              z.NakladRozumowania,
@@ -113,19 +113,19 @@ func ProwenancjaZapytania(z Zapytanie, d Definicja) Prowenancja {
 	}
 }
 
-// trybNakladki normalizuje tryb nakładki do jednej z dwóch wartości szkieletu.
+// trybOverlay normalizuje tryb nakładki do jednej z dwóch wartości szkieletu.
 // Pusty tryb znaczy dopisanie.
-func trybNakladki(n Nakladka) string {
-	if n.Tryb == trybNakladkiZastap {
-		return trybNakladkiZastap
+func trybOverlay(n Overlay) string {
+	if n.Tryb == trybOverlayZastap {
+		return trybOverlayZastap
 	}
-	return trybNakladkiDopisz
+	return trybOverlayDopisz
 }
 
 // nazwyWarstw wylicza nazwy niepustych warstw nakładki w kolejności
 // krytyczności — do słownika warstw prowenancji. Warstwa pusta nie wchodzi do
 // wykazu, tak samo jak nie wchodzi do promptu.
-func nazwyWarstw(n Nakladka) []string {
+func nazwyWarstw(n Overlay) []string {
 	nazwy := make([]string, 0, 3)
 	pary := []struct {
 		nazwa string

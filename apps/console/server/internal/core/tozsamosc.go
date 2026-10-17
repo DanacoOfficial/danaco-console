@@ -54,7 +54,7 @@ func (s *SkladaczTozsamosci) Zloz(ctx context.Context, z ZapytanieTozsamosci) (s
 	if err != nil {
 		return shared.IdentityEffectiveGetResponse{}, err
 	}
-	return zlozNakladke(kategorie, tresci, z.TrybDomyslny), nil
+	return zlozOverlay(kategorie, tresci, z.TrybDomyslny), nil
 }
 
 // tresciOsi zbiera treści trzech osi w kolejności od najszerszej. Oś bez

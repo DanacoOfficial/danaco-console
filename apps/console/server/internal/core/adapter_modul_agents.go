@@ -98,7 +98,7 @@ func (a *adapterAgentow) Utworz(ctx context.Context,
 	if err := a.zapiszTozsamosc(ctx, zapisany.Kod, z.DisplayName, z.Favicon); err != nil {
 		return shared.AgentCreateResponse{}, err
 	}
-	if err := a.zapiszTrybNakladki(ctx, zapisany.Kod, z.Mode); err != nil {
+	if err := a.zapiszTrybOverlay(ctx, zapisany.Kod, z.Mode); err != nil {
 		return shared.AgentCreateResponse{}, err
 	}
 	pelny, err := a.EkspertPelny(ctx, zapisany.Kod)
@@ -151,7 +151,7 @@ func (a *adapterAgentow) Zmien(ctx context.Context,
 	if err := a.zapiszTozsamosc(ctx, zapisany.Kod, z.DisplayName, z.Favicon); err != nil {
 		return shared.AgentUpdateResponse{}, err
 	}
-	if err := a.zapiszTrybNakladki(ctx, zapisany.Kod, z.Mode); err != nil {
+	if err := a.zapiszTrybOverlay(ctx, zapisany.Kod, z.Mode); err != nil {
 		return shared.AgentUpdateResponse{}, err
 	}
 	// Poziomy pamięci idą osobną drogą, bo siedzą w tabeli podrzędnej; nil

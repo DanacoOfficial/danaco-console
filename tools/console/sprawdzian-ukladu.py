@@ -155,8 +155,8 @@ SONDA = r"""
     return c.position !== 'static' || c.zIndex !== 'auto';
   };
   const wRysunku = (e) => e.closest('svg') !== null;
-  const nakladki = [];
-  for (let i = 0; i < widoczne.length && nakladki.length < 30; i++) {
+  const kolizje = [];
+  for (let i = 0; i < widoczne.length && kolizje.length < 30; i++) {
     const a = widoczne[i];
     if (wRysunku(a.e)) continue;
     if (zZamiarem(a.e)) continue;
@@ -169,7 +169,7 @@ SONDA = r"""
       const nachodzi = !(p.right <= q.left + 1 || q.right <= p.left + 1 ||
                          p.bottom <= q.top + 1 || q.bottom <= p.top + 1);
       if (nachodzi) {
-        nakladki.push({
+        kolizje.push({
           a: (typeof a.e.className === 'string' ? a.e.className : a.e.tagName).slice(0, 30),
           b: (typeof b.e.className === 'string' ? b.e.className : b.e.tagName).slice(0, 30),
         });
@@ -186,8 +186,8 @@ SONDA = r"""
     przewijPoziomo: de.scrollWidth > vw + 2,
     poza: poza.slice(0, 20),
     liczbaPoza: poza.length,
-    nakladki: nakladki.slice(0, 10),
-    liczbaNakladek: nakladki.length,
+    kolizje: kolizje.slice(0, 10),
+    liczbaKolizji: kolizje.length,
     obszarRoboczyProcent: obszar === null ? null
       : Math.round(obszar.getBoundingClientRect().height / vh * 100),
     powloka: de.dataset.powloka ?? null,
@@ -232,8 +232,8 @@ def main():
         if miara["liczbaPoza"]:
             usterki.append(f"{nazwa}: {miara['liczbaPoza']} elementów poza polem widzenia "
                            f"bez afordancji przewijania")
-        if miara["liczbaNakladek"]:
-            usterki.append(f"{nazwa}: {miara['liczbaNakladek']} par nakładających się prostokątów")
+        if miara["liczbaKolizji"]:
+            usterki.append(f"{nazwa}: {miara['liczbaKolizji']} par nakładających się prostokątów")
         if miara["obszarRoboczyProcent"] is None:
             usterki.append(f"{nazwa}: w oknie nie ma widocznego obszaru roboczego, "
                            f"więc progu {OBSZAR_ROBOCZY_MIN}% nie ma z czego policzyć")
@@ -273,7 +273,7 @@ def main():
         pathlib.Path(opcje.zapis).write_text(json.dumps(wyniki, ensure_ascii=False, indent=1))
 
     for nazwa, m in wyniki.items():
-        print(f"  {nazwa:<24} poza={m['liczbaPoza']:<4} nakładek={m['liczbaNakladek']:<3} "
+        print(f"  {nazwa:<24} poza={m['liczbaPoza']:<4} kolizji={m['liczbaKolizji']:<3} "
               f"poziomo={'tak' if m['przewijPoziomo'] else 'nie':<3} "
               f"obszar={m['obszarRoboczyProcent']}%")
     if usterki:

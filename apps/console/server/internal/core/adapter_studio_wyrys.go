@@ -465,20 +465,20 @@ func jasnoscStudia(obraz image.Image, x, y int) uint8 {
 	return uint8((r*299 + g*587 + b*114) / 1000 >> 8)
 }
 
-// nakladkaRoznicyStudia rysuje stronę docelową z obszarami różnicy zaznaczonymi
+// overlayRoznicyStudia rysuje stronę docelową z obszarami różnicy zaznaczonymi
 // na czerwono. Nakładka jest osobnym obrazem, a nie zmianą strony: strona
 // wyrysu ma zostać stroną wyrysu.
-func nakladkaRoznicyStudia(docelowa image.Image,
+func overlayRoznicyStudia(docelowa image.Image,
 	obszary []shared.StudioVisualDiffRegion) *image.RGBA {
 
 	prostokat := docelowa.Bounds()
-	nakladka := image.NewRGBA(prostokat)
-	draw.Draw(nakladka, prostokat, docelowa, prostokat.Min, draw.Src)
+	overlay := image.NewRGBA(prostokat)
+	draw.Draw(overlay, prostokat, docelowa, prostokat.Min, draw.Src)
 	czerwien := image.NewUniform(color.RGBA{R: 220, G: 38, B: 38, A: 70})
 	for _, obszar := range obszary {
 		pole := image.Rect(obszar.X, obszar.Y, obszar.X+obszar.Width, obszar.Y+obszar.Height)
-		draw.DrawMask(nakladka, pole.Intersect(prostokat), czerwien, image.Point{},
+		draw.DrawMask(overlay, pole.Intersect(prostokat), czerwien, image.Point{},
 			nil, image.Point{}, draw.Over)
 	}
-	return nakladka
+	return overlay
 }

@@ -83,10 +83,10 @@ function ustawPlakietke(nowych: number): void {
 }
 
 function postawPanel(kanal: Kanal, zdarzenia: readonly Notification[]): void {
-  const nakladka = document.createElement('div');
-  nakladka.className = 'dn-modal-nakladka';
-  nakladka.setAttribute('role', 'dialog');
-  nakladka.setAttribute('aria-label', NAGLOWEK);
+  const overlay = document.createElement('div');
+  overlay.className = 'dn-modal-nakladka';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', NAGLOWEK);
 
   const okno = document.createElement('div');
   okno.className = 'dn-modal';
@@ -108,13 +108,13 @@ function postawPanel(kanal: Kanal, zdarzenia: readonly Notification[]): void {
   else for (const zdarzenie of zdarzenia) obszar.append(zbudujWiersz(kanal, zdarzenie));
   okno.append(obszar);
 
-  nakladka.append(okno);
-  document.body.append(nakladka);
-  otwarte = nakladka;
+  overlay.append(okno);
+  document.body.append(overlay);
+  otwarte = overlay;
 
   zamknijPrzycisk.addEventListener('click', zamknij);
-  nakladka.addEventListener('click', (zdarzenie) => {
-    if (zdarzenie.target === nakladka) zamknij();
+  overlay.addEventListener('click', (zdarzenie) => {
+    if (zdarzenie.target === overlay) zamknij();
   });
 }
 

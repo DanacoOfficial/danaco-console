@@ -62,7 +62,7 @@ func (k *kanalGlowny) Wyslij(ctx context.Context, z models.Zapytanie, u models.U
 		IdWiadomosci:       z.Wiadomosc,
 		Tekst:              z.Tresc,
 		Ustawienia:         ustawieniaKanaluGlownego(k.definicja, z),
-		Nakladka:           nakladkaKanaluGlownego(z),
+		Overlay:            overlayKanaluGlownego(z),
 	}
 	// Konto wskazane w konfiguracji sesji albo w wierszu rejestru dojeżdża do procesu zamiast rotacji.
 	zapytanie.Ustawienia.Konto = k.przelozoneKonto(z)
@@ -120,13 +120,13 @@ func ustawieniaKanaluGlownego(d models.Definicja, z models.Zapytanie) injection.
 	return u
 }
 
-// nakladkaKanaluGlownego przenosi warstwy nakładki: konstytucja → profil/rola →
+// overlayKanaluGlownego przenosi warstwy nakładki: konstytucja → profil/rola →
 // ekspertyza zadaniowa. Treść pochodzi z konfiguracji; rdzeń nie zna
 // ani jednego zdania promptu.
-func nakladkaKanaluGlownego(z models.Zapytanie) injection.Nakladka {
-	return injection.NowaNakladka(z.Nakladka.Tryb,
-		injection.Warstwa{Nazwa: injection.WarstwaKonstytucja, Tresc: z.Nakladka.Konstytucja},
-		injection.Warstwa{Nazwa: injection.WarstwaProfil, Tresc: z.Nakladka.ProfilRoli},
-		injection.Warstwa{Nazwa: injection.WarstwaEkspertyza, Tresc: z.Nakladka.Ekspertyza},
+func overlayKanaluGlownego(z models.Zapytanie) injection.Overlay {
+	return injection.NowyOverlay(z.Overlay.Tryb,
+		injection.Warstwa{Nazwa: injection.WarstwaKonstytucja, Tresc: z.Overlay.Konstytucja},
+		injection.Warstwa{Nazwa: injection.WarstwaProfil, Tresc: z.Overlay.ProfilRoli},
+		injection.Warstwa{Nazwa: injection.WarstwaEkspertyza, Tresc: z.Overlay.Ekspertyza},
 	)
 }

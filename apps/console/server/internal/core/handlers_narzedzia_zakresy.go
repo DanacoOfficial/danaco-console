@@ -27,7 +27,7 @@ func zarejestrujZakresyNarzedzi(r *Rejestr, zn ZakresyNarzedzi) {
 	r.Zarejestruj(shared.CommandToolsScopeSet, obsluz(zn.ZapiszZakres))
 }
 
-// StrazZakresowNarzedzi rozstrzyga, czy wywołanie modelu mieści się w zakresie zapisanym dla
+// GuardZakresowNarzedzi rozstrzyga, czy wywołanie modelu mieści się w zakresie zapisanym dla
 // profilu asystenta, i odnotowuje dopuszczone wywołanie w rachunku limitu.
 type GuardZakresowNarzedzi interface {
 	// SprawdzWywolanie zwraca odmowę, gdy zakres jej nie obejmuje; nil oznacza wywołanie dozwolone.

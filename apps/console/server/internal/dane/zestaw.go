@@ -149,9 +149,9 @@ type Zestaw struct {
 	// WylaczeniaPamieci trzyma wyłączenia pamięci w zasięgu; to nie jest
 	// wpis pamięci ani jego zmiana.
 	WylaczeniaPamieci RepozytoriumWylaczenPamieci
-	// WyciszeniaNakladki trzyma wyciszenia nakładki Always On Display wraz
+	// WyciszeniaOverlay trzyma wyciszenia nakładki Always On Display wraz
 	// z sygnałami wyzwalającymi.
-	WyciszeniaNakladki RepozytoriumWyciszenNakladki
+	WyciszeniaOverlay RepozytoriumWyciszenOverlay
 	// NagraniaMowy jest rejestrem bajtów przyjętych od okna, odkładanych
 	// przez mikrofon karty.
 	NagraniaMowy RepozytoriumNagranMowy
@@ -234,7 +234,7 @@ func Otworz(ctx context.Context, baza *store.Baza) (*Zestaw, error) {
 		SkrotyTekstowe:      noweRepozytoriumSkrotow(zapytania, baza.DB),
 		KontekstyPamieci:    noweRepozytoriumKontekstowPamieci(zapytania, baza.DB),
 		WylaczeniaPamieci:   noweRepozytoriumWylaczenPamieci(zapytania),
-		WyciszeniaNakladki:  noweRepozytoriumWyciszenNakladki(zapytania),
+		WyciszeniaOverlay:   noweRepozytoriumWyciszenOverlay(zapytania),
 		NagraniaMowy:        noweRepozytoriumNagranMowy(zapytania, baza.DB),
 		zapytania:           zapytania,
 		baza:                baza.DB,
