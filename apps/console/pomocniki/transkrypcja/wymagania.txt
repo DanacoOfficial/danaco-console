@@ -5,7 +5,7 @@
 # potrzebny ani pożądany — karta graficzna nie jest wymagana nigdy.
 #
 # CO TEN JEDEN WPIS CIĄGNIE ZA SOBĄ (zależności przechodnie faster-whisper):
-#   ctranslate2      — silnik inferencji w C++, największa pozycja instalacji
+#   ctranslate2      — biblioteka inferencji w C++, największa pozycja instalacji
 #   onnxruntime      — wykrywanie mowy (VAD) i detekcja języka
 #   tokenizers       — tokenizer modelu Whisper
 #   huggingface-hub  — pobranie wag modelu z sieci (JEDNORAZOWO, przy pobraniu
@@ -13,7 +13,7 @@
 #   av               — dekodowanie kontenerów dźwiękowych (wbudowane ffmpeg)
 #   numpy, tqdm, requests, filelock, pyyaml — drobne, ciągnięte przez powyższe
 #
-# WERSJA PRZYPIĘTA ŚWIADOMIE, BEZ ZAKRESU. Aktualizacja silnika potrafi zmienić
+# WERSJA PRZYPIĘTA ŚWIADOMIE, BEZ ZAKRESU. Aktualizacja programu potrafi zmienić
 # kształt obiektu `info` zwracanego przez transcribe(), z którego bierzemy
 # długość nagrania. Przypięcie sprawia, że pomocnik zachowuje się u każdego
 # Operatora tak samo — podniesienie wersji jest decyzją, a nie skutkiem ubocznym

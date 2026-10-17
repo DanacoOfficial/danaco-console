@@ -85,7 +85,7 @@ func (b *BrakPoswiadczenia) opisBraku() string {
 func (b *BrakPoswiadczenia) naprawaBraku() string {
 	if b.Powod == PowodMagazynPoswiadczenNiewpiety {
 		return "to usterka SKŁADANIA RDZENIA, nie nastawa Operatora: montaż ma wpiąć " +
-			"sejf do warstwy modeli (core/montaz_porty.go, models.UstawSejfPoswiadczen). " +
+			"sejf do warstwy modeli (core/montaz_porty.go, models.UstawMagazynPoswiadczen). " +
 			"Obejście na teraz: wskazać kanałowi odwołanie do zmiennej środowiskowej " +
 			"komendą " + WskazanieOdwolania
 	}

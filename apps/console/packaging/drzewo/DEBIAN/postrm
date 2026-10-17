@@ -15,7 +15,7 @@ purge)
 		systemctl disable danaco-console.service >/dev/null 2>&1 || true
 		systemctl daemon-reload >/dev/null 2>&1 || true
 	fi
-	# Klucz sejfu zostaje razem z katalogiem danych: bez niego sejf
+	# Klucz szyfrowania zostaje razem z katalogiem danych: bez niego magazyn poświadczeń
 	# w katalogu danych jest nieczytelny. Katalog /etc/danaco-console znika
 	# tylko wtedy, gdy jest pusty.
 	rmdir /etc/danaco-console 2>/dev/null || true

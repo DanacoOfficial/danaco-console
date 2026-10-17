@@ -32,7 +32,7 @@ Environment=DANACO_DATA_DIR=/var/lib/danaco-console
 Environment=DANACO_PROFILES_DIR=/var/lib/danaco-console/profile
 # Pakiet interfejsu wskazany wprost, żeby nie zależał od katalogu roboczego.
 Environment=DANACO_CLIENT_DIR=/opt/danaco-console/client/dist
-# Klucz sejfu poświadczeń poza katalogiem danych (rozstrzygnięcie 26): plik
+# Klucz szyfrowania magazynu poświadczeń poza katalogiem danych (rozstrzygnięcie 26): plik
 # zakłada postinst — 64 znaki szesnastkowe, właściciel danaco-console, prawa 0400.
 Environment=DANACO_ENCRYPTION_KEY=/etc/danaco-console/sejf.klucz
 # Nastawy Operatora — plik nieobowiązkowy (wiodący minus), więc brak nie
