@@ -19,13 +19,13 @@ pominiety() { printf '   pominięty: %s\n' "$1"; }
 
 # Adres wydania próbnego dla szczebli mierzących zachowanie okna. Domyślnie
 # wydanie podglądu na pętli zwrotnej, bo pod adresem publicznym stoi brama.
-ADRES_PROBY="${DANACO_ADRES_PROBY:-http://127.0.0.1:17872/}"
+ADRES_PROBY="${DANACO_TEST_ADDRESS:-http://127.0.0.1:17872/}"
 
 # Interpreter z biblioteką playwright dla szczebli mierzonych przeglądarką. Po przeprowadzce
 # (07.10.2026) nie ma już /home/ubuntu/pw-venv; bez playwright sprawdziany zwracają 2 (pominięty).
-PYTHON_PROBY="${DANACO_PYTHON_PROBY:-python3}"
+PYTHON_PROBY="${DANACO_TEST_PYTHON:-python3}"
 # Wagi modeli dla sprawdzianów rdzenia: dawne /opt/danaco-modele leży w /danaco-server/danaco-cache.
-MODELE_PROBY="${DANACO_MODELE:-/danaco-server/danaco-cache/models/danaco-modele}"
+MODELE_PROBY="${DANACO_MODELS_DIR:-/danaco-server/danaco-cache/models/danaco-modele}"
 
 # Szczebel mierzony przeglądarką: kod 2 znaczy „nie było czym zmierzyć" i nie
 # liczy się ani jako zdany, ani jako oblany.
@@ -157,7 +157,7 @@ if [ "$TRYB" = "pelna" ]; then
 		"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
-	if DANACO_MODELE="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \
+	if DANACO_MODELS_DIR="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \
 		go test -C apps/console/server -count=1 -timeout 40m ./... 2>&1 | tail -5; then
 		zdany "sprawdziany rdzenia przechodzą"
 	else

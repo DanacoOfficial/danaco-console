@@ -200,7 +200,7 @@ SONDA = r"""
 
 def main():
     rozbior = argparse.ArgumentParser(description=__doc__)
-    rozbior.add_argument("--adres", default=os.environ.get("DANACO_ADRES_PROBY", ""),
+    rozbior.add_argument("--adres", default=os.environ.get("DANACO_TEST_ADDRESS", ""),
                          help="adres wydania; bez niego szczebel schodzi jako pominięty")
     rozbior.add_argument("--uzytkownik", default="", help="poświadczenie bramy, postać login:hasło")
     rozbior.add_argument("--zapis", default="", help="plik, do którego idzie pełny pomiar")

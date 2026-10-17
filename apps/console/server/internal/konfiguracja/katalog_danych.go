@@ -1,6 +1,7 @@
 package konfiguracja
 
 import (
+	"danacoconsole/server/internal/envvars"
 	"os"
 	"path/filepath"
 )
@@ -13,7 +14,7 @@ const nazwaKatalogu = "DanacoConsole"
 // Poza Windows sięga po katalog konfiguracyjny użytkownika, aby start nigdy nie zależał
 // od obecności jednej zmiennej środowiska.
 func KatalogDanychDomyslny() string {
-	if lokalny := os.Getenv("LOCALAPPDATA"); lokalny != "" {
+	if lokalny := envvars.Getenv("LOCALAPPDATA"); lokalny != "" {
 		return filepath.Join(lokalny, nazwaKatalogu)
 	}
 	if bazowy, err := os.UserConfigDir(); err == nil {

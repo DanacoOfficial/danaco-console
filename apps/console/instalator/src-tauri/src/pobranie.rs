@@ -52,8 +52,8 @@ const NAZWA_WSKAZANIA_KATALOGU_DANYCH: &str = "powloka-katalog-danych.txt";
 /// gdzie o nie zapytać: żaden z sześciu kroków nie przewiduje takiego pola.
 /// Hasła nie ma w repozytorium — wchodzi zmienną środowiska w chwili budowy,
 /// tak samo jak adres serwera wdrożenia w powłoce.
-const UZYTKOWNIK_KANALU: Option<&str> = option_env!("DANACO_KANAL_UZYTKOWNIK");
-const HASLO_KANALU: Option<&str> = option_env!("DANACO_KANAL_HASLO");
+const UZYTKOWNIK_KANALU: Option<&str> = option_env!("DANACO_RELEASE_CHANNEL_USER");
+const HASLO_KANALU: Option<&str> = option_env!("DANACO_RELEASE_CHANNEL_PASSWORD");
 
 /// Składa nagłówek uwierzytelnienia podstawowego, gdy poświadczenia wpisano
 /// przy składaniu. Bez nich żądanie idzie tak jak dotąd — i wraca odmową 401

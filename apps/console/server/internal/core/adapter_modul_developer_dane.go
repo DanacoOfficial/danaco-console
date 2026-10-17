@@ -20,6 +20,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"danacoconsole/server/internal/dane"
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/shared"
 )
 
@@ -648,7 +649,7 @@ func (a *adapterDevelopera) otworzPolaczenieDanych(ctx context.Context,
 func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, error) {
 	haslo := ""
 	if polaczenie.Poswiadczenie != nil && strings.TrimSpace(*polaczenie.Poswiadczenie) != "" {
-		haslo = os.Getenv(strings.TrimSpace(*polaczenie.Poswiadczenie))
+		haslo = envvars.Getenv(strings.TrimSpace(*polaczenie.Poswiadczenie))
 	}
 	uzytkownik := ""
 	if polaczenie.Uzytkownik != nil {

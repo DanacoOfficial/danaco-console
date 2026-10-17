@@ -85,7 +85,7 @@ func TestPomocnikTwarzyStoiWWykazieZaleznosci(t *testing.T) {
 }
 
 // wymagajProgramuTwarzowego zatrzymuje bieg odmową, nie pominięciem: katalogWagTwarzy
-// wskazuje drzewo modeli ze zmiennej DANACO_MODELE albo stały katalog wdrożeniowy,
+// wskazuje drzewo modeli ze zmiennej DANACO_MODELS_DIR albo stały katalog wdrożeniowy,
 // więc maszyna drabiny odbioru ma na nim nosić wagi — ich brak jest awarią środowiska,
 // którą sprawdzian zgłasza głośno, zamiast świecić zielono bez zmierzenia kryterium.
 func wymagajProgramuTwarzowego(t *testing.T) {

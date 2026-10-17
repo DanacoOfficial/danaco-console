@@ -1597,7 +1597,7 @@ dostaje dostęp na czas podpisu.
 
 Zakup wymaga dokumentów spółki — to jedyna czynność, której Prowadzący nie
 wykona. Do zakupu wydania idą niepodpisane, strona Pobierz mówi o tym wprost,
-a skrypty składania biorą `DANACO_PODPIS=pomijany` jawnie (wartość przyjmowana
+a skrypty składania biorą `DANACO_SIGNING=pomijany` jawnie (wartość przyjmowana
 przez `instalka-hybryda-win-{x64,arm}.sh` i `instalka-kreatora-win-x64.sh`;
 brak podpisu skrypt wypisuje w pomiarze wyniku).
 
@@ -1619,7 +1619,7 @@ jej do pobrania. Wraca, gdy pojawi się maszyna ARM64 do sprawdzenia.
 | maszyna wdrożenia | danaco-system, 57.128.253.74 |
 | nasłuch rdzenia | 127.0.0.1:17870 (jednostka systemd) |
 | nazwa i port na świat | `console.danaco-group.pl:443` przez Caddy, TLS z ACME |
-| wskazanie w wydaniu | `DANACO_HOST_WDROZENIA=console.danaco-group.pl`, `DANACO_PORT_WDROZENIA=443`, `DANACO_SCHEMAT_WDROZENIA=https` |
+| wskazanie w wydaniu | `DANACO_DEPLOY_HOST=console.danaco-group.pl`, `DANACO_DEPLOY_PORT=443`, `DANACO_DEPLOY_SCHEME=https` |
 | podgląd budowy | 51.75.62.180:80 — wyłącznie podgląd, nigdy cel wydania |
 
 TLS kończy się na Caddy; rdzeń nie potrzebuje `DANACO_TLS_*`. To zamyka też
@@ -1646,7 +1646,7 @@ szesnastkowym — tam chroni go system plików i brak dostępu do maszyny.
 **Kontekst.** Rdzeń sprawdzał sekret nawiązania przed poświadczeniem serwera
 narzędzi, a serwer narzędzi sekretu nie zna: rdzeń wręcza mu argumentem
 uruchomienia wyłącznie poświadczenie własnego procesu. Na wdrożeniu, gdzie
-`DANACO_SEKRET_NAWIAZANIA` jest ustawiony, każde gniazdo serwera narzędzi
+`DANACO_HANDSHAKE_SECRET` jest ustawiony, każde gniazdo serwera narzędzi
 odpadało kodem 403 i cały tor narzędzi modelu był martwy.
 
 **Rozważone warianty.**
@@ -2031,8 +2031,8 @@ druga ścieżka ma sens, skoro kreator sześciu kroków nie ma pola na hasło.
 pytanie o hasło przy tej jednej pozycji.
 
 **Konsekwencje.** Krok odbioru w `zloz.mjs` nie przyjmuje już 401 jako
-potwierdzenia: gdy środowisko niesie `DANACO_KANAL_UZYTKOWNIK` i
-`DANACO_KANAL_HASLO`, pozycja jest pytana z uwierzytelnieniem podstawowym
+potwierdzenia: gdy środowisko niesie `DANACO_RELEASE_CHANNEL_USER` i
+`DANACO_RELEASE_CHANNEL_PASSWORD`, pozycja jest pytana z uwierzytelnieniem podstawowym
 i musi odpowiedzieć jak każda inna; bez poświadczeń wchodzi jako NIESPRAWDZONA
 i tak jest meldowana. Wcześniej odpowiedź 401 przechodziła za dowód, że plik
 leży pod adresem — czyli nie sprawdzała niczego.

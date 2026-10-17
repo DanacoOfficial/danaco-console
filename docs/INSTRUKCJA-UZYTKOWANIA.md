@@ -294,7 +294,7 @@ Powłoka jest wariantem zalecanym, ponieważ sama stawia rdzeń w tle i sama roz
 
 1. **Zbuduj rdzeń.** Z katalogu `budowa` wykonaj budowanie punktu wejścia `./server/cmd/danaco-console`. Plik wykonywalny nazywa się `danaco-console.exe` (Windows) albo `danaco-console`.
 2. **Umieść plik wykonywalny w miejscu, w którym powłoka go znajdzie.** Powłoka przeszukuje miejsca w ustalonej kolejności:
-   1. ścieżka wskazana zmienną `DANACO_RDZEN`,
+   1. ścieżka wskazana zmienną `DANACO_CORE`,
    2. katalog pliku wykonywalnego powłoki oraz jego podkatalog `rdzen`,
    3. katalog `budowa`, `budowa\bin`, `budowa\server`,
    4. `C:\DanacoConsole_App`.
@@ -303,7 +303,7 @@ Powłoka jest wariantem zalecanym, ponieważ sama stawia rdzeń w tle i sama roz
 
 **Co robi powłoka przy starcie:**
 
-- odczytuje ustawienia ze zmiennych środowiska (`DANACO_PORT`, `DANACO_RDZEN`, `DANACO_ADRES_INTERFEJSU`);
+- odczytuje ustawienia ze zmiennych środowiska (`DANACO_PORT`, `DANACO_CORE`, `DANACO_INTERFACE_ADDRESS`);
 - sprawdza, czy pod portem rdzenia ktoś już nasłuchuje; **jeżeli tak — nie stawia drugiego procesu**, tylko dołącza do zastanego;
 - w przeciwnym razie stawia rdzeń jako proces potomny z przełącznikami `--role all --port <port>`, bez okna konsoli i we własnej grupie procesów, po czym czeka na nasłuch do dziesięciu sekund;
 - kieruje wyjście rdzenia do pliku `rdzen-powloki.log` w katalogu danych;
@@ -346,7 +346,7 @@ Znaczenie ról:
 
 Przy pierwszym uruchomieniu rdzeń zakłada katalog danych i stosuje komplet migracji bazy. Migracje są wkompilowane w plik wykonywalny, stosowane w jednej transakcji na krok i opatrzone sumą kontrolną, więc uruchomienie na istniejącej bazie nie wymaga żadnej czynności ręcznej. Baza jest jednym plikiem `danaco-console.db` wewnątrz katalogu danych.
 
-Po uruchomieniu rdzenia interfejs otwiera się pod adresem `http://127.0.0.1:17870/`, o ile katalog `client\dist` istnieje i został wskazany (bezpośrednio przełącznikiem `--klient`, zmienną `DANACO_KATALOG_KLIENTA` albo pośrednio przez powłokę). Nieistniejący katalog pakietu **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, lecz przeglądarka nie ma wtedy czego wyświetlić.
+Po uruchomieniu rdzenia interfejs otwiera się pod adresem `http://127.0.0.1:17870/`, o ile katalog `client\dist` istnieje i został wskazany (bezpośrednio przełącznikiem `--klient`, zmienną `DANACO_CLIENT_DIR` albo pośrednio przez powłokę). Nieistniejący katalog pakietu **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, lecz przeglądarka nie ma wtedy czego wyświetlić.
 
 ### 2.4 Uruchomienie interfejsu z serwera rozwojowego
 
@@ -408,7 +408,7 @@ Skrypt wykonuje pięć kroków w ustalonej kolejności:
 | `client\dist\` | pakiet interfejsu; leży obok rdzenia — trafia do niego powłoka albo sam rdzeń, na warunkach opisanych niżej |
 | `*.md` | dokumentacja produktu |
 
-Układ ten odpowiada kolejności poszukiwań stosowanej przez powłokę (rozdział 2.2): powłoka szuka pliku `danaco-console.exe` obok siebie, a katalog `client\dist` wskazuje rdzeniowi zmienną `DANACO_KATALOG_KLIENTA`. Rdzeń **sam** rozstrzyga tę ścieżkę wyłącznie względem katalogu roboczego swojego procesu (`filepath.Join("client","dist")`, rozdział [2.3](#23-uruchomienie-samego-rdzenia)) — nie sięga po własną ścieżkę pliku wykonywalnego. Obok binarki rdzenia szuka **powłoka** (najpierw `<katalog rdzenia>\client\dist`, potem `<katalog rdzenia>\dist`, potem `client\dist` z drzewa repozytorium) i przekazuje wynik rdzeniowi tą samą zmienną `DANACO_KATALOG_KLIENTA`; powłoka dodatkowo stawia katalog roboczy procesu rdzenia na katalogu jego binarki, więc w praktyce obie ścieżki poszukiwań prowadzą do tego samego miejsca. Wydanie nie wymaga zatem żadnej dodatkowej konfiguracji ścieżek — pod warunkiem uruchamiania rdzenia przez powłokę albo z katalogu jego własnej binarki jako katalogu roboczego; uruchomienie rdzenia z innego katalogu roboczego, bez powłoki, wymaga jawnego przełącznika `--klient` albo zmiennej `DANACO_KATALOG_KLIENTA`.
+Układ ten odpowiada kolejności poszukiwań stosowanej przez powłokę (rozdział 2.2): powłoka szuka pliku `danaco-console.exe` obok siebie, a katalog `client\dist` wskazuje rdzeniowi zmienną `DANACO_CLIENT_DIR`. Rdzeń **sam** rozstrzyga tę ścieżkę wyłącznie względem katalogu roboczego swojego procesu (`filepath.Join("client","dist")`, rozdział [2.3](#23-uruchomienie-samego-rdzenia)) — nie sięga po własną ścieżkę pliku wykonywalnego. Obok binarki rdzenia szuka **powłoka** (najpierw `<katalog rdzenia>\client\dist`, potem `<katalog rdzenia>\dist`, potem `client\dist` z drzewa repozytorium) i przekazuje wynik rdzeniowi tą samą zmienną `DANACO_CLIENT_DIR`; powłoka dodatkowo stawia katalog roboczy procesu rdzenia na katalogu jego binarki, więc w praktyce obie ścieżki poszukiwań prowadzą do tego samego miejsca. Wydanie nie wymaga zatem żadnej dodatkowej konfiguracji ścieżek — pod warunkiem uruchamiania rdzenia przez powłokę albo z katalogu jego własnej binarki jako katalogu roboczego; uruchomienie rdzenia z innego katalogu roboczego, bez powłoki, wymaga jawnego przełącznika `--klient` albo zmiennej `DANACO_CLIENT_DIR`.
 
 > **Zasada ochrony dokumentacji.** Skrypt pakowania **nigdy nie usuwa ani nie nadpisuje plików `*.md`** w katalogu wyjściowym. Czyszczenie obejmuje wyłącznie podkatalog `client\`, i to z wyłączeniem plików `*.md`. Powtórne wydanie do katalogu, w którym leży dokumentacja produktu, jest więc bezpieczne — dokumenty przetrwają wymianę plików wykonywalnych i pakietu interfejsu.
 
@@ -418,7 +418,7 @@ Układ ten odpowiada kolejności poszukiwań stosowanej przez powłokę (rozdzia
 
 **Wariant „rdzeń + klient”** — bez powłoki natywnej. Powstaje w dwóch przypadkach:
 
-1. **na żądanie**, przez ustawienie zmiennej `DANACO_BEZ_POWLOKI=1` przed wywołaniem skryptu;
+1. **na żądanie**, przez ustawienie zmiennej `DANACO_NO_SHELL=1` przed wywołaniem skryptu;
 2. **samoczynnie**, gdy w systemie nie ma `cargo` albo `tauri-cli`; skrypt zgłasza wtedy pominięcie kroku wraz z poleceniem instalacji narzędzia i **kontynuuje pracę**, zamiast przerywać wydanie.
 
 Zachowanie z punktu drugiego jest zastosowaniem zasady fail-open: brak narzędzia opcjonalnego nie unieważnia wydania, lecz zawęża jego wynik. Wynik wariantu „rdzeń + klient” uruchamia się plikiem `danaco-console.exe`, a interfejs otwiera się w przeglądarce pod adresem `http://127.0.0.1:17870/`. Skrypt wypisuje na końcu, który wariant powstał i jak go uruchomić.
@@ -447,25 +447,25 @@ Rdzeń odczytuje dokładnie pięć zmiennych środowiska. Warstwy ustalania wart
 
 | Zmienna | Odpowiednik w wierszu poleceń | Znaczenie |
 |---|---|---|
-| `DANACO_ROLA` | `--role` | rola procesu: `hub`, `agent`, `all` |
+| `DANACO_ROLE` | `--role` | rola procesu: `hub`, `agent`, `all` |
 | `DANACO_PORT` | `--port` | port nasłuchu rdzenia |
 | `DANACO_DATA_DIR` | `--dane` | katalog danych; puste = `%LOCALAPPDATA%\DanacoConsole` |
-| `DANACO_KATALOG_KLIENTA` | `--klient` | katalog pakietu interfejsu |
-| `DANACO_KATALOG_PROFILI` | `--profile` | katalog profili kanału głównego |
+| `DANACO_CLIENT_DIR` | `--klient` | katalog pakietu interfejsu |
+| `DANACO_PROFILES_DIR` | `--profile` | katalog profili kanału głównego |
 
 Powłoka odczytuje trzy zmienne:
 
 | Zmienna | Znaczenie |
 |---|---|
 | `DANACO_PORT` | port, pod którym powłoka szuka i stawia rdzeń |
-| `DANACO_RDZEN` | jawna ścieżka pliku wykonywalnego rdzenia |
-| `DANACO_ADRES_INTERFEJSU` | jawny adres, spod którego okno pobiera interfejs |
+| `DANACO_CORE` | jawna ścieżka pliku wykonywalnego rdzenia |
+| `DANACO_INTERFACE_ADDRESS` | jawny adres, spod którego okno pobiera interfejs |
 
 Klient przyjmuje wartości w chwili budowania (przedrostek `VITE_`): `VITE_ADRES_RDZENIA`, `VITE_PROJEKT`, `VITE_TYTUL_OKNA`, `VITE_MODUL`, `VITE_KANAL_MODELU` oraz `VITE_KATALOGI_ROBOCZE` (lista rozdzielona średnikiem). Zmienne te należą do katalogu `client`, nie do pliku `.env` rdzenia.
 
 Wzorzec `apps/console/.env.example` zawiera wyłącznie zmienne rzeczywiście odczytywane przez kod. Nie ma w nim ani ścieżki programu `claude`, ani kluczy dostawców API — te ostatnie z założenia nie żyją w środowisku, lecz w rejestrze kanałów i w katalogu kont.
 
-Osobno stoi jedna zmienna, która nie należy ani do rdzenia, ani do powłoki, ani do klienta, lecz do **procedury wydania**: `DANACO_BEZ_POWLOKI`. Ustawiona na `1` przed wywołaniem skryptu wydania pomija budowanie powłoki natywnej i daje wariant „rdzeń + klient” (rozdział [2.5](#25-wydanie-produktu-do-cdanacoconsole_app)). Nie ma ona żadnego wpływu na działanie już zbudowanego produktu.
+Osobno stoi jedna zmienna, która nie należy ani do rdzenia, ani do powłoki, ani do klienta, lecz do **procedury wydania**: `DANACO_NO_SHELL`. Ustawiona na `1` przed wywołaniem skryptu wydania pomija budowanie powłoki natywnej i daje wariant „rdzeń + klient” (rozdział [2.5](#25-wydanie-produktu-do-cdanacoconsole_app)). Nie ma ona żadnego wpływu na działanie już zbudowanego produktu.
 
 Pełny, rozstrzygający wykaz zmiennych środowiska wraz z ich zastosowaniem w scenariuszach wdrożeniowych zawiera dokument [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) (rozdział 12).
 
@@ -1755,7 +1755,7 @@ Zestawienie służy szybkiej orientacji przed rozpoczęciem pracy. Kolumna „St
 |---|---|---|
 | Uruchamianie | powłoka Tauri stawia rdzeń w tle i otwiera okno | DZIAŁA CZĘŚCIOWO (drzewo deweloperskie) |
 | Uruchamianie | rdzeń samodzielnie, z migracjami bazy | DZIAŁA |
-| Uruchamianie | skrypt wydania składający rdzeń, klienta i powłokę w `C:\DanacoConsole_App` | DZIAŁA (`wydanie.sh` + `pakowanie.sh`; wariant bez powłoki przez `DANACO_BEZ_POWLOKI=1`) |
+| Uruchamianie | skrypt wydania składający rdzeń, klienta i powłokę w `C:\DanacoConsole_App` | DZIAŁA (`wydanie.sh` + `pakowanie.sh`; wariant bez powłoki przez `DANACO_NO_SHELL=1`) |
 | Uruchamianie | budowanie pakietu klienta wywoływane przez powłokę | DZIAŁA (`beforeBuildCommand` i `beforeDevCommand` w konfiguracji powłoki) |
 | Uruchamianie | instalator NSIS | BRAK — cel `nsis` jest zadeklarowany w konfiguracji powłoki, lecz wydanie wywołuje `cargo tauri build --no-bundle` i instalator nie powstaje; zgodnie z rozdz. 1.3 pkt 1, [README.md](README.md) rozdz. 17.3 i [LICENSE.md](LICENSE.md) rozdz. 10.3 |
 | Uruchamianie | instalacja, aktualizacja przyrostowa, deinstalacja, podpis plików wykonywalnych | BRAK |

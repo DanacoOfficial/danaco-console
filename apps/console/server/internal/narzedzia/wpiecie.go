@@ -24,7 +24,7 @@ const (
 	// Przełącznik zostaje dla uruchomienia ręcznego; wpis MCP podaje poświadczenie zmienną.
 	PrzelacznikPoswiadczenia = "poswiadczenie"
 	// Wiersz poleceń procesu czyta każdy program użytkownika, środowisko — właściciel procesu.
-	ZmiennaPoswiadczenia = "DANACO_POSWIADCZENIE_NARZEDZI"
+	ZmiennaPoswiadczenia = "DANACO_TOOLS_CREDENTIAL"
 	// NazwaBinarium jest nazwą binarium serwera narzędzi, bez rozszerzenia
 	// właściwego systemowi operacyjnemu.
 	NazwaBinarium = "danaco-narzedzia"

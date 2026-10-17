@@ -3,10 +3,10 @@ package models
 import (
 	"bytes"
 	"context"
+	"danacoconsole/server/internal/envvars"
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 )
 
@@ -129,7 +129,7 @@ func poswiadczenieZOdwolania(ctx context.Context, d Definicja, odwolanie string)
 		}
 		return klucz, nil
 	}
-	klucz := strings.TrimSpace(os.Getenv(odwolanie))
+	klucz := strings.TrimSpace(envvars.Getenv(odwolanie))
 	if klucz == "" {
 		return "", fmt.Errorf("models: kanał %s: brak wartości pod odwołaniem %s", d.Kod, odwolanie)
 	}

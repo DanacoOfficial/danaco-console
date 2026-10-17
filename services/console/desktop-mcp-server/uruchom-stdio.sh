@@ -3,7 +3,7 @@
 # uruchom-stdio.sh — uruchomienie mostu MCP „mcp-danaco-pulpit-console" (stdio).
 #
 # Wywoływany przez aplikacje pulpitowe (Danaco Console, Danaco Pilot) przez SSH.
-# Tryb uprawnień przekazuje klient — argumentem albo zmienną DANACO_MOST_TRYB:
+# Tryb uprawnień przekazuje klient — argumentem albo zmienną DANACO_MCP_SERVER_MODE:
 #
 #   uruchom-stdio.sh            → tryb odczytu (domyślny, bezpieczny)
 #   uruchom-stdio.sh zapis      → tryb zapisu (pliki, powłoka, restart usług)
@@ -17,9 +17,9 @@ KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Argument pierwszeństwa nad zmienną środowiskową; brak obu = odczyt.
 if [[ $# -ge 1 && -n "${1:-}" ]]; then
-  export DANACO_MOST_TRYB="$1"
+  export DANACO_MCP_SERVER_MODE="$1"
 else
-  export DANACO_MOST_TRYB="${DANACO_MOST_TRYB:-odczyt}"
+  export DANACO_MCP_SERVER_MODE="${DANACO_MCP_SERVER_MODE:-odczyt}"
 fi
 
 PYTHON="$(command -v python3)"

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/zewnetrzne"
 )
 
@@ -35,7 +36,7 @@ const (
 
 	// zmiennaKatalogModeli nazywa zmienną środowiska z korzeniem drzewa modeli;
 	// wagi twarzy leżą w jego podkatalogu `twarze`.
-	zmiennaKatalogModeli = "DANACO_MODELE"
+	zmiennaKatalogModeli = "DANACO_MODELS_DIR"
 
 	// wagiOdtwarzaniaTwarzy to plik wag samej sieci odtwarzającej twarz,
 	// wydany jako format PyTorcha, którego ncnn nie publikuje.
@@ -83,7 +84,7 @@ func katalogWagTwarzy() string {
 	if runtime.GOOS == "windows" {
 		return filepath.Join(katalogWagWindows(), "twarze", "modele")
 	}
-	if korzen := strings.TrimSpace(os.Getenv(zmiennaKatalogModeli)); korzen != "" {
+	if korzen := strings.TrimSpace(envvars.Getenv(zmiennaKatalogModeli)); korzen != "" {
 		return filepath.Join(korzen, "twarze")
 	}
 	return katalogWagTwarzyLinux

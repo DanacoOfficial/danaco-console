@@ -22,16 +22,16 @@ ExecStart=/opt/danaco-console/danaco-console
 # jako console.danaco-group.pl:443 i tam kończy się TLS; port 17870 nie jest
 # otwierany na zaporze. Zmiana portu wymaga zmiany w Caddyfile.
 Environment=DANACO_PORT=17870
-Environment=DANACO_ADRES=127.0.0.1
+Environment=DANACO_ADDRESS=127.0.0.1
 # Na pętli zwrotnej rdzeń zdejmuje wymóg logowania sam z siebie, a Caddy
 # wystawiłby wtedy konsolę publicznie bez bramki — dlatego wymóg stoi jawnie.
 # Wartość logiczna Go (true|false); zdjęcie tego wiersza otwiera rdzeń światu.
 Environment=DANACO_LOGIN_REQUIRED=true
 # Katalog danych zakłada systemd (StateDirectory) na koncie usługi.
 Environment=DANACO_DATA_DIR=/var/lib/danaco-console
-Environment=DANACO_KATALOG_PROFILI=/var/lib/danaco-console/profile
+Environment=DANACO_PROFILES_DIR=/var/lib/danaco-console/profile
 # Pakiet interfejsu wskazany wprost, żeby nie zależał od katalogu roboczego.
-Environment=DANACO_KATALOG_KLIENTA=/opt/danaco-console/client/dist
+Environment=DANACO_CLIENT_DIR=/opt/danaco-console/client/dist
 # Klucz sejfu poświadczeń poza katalogiem danych (rozstrzygnięcie 26): plik
 # zakłada postinst — 64 znaki szesnastkowe, właściciel danaco-console, prawa 0400.
 Environment=DANACO_ENCRYPTION_KEY=/etc/danaco-console/sejf.klucz

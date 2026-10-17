@@ -3,8 +3,8 @@
 package zewnetrzne
 
 import (
+	"danacoconsole/server/internal/envvars"
 	"errors"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -12,10 +12,10 @@ import (
 
 const (
 	ZmiennaSerwerProgramow      = "DANACO_PROGRAMS_MCP"
-	ZmiennaInterpreterProgramow = "DANACO_PROGRAMY_INTERPRETER"
+	ZmiennaInterpreterProgramow = "DANACO_PROGRAMS_INTERPRETER"
 	ZmiennaPrzydzialProgramow   = "DANACO_PROGRAMS_ASSIGNMENT"
-	ZmiennaKatalogProgramow     = "DANACO_PROGRAMY_KATALOG"
-	ZmiennaModeleProgramow      = "DANACO_PROGRAMY_MODELE"
+	ZmiennaKatalogProgramow     = "DANACO_PROGRAMS_CATALOG"
+	ZmiennaModeleProgramow      = "DANACO_PROGRAMS_MODELS"
 )
 
 const (
@@ -63,16 +63,16 @@ func TorAktywny() bool {
 
 // Drugi wynik jest fałszem, gdy zmienna ze ścieżką serwera MCP jest pusta, czyli tor nie jest zamówiony.
 func UstawieniaZeSrodowiska() (UstawieniaToru, bool) {
-	serwer := strings.TrimSpace(os.Getenv(ZmiennaSerwerProgramow))
+	serwer := strings.TrimSpace(envvars.Getenv(ZmiennaSerwerProgramow))
 	if serwer == "" {
 		return UstawieniaToru{}, false
 	}
 	return UstawieniaToru{
 		SerwerMCP:     serwer,
-		Interpreter:   strings.TrimSpace(os.Getenv(ZmiennaInterpreterProgramow)),
-		Przydzial:     strings.TrimSpace(os.Getenv(ZmiennaPrzydzialProgramow)),
-		KatalogKopii:  strings.TrimSpace(os.Getenv(ZmiennaKatalogProgramow)),
-		KatalogModeli: strings.TrimSpace(os.Getenv(ZmiennaModeleProgramow)),
+		Interpreter:   strings.TrimSpace(envvars.Getenv(ZmiennaInterpreterProgramow)),
+		Przydzial:     strings.TrimSpace(envvars.Getenv(ZmiennaPrzydzialProgramow)),
+		KatalogKopii:  strings.TrimSpace(envvars.Getenv(ZmiennaKatalogProgramow)),
+		KatalogModeli: strings.TrimSpace(envvars.Getenv(ZmiennaModeleProgramow)),
 	}, true
 }
 

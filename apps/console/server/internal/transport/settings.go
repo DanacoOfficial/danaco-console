@@ -5,11 +5,11 @@ import (
 	"io"
 	"log"
 	"net"
-	"os"
 	"strconv"
 	"strings"
 	"time"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/konfiguracja"
 )
 
@@ -35,10 +35,10 @@ const (
 	// ZmiennaZniesieniaBramki nazywa zmienną środowiska zdejmującą wymóg
 	// logowania. Zmienna, nie nastawa: nastawę zmienia komenda z gniazda,
 	// a zmienną wskazuje ten, kto uruchamia proces na maszynie.
-	ZmiennaZniesieniaBramki = "DANACO_BRAMKA_ZNIESIONA"
+	ZmiennaZniesieniaBramki = "DANACO_GATE_DISABLED"
 	// ZmiennaSekretuNawiazania nazywa zmienną środowiska z sekretem nawiązania;
 	// bez niej sprawdzenie sekretu nie obowiązuje, bo nie ma z czym porównywać.
-	ZmiennaSekretuNawiazania = "DANACO_SEKRET_NAWIAZANIA"
+	ZmiennaSekretuNawiazania = "DANACO_HANDSHAKE_SECRET"
 	// adresDomyslny wiąże nasłuch z pętlą zwrotną, ponieważ domyślna wartość ma być bezpieczna, a szeroka ma być wyborem.
 	adresDomyslny = "127.0.0.1"
 )
@@ -122,10 +122,10 @@ func (u Ustawienia) zNormalizowane() Ustawienia {
 	// procesu, a nie z nastaw bazy — nastawa przychodzi komendą z gniazda,
 	// czyli z tej samej strony, której obie te dźwignie dotyczą.
 	if !u.BramkaZniesiona {
-		u.BramkaZniesiona = zniesienieZeSrodowiska(os.Getenv(ZmiennaZniesieniaBramki), u.Dziennik)
+		u.BramkaZniesiona = zniesienieZeSrodowiska(envvars.Getenv(ZmiennaZniesieniaBramki), u.Dziennik)
 	}
 	if strings.TrimSpace(u.SekretNawiazania) == "" {
-		u.SekretNawiazania = strings.TrimSpace(os.Getenv(ZmiennaSekretuNawiazania))
+		u.SekretNawiazania = strings.TrimSpace(envvars.Getenv(ZmiennaSekretuNawiazania))
 	}
 	if strings.TrimSpace(u.PoswiadczenieNarzedzi) == "" {
 		u.PoswiadczenieNarzedzi = PoswiadczenieNarzedzi()

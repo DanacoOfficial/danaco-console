@@ -64,7 +64,7 @@ func Domyslna() Konfiguracja {
 		KatalogProfili: "",
 		// Konto nadawcze platformy jedzie z rdzeniem: świeża instalacja ma
 		// wysyłać kody potwierdzenia bez żadnej nastawy wdrożeniowej.
-		// Zmienne `DANACO_NADAWCA_*` te wartości nadpisują.
+		// Zmienne `DANACO_SENDER_*` te wartości nadpisują.
 		NadawcaHost:       NadawcaHostDomyslny,
 		NadawcaPort:       NadawcaPortDomyslny,
 		NadawcaUzytkownik: NadawcaUzytkownikDomyslny,

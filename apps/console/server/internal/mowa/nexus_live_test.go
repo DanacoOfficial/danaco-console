@@ -1,5 +1,5 @@
 // Próba na żywo silnika mowy przez tor programów, na ustawieniach domyślnych: gotowość i transkrypcja nagrania.
-// Nagranie wskazuje zmienna DANACO_MOWA_NAGRANIE; bez niej i bez DANACO_PROGRAMS_MCP próba się pomija.
+// Nagranie wskazuje zmienna DANACO_SPEECH_RECORDING; bez niej i bez DANACO_PROGRAMS_MCP próba się pomija.
 package mowa
 
 import (
@@ -13,7 +13,7 @@ import (
 )
 
 func TestUslugaMowyNaSerwerzeProgramow(t *testing.T) {
-	nagranie := os.Getenv("DANACO_MOWA_NAGRANIE")
+	nagranie := os.Getenv("DANACO_SPEECH_RECORDING")
 	if os.Getenv(zewnetrzne.ZmiennaSerwerProgramow) == "" || nagranie == "" {
 		t.Skip("próba na żywo wymaga serwera programów i nagrania")
 	}

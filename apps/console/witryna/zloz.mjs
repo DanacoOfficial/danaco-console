@@ -64,8 +64,8 @@ if (!Array.isArray(wykaz.wydania)) {
 // Bez poświadczeń pozycja wchodzi jako NIESPRAWDZONA i tak jest meldowana.
 const CZAS_ODBIORU_MS = 15000;
 
-const ZMIENNA_UZYTKOWNIKA = 'DANACO_KANAL_UZYTKOWNIK';
-const ZMIENNA_HASLA = 'DANACO_KANAL_HASLO';
+const ZMIENNA_UZYTKOWNIKA = 'DANACO_RELEASE_CHANNEL_USER';
+const ZMIENNA_HASLA = 'DANACO_RELEASE_CHANNEL_PASSWORD';
 
 /** Nagłówek uwierzytelnienia kanału albo brak, gdy środowisko go nie niesie. */
 function naglowkiKanalu() {

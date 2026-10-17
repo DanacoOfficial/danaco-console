@@ -154,7 +154,7 @@ Pełny wykaz: `audyt2-ustalenia-7-kategorii.json`.
 
 | ustalenie | co zrobiono |
 |---|---|
-| poświadczenie serwera narzędzi w wierszu poleceń procesu | wpis MCP podaje je zmienną `DANACO_POSWIADCZENIE_NARZEDZI`; wiersz poleceń czyta każdy program użytkownika, środowisko — tylko właściciel procesu |
+| poświadczenie serwera narzędzi w wierszu poleceń procesu | wpis MCP podaje je zmienną `DANACO_TOOLS_CREDENTIAL`; wiersz poleceń czyta każdy program użytkownika, środowisko — tylko właściciel procesu |
 | `progress.changed` idzie do gniazd przed bramką | telemetria idzie `RozglosPoBramce`; gniazdo przed zalogowaniem jej nie dostaje |
 | wskaźnik PIN-u nie zna konta | krok 496; para (urządzenie, rodzaj) jest jednoznaczna w koncie |
 | `ZamknijKodem` daje 5 s na każde zamknięcie gniazda | własny termin 500 ms, potem gniazdo schodzi twardo |
@@ -162,7 +162,7 @@ Pełny wykaz: `audyt2-ustalenia-7-kategorii.json`.
 | poświadczenia kanału w `option_env!` bez wznowienia budowy | zastane naprawione: `build.rs` ma `cargo:rerun-if-env-changed` na obu zmiennych |
 | wykaz kieruje na plik z 18 sierpnia | zastane naprawione: `wydania.json` niesie wydanie 2.0.0 z 1 września |
 | pokrycie klienta 5,34 % | zastane naprawione: interfejs woła 1086/1086 komend kontraktu |
-| sekret nawiązania nie jest przez powłokę wytwarzany ani przekazywany | zastane naprawione: `desktop/src-tauri/src/sekret.rs` losuje go na uruchomienie, `rdzen/proces.rs` podaje rdzeniowi zmienną `DANACO_SEKRET_NAWIAZANIA` |
+| sekret nawiązania nie jest przez powłokę wytwarzany ani przekazywany | zastane naprawione: `desktop/src-tauri/src/sekret.rs` losuje go na uruchomienie, `rdzen/proces.rs` podaje rdzeniowi zmienną `DANACO_HANDSHAKE_SECRET` |
 
 **Otwarte.**
 
@@ -225,8 +225,8 @@ instalkę wydania. Zatrzymał się na kroku 5 z powodem `system-nieobslugiwany`:
 czym uruchomić". Nieprzebadane zostaje wyłącznie to ostatnie uruchomienie.
 
 Kryterium 1 wykazane na tej maszynie, bez Windows: powłoka złożona
-`cargo build --release` ze wskazaniem `DANACO_HOST_WDROZENIA=127.0.0.1`,
-`DANACO_PORT_WDROZENIA=17911` i rdzeniem położonym obok pliku wykonywalnego,
+`cargo build --release` ze wskazaniem `DANACO_DEPLOY_HOST=127.0.0.1`,
+`DANACO_DEPLOY_PORT=17911` i rdzeniem położonym obok pliku wykonywalnego,
 uruchomiona pod `xvfb-run`, postawiła rdzeń procesem pobocznym (dziennik powłoki:
 „rdzeń: proces poboczny … wystartowany z sekretem nawiązania"), otworzyła port
 17911 i okno z ikoną zasobnika. Bez wskazania powłoka nie zgaduje: mówi, że czeka
@@ -377,7 +377,7 @@ wstążkę wobec prototypu, którą Właściciel ocenia w kryterium 5.
 ## 6. Rozstrzygnięcia czekające na Właściciela
 
 Czynność, nie rozstrzygnięcie: zakup certyfikatu OV w Certum na dokumenty spółki
-i konto SimplySign. Do zakupu wydania idą z `DANACO_PODPIS=pomijany`.
+i konto SimplySign. Do zakupu wydania idą z `DANACO_SIGNING=pomijany`.
 
 Pozycji audytu bez rozstrzygnięcia już nie ma. Pięć ostatnich zamknęły
 rozstrzygnięcia 41–45 z upoważnienia „Rozstrzygaj za mnie": los okien

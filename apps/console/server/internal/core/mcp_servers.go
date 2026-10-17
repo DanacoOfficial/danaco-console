@@ -4,9 +4,9 @@ package core
 
 import (
 	"encoding/json"
-	"os"
 	"strings"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/shared"
 )
 
@@ -18,9 +18,9 @@ const (
 	// na maszynie docelowej (układ /danaco-* od przeprowadzki 07.10.2026); zmienna zmiennaSkryptuSerweraMcp ją zastępuje.
 	sciezkaUruchomieniaSerweraMcp = "/danaco-server/danaco-projects/danaco-console/environments/production/current/services/console/desktop-mcp-server/uruchom-stdio.sh"
 	// zmiennaSkryptuSerweraMcp wskazuje inną ścieżkę skryptu mostu bez przebudowy rdzenia.
-	zmiennaSkryptuSerweraMcp = "DANACO_MOST_SKRYPT"
+	zmiennaSkryptuSerweraMcp = "DANACO_MCP_SERVER_SCRIPT"
 	// zmiennaKorzeniSerweraMcp przenosi nazwę zmiennej środowiskowej z korzeniami katalogów, poza które most nie wychodzi.
-	zmiennaKorzeniSerweraMcp = "DANACO_MOST_KORZENIE"
+	zmiennaKorzeniSerweraMcp = "DANACO_MCP_SERVER_ROOTS"
 	// rozdzielnikKorzeniSerweraMcp rozdziela korzenie katalogów w wartości zmiennej środowiskowej tego mostu konsoli.
 	rozdzielnikKorzeniSerweraMcp = ":"
 	// RodzajWpisuSerweraMcp to rodzaj połączenia MCP używany przez ten most przy uruchomieniu procesu narzędzi konsoli.
@@ -117,9 +117,9 @@ func argumentyPolaczenia(adres AdresPolaczeniaSerweraMcp, tryb string) []string 
 }
 
 // SciezkaUruchomieniaSerweraMcp zwraca ścieżkę skryptu mostu na maszynie docelowej: wskazanie ze zmiennej
-// DANACO_MOST_SKRYPT, a bez niego ścieżkę domyślną układu /danaco-*.
+// DANACO_MCP_SERVER_SCRIPT, a bez niego ścieżkę domyślną układu /danaco-*.
 func SciezkaUruchomieniaSerweraMcp() string {
-	if wskazanie := strings.TrimSpace(os.Getenv(zmiennaSkryptuSerweraMcp)); wskazanie != "" {
+	if wskazanie := strings.TrimSpace(envvars.Getenv(zmiennaSkryptuSerweraMcp)); wskazanie != "" {
 		return wskazanie
 	}
 	return sciezkaUruchomieniaSerweraMcp

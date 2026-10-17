@@ -5,6 +5,7 @@ package mailbox
 
 import (
 	"bufio"
+	"danacoconsole/server/internal/envvars"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -247,9 +248,9 @@ func zMutta(katalogDomowy string) []Rozpoznana {
 // pierwsze, bo są wskazaniem najświeższym: Operator, który je ustawił, zrobił to
 // dla tego uruchomienia, a nie kiedyś dla klienta poczty.
 func zeSrodowiska() []Rozpoznana {
-	host := pierwszyNiepusty(os.Getenv("DANACO_POCZTA_IMAP"), os.Getenv("IMAP_HOST"))
-	hostWysylki := pierwszyNiepusty(os.Getenv("DANACO_POCZTA_SMTP"), os.Getenv("SMTP_HOST"))
-	adres := pierwszyNiepusty(os.Getenv("DANACO_POCZTA_ADRES"), os.Getenv("EMAIL"))
+	host := pierwszyNiepusty(envvars.Getenv("DANACO_MAIL_IMAP"), envvars.Getenv("IMAP_HOST"))
+	hostWysylki := pierwszyNiepusty(envvars.Getenv("DANACO_MAIL_SMTP"), envvars.Getenv("SMTP_HOST"))
+	adres := pierwszyNiepusty(envvars.Getenv("DANACO_MAIL_ADDRESS"), envvars.Getenv("EMAIL"))
 	if host == "" && hostWysylki == "" {
 		return nil
 	}
@@ -257,9 +258,9 @@ func zeSrodowiska() []Rozpoznana {
 		Zrodlo:      "srodowisko",
 		Protokol:    ProtokolImap,
 		Adres:       adres,
-		Uzytkownik:  pierwszyNiepusty(os.Getenv("DANACO_POCZTA_UZYTKOWNIK"), adres),
-		HostOdbioru: host, PortOdbioru: liczba(os.Getenv("DANACO_POCZTA_IMAP_PORT")),
-		HostWysylki: hostWysylki, PortWysylki: liczba(os.Getenv("DANACO_POCZTA_SMTP_PORT")),
+		Uzytkownik:  pierwszyNiepusty(envvars.Getenv("DANACO_MAIL_USER"), adres),
+		HostOdbioru: host, PortOdbioru: liczba(envvars.Getenv("DANACO_MAIL_IMAP_PORT")),
+		HostWysylki: hostWysylki, PortWysylki: liczba(envvars.Getenv("DANACO_MAIL_SMTP_PORT")),
 	}}
 }
 

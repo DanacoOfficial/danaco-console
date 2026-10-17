@@ -13,9 +13,9 @@ ROBOCZY="$PAKOWANIE/roboczy"
 
 # Wersji nie jest podnoszona, bo żadne wydanie nie było jeszcze w użytku; numer
 # wersji zostaje pod kontrolą operatora wydania.
-WERSJA="${DANACO_WERSJA:-2.0.0}"
+WERSJA="${DANACO_VERSION:-2.0.0}"
 DATA="$(date +%Y-%m-%d)"
-KATALOG_WYDANIA="${DANACO_KATALOG_WYDANIA:-$BUDOWA/wydania/$WERSJA-$DATA}"
+KATALOG_WYDANIA="${DANACO_RELEASE_DIR:-$BUDOWA/wydania/$WERSJA-$DATA}"
 
 BEZ_BUDOWY=nie
 [ "${1:-}" = "--bez-budowy" ] && BEZ_BUDOWY=tak
@@ -59,8 +59,8 @@ if [ "$BEZ_BUDOWY" = "nie" ]; then
 	# Pakiet złożony bez tej zmiennej działa — rdzeń bierze hasło ze środowiska
 	# maszyny wdrożenia, a bez niego wchodzi w drogę bez poczty.
 	WPIS_SEKRETU=""
-	if [ -n "${DANACO_NADAWCA_SEKRET:-}" ]; then
-		WPIS_SEKRETU="-X danacoconsole/server/internal/konfiguracja.NadawcaSekretWbudowany=$DANACO_NADAWCA_SEKRET"
+	if [ -n "${DANACO_SENDER_SECRET:-}" ]; then
+		WPIS_SEKRETU="-X danacoconsole/server/internal/konfiguracja.NadawcaSekretWbudowany=$DANACO_SENDER_SECRET"
 		printf '  hasło skrzynki nadawczej: wpisane w pakiet\n'
 	else
 		printf '  hasło skrzynki nadawczej: BRAK — pakiet weźmie je ze środowiska maszyny\n'

@@ -23,9 +23,9 @@ POMINIETY = 2
 
 def main():
     rozbior = argparse.ArgumentParser(description=__doc__)
-    rozbior.add_argument("--adres", default=os.environ.get("DANACO_ADRES_PROBY", ""),
+    rozbior.add_argument("--adres", default=os.environ.get("DANACO_TEST_ADDRESS", ""),
                          help="adres wydania")
-    rozbior.add_argument("--konto", default=os.environ.get("DANACO_KONTO_PROBY", ""),
+    rozbior.add_argument("--konto", default=os.environ.get("DANACO_TEST_ACCOUNT", ""),
                          help="konto Operatora, postać login:hasło")
     rozbior.add_argument("--brama", default="", help="poświadczenie bramy, postać login:hasło")
     opcje = rozbior.parse_args()

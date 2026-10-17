@@ -52,7 +52,7 @@ func kanalEchoSprawdzianu(t *testing.T, zmontowany *Zmontowany, zycie context.Co
 			"adapter":            "echo",
 			"porcja":             "64",
 			parametrGranicyOkna:  oknoKontekstu,
-			kluczOdwolaniaKanalu: "DANACO_KLUCZ_SPRAWDZIANU",
+			kluczOdwolaniaKanalu: "DANACO_TEST_KEY",
 		}),
 	}, &wynik)
 	if wynik.Channel.Id == "" {

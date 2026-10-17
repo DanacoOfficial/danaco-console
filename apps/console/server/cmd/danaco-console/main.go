@@ -14,6 +14,7 @@ import (
 
 	"danacoconsole/server/cmd/danaco-console/uruchomienie"
 	"danacoconsole/server/internal/core"
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/konfiguracja"
 	"danacoconsole/server/internal/remote"
 	"danacoconsole/server/internal/store"
@@ -48,7 +49,7 @@ func main() {
 		return
 	}
 
-	kon, err := konfiguracja.Wczytaj(os.Args[1:], os.Getenv)
+	kon, err := konfiguracja.Wczytaj(os.Args[1:], envvars.Getenv)
 	if errors.Is(err, flag.ErrHelp) {
 		return
 	}

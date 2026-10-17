@@ -7,6 +7,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"danacoconsole/server/internal/envvars"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -189,7 +190,7 @@ func (s *MagazynPoswiadczenPlikowy) zapisz(wpisy map[string]string) error {
 // szersze niż odczyt właściciela i zła długość kończą się odmową nazwaną —
 // sekret nie ma innej drogi na dysk niż przez ten klucz.
 func (s *MagazynPoswiadczenPlikowy) wczytajKlucz() ([]byte, error) {
-	sciezka := strings.TrimSpace(os.Getenv(zmiennaKlucza))
+	sciezka := strings.TrimSpace(envvars.Getenv(zmiennaKlucza))
 	wlasny := sciezka == ""
 	if wlasny {
 		sciezka = s.sciezkaKluczaWlasnego()
@@ -259,7 +260,7 @@ func zalozKluczWlasny(sciezka string) error {
 // OpisKlucza mówi do dziennika startu, skąd sejf bierze klucz. Nie czyta ani
 // nie zakłada klucza — to robi pierwsze użycie sejfu.
 func (s *MagazynPoswiadczenPlikowy) OpisKlucza() string {
-	if sciezka := strings.TrimSpace(os.Getenv(zmiennaKlucza)); sciezka != "" {
+	if sciezka := strings.TrimSpace(envvars.Getenv(zmiennaKlucza)); sciezka != "" {
 		return "klucz ze zmiennej " + zmiennaKlucza + ": " + sciezka
 	}
 	return "klucz własny rdzenia: " + s.sciezkaKluczaWlasnego()

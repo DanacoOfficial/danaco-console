@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/protocol"
 	"danacoconsole/server/internal/session"
 	"danacoconsole/server/internal/zewnetrzne"
@@ -241,7 +242,7 @@ func wagaKorektyLanguageToola(rodzajZgloszenia string) shared.ProofreadSeverity 
 // bo wydanie rozpakowuje się do katalogu z numerem wersji w nazwie.
 func archiwumKorekty() string {
 	katalog := katalogLanguageToolaTypowy
-	if wskazany := strings.TrimSpace(os.Getenv(zmiennaLanguageToola)); wskazany != "" {
+	if wskazany := strings.TrimSpace(envvars.Getenv(zmiennaLanguageToola)); wskazany != "" {
 		katalog = wskazany
 	}
 	kandydaci := []string{filepath.Join(katalog, archiwumLanguageToola)}

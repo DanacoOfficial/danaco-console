@@ -9,26 +9,26 @@ import (
 // Nazwy są polskie tak samo jak pola konfiguracji, którym odpowiadają,
 // i zgodne ze wzorcem `apps/console/.env.example`.
 const (
-	zmiennaRola           = "DANACO_ROLA"
+	zmiennaRola           = "DANACO_ROLE"
 	zmiennaPort           = "DANACO_PORT"
 	zmiennaKatalogDanych  = "DANACO_DATA_DIR"
-	zmiennaKatalogKlienta = "DANACO_KATALOG_KLIENTA"
-	zmiennaKatalogProfili = "DANACO_KATALOG_PROFILI"
+	zmiennaKatalogKlienta = "DANACO_CLIENT_DIR"
+	zmiennaKatalogProfili = "DANACO_PROFILES_DIR"
 	// Nazwy zmiennych brzegu transportu: adres nasłuchu, wystawienie na
 	// wszystkie interfejsy, certyfikat i klucz TLS, pochodzenia i wymóg
 	// logowania.
-	zmiennaAdres               = "DANACO_ADRES"
-	zmiennaWszystkieInterfejsy = "DANACO_WSZYSTKIE_INTERFEJSY"
-	zmiennaCertyfikatTLS       = "DANACO_TLS_CERTYFIKAT"
-	zmiennaKluczTLS            = "DANACO_TLS_KLUCZ"
-	zmiennaPochodzenia         = "DANACO_POCHODZENIA"
+	zmiennaAdres               = "DANACO_ADDRESS"
+	zmiennaWszystkieInterfejsy = "DANACO_ALL_INTERFACES"
+	zmiennaCertyfikatTLS       = "DANACO_TLS_CERTIFICATE"
+	zmiennaKluczTLS            = "DANACO_TLS_KEY"
+	zmiennaPochodzenia         = "DANACO_ORIGINS"
 	zmiennaWymogLogowania      = "DANACO_LOGIN_REQUIRED"
 	// Zniesienie bramki i sekret nawiązania czyta warstwa transportu wprost
 	// ze środowiska procesu (transport.ZmiennaZniesieniaBramki,
 	// transport.ZmiennaSekretuNawiazania); tu stoją kopie nazw na potrzeby
 	// wykazu, bo konfiguracja nie importuje transportu.
-	zmiennaZniesienieBramki = "DANACO_BRAMKA_ZNIESIONA"
-	zmiennaSekretNawiazania = "DANACO_SEKRET_NAWIAZANIA"
+	zmiennaZniesienieBramki = "DANACO_GATE_DISABLED"
+	zmiennaSekretNawiazania = "DANACO_HANDSHAKE_SECRET"
 	// Plik klucza sejfu poświadczeń; czyta go pakiet dane. Puste = klucz
 	// własny rdzenia w katalogu danych.
 	zmiennaKluczaSzyfrowania = "DANACO_ENCRYPTION_KEY"
@@ -37,17 +37,17 @@ const (
 	// systemowe: potwierdzenie adresu przy rejestracji i droga odzyskania
 	// konta. Jest osobne od skrzynki operatora, aby utrata dostępu do niej
 	// nie odcinała drogi odzyskania.
-	zmiennaNadawcaHost       = "DANACO_NADAWCA_HOST"
+	zmiennaNadawcaHost       = "DANACO_SENDER_HOST"
 	zmiennaNadawcaPort       = "DANACO_SENDER_PORT"
-	zmiennaNadawcaUzytkownik = "DANACO_NADAWCA_UZYTKOWNIK"
-	zmiennaNadawcaSekret     = "DANACO_NADAWCA_SEKRET"
-	zmiennaNadawcaAdres      = "DANACO_NADAWCA_ADRES"
-	zmiennaNadawcaNazwa      = "DANACO_NADAWCA_NAZWA"
-	zmiennaNadawcaStartTLS   = "DANACO_NADAWCA_STARTTLS"
+	zmiennaNadawcaUzytkownik = "DANACO_SENDER_USER"
+	zmiennaNadawcaSekret     = "DANACO_SENDER_SECRET"
+	zmiennaNadawcaAdres      = "DANACO_SENDER_ADDRESS"
+	zmiennaNadawcaNazwa      = "DANACO_SENDER_NAME"
+	zmiennaNadawcaStartTLS   = "DANACO_SENDER_STARTTLS"
 
 	// Publiczny adres Konsoli, pod ktory kieruja odsylacze z listow.
-	// Osobny od DANACO_ADRES, ktory niesie gniazdo nasluchu rdzenia.
-	zmiennaAdresKonsoli = "DANACO_ADRES_KONSOLI"
+	// Osobny od DANACO_ADDRESS, ktory niesie gniazdo nasluchu rdzenia.
+	zmiennaAdresKonsoli = "DANACO_CONSOLE_ADDRESS"
 )
 
 // ZmienneSrodowiska zwraca nazwy zmiennych czytanych przez rdzeń

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/zewnetrzne"
 )
 
@@ -57,7 +58,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 
 // programPipera wskazuje binarium pipera: ścieżka ze zmiennej środowiska, potem goła nazwa w PATH, na końcu miejsce typowe arsenału. Ścieżkę ze zmiennej bierze się wprost i bez sprawdzania na dysku — o wykonywalności rozstrzyga `Stoi`.
 func programPipera() string {
-	if wskazane := strings.TrimSpace(os.Getenv(zmiennaPipera)); wskazane != "" {
+	if wskazane := strings.TrimSpace(envvars.Getenv(zmiennaPipera)); wskazane != "" {
 		return wskazane
 	}
 	if zewnetrzne.Stoi(zewnetrzne.Narzedzie{Program: programPiper}) {
@@ -70,7 +71,7 @@ func programPipera() string {
 // zasada co wyżej, bez członu arsenału: espeak-ng instaluje się pakietem
 // systemowym i stoi w PATH albo nie ma go wcale.
 func programEspeaka() string {
-	if wskazane := strings.TrimSpace(os.Getenv(zmiennaEspeaka)); wskazane != "" {
+	if wskazane := strings.TrimSpace(envvars.Getenv(zmiennaEspeaka)); wskazane != "" {
 		return wskazane
 	}
 	return programEspeak
@@ -81,7 +82,7 @@ func katalogGlosow() string {
 	if zewnetrzne.TorAktywny() {
 		return zewnetrzne.ModelNexusa("piper")
 	}
-	if wskazany := strings.TrimSpace(os.Getenv(zmiennaGlosowPiper)); wskazany != "" {
+	if wskazany := strings.TrimSpace(envvars.Getenv(zmiennaGlosowPiper)); wskazany != "" {
 		return wskazany
 	}
 	return glosyPiperaArsenalu

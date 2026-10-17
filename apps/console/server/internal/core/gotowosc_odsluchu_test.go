@@ -12,7 +12,7 @@ func TestPomiarOdsluchuNazywaObaBrakiGdyZadnegoSyntezatoraNieMa(t *testing.T) {
 	// Piper i espeak wskazane w nieistniejące ścieżki, a PATH pusty, by gołe nazwy też nic
 	// nie trafiły.
 	t.Setenv("DANACO_PIPER", "/nie/ma/takiego/pipera")
-	t.Setenv("DANACO_PIPER_GLOSY", "/nie/ma/takiego/katalogu/glosow")
+	t.Setenv("DANACO_PIPER_VOICES", "/nie/ma/takiego/katalogu/glosow")
 	t.Setenv("DANACO_ESPEAK", "/nie/ma/takiego/espeaka")
 	t.Setenv("PATH", t.TempDir())
 

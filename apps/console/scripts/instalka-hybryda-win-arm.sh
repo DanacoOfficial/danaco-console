@@ -12,7 +12,7 @@ LLVM_MINGW="${LLVM_MINGW:-/opt/llvm-mingw}"
 WERSJA="2.0.0"
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w kreatorze i pakiecie
 # serwera: złożenie próbne nie ma odkładać pliku między wydania.
-WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
+WYDANIE="${DANACO_RELEASE_DIR:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
 NAZWA_WYDANIA="Danaco Console_${WERSJA}_hybryda_arm64-setup.exe"
 
 export PATH="$LLVM_MINGW/bin:$PATH"
@@ -71,26 +71,26 @@ zglos "Sprawdzenie wskazania serwera wdrożenia i żądania podpisu"
 # Wartości nie stoją w tym skrypcie, bo instalka jest osobna dla każdego
 # wdrożenia i żaden krok kreatora o adres nie pyta; podaje je operator wydania
 # przy składaniu.
-[ -n "${DANACO_HOST_WDROZENIA:-}" ] \
-  || padnij "brak DANACO_HOST_WDROZENIA — powłoka wyszłaby z instalki bez wskazania rdzenia, a Operator nie ma w oknie drogi, którą by go wskazał"
-[ -n "${DANACO_PORT_WDROZENIA:-}" ] \
-  || padnij "brak DANACO_PORT_WDROZENIA — wskazanie bez portu jest niepełne; podaj port, pod którym rdzeń odpowiada na serwerze wdrożenia"
+[ -n "${DANACO_DEPLOY_HOST:-}" ] \
+  || padnij "brak DANACO_DEPLOY_HOST — powłoka wyszłaby z instalki bez wskazania rdzenia, a Operator nie ma w oknie drogi, którą by go wskazał"
+[ -n "${DANACO_DEPLOY_PORT:-}" ] \
+  || padnij "brak DANACO_DEPLOY_PORT — wskazanie bez portu jest niepełne; podaj port, pod którym rdzeń odpowiada na serwerze wdrożenia"
 # Bez schematu powłoka wychodzi z łączem otwartym (http) i hasło Operatora
 # idzie do serwera wdrożenia otwartym tekstem — dlatego brak jest odmową.
-[ -n "${DANACO_SCHEMAT_WDROZENIA:-}" ] \
-  || padnij "brak DANACO_SCHEMAT_WDROZENIA — bez niej powłoka wyszłaby ze schematem http; podaj http albo https"
-case "$DANACO_SCHEMAT_WDROZENIA" in
+[ -n "${DANACO_DEPLOY_SCHEME:-}" ] \
+  || padnij "brak DANACO_DEPLOY_SCHEME — bez niej powłoka wyszłaby ze schematem http; podaj http albo https"
+case "$DANACO_DEPLOY_SCHEME" in
   http | https) ;;
-  *) padnij "DANACO_SCHEMAT_WDROZENIA ma wartość ${DANACO_SCHEMAT_WDROZENIA}, a przyjmowane są wyłącznie: http, https" ;;
+  *) padnij "DANACO_DEPLOY_SCHEME ma wartość ${DANACO_DEPLOY_SCHEME}, a przyjmowane są wyłącznie: http, https" ;;
 esac
-printf '  serwer wdrożenia: %s://%s:%s\n' "$DANACO_SCHEMAT_WDROZENIA" "$DANACO_HOST_WDROZENIA" "$DANACO_PORT_WDROZENIA"
+printf '  serwer wdrożenia: %s://%s:%s\n' "$DANACO_DEPLOY_SCHEME" "$DANACO_DEPLOY_HOST" "$DANACO_DEPLOY_PORT"
 # Żądanie podpisu sprawdzane jest tutaj, przed kilkuminutową budową, a nie
 # dopiero przy odkładaniu wyniku.
-case "${DANACO_PODPIS:-pomijany}" in
+case "${DANACO_SIGNING:-pomijany}" in
   wymagany | pomijany) ;;
-  *) padnij "DANACO_PODPIS ma wartość ${DANACO_PODPIS}, a przyjmowane są wyłącznie: wymagany, pomijany" ;;
+  *) padnij "DANACO_SIGNING ma wartość ${DANACO_SIGNING}, a przyjmowane są wyłącznie: wymagany, pomijany" ;;
 esac
-printf '  podpis Authenticode: %s\n' "${DANACO_PODPIS:-pomijany}"
+printf '  podpis Authenticode: %s\n' "${DANACO_SIGNING:-pomijany}"
 
 zglos "Budowa powłoki dla $CEL"
 # Budowana jest sama powłoka, bez rdzenia — jedyna binarka tego produktu.
@@ -100,9 +100,9 @@ zglos "Budowa powłoki dla $CEL"
 # ze środowiska powłoki wchodziłoby do wydania niezauważone, a wydania złożonego
 # z inną wartością nie da się odróżnić od tego po gotowym pliku.
 ( cd "$POWLOKA" \
-  && DANACO_HOST_WDROZENIA="$DANACO_HOST_WDROZENIA" \
-     DANACO_PORT_WDROZENIA="$DANACO_PORT_WDROZENIA" \
-     DANACO_SCHEMAT_WDROZENIA="$DANACO_SCHEMAT_WDROZENIA" \
+  && DANACO_DEPLOY_HOST="$DANACO_DEPLOY_HOST" \
+     DANACO_DEPLOY_PORT="$DANACO_DEPLOY_PORT" \
+     DANACO_DEPLOY_SCHEME="$DANACO_DEPLOY_SCHEME" \
      cargo xwin build --release --target "$CEL" \
        --features tauri/custom-protocol --cross-compiler clang )
 
@@ -121,8 +121,8 @@ printf '  architektura powłoki: %s\n' "$OPIS_POWLOKI"
 # Wskazanie wchodzi do binarium jako napis. Jego brak znaczy, że cargo oddał
 # wynik złożony wcześniej, bez tej zmiennej — a taka powłoka wygląda jak dobra
 # i nie wie, gdzie jest rdzeń.
-[ "$(strings -a "$POWLOKA_EXE" | grep -cF -- "$DANACO_HOST_WDROZENIA" || true)" -gt 0 ] \
-  || padnij "w powłoce nie ma napisu $DANACO_HOST_WDROZENIA — wskazanie serwera wdrożenia nie weszło do binarium"
+[ "$(strings -a "$POWLOKA_EXE" | grep -cF -- "$DANACO_DEPLOY_HOST" || true)" -gt 0 ] \
+  || padnij "w powłoce nie ma napisu $DANACO_DEPLOY_HOST — wskazanie serwera wdrożenia nie weszło do binarium"
 printf '  wskazanie serwera wdrożenia w powłoce: potwierdzone\n'
 
 zglos "Zapora: osadzone zasoby interfejsu"
@@ -196,10 +196,10 @@ zglos "Zapora: podpis Authenticode"
 PODPIS_BAJTOW="$(rozmiar_podpisu "$ZLOZONY")"
 if [ "$PODPIS_BAJTOW" -gt 0 ]; then
   OPIS_PODPISU="katalog Security $PODPIS_BAJTOW bajtów"
-elif [ "${DANACO_PODPIS:-pomijany}" = "wymagany" ]; then
-  padnij "katalog Security jest pusty, a DANACO_PODPIS=wymagany — wyniku nie odkładam do wydania"
+elif [ "${DANACO_SIGNING:-pomijany}" = "wymagany" ]; then
+  padnij "katalog Security jest pusty, a DANACO_SIGNING=wymagany — wyniku nie odkładam do wydania"
 else
-  OPIS_PODPISU="BRAK — katalog Security pusty; wydanie wychodzi bez podpisu (DANACO_PODPIS=pomijany, rozstrzygnięcie 27)"
+  OPIS_PODPISU="BRAK — katalog Security pusty; wydanie wychodzi bez podpisu (DANACO_SIGNING=pomijany, rozstrzygnięcie 27)"
 fi
 printf '  %s\n' "$OPIS_PODPISU"
 
@@ -214,7 +214,7 @@ printf 'rozmiar : %s (%s bajtów)\n' "$(du -h "$WYNIK" | cut -f1)" "$(stat -c%s 
 printf 'typ     : %s\n' "$(file -b "$WYNIK")"
 printf 'suma    : %s\n' "$(sha256sum "$WYNIK" | cut -d' ' -f1)"
 printf 'rdzeń   : %s://%s:%s (wpisany w powłokę przy tej budowie)\n' \
-  "$DANACO_SCHEMAT_WDROZENIA" "$DANACO_HOST_WDROZENIA" "$DANACO_PORT_WDROZENIA"
+  "$DANACO_DEPLOY_SCHEME" "$DANACO_DEPLOY_HOST" "$DANACO_DEPLOY_PORT"
 printf 'podpis  : %s\n' "$OPIS_PODPISU"
 # Ostatni wiersz listingu archiwum kończy się słowem oznaczającym liczbę
 # plików; sama liczba stoi w wierszu bezpośrednio przed tym słowem.

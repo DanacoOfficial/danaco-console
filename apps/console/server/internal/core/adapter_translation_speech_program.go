@@ -28,7 +28,7 @@ const (
 	// Wskazania Operatora. Zmienna środowiska ma pierwszeństwo przed wykryciem
 	// w miejscach typowych — uzasadnienie w nagłówku pliku.
 	zmiennaPipera      = "DANACO_PIPER"
-	zmiennaGlosowPiper = "DANACO_PIPER_GLOSY"
+	zmiennaGlosowPiper = "DANACO_PIPER_VOICES"
 	zmiennaEspeaka     = "DANACO_ESPEAK"
 
 	// Miejsca typowe arsenału. Ścieżki zapasowe, nie jedyne — sprawdzane

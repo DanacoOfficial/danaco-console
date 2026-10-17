@@ -18,7 +18,7 @@ CEL="x86_64-pc-windows-msvc"
 WERSJA="2.0.0"
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w pakiecie serwera:
 # złożenie próbne nie ma odkładać pliku między wydania.
-WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
+WYDANIE="${DANACO_RELEASE_DIR:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
 NAZWA_WYDANIA="Danaco Console — Instalator_${WERSJA}_x64-setup.exe"
 
 zglos() { printf '\n=== %s ===\n' "$1"; }
@@ -103,23 +103,23 @@ zglos "Sprawdzenie poświadczeń kanału i żądania podpisu"
 # (`instalator/src-tauri/src/pobranie.rs`). Idą do cargo jawnie albo są jawnie
 # zdejmowane ze środowiska: połowa poświadczenia daje nagłówek uwierzytelnienia
 # złożony z pustego napisu, a odmowa 401 wygląda wtedy na usterkę kanału.
-if [ -n "${DANACO_KANAL_UZYTKOWNIK:-}" ] && [ -n "${DANACO_KANAL_HASLO:-}" ]; then
-  POSWIADCZENIA=(DANACO_KANAL_UZYTKOWNIK="$DANACO_KANAL_UZYTKOWNIK" DANACO_KANAL_HASLO="$DANACO_KANAL_HASLO")
+if [ -n "${DANACO_RELEASE_CHANNEL_USER:-}" ] && [ -n "${DANACO_RELEASE_CHANNEL_PASSWORD:-}" ]; then
+  POSWIADCZENIA=(DANACO_RELEASE_CHANNEL_USER="$DANACO_RELEASE_CHANNEL_USER" DANACO_RELEASE_CHANNEL_PASSWORD="$DANACO_RELEASE_CHANNEL_PASSWORD")
   OPIS_POSWIADCZEN="wpisane w instalator"
-elif [ -n "${DANACO_KANAL_UZYTKOWNIK:-}${DANACO_KANAL_HASLO:-}" ]; then
+elif [ -n "${DANACO_RELEASE_CHANNEL_USER:-}${DANACO_RELEASE_CHANNEL_PASSWORD:-}" ]; then
   padnij "podano jedną połowę poświadczeń kanału — nagłówek uwierzytelnienia składa się z nazwy i hasła naraz"
 else
-  POSWIADCZENIA=(-u DANACO_KANAL_UZYTKOWNIK -u DANACO_KANAL_HASLO)
+  POSWIADCZENIA=(-u DANACO_RELEASE_CHANNEL_USER -u DANACO_RELEASE_CHANNEL_PASSWORD)
   OPIS_POSWIADCZEN="BRAK — kreator sięgnie wyłącznie po pozycje spod otwartej ścieżki kanału"
 fi
 printf '  poświadczenia kanału: %s\n' "$OPIS_POSWIADCZEN"
 # Żądanie podpisu sprawdzane jest tutaj, przed kilkuminutową budową, a nie
 # dopiero przy odkładaniu wyniku.
-case "${DANACO_PODPIS:-pomijany}" in
+case "${DANACO_SIGNING:-pomijany}" in
   wymagany | pomijany) ;;
-  *) padnij "DANACO_PODPIS ma wartość ${DANACO_PODPIS}, a przyjmowane są wyłącznie: wymagany, pomijany" ;;
+  *) padnij "DANACO_SIGNING ma wartość ${DANACO_SIGNING}, a przyjmowane są wyłącznie: wymagany, pomijany" ;;
 esac
-printf '  podpis Authenticode: %s\n' "${DANACO_PODPIS:-pomijany}"
+printf '  podpis Authenticode: %s\n' "${DANACO_SIGNING:-pomijany}"
 
 zglos "Budowa kreatora dla $CEL"
 # Cecha tauri/custom-protocol jest obowiązkowa: bez niej gotowy plik zachowuje
@@ -202,10 +202,10 @@ zglos "Zapora: podpis Authenticode"
 PODPIS_BAJTOW="$(rozmiar_podpisu "$KREATOR_EXE")"
 if [ "$PODPIS_BAJTOW" -gt 0 ]; then
   OPIS_PODPISU="katalog Security $PODPIS_BAJTOW bajtów"
-elif [ "${DANACO_PODPIS:-pomijany}" = "wymagany" ]; then
-  padnij "katalog Security jest pusty, a DANACO_PODPIS=wymagany — wyniku nie odkładam do wydania"
+elif [ "${DANACO_SIGNING:-pomijany}" = "wymagany" ]; then
+  padnij "katalog Security jest pusty, a DANACO_SIGNING=wymagany — wyniku nie odkładam do wydania"
 else
-  OPIS_PODPISU="BRAK — katalog Security pusty; wydanie wychodzi bez podpisu (DANACO_PODPIS=pomijany, rozstrzygnięcie 27)"
+  OPIS_PODPISU="BRAK — katalog Security pusty; wydanie wychodzi bez podpisu (DANACO_SIGNING=pomijany, rozstrzygnięcie 27)"
 fi
 printf '  %s\n' "$OPIS_PODPISU"
 

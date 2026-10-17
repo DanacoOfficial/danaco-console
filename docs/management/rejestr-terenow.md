@@ -707,7 +707,7 @@ w samej mierze — sprawdzian przechodzi, a nie dowodzi tego, co obiecuje:
    przeciwsprawdzian: material zmieniony globalnie (przyciemniony albo rozmyty)
    NIE przechodzi progu.
 3. Zadna liczba rozstrzygajaca o wyniku nie pochodzi z samoopisu pomocnika.
-4. `DANACO_MODELE=/opt/danaco-modele go test -run Twarz ./internal/core/` przechodzi.
+4. `DANACO_MODELS_DIR=/opt/danaco-modele go test -run Twarz ./internal/core/` przechodzi.
 
 
 ### obrobka-wstepna-w-porcie-dokumentow
@@ -893,7 +893,7 @@ trzech obrazow.
 4. Obciecie wykazu sufitem `GranicaObrazow` jest NAZWANE w odpowiedzi. Dzis pole
    `examined` mowi tylko, ile weszlo, wiec biblioteka o pieciu tysiacach obrazow
    jest nieodrozninalna od biblioteki o dwustu.
-5. `go build ./...` oraz `DANACO_MODELE=/opt/danaco-modele go test -count=1 -timeout 20m
+5. `go build ./...` oraz `DANACO_MODELS_DIR=/opt/danaco-modele go test -count=1 -timeout 20m
    ./internal/wiedza/ ./internal/store/` koncza sie powodzeniem.
 
 **Rozstrzygniecia pozostawione wykonawcy**, do nazwania w raporcie: czy wektor
@@ -957,7 +957,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
    kodu odsyla do niego. Tresc, ktora byla narracja albo powtorzeniem
    oczywistosci, znika i **mowisz o tym wprost** w raporcie.
 4. `gofmt -l` na zakresie zwraca pusto; `go vet` czysto.
-5. `DANACO_MODELE=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
+5. `DANACO_MODELS_DIR=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
    — zero niepowodzen wobec stanu zastanego.
 6. Kontrakt nietkniety — wykazane suma kontrolna.
 
@@ -991,7 +991,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
    kodu odsyla do niego. Tresc, ktora byla narracja albo powtorzeniem
    oczywistosci, znika i **mowisz o tym wprost** w raporcie.
 4. `gofmt -l` na zakresie zwraca pusto; `go vet` czysto.
-5. `DANACO_MODELE=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
+5. `DANACO_MODELS_DIR=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
    — zero niepowodzen wobec stanu zastanego.
 6. Kontrakt nietkniety — wykazane suma kontrolna.
 
@@ -1025,7 +1025,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
    kodu odsyla do niego. Tresc, ktora byla narracja albo powtorzeniem
    oczywistosci, znika i **mowisz o tym wprost** w raporcie.
 4. `gofmt -l` na zakresie zwraca pusto; `go vet` czysto.
-5. `DANACO_MODELE=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
+5. `DANACO_MODELS_DIR=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
    — zero niepowodzen wobec stanu zastanego.
 6. Kontrakt nietkniety — wykazane suma kontrolna.
 
@@ -1059,7 +1059,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
    kodu odsyla do niego. Tresc, ktora byla narracja albo powtorzeniem
    oczywistosci, znika i **mowisz o tym wprost** w raporcie.
 4. `gofmt -l` na zakresie zwraca pusto; `go vet` czysto.
-5. `DANACO_MODELE=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
+5. `DANACO_MODELS_DIR=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...`
    — zero niepowodzen wobec stanu zastanego.
 6. Kontrakt nietkniety — wykazane suma kontrolna.
 
@@ -1396,10 +1396,10 @@ pomija, ani nie przechodzi — a to dokladnie stan tej maszyny.
 wolnego) albo rozszerzenie warunku pominiecia o interpreter.
 
 
-### Sprawdziany zdolnosci modelowych pomijaja sie bez `DANACO_MODELE`
+### Sprawdziany zdolnosci modelowych pomijaja sie bez `DANACO_MODELS_DIR`
 
 Dwa sprawdziany, ktore **jako jedyne dowodza, ze przesiew i os obrazu dzialaja**,
-pomijaja sie, gdy zmienna `DANACO_MODELE` nie wskazuje katalogu wag. Powod jest
+pomijaja sie, gdy zmienna `DANACO_MODELS_DIR` nie wskazuje katalogu wag. Powod jest
 uczciwy — bez 4 GB wag nie ma czym liczyc — a pominiecie nazywa wprost, co
 ustawic.
 
@@ -1412,7 +1412,7 @@ sprawdziany przechodza (32,2 s i 19,8 s).
 zdolnosciach:
 
 ```
-DANACO_MODELE=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...
+DANACO_MODELS_DIR=/opt/danaco-modele gotestsum -- -count=1 -timeout 40m ./...
 ```
 
 **Rozstrzygniete 28.08 przez prowadzenie: sprawdzian bierze wagi z katalogu
@@ -1854,7 +1854,7 @@ skrypty Windows, x64 i ARM64.
 
 Ścieżka `client` w `pakiet-serwera.sh` **nie jest literówką**: to układ wdrożenia
 wewnątrz pakietu, wskazany jednostce systemd zmienną
-`DANACO_KATALOG_KLIENTA=/opt/danaco-console/client/dist`, którą rdzeń czyta.
+`DANACO_CLIENT_DIR=/opt/danaco-console/client/dist`, którą rdzeń czyta.
 Wartość `klient/dist` w `konfiguracja/katalog_klienta.go` jest wyłącznie domyślną
 dla uruchomienia z drzewa budowy.
 
@@ -1904,7 +1904,7 @@ Wszystkie pochodzą z terenu `droga-wejscia` i są zmierzone na żywym rdzeniu.
 Teren `powloka-tauri` przeszukał `apps/console/`, `design/`, `docs/` i `docs/management/`:
 pozycja 8 nazwy serwera nie podaje, prototyp instalatora nie ma kroku adresu,
 `wydania.json` niesie wyłącznie kanał pobrań. Powłoka bierze adres ze wskazania
-Operatora albo ze zmiennej `DANACO_HOST_RDZENIA`. Czy adres ma być wkompilowany
+Operatora albo ze zmiennej `DANACO_CORE_HOST`. Czy adres ma być wkompilowany
 przy składaniu instalki — i skąd wtedy pochodzi — jest rozstrzygnięciem
 Właściciela.
 
@@ -2130,7 +2130,7 @@ Zapora fotografii pozostaje nietknieta i nadal broni tego, co miala bronic.
 |---|---|---|---|
 | `nastawy-zdolnosci-i-mowy` | `teren/nastawy-zdolnosci-i-mowy` | `61abba2`, `97c6fc2` | weryfikacja Prowadzacego wlasnym pomiarem: cztery klucze przyjmowane przez `config.set`, zastanych migracji **nie ruszono** (same nowe 402 i 403), wagi mowy przeniesione — 464 MB w `/opt/danaco-modele/mowa`, `model.bin` rozwiazuje sie; sonda dodatnia wykonawcy: **486 MB pobrania przy pustym katalogu wobec zera przy pelnym** |
 | `arsenal-wdrozenia` | `teren/arsenal-wdrozenia` | `541cdce` | weryfikacja Prowadzacego wlasnym pomiarem: odpis wykazu wyciagniety ze skryptu ma **55 pozycji, zgodnych z rdzeniem** co do warstwy, programu, pakietu i nazwy (bylo 30); `bash -n` i `shellcheck` czysto; zakres 2 pliki |
-| `zdolnosc-wyszukiwania` | `teren/zdolnosc-wyszukiwania` | `5d02014` | weryfikacja Prowadzacego wlasnym pomiarem: kontrakt ruszony **wylacznie dodaniami** — stare pola `knowledge.search` sa prefiksem nowych, opis bez zmiany, zero usuniec; generator powtarzalny w dwoch przebiegach; oba sprawdziany zdolnosci **uruchomione z `DANACO_MODELE` i zdane** — przesiew zmienil kolejnosc, os obrazu trafila w kolo |
+| `zdolnosc-wyszukiwania` | `teren/zdolnosc-wyszukiwania` | `5d02014` | weryfikacja Prowadzacego wlasnym pomiarem: kontrakt ruszony **wylacznie dodaniami** — stare pola `knowledge.search` sa prefiksem nowych, opis bez zmiany, zero usuniec; generator powtarzalny w dwoch przebiegach; oba sprawdziany zdolnosci **uruchomione z `DANACO_MODELS_DIR` i zdane** — przesiew zmienil kolejnosc, os obrazu trafila w kolo |
 | `okno-przygotowania` | `teren/okno-przygotowania` | `fbb405d` | weryfikacja Prowadzacego wlasnym pomiarem: martwy przycisk **zniknal** (0 trafien przy 2 kontrolnych na nowa czynnosc), 27/27 sprawdzianow przebiegu, 7/7 katalogu tresci, `tsc` bez bledu; zrzuty obejrzane — postep dobiega 100%, odslona nieudana ma droge naprzod |
 | `odtwarzanie-twarzy` | `teren/odtwarzanie-twarzy` | `9cc5ccf` | weryfikacja Prowadzacego wlasnym pomiarem: **RMSE 1301,37** miedzy wynikiem `faces:false` a `faces:true`, roznica zlokalizowana na twarzy; wycinek obejrzany — zeby, wargi i faktura skory wyraznie odtworzone; zakres 5 plikow w `internal/core`; kontrakt nietkniety; wagi `GFPGANv1.4.pth` wczytane `strict=True`, 285 kluczy |
 | `witryna-pobierania` | `teren/witryna-pobierania` | `6ffe74f` | weryfikacja Prowadzacego wlasnym pomiarem: w tresci stron zostalo **jedno trafienie** wzorca zniesionych postaci i jest nim zdanie odmawiajace wprost z pozycji 8; sonda dodatnia tego samego wzorca daje 4 trafienia w `wydania.json` i 0 w `zloz.mjs`, wiec rozroznia; witryna sklada sie - 10 stron |

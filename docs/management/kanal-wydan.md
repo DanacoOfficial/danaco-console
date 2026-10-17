@@ -62,9 +62,9 @@ wartość z rozstrzygnięcia 29 (`docs/management/decyzje.md`):
 | co | wartość |
 |---|---|
 | maszyna wdrożenia | `danaco-system`, 57.128.253.74 — ta sama, na której stoi kanał pobrań |
-| nasłuch rdzenia | `127.0.0.1:17870` — jednostka systemd pakietu (`DANACO_ADRES=127.0.0.1`, `DANACO_PORT=17870`, `DANACO_LOGIN_REQUIRED=true`) |
+| nasłuch rdzenia | `127.0.0.1:17870` — jednostka systemd pakietu (`DANACO_ADDRESS=127.0.0.1`, `DANACO_PORT=17870`, `DANACO_LOGIN_REQUIRED=true`) |
 | nazwa i port na świat | `console.danaco-group.pl:443` przez Caddy, TLS z ACME; TLS kończy się na Caddy, rdzeń nie potrzebuje `DANACO_TLS_*` |
-| wskazanie w wydaniu | `DANACO_HOST_WDROZENIA=console.danaco-group.pl`, `DANACO_PORT_WDROZENIA=443`, `DANACO_SCHEMAT_WDROZENIA=https` |
+| wskazanie w wydaniu | `DANACO_DEPLOY_HOST=console.danaco-group.pl`, `DANACO_DEPLOY_PORT=443`, `DANACO_DEPLOY_SCHEME=https` |
 | podgląd budowy | 51.75.62.180:80 — wyłącznie podgląd, nigdy cel wydania |
 
 Wartość obowiązuje naraz w trzech miejscach: jednostce systemd pakietu
@@ -79,7 +79,7 @@ w 51.75.62.180:80 i wymaga ponownego złożenia z wartościami wyżej.
 ## Porządek składania wydania
 
 1. `npm --prefix apps/console/klient run budowanie` — powłoka bierze zbudowany interfejs.
-2. `DANACO_HOST_WDROZENIA=console.danaco-group.pl DANACO_PORT_WDROZENIA=443 DANACO_SCHEMAT_WDROZENIA=https apps/console/scripts/instalka-hybryda-win-x64.sh`
+2. `DANACO_DEPLOY_HOST=console.danaco-group.pl DANACO_DEPLOY_PORT=443 DANACO_DEPLOY_SCHEME=https apps/console/scripts/instalka-hybryda-win-x64.sh`
    — powłoka programu (`-arm.sh` dla ARM64 — poza tym etapem, rozstrzygnięcie 28).
 3. `apps/console/scripts/instalka-kreatora-win-x64.sh` — kreator instalacji; bierze
    adres i sumę powłoki z wykazu wydań, więc składa się PO kroku 2 i po pomiarze.
@@ -93,7 +93,7 @@ w 51.75.62.180:80 i wymaga ponownego złożenia z wartościami wyżej.
 
 Wszystkie skrypty odkładają wynik do `apps/console/wydania/<wersja>-<data>/`, czyli
 tam, gdzie `katalog_plikow` wykazu każe szukać plików do pomiaru; data to dzień
-składania. Inny katalog wskazuje się z zewnątrz zmienną `DANACO_KATALOG_WYDANIA`
+składania. Inny katalog wskazuje się z zewnątrz zmienną `DANACO_RELEASE_DIR`
 (przyjmują ją `instalka-hybryda-win-{x64,arm}.sh`, `instalka-kreatora-win-x64.sh`
 i `pakiet-serwera.sh`) — złożenie próbne nie ma odkładać pliku między wydania.
 
@@ -107,14 +107,14 @@ katalog Security i niesie w wykazie `podpisany: false`; strona „Pobierz” pis
 o tym przy każdej pozycji Windows.
 
 Skrypty składania mierzą katalog Security gotowego pliku i rozstrzygają zmienną
-`DANACO_PODPIS`:
+`DANACO_SIGNING`:
 
 - `pomijany` (przyjmowane bez podania; do zakupu certyfikatu podawane jawnie) —
   brak podpisu jest wypisany w pomiarze wyniku i wydanie wychodzi;
 - `wymagany` — plik z pustym katalogiem Security nie zostaje odłożony do wydania.
 
 Po zakupie certyfikatu: polecenie podpisujące wchodzi do `bundle.windows` obu
-profili powłoki i profilu kreatora, składanie idzie z `DANACO_PODPIS=wymagany`,
+profili powłoki i profilu kreatora, składanie idzie z `DANACO_SIGNING=wymagany`,
 a pozycje wykazu dostają `podpisany: true`.
 
 ## Czego dziś brakuje

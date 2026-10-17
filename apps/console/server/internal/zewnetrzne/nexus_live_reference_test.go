@@ -1,6 +1,6 @@
 // Porównanie z punktem odniesienia: wyniki transkrypcji i wiedzy policzone na produkcji danaco-server środowiskami
 // lokalnymi muszą się zgadzać z wynikami policzonymi na serwerze programów. Próba ruszy, gdy zmienna
-// DANACO_PROGRAMY_ODNIESIENIE wskazuje katalog z zapisem punktu odniesienia.
+// DANACO_PROGRAMS_REFERENCE wskazuje katalog z zapisem punktu odniesienia.
 package zewnetrzne
 
 import (
@@ -36,7 +36,7 @@ func podobienstwoCosinusowe(a, b []any) float64 {
 }
 
 func TestTorZywyZgodnoscZPunktemOdniesienia(t *testing.T) {
-	katalog := os.Getenv("DANACO_PROGRAMY_ODNIESIENIE")
+	katalog := os.Getenv("DANACO_PROGRAMS_REFERENCE")
 	if os.Getenv(ZmiennaSerwerProgramow) == "" || katalog == "" {
 		t.Skip("próba wymaga serwera programów i zapisu punktu odniesienia")
 	}

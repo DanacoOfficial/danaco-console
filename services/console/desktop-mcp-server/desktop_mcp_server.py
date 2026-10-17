@@ -5,7 +5,7 @@
 # Wspólny most dla aplikacji pulpitowych Danaco Console i Danaco Pilot.
 # Transport: stdio (klient uruchamia proces przez SSH i rozmawia stdin/stdout).
 #
-# Zakres uprawnień ustala KLIENT przy uruchomieniu, zmienną DANACO_MOST_TRYB:
+# Zakres uprawnień ustala KLIENT przy uruchomieniu, zmienną DANACO_MCP_SERVER_MODE:
 #   odczyt (domyślnie) — wyłącznie narzędzia nieinwazyjne
 #   zapis              — dodatkowo zapis plików, polecenia powłoki, restart usług
 # Narzędzia zapisu nie są wtedy nawet ogłaszane w tools/list, więc model ich nie widzi.
@@ -28,12 +28,12 @@ from pathlib import Path
 
 WERSJA = "1.0.0"
 NAZWA = "mcp-danaco-pulpit-console"
-TRYB = os.environ.get("DANACO_MOST_TRYB", "odczyt").strip().lower()
+TRYB = os.environ.get("DANACO_MCP_SERVER_MODE", "odczyt").strip().lower()
 ZAPIS = TRYB == "zapis"
 
 # Katalogi, poza które most nie wychodzi. Pusta lista = cały system plików.
-KORZENIE = [k for k in os.environ.get("DANACO_MOST_KORZENIE", "").split(":") if k]
-LIMIT_BAJTOW = int(os.environ.get("DANACO_MOST_LIMIT", "200000"))
+KORZENIE = [k for k in os.environ.get("DANACO_MCP_SERVER_ROOTS", "").split(":") if k]
+LIMIT_BAJTOW = int(os.environ.get("DANACO_MCP_SERVER_LIMIT", "200000"))
 
 
 def _dozwolona(sciezka: str) -> Path:

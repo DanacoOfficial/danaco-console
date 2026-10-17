@@ -23,11 +23,11 @@ pub const PORT_DOMYSLNY_SZYFROWANY: u16 = 443;
 pub const ZMIENNA_PORT: &str = "DANACO_PORT";
 /// Zmienna wskazująca serwer wdrożenia, na którym stoi rdzeń. Stoi wyżej niż
 /// wskazanie złożone w oknie; jej brak oddaje rozstrzygnięcie nastawom zapisanym.
-pub const ZMIENNA_HOST_RDZENIA: &str = "DANACO_HOST_RDZENIA";
+pub const ZMIENNA_HOST_RDZENIA: &str = "DANACO_CORE_HOST";
 /// Zmienna wskazująca schemat, którym powłoka rozmawia z rdzeniem. Stoi wyżej
 /// niż schemat wpisany w instalkę, tak samo jak `ZMIENNA_HOST_RDZENIA` stoi
 /// wyżej niż `HOST_WDROZENIA`.
-pub const ZMIENNA_SCHEMAT_RDZENIA: &str = "DANACO_SCHEMAT_RDZENIA";
+pub const ZMIENNA_SCHEMAT_RDZENIA: &str = "DANACO_CORE_SCHEME";
 /// Zmienna niosąca sekret nawiązania gniazda. Ta sama nazwa co
 /// `ZmiennaSekretuNawiazania` w `server/internal/transport/settings.go`:
 /// rdzeń porównuje wartość spod tej zmiennej z wartością podaną przy
@@ -35,24 +35,24 @@ pub const ZMIENNA_SCHEMAT_RDZENIA: &str = "DANACO_SCHEMAT_RDZENIA";
 /// Odpowiednika wpisywanego w instalkę sekret nie ma — wartość wkompilowana
 /// w plik wykonywalny czyta z niego `strings`, a instalkę pobiera się
 /// z kanału otwartego.
-pub const ZMIENNA_SEKRET_NAWIAZANIA: &str = "DANACO_SEKRET_NAWIAZANIA";
+pub const ZMIENNA_SEKRET_NAWIAZANIA: &str = "DANACO_HANDSHAKE_SECRET";
 
 /// Serwer wdrożenia wpisany w postać instalki przy jej składaniu. Rozstrzygnięcie 8
 /// rejestru decyzji stanowi, że instalka jest osobna dla każdego wdrożenia, a żaden
 /// z kroków kreatora o adres nie pyta — musi więc pochodzić stąd. Brak wpisania
 /// zostawia powłokę bez wskazania, tak jak było przedtem.
-pub const HOST_WDROZENIA: Option<&str> = option_env!("DANACO_HOST_WDROZENIA");
+pub const HOST_WDROZENIA: Option<&str> = option_env!("DANACO_DEPLOY_HOST");
 
 /// Port rdzenia wpisany w postać instalki przy jej składaniu, dopełnienie
 /// `HOST_WDROZENIA`: wdrożenie za zaporą wystawia rdzeń na porcie innym niż
 /// domyślny, a kreator o port nie pyta tak samo jak o adres.
-pub const PORT_WDROZENIA: Option<&str> = option_env!("DANACO_PORT_WDROZENIA");
+pub const PORT_WDROZENIA: Option<&str> = option_env!("DANACO_DEPLOY_PORT");
 
 /// Schemat rdzenia wpisany w postać instalki przy jej składaniu, dopełnienie
 /// `HOST_WDROZENIA`: rdzeń wdrożenia stoi za TLS, a instalka jest jedynym
 /// miejscem, gdzie ta wiedza może wejść do powłoki, bo kreator o schemat
 /// nie pyta tak samo jak o adres.
-pub const SCHEMAT_WDROZENIA: Option<&str> = option_env!("DANACO_SCHEMAT_WDROZENIA");
+pub const SCHEMAT_WDROZENIA: Option<&str> = option_env!("DANACO_DEPLOY_SCHEME");
 
 /// Schemat, którym powłoka rozmawia z rdzeniem. Klient wywodzi z niego schemat
 /// gniazda (`https:` → `wss:`, `http:` → `ws:`), więc od tej wartości zależy,

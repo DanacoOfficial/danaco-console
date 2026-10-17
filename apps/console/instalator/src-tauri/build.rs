@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 
 /// Zmienne niosące poświadczenia kanału wydań; te same nazwy czyta
 /// `option_env!` w `src/pobranie.rs`.
-const ZMIENNA_UZYTKOWNIKA: &str = "DANACO_KANAL_UZYTKOWNIK";
-const ZMIENNA_HASLA: &str = "DANACO_KANAL_HASLO";
+const ZMIENNA_UZYTKOWNIKA: &str = "DANACO_RELEASE_CHANNEL_USER";
+const ZMIENNA_HASLA: &str = "DANACO_RELEASE_CHANNEL_PASSWORD";
 
 fn main() {
     let zrodlo = Path::new("../../design/zasoby");
