@@ -40,7 +40,7 @@ type Ustawienia struct {
 }
 
 // Zapytanie jest pojedynczym zwróceniem się do modelu w konkretnym oknie.
-// Ustawienia i nakładka jadą razem z zapytaniem, bo rozstrzyga je resolver
+// Ustawienia i warstwa overlay jadą razem z zapytaniem, bo rozstrzyga je resolver
 // ośmiu poziomów zasięgu, a nie kanał.
 type Zapytanie struct {
 	// IdOkna i IdWiadomosci wracają w każdym fragmencie strumienia.

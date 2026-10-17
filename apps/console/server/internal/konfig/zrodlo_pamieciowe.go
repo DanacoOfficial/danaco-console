@@ -4,7 +4,7 @@ import "sync"
 
 // zrodloPamieciowe trzyma ustawienia w pamięci procesu i jest pełnoprawną
 // implementacją interfejsu Zrodlo, obsługującą rdzeń uruchomiony bez
-// warstwy trwałości oraz nakładkę ustawień ważnych do końca biegu procesu.
+// warstwy trwałości oraz warstwę overlay ustawień ważnych do końca biegu procesu.
 type zrodloPamieciowe struct {
 	zamek sync.RWMutex
 	wpisy map[kluczWpisu]Wpis

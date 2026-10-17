@@ -45,7 +45,7 @@ const (
 
 // Dokumenty zwraca zapisy treści zawężone filtrem. Brak zapisów nie jest błędem
 // — znaczy „treść bierze się z osi szerszej”, a w jej braku kategoria po prostu
-// nie wchodzi do nakładki.
+// nie wchodzi do warstwy overlay.
 func (r *repozytoriumTozsamosci) Dokumenty(ctx context.Context, filtr FiltrTozsamosci) ([]DokumentTozsamosci, error) {
 	os := ""
 	if filtr.Os != "" {

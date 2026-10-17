@@ -1,5 +1,5 @@
 // Odpowiedzialność pliku: wypełnienie portu Tozsamosc katalogiem kategorii
-// i treścią zapisaną per oś. Składanie nakładki obowiązującej należy do
+// i treścią zapisaną per oś. Składanie warstwy overlay obowiązującej należy do
 // SkladaczTozsamosci — adapter go woła, nie powtarza.
 package core
 

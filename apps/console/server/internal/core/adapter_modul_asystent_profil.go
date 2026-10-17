@@ -1,5 +1,5 @@
 // Odpowiedzialność pliku: wejście profilu asystenta do tury zlecenia, jako warstwa promptu
-// dopisywana do nakładki zapytania, obok metod z adapter_modul_asystent_wykonawca.go.
+// dopisywana do warstwy overlay zapytania, obok metod z adapter_modul_asystent_wykonawca.go.
 package core
 
 import (
@@ -36,7 +36,7 @@ func (a *adapterAsystenta) profilZlecenia(ctx context.Context,
 }
 
 // uzupelnijProfil nakłada profil na zapytanie kanału złożone z okna: treść promptu dokłada
-// do warstwy profilu nakładki, a nastawy zasięgu tylko wtedy, gdy profil je niesie.
+// do warstwy profilu overlay, a nastawy zasięgu tylko wtedy, gdy profil je niesie.
 func uzupelnijProfil(profil dane.ProfilAsystenta, zapytanie *models.Zapytanie) {
 	if zapytanie == nil {
 		return

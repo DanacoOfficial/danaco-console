@@ -1,5 +1,5 @@
 // Mobile i Always On Display w sekcji Nawiązań: stan platformy widziany
-// z telefonu, sterowanie procesami oraz nakładka towarzysząca.
+// z telefonu, sterowanie procesami oraz towarzysząca warstwa overlay.
 import {
   AodEventClass,
   AodMuteKind,
@@ -51,7 +51,7 @@ export function zwiazNawiazania(kanal: Kanal, korzen: Element): void {
 }
 
 /* Karty Nawiązań są w makiecie odesłaniami; czynności dokłada wiązanie, bo bez
-   nich Mobile i nakładka nie mają w Ustawieniach żadnej drogi do rdzenia. */
+   nich Mobile i warstwa overlay nie mają w Ustawieniach żadnej drogi do rdzenia. */
 function dolozCzynnosciMobile(karta: Element): void {
   const wiersz = karta.querySelector('.us-wiersz');
   if (wiersz === null) return;
@@ -210,7 +210,7 @@ async function odczytajStanAod(kanal: Kanal, sekcja: Element): Promise<void> {
 }
 
 /* Przełącznik makiety nie miał czego przełączać: wyciszenie czasowe jest
-   jedyną nastawą nakładki, którą Ustawienia zakładają i znoszą jednym ruchem. */
+   jedyną nastawą warstwy overlay, którą Ustawienia zakładają i znoszą jednym ruchem. */
 async function przelaczOverlay(kanal: Kanal, sekcja: Element): Promise<void> {
   const stojace = await wywolaj(kanal, Command.AodMuteGet, {});
   if (!stojace.udany || stojace.wynik === undefined) {
@@ -334,7 +334,7 @@ async function wyslijWiadomosc(kanal: Kanal): Promise<void> {
   oglos(NAGLOWEK_AOD, 'Wiadomość przyjęta przez okno rozmowy.');
 }
 
-/* Nakładka przyjmuje głos albo poprawioną transkrypcję; Ustawienia nie mają
+/* Warstwa overlay przyjmuje głos albo poprawioną transkrypcję; Ustawienia nie mają
    mikrofonu, więc podają samą transkrypcję. */
 async function wydajPolecenieGlosem(kanal: Kanal): Promise<void> {
   const odpowiedz = await zapytajWOknieModalnym({

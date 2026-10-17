@@ -18,8 +18,8 @@
 | **Tytuł** | Okno instrukcji użytkowania — nakładka wywoływana z menu Pomoc |
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | deweloper · projektant · redaktor dokumentacji |
-| **Przeznaczenie** | Ustala pełny ciąg budowy okna nakładkowego „Instrukcja użytkowania”: układ, nawigację po rozdziałach, dosłowną treść rozdziałów 1–4 i zapowiedzi rozdziałów 5–9, makiety osadzone w treści, stopkę, żetony, komponenty i kryteria odbioru |
-| **Zakres** | struktura nakładki, spis rozdziałów, treść rozdziałów 1–4 w pełnym brzmieniu, zapowiedzi rozdziałów 5–9 wraz z tabelą skrótów klawiszowych, makiety układu ramy i przestrzeni roboczej, stopka okna, warstwy widoczności, zachowanie na punktach łamania, relacja z dokumentem `../INSTRUKCJA-UZYTKOWANIA.md` |
+| **Przeznaczenie** | Ustala pełny ciąg budowy okna modalnego „Instrukcja użytkowania”: układ, nawigację po rozdziałach, dosłowną treść rozdziałów 1–4 i zapowiedzi rozdziałów 5–9, makiety osadzone w treści, stopkę, żetony, komponenty i kryteria odbioru |
+| **Zakres** | struktura warstwy modalnej, spis rozdziałów, treść rozdziałów 1–4 w pełnym brzmieniu, zapowiedzi rozdziałów 5–9 wraz z tabelą skrótów klawiszowych, makiety układu ramy i przestrzeni roboczej, stopka okna, warstwy widoczności, zachowanie na punktach łamania, relacja z dokumentem `../INSTRUKCJA-UZYTKOWANIA.md` |
 | **Poza zakresem** | treść merytoryczna platformy poza streszczeniem niesionym przez instrukcję — [Rama okna aplikacji](rama-okna.md), [Przepływ okien](przeplyw-okien.md); pełna dokumentacja platformy otwierana klawiszem `F1` — poza zbiorem niniejszego katalogu; okno instalatora — [Okno instalatora](okno-instalatora.md) |
 | **Dokument nadrzędny** | [Elementy okien przepływu głównego](elementy-okien.md) |
 | **Dokumenty powiązane** | [Rama okna aplikacji](rama-okna.md) · [Przepływ okien](przeplyw-okien.md) · [Strona główna i nawigacja](strona-glowna-i-nawigacja.md) · [Katalog komponentów](katalog-komponentow.md) · [Okno instalatora](okno-instalatora.md) · [Instrukcja użytkowania](../INSTRUKCJA-UZYTKOWANIA.md) · [Instalacja i konfiguracja](../INSTALACJA-I-KONFIGURACJA.md) · [Standard redakcyjny i językowy](../STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
@@ -34,7 +34,7 @@
 1. [Czym jest to okno](#1-czym-jest-to-okno)
 2. [Wywołanie z menu Pomoc](#2-wywołanie-z-menu-pomoc)
 3. [Uwaga o nazewnictwie dwóch dokumentów](#3-uwaga-o-nazewnictwie-dwóch-dokumentów)
-4. [Nakładka jako okno — rama nakładki](#4-nakładka-jako-okno--rama-nakładki)
+4. [Warstwa modalna jako okno — rama warstwy modalnej](#4-warstwa-modalna-jako-okno--rama-warstwy-modalnej)
 5. [Układ okna — dwie kolumny](#5-układ-okna--dwie-kolumny)
 6. [Spis rozdziałów — lewa kolumna](#6-spis-rozdziałów--lewa-kolumna)
    - [6.1 Wykaz dziewięciu pozycji](#61-wykaz-dziewięciu-pozycji)
@@ -58,7 +58,7 @@
 12. [Scenariusze użycia](#12-scenariusze-użycia)
    - [12.1 Pierwsze otwarcie w toku pracy](#121-pierwsze-otwarcie-w-toku-pracy)
    - [12.2 Sprawdzenie skrótu klawiszowego w trakcie pracy nad dokumentem](#122-sprawdzenie-skrótu-klawiszowego-w-trakcie-pracy-nad-dokumentem)
-   - [12.3 Przeciąganie i zmiana rozmiaru nakładki](#123-przeciąganie-i-zmiana-rozmiaru-nakładki)
+   - [12.3 Przeciąganie i zmiana rozmiaru warstwy modalnej](#123-przeciąganie-i-zmiana-rozmiaru-warstwy-modalnej)
    - [12.4 Zawężenie okna aplikacji poniżej 900 px](#124-zawężenie-okna-aplikacji-poniżej-900-px)
    - [12.5 Operator instalujący produkt trafia na rozbieżność rozdz. 13.4](#125-operator-instalujący-produkt-trafia-na-rozbieżność-rozdz-134)
 13. [Rozdziały 5–9 — zapowiedzi i tabela skrótów klawiszowych](#13-rozdziały-59--zapowiedzi-i-tabela-skrótów-klawiszowych)
@@ -90,10 +90,10 @@
 
 ## 1. Czym jest to okno
 
-Instrukcja użytkowania jest **oknem nakładkowym** (`<dialog class="dn-modal iu-okno">`) wywoływanym
+Instrukcja użytkowania jest **oknem modalnym** (`<dialog class="dn-modal iu-okno">`) wywoływanym
 z sekcji „Pomoc” menu aplikacji. Nie zajmuje całego okna platformy i nie zastępuje pracy w toku:
 otwiera się nad bieżącym widokiem, karty sesji pracują dalej pod nią, a Operator wraca do dokładnie
-tego samego miejsca jednym zamknięciem. Ciało nakładki jest dwukolumnowe — po lewej spis dziewięciu
+tego samego miejsca jednym zamknięciem. Ciało warstwy modalnej jest dwukolumnowe — po lewej spis dziewięciu
 rozdziałów z zaznaczoną pozycją bieżącą, po prawej treść rozdziału wskazanego. W rozdziałach o ramie
 okna i o pracy w środowisku treść niesie dodatkowo **makiety układu** narysowane samym HTML-em
 i żetonami CSS — schemat ramy okna oraz schemat przestrzeni roboczej — bez odwołania do zrzutu ekranu
@@ -121,7 +121,7 @@ Prototyp deklaruje siebie w atrybutach `data-prototyp` znacznika `<body>`: `data
 PLATFORMOWE · INSTRUKCJA UŻYTKOWANIA"` oraz `data-prototyp-okno="Instrukcja użytkowania — nakładka
 wywoływana z menu Pomoc"`. Oba brzmienia potwierdzają dwa fakty rozstrzygnięte w niniejszym rozdziale:
 przynależność do rodziny „okien platformowych” (a nie okien wejściowych ani okien modułów) oraz formę
-nakładki, nie osobnego okna pełnoekranowego.
+warstwy modalnej, nie osobnego okna pełnoekranowego.
 
 ---
 
@@ -133,7 +133,7 @@ tabela poniżej podaje ich dosłowne brzmienie w kolejności występowania w zna
 
 | Pozycja | Rodzaj | Skrót | Skutek |
 |---|---|---|---|
-| Instrukcja użytkowania | otwiera okno | — | otwiera niniejszą nakładkę z rozdziałem 1 wybranym |
+| Instrukcja użytkowania | otwiera okno | — | otwiera niniejszą warstwę modalną z rozdziałem 1 wybranym |
 | Instrukcja instalacji | otwiera okno | — | otwiera [okno instalatora](okno-instalatora.md) |
 | Dokumentacja platformy | czynność | `F1` | otwiera pełną dokumentację platformy — poza zbiorem niniejszego katalogu |
 | Skróty klawiszowe | czynność | `Ctrl+/` | otwiera mapę skrótów klawiszowych aplikacji |
@@ -145,7 +145,7 @@ tabela poniżej podaje ich dosłowne brzmienie w kolejności występowania w zna
 
 Znacznik `<button>` odpowiadający pierwszej pozycji niesie atrybut
 `data-nawiguj="platformowe/instrukcja-uzytkowania.html"` — w środowisku prototypów jest to ścieżka
-przejścia między plikami HTML; w aplikacji zbudowanej atrybut ten odpowiada otwarciu okna nakładkowego
+przejścia między plikami HTML; w aplikacji zbudowanej atrybut ten odpowiada otwarciu okna modalnego
 o identyfikatorze `okno-instrukcji` bez przeładowania widoku. Ta sama pozycja powtarza się także jako
 ostatnia w bloku „Pomoc” tuż przed rozdzielającą kreską `sta-menu-sep`, tym razem jako skrót do
 rozdziału „Wersja i licencja” wewnątrz samej instrukcji (rozdz. 9 treści, rozdz. 13 niniejszego
@@ -187,9 +187,9 @@ dokument nazywa to rozejście wprost, zamiast wybierać jedną wersję milcząco
 
 ---
 
-## 4. Nakładka jako okno — rama nakładki
+## 4. Warstwa modalna jako okno — rama warstwy modalnej
 
-Instrukcja dziedziczy zachowanie wspólne wszystkim oknom nakładkowym platformy
+Instrukcja dziedziczy zachowanie wspólne wszystkim oknom modalnym platformy
 ([Rama okna aplikacji](rama-okna.md) rozdz. 21): przeciąganie, zmianę rozmiaru, minimalizację i maksymalizację. Zachowanie
 dokłada `design/zasoby/okna-modalne.js` na dialogach oznaczonych `data-okno="1"` przez
 przyciski `.dn-btn` w `.dn-modal-stopka` oraz wiersz `.dn-modal-naglowek`.
@@ -207,8 +207,8 @@ rozmiar, zminimalizowanie) trzymają atrybuty `data-okno-*`. Przy `prefers-reduc
 przeciągania i zmiany rozmiaru ustają — informacja o stanie okna nie ginie, zmienia się wyłącznie sposób
 jej podania.
 
-**Wymiar własny nakładki.** Poza wspólnym zachowaniem ramy nakładkowej, instrukcja ustala własny wymiar
-bazowy niezależny od pozostałych okien nakładkowych platformy:
+**Wymiar własny warstwy modalnej.** Poza wspólnym zachowaniem ramy modalnej, instrukcja ustala własny wymiar
+bazowy niezależny od pozostałych okien modalnych platformy:
 
 ```
 szerokość:    min(1180px, calc(100vw - var(--dn-od-8)))
@@ -224,7 +224,7 @@ poza wysokość okna przy dłuższym rozdziale.
 
 ## 5. Układ okna — dwie kolumny
 
-Ciało nakładki (`.dn-modal-cialo`) mieści jeden kontener `.iu-korpus` o siatce dwukolumnowej: lewa
+Ciało warstwy modalnej (`.dn-modal-cialo`) mieści jeden kontener `.iu-korpus` o siatce dwukolumnowej: lewa
 kolumna o stałej szerokości 272 px niesie spis rozdziałów, prawa — o szerokości elastycznej
 (`minmax(0, 1fr)`) — treść rozdziału wskazanego. Obie kolumny przewijają się niezależnie
 (`overflow-y: auto` na obu), więc długi spis i długi rozdział nie wymuszają wspólnego przewijania.
@@ -612,7 +612,7 @@ Zamykający akapit rozdziału:
 ## 12. Scenariusze użycia
 
 Cztery przebiegi obejmujące komplet zachowań okna, złożone z rozdziałów 2–10 w jeden ciąg zdarzeń.
-Każdy przebieg jest niezależny od pozostałych — Operator może zamknąć nakładkę w dowolnym punkcie bez
+Każdy przebieg jest niezależny od pozostałych — Operator może zamknąć warstwę modalną w dowolnym punkcie bez
 skutku dla stanu aplikacji leżącej pod nią.
 
 ### 12.1 Pierwsze otwarcie w toku pracy
@@ -646,7 +646,7 @@ Operator                    Menu aplikacji              Nakładka instrukcji
    │◄────────────────────────────────────────────────────────────┤
 ```
 
-Karta sesji, z której Operator wywołał instrukcję, nie traci ogniska ani stanu przewijania — nakładka
+Karta sesji, z której Operator wywołał instrukcję, nie traci ogniska ani stanu przewijania — warstwa modalna
 stoi ponad nią przez cały czas otwarcia i nie modyfikuje jej zawartości.
 
 ### 12.2 Sprawdzenie skrótu klawiszowego w trakcie pracy nad dokumentem
@@ -655,27 +655,27 @@ Operator pracujący w module Studio nie pamięta kombinacji cofającej zmianę i
 karty sesji:
 
 1. Naciska hamburger szyny nawigacji → „Pomoc” → „Instrukcja użytkowania”.
-2. Nakładka otwiera się z rozdziałem 1; Operator naciska pozycję „7 Skróty klawiszowe” w spisie.
+2. Warstwa modalna otwiera się z rozdziałem 1; Operator naciska pozycję „7 Skróty klawiszowe” w spisie.
 3. Odnajduje w tabeli rozdz. 13.3 pozycję odpowiadającą szukanej czynności.
 4. Naciska „Zamknij” — wraca do dokumentu w Studio z kombinacją zapamiętaną, bez utraty żadnej
    niezapisanej zmiany w edytorze pod spodem.
 
-### 12.3 Przeciąganie i zmiana rozmiaru nakładki
+### 12.3 Przeciąganie i zmiana rozmiaru warstwy modalnej
 
 Operator pracujący na dwóch monitorach przesuwa okno instrukcji na monitor pomocniczy, żeby czytać
 rozdział 3 równolegle z pracą nad ramą okna w module Design:
 
-1. Chwyta nagłówek `.dn-modal-naglowek` i przeciąga nakładkę na drugi ekran (rozdz. 4).
-2. Chwyta uchwyt narożnika `--se` i powiększa nakładkę do maksymalnego wymiaru dopuszczalnego
+1. Chwyta nagłówek `.dn-modal-naglowek` i przeciąga warstwę modalną na drugi ekran (rozdz. 4).
+2. Chwyta uchwyt narożnika `--se` i powiększa warstwę modalną do maksymalnego wymiaru dopuszczalnego
    (`min(1180px, calc(100vw - var(--dn-od-8)))` szerokości, `min(88dvh, 820px)` wysokości).
-3. Praca w oknie źródłowym (module Design) trwa przez cały czas równolegle — nakładka i widok pod nią są
+3. Praca w oknie źródłowym (module Design) trwa przez cały czas równolegle — warstwa modalna i widok pod nią są
    dwiema odrębnymi warstwami wizualnymi tego samego okna aplikacji, nie dwoma oknami systemowymi.
 
 ### 12.4 Zawężenie okna aplikacji poniżej 900 px
 
 Operator zmniejsza okno aplikacji podczas pracy na wąskim ekranie:
 
-1. Nakładka instrukcji jest już otwarta na rozdziale 4.
+1. Warstwa modalna instrukcji jest już otwarta na rozdziale 4.
 2. Szerokość okna aplikacji spada poniżej 900 px (rozdz. 20) — spis rozdziałów przechodzi z kolumny
    pionowej w pas poziomy nad treścią.
 3. Wszystkie dziewięć pozycji spisu pozostaje dostępnych — żadna nie zostaje usunięta, zgodnie z regułą
@@ -950,7 +950,7 @@ graficznej.
 
 ## 17. Stopka okna
 
-**Klasa:** `.dn-modal-stopka` (wspólna dla wszystkich okien nakładkowych) z zawartością własną instrukcji.
+**Klasa:** `.dn-modal-stopka` (wspólna dla wszystkich okien modalnych) z zawartością własną instrukcji.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
@@ -962,7 +962,7 @@ graficznej.
 |---|---|---|---|
 | Metryka wydania | `.iu-stopka-meta` | „Wersja 2.0 · kompilacja 2026.08-0000” | odczyt, `margin-right: auto` — przyklejona do lewej krawędzi stopki |
 | Odnośnik licencji | `.iu-odnosnik` (`<a href="#warunki-licencji">`) | „Warunki licencji” | podkreślenie stałe, barwa `--dn-sygnal`, po wskazaniu kursorem `--dn-sygnal-mocny` |
-| Przycisk zamknięcia | `.dn-btn.dn-btn--zarys` (`data-zamknij-modal`) | „Zamknij” | zamyka całą nakładkę, niezależnie od rozdziału otwartego |
+| Przycisk zamknięcia | `.dn-btn.dn-btn--zarys` (`data-zamknij-modal`) | „Zamknij” | zamyka całą warstwę modalną, niezależnie od rozdziału otwartego |
 
 Numer kompilacji „2026.08-0000” jest wartością przykładową prototypu (cztery zera końcowe) —
 w wydaniu rzeczywistym pole niesie numer kompilacji faktycznej. Odnośnik „Warunki licencji” w prototypie
@@ -977,24 +977,24 @@ Cztery mechanizmy bywają oczekiwane od okna pomocy tego rodzaju: wyszukiwanie p
 instrukcji, tryb czytania oddzielony od trybu nawigacji, wydruk albo eksport treści oraz wersjonowanie
 samej treści instrukcji (ślad zmian między wydaniami). Kontrola źródła — pełny przegląd znacznika
 `instrukcja-uzytkowania.html`, w tym całego bloku modala `#okno-instrukcji` — nie ujawnia żadnego z tych
-czterech mechanizmów: brak pola wyszukiwania wewnątrz nakładki, brak przełącznika trybu czytania, brak
+czterech mechanizmów: brak pola wyszukiwania wewnątrz warstwy modalnej, brak przełącznika trybu czytania, brak
 przycisku druku albo eksportu, brak jakiegokolwiek znacznika wersji treści rozdziału.
 
 | Mechanizm | Stan w prototypie | Najbliższy odpowiednik rzeczywisty |
 |---|---|---|
-| Wyszukiwanie w treści instrukcji | brak w znaczniku | menu „Znajdź w widoku” (`Ctrl+F`, [Rama okna aplikacji](rama-okna.md) rozdz. 10) przeszukuje **bieżący widok** — w tym otwartą nakładkę — ale nie przełącza rozdziałów za Operatora i nie przeszukuje ośmiu rozdziałów niewidocznych naraz |
+| Wyszukiwanie w treści instrukcji | brak w znaczniku | menu „Znajdź w widoku” (`Ctrl+F`, [Rama okna aplikacji](rama-okna.md) rozdz. 10) przeszukuje **bieżący widok** — w tym otwartą warstwę modalną — ale nie przełącza rozdziałów za Operatora i nie przeszukuje ośmiu rozdziałów niewidocznych naraz |
 | Tryb czytania | brak w znaczniku | dwukolumnowy układ (rozdz. 5) jest jedynym trybem; nie istnieje wariant „tylko treść” bez spisu |
-| Druk i eksport | brak w znaczniku | brak odpowiednika; treść dostępna wyłącznie na ekranie, w oknie nakładkowym |
+| Druk i eksport | brak w znaczniku | brak odpowiednika; treść dostępna wyłącznie na ekranie, w oknie modalnym |
 | Wersjonowanie treści | brak w znaczniku | metryka wydania w stopce (rozdz. 17) niesie wersję **pakietu**, nie wersję **treści instrukcji**; te dwie liczby nie muszą się zmieniać razem |
 
 **[DO DECYZJI OPERATORA]** — czy okno instrukcji ma otrzymać własne pole wyszukiwania przeszukujące
 wszystkie dziewięć rozdziałów naraz (z podświetleniem trafień i przeskokiem między nimi), własny
 przełącznik trybu czytania, mechanizm druku albo eksportu treści do formatu PDF oraz osobny znacznik
 wersji treści niezależny od wersji pakietu. Do chwili rozstrzygnięcia jedynym mechanizmem wyszukiwania
-dostępnym Operatorowi wewnątrz tej nakładki pozostaje ogólne „Znajdź w widoku” wspólne całej platformie.
+dostępnym Operatorowi wewnątrz tej warstwy modalnej pozostaje ogólne „Znajdź w widoku” wspólne całej platformie.
 
 **Konsekwencja praktyczna braku wyszukiwania per-rozdział.** Ogólne „Znajdź w widoku” (`Ctrl+F`)
-przeszukuje wyłącznie treść aktualnie widoczną w drzewie DOM — a treść niniejszej nakładki pokazuje
+przeszukuje wyłącznie treść aktualnie widoczną w drzewie DOM — a treść niniejszej warstwy modalnej pokazuje
 dokładnie jeden rozdział z dziewięciu naraz (rozdz. 7). Operator szukający frazy obecnej w rozdziale,
 który akurat nie jest otwarty, nie znajdzie jej `Ctrl+F`, dopóki nie przełączy się na ten rozdział
 ręcznie ze spisu — mechanizm ogólny nie zastępuje więc w pełni wyszukiwania przeszukującego wszystkie
@@ -1009,9 +1009,9 @@ osobno od samego faktu ich nieobecności w znaczniku.
 | Element | Warstwa | Uzasadnienie |
 |---|---|---|
 | Przycisk „Instrukcja użytkowania” w menu Pomoc | 2 | ujawniany dopiero po otwarciu menu aplikacji |
-| Nakładka `#okno-instrukcji` w całości | 2 | ujawniana naciśnięciem pozycji menu; do tego czasu nieobecna w drzewie widocznym |
-| Spis rozdziałów | 1 względem nakładki | widoczny bez dalszej interakcji, gdy nakładka jest otwarta |
-| Treść rozdziału bieżącego | 1 względem nakładki | widoczna bez dalszej interakcji |
+| Warstwa modalna `#okno-instrukcji` w całości | 2 | ujawniana naciśnięciem pozycji menu; do tego czasu nieobecna w drzewie widocznym |
+| Spis rozdziałów | 1 względem warstwy modalnej | widoczny bez dalszej interakcji, gdy warstwa modalna jest otwarta |
+| Treść rozdziału bieżącego | 1 względem warstwy modalnej | widoczna bez dalszej interakcji |
 | Makiety osadzone (rozdz. 10.1, 11.2) | 1 względem rozdziału | widoczne bez dalszej interakcji wewnątrz rozdziałów 3 i 4 |
 
 **Dostępność.** Wymagania poniżej obowiązują niezależnie od rozdziału otwartego w danej chwili.
@@ -1022,9 +1022,9 @@ osobno od samego faktu ich nieobecności w znaczniku.
 | Nawigacja spisu | `<nav aria-label="Rozdziały instrukcji">`, pozycja bieżąca `aria-current="true"` |
 | Makiety jako obraz opisowy | `role="img"` z `aria-label` opisującym układ — makieta nie jest odczytywana element po elemencie przez czytnik ekranu, tylko jako całość opisana jednym zdaniem |
 | Zamknięcie | przycisk `.dn-modal-zamknij` z `aria-label="Zamknij okno"`, ikonowy krzyżyk `aria-hidden="true"` |
-| Nawigacja klawiaturą | `Tab` przechodzi przez spis i treść w kolejności dokumentu; `Escape` zamyka całą nakładkę |
+| Nawigacja klawiaturą | `Tab` przechodzi przez spis i treść w kolejności dokumentu; `Escape` zamyka całą warstwę modalną |
 | Ognisko widoczne | pierścień `--dn-fokus`, wspólny dla wszystkich kontrolek interaktywnych platformy |
-| Ograniczony ruch | `prefers-reduced-motion` wygasza przejścia przeciągania i zmiany rozmiaru ramy nakładki (rozdz. 4); zmiana tła pozycji spisu pozostaje, bez przejścia płynnego |
+| Ograniczony ruch | `prefers-reduced-motion` wygasza przejścia przeciągania i zmiany rozmiaru ramy warstwy modalnej (rozdz. 4); zmiana tła pozycji spisu pozostaje, bez przejścia płynnego |
 
 ---
 
@@ -1032,10 +1032,10 @@ osobno od samego faktu ich nieobecności w znaczniku.
 
 | Próg | Zachowanie |
 |---|---|
-| powyżej 900 px szerokości nakładki | układ dwukolumnowy pełny — spis 272 px, treść elastyczna (rozdz. 5) |
-| poniżej 900 px szerokości nakładki | spis rozdziałów przechodzi w pas poziomy nad treścią; siatka `.iu-korpus` traci drugą kolumnę na rzecz układu jednokolumnowego pionowego |
-| wysokość okna poniżej `88dvh` albo powyżej 820 px | wysokość nakładki nasyca się na `min(88dvh, 820px)` — ciało przewija się wewnątrz, nagłówek i stopka pozostają nieruchome (rozdz. 4) |
-| szerokość okna aplikacji poniżej `calc(100vw - var(--dn-od-8))` mniejsza niż 1180 px | szerokość nakładki nasyca się na dostępną szerokość pomniejszoną o odstęp `--dn-od-8` z obu stron |
+| powyżej 900 px szerokości warstwy modalnej | układ dwukolumnowy pełny — spis 272 px, treść elastyczna (rozdz. 5) |
+| poniżej 900 px szerokości warstwy modalnej | spis rozdziałów przechodzi w pas poziomy nad treścią; siatka `.iu-korpus` traci drugą kolumnę na rzecz układu jednokolumnowego pionowego |
+| wysokość okna poniżej `88dvh` albo powyżej 820 px | wysokość warstwy modalnej nasyca się na `min(88dvh, 820px)` — ciało przewija się wewnątrz, nagłówek i stopka pozostają nieruchome (rozdz. 4) |
+| szerokość okna aplikacji poniżej `calc(100vw - var(--dn-od-8))` mniejsza niż 1180 px | szerokość warstwy modalnej nasyca się na dostępną szerokość pomniejszoną o odstęp `--dn-od-8` z obu stron |
 
 Reguła wspólna z ramą okna ([Rama okna aplikacji](rama-okna.md) rozdz. 17, „Reguła ustępowania”): żaden element nie znika
 z systemu na progu węższym — spis rozdziałów zmienia wyłącznie orientację (z pionowej na poziomą), nie
@@ -1047,11 +1047,11 @@ znika żadna z dziewięciu pozycji, niezależnie od tego, jak wąskie stanie si�
 
 | Kombinacja | Działanie | Zasięg | Kolizje |
 |---|---|---|---|
-| `Escape` | zamyka całą nakładkę, niezależnie od rozdziału otwartego | nakładka ma fokus | brak — `Escape` w innych oknach nakładkowych ma to samo znaczenie (rozdz. 4) |
-| `Tab` / `Shift+Tab` | przechodzi między pozycjami spisu i elementami interaktywnymi treści | nakładka ma fokus | brak |
-| `F1` | otwiera pełną dokumentację platformy — **nie** tę nakładkę | całość aplikacji | pozycja odrębna od tej, która otwiera niniejsze okno (rozdz. 2); Operator mylący `F1` z otwarciem instrukcji użytkowania trafia do innego zasobu |
-| `Ctrl + /` | otwiera mapę skrótów klawiszowych — **nie** tę nakładkę | całość aplikacji | jak wyżej |
-| strzałki, `Shift`+strzałki na nagłówku | przesuwanie i zmiana rozmiaru ramy nakładki | fokus na `.dn-modal-naglowek` | wspólne wszystkim oknom nakładkowym (rozdz. 4) |
+| `Escape` | zamyka całą warstwę modalną, niezależnie od rozdziału otwartego | warstwa modalna ma fokus | brak — `Escape` w innych oknach modalnych ma to samo znaczenie (rozdz. 4) |
+| `Tab` / `Shift+Tab` | przechodzi między pozycjami spisu i elementami interaktywnymi treści | warstwa modalna ma fokus | brak |
+| `F1` | otwiera pełną dokumentację platformy — **nie** tę warstwę modalną | całość aplikacji | pozycja odrębna od tej, która otwiera niniejsze okno (rozdz. 2); Operator mylący `F1` z otwarciem instrukcji użytkowania trafia do innego zasobu |
+| `Ctrl + /` | otwiera mapę skrótów klawiszowych — **nie** tę warstwę modalną | całość aplikacji | jak wyżej |
+| strzałki, `Shift`+strzałki na nagłówku | przesuwanie i zmiana rozmiaru ramy warstwy modalnej | fokus na `.dn-modal-naglowek` | wspólne wszystkim oknom modalnym (rozdz. 4) |
 
 Samo otwarcie okna **nie ma własnego skrótu klawiszowego** — jedyną drogą jest pozycja menu Pomoc
 (rozdz. 2). Brak skrótu jest zamierzony: instrukcja jest zasobem sięganym rzadko, w przeciwieństwie do
@@ -1087,10 +1087,10 @@ wartości barw, wymiarów i typografii pochodzą z arkusza wspólnego.
 
 | Klasa | Pochodzenie | Rola |
 |---|---|---|
-| `.dn-modal`, `.dn-modal-naglowek`, `.dn-modal-tytul`, `.dn-modal-cialo`, `.dn-modal-stopka`, `.dn-modal-zamknij` | `design/zasoby/okna-modalne.css` | szkielet wspólny każdego okna nakładkowego platformy |
-| `.dn-btn`, `.dn-btn--zarys`, `.dn-btn--sygnal` | `design/zasoby/css/komponenty.css` | przycisk „Zamknij” w stopce (`--zarys`) oraz przycisk „Otwórz instrukcję użytkowania” na tle za nakładką (`--sygnal`) |
-| `.dn-btn-ikona` | `design/zasoby/css/komponenty.css` | przycisk zamknięcia w nagłówku nakładki (krzyżyk) |
-| `.iu-okno` | lokalna, plik prototypu | wymiar własny nakładki (rozdz. 4) |
+| `.dn-modal`, `.dn-modal-naglowek`, `.dn-modal-tytul`, `.dn-modal-cialo`, `.dn-modal-stopka`, `.dn-modal-zamknij` | `design/zasoby/okna-modalne.css` | szkielet wspólny każdego okna modalnego platformy |
+| `.dn-btn`, `.dn-btn--zarys`, `.dn-btn--sygnal` | `design/zasoby/css/komponenty.css` | przycisk „Zamknij” w stopce (`--zarys`) oraz przycisk „Otwórz instrukcję użytkowania” na tle za warstwą modalną (`--sygnal`) |
+| `.dn-btn-ikona` | `design/zasoby/css/komponenty.css` | przycisk zamknięcia w nagłówku warstwy modalnej (krzyżyk) |
+| `.iu-okno` | lokalna, plik prototypu | wymiar własny warstwy modalnej (rozdz. 4) |
 | `.iu-korpus`, `.iu-spis`, `.iu-spis-glowa`, `.iu-poz`, `.iu-poz-nr`, `.iu-poz-nazwa`, `.iu-spis-nota` | lokalne | układ dwukolumnowy i spis rozdziałów (rozdz. 5–6) |
 | `.iu-tresc`, `.iu-rozdzial`, `.iu-nadtytul`, `.iu-tytul`, `.iu-podtytul`, `.iu-lid`, `.iu-akapit`, `.iu-lista`, `.iu-def` | lokalne | jednostki typograficzne treści (rozdz. 7) |
 | `.iu-etapy`, `.iu-etap` | lokalne | ciąg ośmiu etapów rozdziału 2 (rozdz. 9) |
@@ -1098,7 +1098,7 @@ wartości barw, wymiarów i typografii pochodzą z arkusza wspólnego.
 | `.iu-zapowiedz`, `.iu-zapowiedz-tytul` | lokalne | pięć bloków zapowiedzi rozdziałów 5–9 (rozdz. 13) |
 | `.iu-tabela`, `.iu-klawisz` | lokalne | tabela skrótów klawiszowych i zapis pojedynczej kombinacji (rozdz. 13.3) |
 | `.iu-stopka-meta`, `.iu-odnosnik` | lokalne | metryka wydania i odnośnik licencji w stopce (rozdz. 17) |
-| `.iu-tlo`, `.iu-tlo-karta`, `.iu-tlo-akcje`, `.iu-tlo-meta` | lokalne | karta wywołania na tle prototypu, poza samą nakładką — odpowiednik miejsca, z którego Operator otwiera okno w realnym widoku aplikacji |
+| `.iu-tlo`, `.iu-tlo-karta`, `.iu-tlo-akcje`, `.iu-tlo-meta` | lokalne | karta wywołania na tle prototypu, poza samą warstwą modalną — odpowiednik miejsca, z którego Operator otwiera okno w realnym widoku aplikacji |
 
 Prefiks `iu-` (od „instrukcja użytkowania”) obejmuje wyłącznie klasy niewystępujące w arkuszach
 wspólnych `komponenty.css`, `rama.css` i `okna-modalne.css` — zgodnie z regułą jednego źródła prawdy,
@@ -1115,7 +1115,7 @@ aplikacji poza sekcją Pomoc stoją w [Ramie okna aplikacji](rama-okna.md) rozdz
 
 | Element | Brzmienie dosłowne | Miejsce wystąpienia |
 |---|---|---|
-| Tytuł nakładki | „Instrukcja użytkowania” | nagłówek `.dn-modal-tytul` |
+| Tytuł warstwy modalnej | „Instrukcja użytkowania” | nagłówek `.dn-modal-tytul` |
 | Nagłówek spisu | „Rozdziały” | `.iu-spis-glowa` |
 | Pozycje spisu (9) | „Czym jest Danaco Console” · „Pierwsze uruchomienie” · „Rama okna” · „Praca w środowisku” · „Projekty” · „Dostosowanie pasków” · „Skróty klawiszowe” · „Instrukcja instalacji” · „Wersja i licencja” | `.iu-poz-nazwa`, rozdz. 6.1 |
 | Nadtytuły rozdziałów (1–4) | „Rozdział 1” … „Rozdział 4” | `.iu-nadtytul` |
@@ -1131,9 +1131,9 @@ aplikacji poza sekcją Pomoc stoją w [Ramie okna aplikacji](rama-okna.md) rozdz
 | Odnośnik licencji | „Warunki licencji” | `.iu-odnosnik` |
 | Przycisk zamknięcia stopki | „Zamknij” | `.dn-btn.dn-btn--zarys` |
 | Przycisk zamknięcia nagłówka | ikona krzyżyka, `aria-label="Zamknij okno"` | `.dn-modal-zamknij` |
-| Przycisk wywołania na tle prototypu | „Otwórz instrukcję użytkowania” | `.dn-btn.dn-btn--sygnal`, poza nakładką |
+| Przycisk wywołania na tle prototypu | „Otwórz instrukcję użytkowania” | `.dn-btn.dn-btn--sygnal`, poza warstwą modalną |
 | Nota wywołania na tle prototypu | „nakładka otwiera się z rozdziałem 1 już wybranym” | `.iu-tlo-meta` |
-| Nagłówek karty wywołania | „Instrukcja otwiera się nad pracą, nie zamiast niej” | `.iu-tytul` na tle prototypu, poza nakładką |
+| Nagłówek karty wywołania | „Instrukcja otwiera się nad pracą, nie zamiast niej” | `.iu-tytul` na tle prototypu, poza warstwą modalną |
 | Etykiety makiety ramy | „praca” · „środow.” · „szybki” | `.iu-strefa-etyk`, rozdz. 10.1 |
 | Podpisy bloków makiety ramy | „Treść widoku” / „przedsionek albo przestrzeń robocza — zależnie od etapu” | `.iu-blok`, rozdz. 10.1 |
 | Podpisy bloków makiety przestrzeni roboczej (4) | „Chat Window” · „Execution Loop Window” · „Obszar roboczy modułu” · „Panele pomocnicze” | `.iu-blok`, rozdz. 11.2 |
@@ -1237,7 +1237,7 @@ dokumentami jednej fali redakcyjnej.
 
 | Cecha | [Okno instalatora](okno-instalatora.md) | Niniejsze okno (Instrukcja) | [Okno historii sesji](okno-historii-sesji.md) | [Okno nowego projektu](okno-nowego-projektu.md) |
 |---|---|---|---|---|
-| Klasa okna | okno wejściowe, bez ramy aplikacji | nakładka `.dn-modal` nad ramą pełną | nakładka `.dn-modal`, sekcja okna ustawień | okno pełne ramy, tryb modułu Workspace |
+| Klasa okna | okno wejściowe, bez ramy aplikacji | warstwa modalna `.dn-modal` nad ramą pełną | warstwa modalna `.dn-modal`, sekcja okna ustawień | okno pełne ramy, tryb modułu Workspace |
 | Wywołanie | uruchomienie pliku pakietu, przed aplikacją | pozycja „Instrukcja użytkowania”, menu Pomoc (rozdz. 2) | trzy drogi — menu, szyna, przedsionek | menu szyny „Nowy projekt”, wybór środowiska |
 | Sprzężenie z kontraktem | brak — przed nawiązaniem połączenia | brak — treść statyczna pakietu klienckiego (rozdz. 26) | pełne — obszary `session`, `history` | pełne — obszary `workspace`, `session` |
 | Liczba komend eksponowanych | nie dotyczy | zero | sześć z dziewiętnastu komend obszaru `session`, plus `history.load` | pięć różnych obszaru `workspace` plus `session.create` |
@@ -1253,18 +1253,18 @@ w arkuszu stylów, niezależnie od skali `--dn-bp-w1`…`--dn-bp-w4` ramy aplika
 
 | Warunek sprawdzalny | Sposób sprawdzenia |
 |---|---|
-| Nakładka otwiera się wyłącznie z pozycji „Instrukcja użytkowania” sekcji Pomoc menu aplikacji | próba wywołania z każdego innego menu i skrótu kończy się niepowodzeniem |
-| Nakładka otwiera się zawsze z rozdziałem 1 wybranym | stan `aria-current="true"` na pierwszej pozycji spisu przy każdym otwarciu |
+| Warstwa modalna otwiera się wyłącznie z pozycji „Instrukcja użytkowania” sekcji Pomoc menu aplikacji | próba wywołania z każdego innego menu i skrótu kończy się niepowodzeniem |
+| Warstwa modalna otwiera się zawsze z rozdziałem 1 wybranym | stan `aria-current="true"` na pierwszej pozycji spisu przy każdym otwarciu |
 | Spis rozdziałów niesie dokładnie dziewięć pozycji w kolejności z rozdz. 6.1 | porównanie z wykazem `.iu-poz` w znaczniku |
-| Praca w toku pod nakładką nie zostaje przerwana | karta sesji aktywna przed otwarciem pozostaje aktywna po zamknięciu, bez zmiany stanu |
+| Praca w toku pod warstwą modalną nie zostaje przerwana | karta sesji aktywna przed otwarciem pozostaje aktywna po zamknięciu, bez zmiany stanu |
 | Obie makiety (rozdz. 10.1, 11.2) renderują się bez elementu graficznego spoza HTML i żetonów | inspekcja znacznika — brak `<img>`, brak odwołania do pliku rastrowego |
 | Tabela skrótów niesie dokładnie 19 wierszy z rozdz. 13.3 | porównanie z wykazem `<tr>` wewnątrz `.iu-tabela` |
 | Stopka niesie metrykę wydania, odnośnik licencji i przycisk „Zamknij” w tej kolejności | inspekcja `.dn-modal-stopka` |
-| `Escape` zamyka nakładkę z dowolnego rozdziału otwartego | próba na każdym z dziewięciu rozdziałów |
+| `Escape` zamyka warstwę modalną z dowolnego rozdziału otwartego | próba na każdym z dziewięciu rozdziałów |
 | Poniżej 900 px szerokości spis przechodzi w pas poziomy bez utraty żadnej z dziewięciu pozycji | próba na szerokości 899 px i 480 px |
 | Żaden żeton barwy, wymiaru ani typografii nie jest wpisany na sztywno w arkuszu `.iu-*` | inspekcja arkusza lokalnego — wyłącznie `var(--dn-*)` |
 | Rozbieżność rozdz. 13.4 (obliczenia serwera kontra stacja jednoosobowa) pozostaje jawnie oznaczona do chwili rozstrzygnięcia | obecność oznaczenia `[DO DECYZJI OPERATORA]` w treści rozdziału 8 wdrożonego produktu, dopóki Właściciel nie zdecyduje |
-| Nakładka dziedziczy pełne zachowanie ramy nakładkowej (przeciąganie, zmiana rozmiaru, minimalizacja, maksymalizacja) opisane w rozdz. 4 | próba każdej z czterech czynności na nagłówku `.dn-modal-naglowek` i na ośmiu uchwytach krawędzi |
+| Warstwa modalna dziedziczy pełne zachowanie ramy modalnej (przeciąganie, zmiana rozmiaru, minimalizacja, maksymalizacja) opisane w rozdz. 4 | próba każdej z czterech czynności na nagłówku `.dn-modal-naglowek` i na ośmiu uchwytach krawędzi |
 | Żadna z dziewięciu pozycji spisu nie prowadzi do treści pustej albo brakującej | otwarcie kolejno wszystkich dziewięciu pozycji i sprawdzenie obecności wiodącego zdania (`.iu-lid`) w każdej |
 | Wykazy „Etykiety interfejsu” (rozdz. 24) i „Komunikaty” (rozdz. 25) pozostają zgodne ze znacznikiem źródłowym po każdej zmianie prototypu | porównanie wykazu z aktualną wersją `instrukcja-uzytkowania.html` przy każdej redakcji tego opracowania |
 | Zero obszarów kontraktu właściwych treści pomocy (`help`, `docs`, `manual`, `version`) potwierdzone wobec pełnego wykazu 68 nazw | odczyt programowy pola `obszary` w `contract.json` (rozdz. 26) |

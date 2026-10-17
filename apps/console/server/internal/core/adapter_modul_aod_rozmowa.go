@@ -1,4 +1,4 @@
-// Cztery komendy nakładki AOD, które nie dotyczą obserwacji procesów:
+// Cztery komendy warstwy overlay AOD, które nie dotyczą obserwacji procesów:
 // wiadomość, komplet kontekstu, podpowiedzi i polecenie głosowe. Wiadomość
 // idzie portem rozmowy, polecenie głosowe idzie modułem Assistant, a
 // podpowiedzi pochodzą z katalogu akcji.
@@ -55,7 +55,7 @@ func (a *adapterOverlayAod) WyslijZOverlay(ctx context.Context,
 
 // KontekstOverlay obsługuje `aod.context.get`: oddaje komplet kontekstu okna
 // — ten sam, który przenosi `context.transfer` i który zasila Context
-// Panel. Magazyn kompletu jest jeden na cały rdzeń; nakładka czyta z niego,
+// Panel. Magazyn kompletu jest jeden na cały rdzeń; warstwa overlay czyta z niego,
 // a nie z drugiego, własnego.
 func (a *adapterOverlayAod) KontekstOverlay(_ context.Context,
 	z shared.AodContextGetRequest) (shared.AodContextGetResponse, error) {
@@ -110,7 +110,7 @@ func (a *adapterPrzenoszenia) historiaZGranica(idOkna string, granica int) []str
 }
 
 // ogonOdwolan zostawia najwyżej tyle ostatnich odwołań, ile dopuszcza granica.
-// Historia rośnie w przód, więc obcięcie idzie od początku — nakładce potrzebne
+// Historia rośnie w przód, więc obcięcie idzie od początku — warstwie overlay potrzebne
 // są wiadomości najświeższe, nie najstarsze.
 func ogonOdwolan(odwolania []string, granica int) []string {
 	if granica <= 0 || len(odwolania) <= granica {
@@ -262,7 +262,7 @@ func (a *adapterOverlayAod) pozycjeZasiegu(ctx context.Context, poziom shared.Co
 }
 
 // warunekSpelniony mówi, czy podpowiedź da się w ogóle wykonać z tego, co
-// nakładka ma w ręku: rozstrzyga wyłącznie warunek okna i karty sesji, resztę
+// warstwa overlay ma w ręku: rozstrzyga wyłącznie warunek okna i karty sesji, resztę
 // wymaganych bytów uznaje za niespełnioną.
 func warunekSpelniony(pozycja AkcjaKatalogu, oknoZnane bool) bool {
 	warunek := wartoscTekstu(pozycja.Requires)
@@ -299,7 +299,7 @@ func podpowiedzZAkcji(pozycja AkcjaKatalogu, okno session.Okno, jest bool,
 // ── aod.voice.command ───────────────────────────────────────────────────────
 
 // PolecenieGlosoweOverlay obsługuje aod.voice.command: kieruje polecenie
-// wydane w nakładce do modułu Assistant i oddaje założone zlecenie. Żądanie
+// wydane w warstwie overlay do modułu Assistant i oddaje założone zlecenie. Żądanie
 // bez transkrypcji i bez nagrania odmawia, bo nie ma czego wykonać.
 func (a *adapterOverlayAod) PolecenieGlosoweOverlay(ctx context.Context,
 	z shared.AodVoiceCommandRequest) (shared.AodVoiceCommandResponse, error) {
@@ -332,7 +332,7 @@ func (a *adapterOverlayAod) PolecenieGlosoweOverlay(ctx context.Context,
 	}, nil
 }
 
-// Zgodność adaptera przenoszenia z kształtem, którego potrzebuje nakładka,
+// Zgodność adaptera przenoszenia z kształtem, którego potrzebuje warstwa overlay,
 // sprawdzana jest przy kompilacji — wpięcie w montażu nie rozjedzie się po
 // cichu.
 var _ zrodloKompletuOkna = (*adapterPrzenoszenia)(nil)

@@ -21,7 +21,7 @@ pominiety() { printf '   pominięty: %s\n' "$1"; }
 # wydanie podglądu na pętli zwrotnej, bo pod adresem publicznym stoi brama.
 ADRES_PROBY="${DANACO_TEST_ADDRESS:-http://127.0.0.1:17872/}"
 
-# Interpreter z biblioteką playwright dla szczebli mierzonych przeglądarką. Po przeprowadzce
+# Interpreter z biblioteką playwright dla szczebli mierzonych przeglądarką. Po migracji katalogów
 # (07.10.2026) nie ma już /home/ubuntu/pw-venv; bez playwright sprawdziany zwracają 2 (pominięty).
 PYTHON_PROBY="${DANACO_TEST_PYTHON:-python3}"
 # Wagi modeli dla sprawdzianów rdzenia: dawne /opt/danaco-modele leży w /danaco-server/danaco-cache.

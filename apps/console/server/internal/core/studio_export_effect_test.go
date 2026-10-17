@@ -304,7 +304,7 @@ func bialaStronaSprawdzianu(obraz image.Image) bool {
 }
 
 // TestRoznicaWizualnaWskazujeObszarIDajeOverlay wykazuje, że porównanie
-// wizualne widzi zmianę i odkłada nakładkę, którą da się odkodować.
+// wizualne widzi zmianę i odkłada warstwę overlay, którą da się odkodować.
 func TestRoznicaWizualnaWskazujeObszarIDajeOverlay(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 

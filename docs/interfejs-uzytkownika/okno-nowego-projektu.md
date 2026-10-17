@@ -25,7 +25,7 @@
 | **Dokumenty powiązane** | [Moduł Workspace](../moduly/workspace.md) · [Rama okna](rama-okna.md) · [Model danych](../architektura/model-danych.md) · [Okno historii sesji](okno-historii-sesji.md) · [Specyfikacja agentów](../specyfikacje/specyfikacja-agentow.md) · [Strona główna i nawigacja](strona-glowna-i-nawigacja.md) |
 | **Prototypy odniesienia** | `design/05-okna/platformowe/nowy-projekt.html` |
 | **Źródła normatywne** | `design/05-okna/platformowe/nowy-projekt.html` (rama, menu szyny, pięć sekcji formularza, panel podsumowania) · `apps/console/shared/contract.json` (obszary `workspace`, `session`, `agent`) · `design/zasoby/zetony/zetony.css` · `design/zasoby/css/komponenty.css` |
-| **Zasada nadrzędna** | Okno nowego projektu nie jest nakładką — jest oknem Workspace środowiska otwartym w trybie zakładania projektu. Wybór środowiska poprzedza wszystko inne, bo dokonuje się poza tym oknem: rozstrzyga go pozycja menu szyny nawigacji, zanim okno w ogóle się otworzy. |
+| **Zasada nadrzędna** | Okno nowego projektu nie jest warstwą modalną — jest oknem Workspace środowiska otwartym w trybie zakładania projektu. Wybór środowiska poprzedza wszystko inne, bo dokonuje się poza tym oknem: rozstrzyga go pozycja menu szyny nawigacji, zanim okno w ogóle się otworzy. |
 
 ---
 
@@ -75,7 +75,7 @@
 
 ### 1.1 Workspace środowiska w trybie zakładania projektu
 
-Okno nowego projektu **nie jest oknem nakładkowym**. Prototyp
+Okno nowego projektu **nie jest oknem modalnym**. Prototyp
 `design/05-okna/platformowe/nowy-projekt.html` deklaruje siebie atrybutem `data-prototyp-okno` jako
 „Zakładanie projektu w Workspace środowiska” i niesie pełną ramę aplikacji — belkę tytułową, szynę
 nawigacji, pasek edycji (wstążkę) i pasek stanu — dokładnie tę samą ramę, jaką niesie każde inne
@@ -670,7 +670,7 @@ uwaga dotyczy pola `textarea` w wierszu powyżej.
 
 Skróty ramy aplikacji (nawigacja, wstążka, `Alt+D` wyszukiwanie, `Ctrl+K` paleta poleceń) obowiązują bez zmian, zgodnie z
 [Ramą okna](rama-okna.md) — okno nowego projektu jest oknem pełnym ramy, nie oknem wejściowym ani
-nakładkowym, więc nie ma odrębnej puli skrótów ponad te cztery pozycje właściwe formularzowi.
+modalnym, więc nie ma odrębnej puli skrótów ponad te cztery pozycje właściwe formularzowi.
 
 Zbiór czterech skrótów jest zauważalnie węższy niż w oknach o porównywalnej liczbie pól — brak
 skrótu zatwierdzającego formularz wprost z klawiatury (`Ctrl+Enter`) jest świadomym wynikiem
@@ -1170,7 +1170,7 @@ dla tego pola.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Okno nie jest nakładką — niesie pełną ramę aplikacji | porównanie z [Ramą okna](rama-okna.md): obecność belki, szyny, wstążki i paska stanu w prototypie |
+| Okno nie jest warstwą modalną — niesie pełną ramę aplikacji | porównanie z [Ramą okna](rama-okna.md): obecność belki, szyny, wstążki i paska stanu w prototypie |
 | Jedyną drogą wejścia jest menu szyny „Nowy projekt” z wyborem środowiska | otwarcie menu i sprawdzenie sześciu pozycji z rozdz. 2.1 |
 | Wybór środowiska otwiera od razu Workspace, z pominięciem przedsionka | wybranie środowiska i obserwacja przejścia — kontrast z „Nową sesją” (rozdz. 2.2) |
 | Pięć sekcji formularza obecnych w kolejności 1–5 z polami zgodnymi z rozdz. 4 | porównanie z `design/05-okna/platformowe/nowy-projekt.html` |

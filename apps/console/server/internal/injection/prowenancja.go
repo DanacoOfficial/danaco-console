@@ -8,7 +8,7 @@ import (
 )
 
 // Prowenancja opisuje, co dokładnie poszło do modelu: wiersz argumentów, prompt
-// systemowy, ustawienia i skrót nakładki. Jest wyłącznie zapisem warunków
+// systemowy, ustawienia i skrót warstwy overlay. Jest wyłącznie zapisem warunków
 // wywołania — niczego nie dopuszcza ani nie wstrzymuje.
 type Prowenancja struct {
 	Program         string   `json:"program"`

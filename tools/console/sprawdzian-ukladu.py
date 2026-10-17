@@ -3,14 +3,14 @@
 budowa i kontrola typów nie widzą.
 
 Powód istnienia: wszystkie pięć wad zgłoszonych przez Właściciela — brak układu
-na telefonie, nakładające się prostokąty, elementy poza polem widzenia, utrata
+na telefonie, kolizje prostokątów, elementy poza polem widzenia, utrata
 sesji po powrocie z tła i martwe przyciski — stało w produkcie, gdy `go build`,
 `go vet`, `gofmt` i `tsc --noEmit` przechodziły czysto. Miara kodu ich nie
 dosięga; dosięga je pomiar zachowania okna.
 
 Sprawdzian idzie po wydaniu wystawionym pod adresem. Pakiet otwarty z pliku
 nie jest podstawą pomiaru: jeden dokument niesie wszystkie okna produktu i bez
-rdzenia żadne z nich nie schodzi, więc miara zgłasza nakładki między oknami,
+rdzenia żadne z nich nie schodzi, więc miara zgłasza kolizje prostokątów między oknami,
 których w działającym wydaniu nie ma obok siebie.
 """
 
@@ -93,7 +93,7 @@ def wejdzDoProduktu(pg, dane, nowe):
 
 
 # Miara układu liczona w oknie: elementy poza polem widzenia bez afordancji
-# przewijania, pary nakładających się prostokątów i przewijanie poziome strony.
+# przewijania, kolizje par prostokątów i przewijanie poziome strony.
 # Szerokości mierzone: telefon w pionie i w poziomie, tablet, progi w2 i w3
 # oraz szerokość stanowiska Właściciela. Wysokości dobrane pod proporcje
 # urządzeń, bo miara obszaru roboczego liczy się względem wysokości ekranu.
@@ -107,7 +107,7 @@ SZEROKOSCI = [
 ]
 
 # Miara układu liczona w oknie: elementy poza polem widzenia bez afordancji
-# przewijania, pary nakładających się prostokątów i przewijanie poziome strony.
+# przewijania, kolizje par prostokątów i przewijanie poziome strony.
 SONDA = r"""
 () => {
   const de = document.documentElement;

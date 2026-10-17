@@ -258,7 +258,7 @@ func wartoscWskaznikaTekstu(tekst *string) string {
 	return *tekst
 }
 
-// trybWarstwyKontraktu przekłada tryb nakładki promptu na wyliczenie kontraktu.
+// trybWarstwyKontraktu przekłada tryb warstwy overlay promptu na wyliczenie kontraktu.
 // Trzeci stan niesie brak wartości, nie trzecia wartość wyliczenia: pusty tryb
 // znaczy prompt globalny, więc pole wychodzi puste.
 func trybWarstwyKontraktu(tryb string) *shared.IdentityMode {

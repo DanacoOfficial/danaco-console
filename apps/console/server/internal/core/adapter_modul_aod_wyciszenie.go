@@ -1,6 +1,6 @@
-// Plik obsługuje cztery komendy wyciszenia nakładki Always On Display:
+// Plik obsługuje cztery komendy wyciszenia warstwy overlay Always On Display:
 // aod.mute.get, aod.mute.set, aod.signal.report oraz aod.signal.list,
-// prowadzone w rdzeniu niezależnie od okna nakładki.
+// prowadzone w rdzeniu niezależnie od okna warstwy overlay.
 package core
 
 import (
@@ -21,7 +21,7 @@ const (
 	przedrostekSygnaluOverlay = "syg-"
 )
 
-// ZWyciszeniami wpina magazyn wyciszeń i sygnałów nakładki. Bez niego cztery
+// ZWyciszeniami wpina magazyn wyciszeń i sygnałów warstwy overlay. Bez niego cztery
 // komendy wyciszenia odmawiają z nazwą niewpiętego składnika — pusty wykaz
 // wyciszeń byłby ciszą mówiącą Operatorowi, że nic nie jest wyciszone.
 func (a *adapterOverlayAod) ZWyciszeniami(
@@ -52,7 +52,7 @@ func (a *adapterOverlayAod) WyciszeniaOverlay(ctx context.Context,
 // ── aod.mute.set ────────────────────────────────────────────────────────────
 
 // PrzestawWyciszenieOverlay obsługuje `aod.mute.set`: zakłada wyciszenie
-// nakładki albo je znosi, wskazane identyfikatorem albo rodzajem i zakresem,
+// warstwy overlay albo je znosi, wskazane identyfikatorem albo rodzajem i zakresem,
 // i oddaje wykaz wyciszeń po zmianie razem z polem `changed`.
 func (a *adapterOverlayAod) PrzestawWyciszenieOverlay(ctx context.Context,
 	z shared.AodMuteSetRequest) (shared.AodMuteSetResponse, shared.AodMute, error) {

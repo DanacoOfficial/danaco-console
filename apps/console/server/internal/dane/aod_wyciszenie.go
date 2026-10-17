@@ -1,4 +1,4 @@
-// Wyciszenia nakładki Always On Display i sygnały klas zdarzeń wyzwalających; wyciszenie sięga wszystkich powłok konta.
+// Wyciszenia warstwy overlay Always On Display i sygnały klas zdarzeń wyzwalających; wyciszenie sięga wszystkich powłok konta.
 package dane
 
 import (
@@ -26,7 +26,7 @@ type WyciszenieOverlay struct {
 	Utworzono string
 }
 
-// SygnalOverlay to wiersz tabeli `sygnal_nakladki` niosący klasę zdarzenia wyzwalającego nakładkę Operatora.
+// SygnalOverlay to wiersz tabeli `sygnal_nakladki` niosący klasę zdarzenia wyzwalającego warstwę overlay Operatora.
 type SygnalOverlay struct {
 	ID              int64
 	Identyfikator   string
@@ -38,7 +38,7 @@ type SygnalOverlay struct {
 	ZdarzyloSie     string
 }
 
-// RepozytoriumWyciszenOverlay jest kontraktem wyciszeń i sygnałów nakładki: zapis, odczyt i zniesienie.
+// RepozytoriumWyciszenOverlay jest kontraktem wyciszeń i sygnałów warstwy overlay: zapis, odczyt i zniesienie.
 type RepozytoriumWyciszenOverlay interface {
 	ZapiszWyciszenieOverlay(ctx context.Context,
 		wyciszenie WyciszenieOverlay) (WyciszenieOverlay, bool, error)
@@ -149,7 +149,7 @@ func (r *repozytoriumWyciszenOverlay) ZapiszWyciszenieOverlay(ctx context.Contex
 	return zapisane, true, nil
 }
 
-// ZniesWyciszenieOverlay usuwa z bazy danych wiersz wyciszenia nakładki po jego identyfikatorze trwałym.
+// ZniesWyciszenieOverlay usuwa z bazy danych wiersz wyciszenia warstwy overlay po jego identyfikatorze trwałym.
 func (r *repozytoriumWyciszenOverlay) ZniesWyciszenieOverlay(ctx context.Context,
 	identyfikator string) (bool, error) {
 
@@ -231,7 +231,7 @@ func (r *repozytoriumWyciszenOverlay) WyciszeniaOverlay(ctx context.Context,
 	return wykaz, nil
 }
 
-// ZapiszSygnalOverlay odkłada sygnał klasy zdarzeń wyzwalających nakładkę wraz z chwilą jego wystąpienia.
+// ZapiszSygnalOverlay odkłada sygnał klasy zdarzeń wyzwalających warstwę overlay wraz z chwilą jego wystąpienia.
 func (r *repozytoriumWyciszenOverlay) ZapiszSygnalOverlay(ctx context.Context,
 	sygnal SygnalOverlay) (SygnalOverlay, error) {
 
@@ -264,7 +264,7 @@ func (r *repozytoriumWyciszenOverlay) ZapiszSygnalOverlay(ctx context.Context,
 	return zapisany, nil
 }
 
-// SygnalyOverlay zwraca sygnały zawężone niepustymi polami wzoru wyszukiwania klasy zdarzeń nakładki.
+// SygnalyOverlay zwraca sygnały zawężone niepustymi polami wzoru wyszukiwania klasy zdarzeń warstwy overlay.
 func (r *repozytoriumWyciszenOverlay) SygnalyOverlay(ctx context.Context,
 	wzor SygnalOverlay, granica int) ([]SygnalOverlay, error) {
 
@@ -310,7 +310,7 @@ func odczytajWyciszenieOverlay(wiersz skaner) (WyciszenieOverlay, error) {
 	return wyciszenie, nil
 }
 
-// odczytajSygnalOverlay składa strukturę sygnału nakładki wprost z jednego wiersza wyniku zapytania do bazy.
+// odczytajSygnalOverlay składa strukturę sygnału warstwy overlay wprost z jednego wiersza wyniku zapytania do bazy.
 func odczytajSygnalOverlay(wiersz skaner) (SygnalOverlay, error) {
 	var sygnal SygnalOverlay
 	var klasa string

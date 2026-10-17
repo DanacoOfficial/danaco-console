@@ -1,5 +1,5 @@
 // Plik odczytuje osie rozstrzygania okna rozmowy: modelu i konta, dla których liczona jest
-// nakładka tego okna, na podstawie kanału modelu wskazanego przez okno.
+// warstwa overlay tego okna, na podstawie kanału modelu wskazanego przez okno.
 package core
 
 import (

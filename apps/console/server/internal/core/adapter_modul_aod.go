@@ -1,5 +1,5 @@
-// Plik obsługuje siedem komend rodziny aod.* nakładki Always On Display: stan
-// nakładki, wysłanie wiadomości, polecenie głosowe, komplet kontekstu,
+// Plik obsługuje siedem komend rodziny aod.* warstwy overlay Always On Display: stan
+// warstwy overlay, wysłanie wiadomości, polecenie głosowe, komplet kontekstu,
 // podpowiedzi oraz przypięcie i odpięcie obserwowanego procesu.
 package core
 
@@ -30,14 +30,14 @@ type adapterOverlayAod struct {
 	komplety   zrodloKompletuOkna
 	urzadzenia dane.RepozytoriumUrzadzen
 	przypiecia *pamiecPrzypiecAod
-	// wyciszenia jest magazynem wyciszeń nakładki i sygnałów klas zdarzeń,
+	// wyciszenia jest magazynem wyciszeń warstwy overlay i sygnałów klas zdarzeń,
 	// trwałym w bazie danych.
 	wyciszenia dane.RepozytoriumWyciszenOverlay
 }
 
-// zlecenieGlosoweAsystenta jest tą częścią modułu Assistant, której nakładka
+// zlecenieGlosoweAsystenta jest tą częścią modułu Assistant, której warstwa overlay
 // naprawdę używa. Zlecenie asystenta ma w rdzeniu jednego właściciela
-// — moduł Assistant — i nakładka go nie dubluje.
+// — moduł Assistant — i warstwa overlay go nie dubluje.
 type zlecenieGlosoweAsystenta interface {
 	PolecenieGlosowe(ctx context.Context,
 		z shared.AssistantVoiceCommandRequest) (shared.AssistantVoiceCommandResponse, error)
@@ -50,7 +50,7 @@ type zrodloKompletuOkna interface {
 	KompletOkna(idOkna string, ograniczenieHistorii int) (shared.ContextBundle, error)
 }
 
-// nowyAdapterOverlayAod wiąże nakładkę z nadzorcą sesji, rejestrem telemetrii
+// nowyAdapterOverlayAod wiąże warstwę overlay z nadzorcą sesji, rejestrem telemetrii
 // i rejestrem obecności. Pamięć przypięć powstaje od razu — przypięcie procesu
 // ma działać także wtedy, gdy pozostałych źródeł nie wpięto.
 func nowyAdapterOverlayAod(nadzorca *session.Nadzorca, telemetria *telemetriaPostepu,
@@ -65,34 +65,34 @@ func nowyAdapterOverlayAod(nadzorca *session.Nadzorca, telemetria *telemetriaPos
 }
 
 // ZRozmowa wpina port rozmowy — drogę, którą `aod.chat.send` zakłada
-// wiadomość w rozmowie prowadzonej przez nakładkę.
+// wiadomość w rozmowie prowadzonej przez warstwę overlay.
 func (a *adapterOverlayAod) ZRozmowa(r Rozmowa) *adapterOverlayAod {
 	a.rozmowa = r
 	return a
 }
 
 // ZAsystentem wpina moduł Assistant — jedynego właściciela zleceń asystenta,
-// z którego nakładka odczytuje polecenie głosowe.
+// z którego warstwa overlay odczytuje polecenie głosowe.
 func (a *adapterOverlayAod) ZAsystentem(z zlecenieGlosoweAsystenta) *adapterOverlayAod {
 	a.asystent = z
 	return a
 }
 
 // ZPodpowiedziami wpina katalog akcji — źródło pozycji `aod.suggestion`
-// pokazywanych w nakładce jako podpowiedzi.
+// pokazywanych w warstwie overlay jako podpowiedzi.
 func (a *adapterOverlayAod) ZPodpowiedziami(r *RejestrAkcji) *adapterOverlayAod {
 	a.akcje = r
 	return a
 }
 
-// ZKontekstem wpina magazyn kompletu kontekstu okien, z którego nakładka
+// ZKontekstem wpina magazyn kompletu kontekstu okien, z którego warstwa overlay
 // odczytuje komplet dla okna żądania.
 func (a *adapterOverlayAod) ZKontekstem(z zrodloKompletuOkna) *adapterOverlayAod {
 	a.komplety = z
 	return a
 }
 
-// ZUrzadzeniami wpina katalog maszyn. Bez niego nakładka nie ma jak sprawdzić
+// ZUrzadzeniami wpina katalog maszyn. Bez niego warstwa overlay nie ma jak sprawdzić
 // urządzenia wskazanego przez żądanie i mówi to wprost, zamiast przyjmować
 // identyfikator, którego nikt nie potwierdził.
 func (a *adapterOverlayAod) ZUrzadzeniami(r dane.RepozytoriumUrzadzen) *adapterOverlayAod {
@@ -102,8 +102,8 @@ func (a *adapterOverlayAod) ZUrzadzeniami(r dane.RepozytoriumUrzadzen) *adapterO
 
 // ── aod.status.get ──────────────────────────────────────────────────────────
 
-// StanOverlay obsługuje `aod.status.get`: oddaje stan nakładki Always On
-// Display — urządzenie, kartę i okno pokazywane w nakładce, procesy
+// StanOverlay obsługuje `aod.status.get`: oddaje stan warstwy overlay Always On
+// Display — urządzenie, kartę i okno pokazywane w warstwie overlay, procesy
 // przypięte do obserwacji i liczbę procesów w biegu.
 func (a *adapterOverlayAod) StanOverlay(ctx context.Context,
 	z shared.AodStatusGetRequest) (shared.AodStatusGetResponse, error) {
@@ -122,7 +122,7 @@ func (a *adapterOverlayAod) StanOverlay(ctx context.Context,
 		RunningProcessCount: a.procesyWBiegu(),
 		UpdatedAt:           time.Now().UTC().UnixMilli(),
 	}
-	// Okno i karta w nakładce biorą się z ostatniego punktu pracy; brak
+	// Okno i karta w warstwie overlay biorą się z ostatniego punktu pracy; brak
 	// pracy zostawia pola puste.
 	if okno, jest := a.oknoOstatniejCzynnosci(); jest {
 		stan.ActiveWindowId = tekstOpcjonalny(okno.Id)
@@ -150,7 +150,7 @@ func (a *adapterOverlayAod) procesyWBiegu() int {
 // ── aod.observe.attach ──────────────────────────────────────────────────────
 
 // PrzypnijObserwacje obsługuje `aod.observe.attach`: przypina proces do
-// obserwacji w nakładce wskazanego urządzenia, odmawiając kodem `not_found`,
+// obserwacji w warstwie overlay wskazanego urządzenia, odmawiając kodem `not_found`,
 // gdy rejestr telemetrii procesu nie zna.
 func (a *adapterOverlayAod) PrzypnijObserwacje(ctx context.Context,
 	z shared.AodObserveAttachRequest) (shared.AodObserveAttachResponse, error) {
@@ -179,7 +179,7 @@ func (a *adapterOverlayAod) PrzypnijObserwacje(ctx context.Context,
 // ── aod.observe.detach ──────────────────────────────────────────────────────
 
 // OdepnijObserwacje obsługuje `aod.observe.detach`: zdejmuje proces z
-// obserwacji w nakładce wskazanego urządzenia, odmawiając kodem `not_found`,
+// obserwacji w warstwie overlay wskazanego urządzenia, odmawiając kodem `not_found`,
 // gdy przypięcia nie było.
 func (a *adapterOverlayAod) OdepnijObserwacje(ctx context.Context,
 	z shared.AodObserveDetachRequest) (shared.AodObserveDetachResponse, error) {
@@ -216,7 +216,7 @@ func (a *adapterOverlayAod) czyProcesZnany(idProcesu string) bool {
 // ── ustalenia wspólne żądań ─────────────────────────────────────────────────
 
 // urzadzenieOverlay sprawdza urządzenie wskazane w żądaniu i oddaje klucz
-// nakładki; żądanie bez urządzenia daje klucz pusty zamiast odmowy.
+// warstwy overlay; żądanie bez urządzenia daje klucz pusty zamiast odmowy.
 func (a *adapterOverlayAod) urzadzenieOverlay(ctx context.Context,
 	wskazane *string) (string, error) {
 
@@ -241,7 +241,7 @@ func (a *adapterOverlayAod) urzadzenieOverlay(ctx context.Context,
 	return kod, nil
 }
 
-// oknoZadania ustala okno, którego dotyczy żądanie nakładki: wskazane
+// oknoZadania ustala okno, którego dotyczy żądanie warstwy overlay: wskazane
 // wprost, okno karty sesji albo — gdy żądanie nie wskazało niczego — okno
 // ostatniego punktu pracy odnotowanego przez telemetrię.
 func (a *adapterOverlayAod) oknoZadania(idOkna, idSesji *string) (session.Okno, error) {
@@ -269,7 +269,7 @@ func (a *adapterOverlayAod) oknoZadania(idOkna, idSesji *string) (session.Okno, 
 
 // oknoKartySesji wskazuje okno karty sesji: to, w którym praca szła ostatnio,
 // a bez takiego zapisu — pierwsze okno otwarte. Karta bez otwartego okna nie ma
-// czego pokazać nakładce i mówi to odmową, nie pustką.
+// czego pokazać warstwie overlay i mówi to odmową, nie pustką.
 func (a *adapterOverlayAod) oknoKartySesji(idSesji string) (session.Okno, error) {
 	if _, err := a.nadzorca.Rejestr().Sesja(idSesji); err != nil {
 		return session.Okno{}, bladSesji(err)
@@ -319,7 +319,7 @@ func (a *adapterOverlayAod) oknoOstatniejCzynnosci() (session.Okno, bool) {
 }
 
 // Ostatnie oddaje najświeższy punkt pracy spośród wszystkich okien. Bliźniak
-// metod `Okno` i `Sesja`, osobny dlatego, że nakładka pyta nie o wskazany byt,
+// metod `Okno` i `Sesja`, osobny dlatego, że warstwa overlay pyta nie o wskazany byt,
 // lecz o to, gdzie praca szła ostatnio.
 func (p *pamiecCzynnosci) Ostatnie() (czynnoscOkna, bool) {
 	if p == nil {
@@ -339,10 +339,10 @@ func (p *pamiecCzynnosci) Ostatnie() (czynnoscOkna, bool) {
 	return najswiezszy, najswiezszy.IdOkna != ""
 }
 
-// ── pamięć przypięć nakładki ────────────────────────────────────────────────
+// ── pamięć przypięć warstwy overlay ────────────────────────────────────────────────
 
-// pamiecPrzypiecAod wiąże nakładkę urządzenia z procesami przypiętymi do
-// obserwacji. Klucz pusty jest nakładką żądania bez urządzenia — jedną, tak
+// pamiecPrzypiecAod wiąże warstwę overlay urządzenia z procesami przypiętymi do
+// obserwacji. Klucz pusty jest warstwą overlay żądania bez urządzenia — jedną, tak
 // jak jeden jest Operator.
 type pamiecPrzypiecAod struct {
 	mu      sync.RWMutex
@@ -355,7 +355,7 @@ func nowaPamiecPrzypiecAod() *pamiecPrzypiecAod {
 	return &pamiecPrzypiecAod{overlay: map[string]map[string]struct{}{}}
 }
 
-// przypnij dopisuje proces do obserwacji nakładki. Przypięcie powtórzone nie
+// przypnij dopisuje proces do obserwacji warstwy overlay. Przypięcie powtórzone nie
 // zmienia niczego — wykaz jest zbiorem, nie dziennikiem.
 func (p *pamiecPrzypiecAod) przypnij(overlay, idProcesu string) {
 	if p == nil || idProcesu == "" {
@@ -369,7 +369,7 @@ func (p *pamiecPrzypiecAod) przypnij(overlay, idProcesu string) {
 	p.overlay[overlay][idProcesu] = struct{}{}
 }
 
-// odepnij zdejmuje proces z obserwacji nakładki i mówi, czy było co
+// odepnij zdejmuje proces z obserwacji warstwy overlay i mówi, czy było co
 // zdejmować, żeby wołający rozróżnił zmianę od braku zmiany.
 func (p *pamiecPrzypiecAod) odepnij(overlay, idProcesu string) bool {
 	if p == nil {
@@ -391,8 +391,8 @@ func (p *pamiecPrzypiecAod) odepnij(overlay, idProcesu string) bool {
 	return true
 }
 
-// Wykaz oddaje procesy przypięte do nakładki, uporządkowane po identyfikatorze
-// — nakładka ma wyglądać tak samo przy każdym odczycie. Wykaz jest zawsze
+// Wykaz oddaje procesy przypięte do warstwy overlay, uporządkowane po identyfikatorze
+// — warstwa overlay ma wyglądać tak samo przy każdym odczycie. Wykaz jest zawsze
 // tablicą, nigdy brakiem wartości: pusta obserwacja to fakt, nie cisza.
 func (p *pamiecPrzypiecAod) Wykaz(overlay string) []string {
 	procesy := []string{}
@@ -424,7 +424,7 @@ func bladBrakuSkladnikaOverlay(byt string) error {
 		"nakładka AOD: "+byt+" niewpięty — odpowiedzi nie ma skąd złożyć"))
 }
 
-// opisOverlay nazywa nakładkę w treści odmowy: urządzenia albo tę jedyną,
+// opisOverlay nazywa warstwę overlay w treści odmowy: urządzenia albo tę jedyną,
 // gdy żądanie urządzenia nie wskazało.
 func opisOverlay(overlay string) string {
 	if overlay == "" {

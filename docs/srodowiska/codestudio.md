@@ -88,7 +88,7 @@ Powłoka środowiska dostarcza modułom ramy: miejsce, w którym się rysują, s
 | Złożenie kompletnego produktu — frontend, backend, wdrożenie | Moduł Apps |
 | Narada wielu modeli, konsensus | Moduł Roundtable |
 | Definicja i cykl życia agenta lub eksperta | Moduł Agents |
-| Nakładka na model, Panel prowenancji | Okno Konfiguracji |
+| Warstwa overlay modelu, Panel prowenancji | Okno Konfiguracji |
 | Konto, uwierzytelnianie, parowanie urządzeń, konta modeli | Okno Ustawień |
 
 ### 1.3. Położenie w hierarchii platformy
@@ -221,7 +221,7 @@ Każda ukryta funkcja jest osiągalna jednym kliknięciem, jednym skrótem klawi
 | **Podgląd projektu** | Design | Widok warstwy wizualnej produktu, komponenty, tokeny | Kolumna dominująca, region główny | 2 | Wejście w moduł Design |
 | **Katalog agentów** | Agents | Wykaz agentów i ekspertów przypisywanych do zadań pętli wykonawczej | Kolumna dominująca, region główny | 2 | Wejście w moduł Agents; selektor `Wykonawca ▼` |
 | **Koszyk kontekstu** | Powłoka środowiska | Zestaw artefaktów podawanych Wykonawcy jako kontekst | Kolumna boczna, otwierana jako rozszerzenie boczne | 2 | Znacznik „Koszyk (N)” nad polem poleceń Chat Window |
-| **Paleta poleceń** | Powłoka środowiska | Wywołanie dowolnego polecenia powłoki i modułów, nawigacja bez myszy | Nakładka nad obszarem roboczym | 4 | Skrót `Ctrl/Cmd + K` (`interfejs-uzytkownika/katalog-komponentow.md`, rozdz. 15.8) |
+| **Paleta poleceń** | Powłoka środowiska | Wywołanie dowolnego polecenia powłoki i modułów, nawigacja bez myszy | Warstwa modalna nad obszarem roboczym | 4 | Skrót `Ctrl/Cmd + K` (`interfejs-uzytkownika/katalog-komponentow.md`, rozdz. 15.8) |
 | **Dziennik zdarzeń** | Powłoka środowiska | Budowania, testy, zatwierdzenia, uruchomienia automatyk, powiadomienia modułów | Kolumna boczna, otwierana jako rozszerzenie boczne | 3 | Segment powiadomień listwy stanu |
 | **Menedżer układów kolumn** | Powłoka środowiska | Zapisane układy kolumn wywoływane jednym poleceniem | Panel popover nad listwą stanu | 3 | Menu `Układ ▼` w listwie stanu; paleta poleceń |
 | **Szybka konfiguracja sesji** | Powłoka środowiska | Model i kanał, układ kolumn, izolacja karty, powiązane repozytorium, zestaw zmiennych | Panel popover przy pasku górnym | 3 | Znacznik kontekstu w pasku górnym |
@@ -427,10 +427,10 @@ Karta sesji odpowiada jednemu zadaniu inżynierskiemu. Pamięta repozytorium, ga
 | Panel Problemy | Wspólny bufor błędów i ostrzeżeń z filtrami i skokiem do źródła | Kolumna boczna, rozszerzenie boczne | Bez problemów · z problemami · filtr aktywny | 1 | Segment diagnostyki listwy stanu |
 | Menedżer procesów | Wykaz żywych procesów karty i środowiska z operacjami zatrzymania i podglądu | Kolumna boczna, rozszerzenie boczne | Brak procesów · procesy aktywne · proces zakończony błędem | 3 | Segment „Aktywne procesy” |
 | Dziennik zdarzeń | Przewijany dziennik budowań, testów, zatwierdzeń, automatyk i powiadomień z filtrami | Kolumna boczna, rozszerzenie boczne | Domyślny · filtr aktywny · nowe wpisy | 3 | Segment powiadomień |
-| Paleta poleceń | Pole z filtrem tekstowym po wszystkich poleceniach powłoki i modułów; tryby `>` polecenie, `@` symbol, `#` plik, `:` wiersz, `/` moduł | Nakładka nad obszarem roboczym | Puste · z wynikami · brak wyników | 4 | Skrót `Ctrl/Cmd + K` |
+| Paleta poleceń | Pole z filtrem tekstowym po wszystkich poleceniach powłoki i modułów; tryby `>` polecenie, `@` symbol, `#` plik, `:` wiersz, `/` moduł | Warstwa modalna nad obszarem roboczym | Puste · z wynikami · brak wyników | 4 | Skrót `Ctrl/Cmd + K` |
 | Menedżer układów kolumn | Zapisane układy kolumn karty: „Kodowanie”, „Debugowanie”, „Wydanie”, „Narada”; zapis, wczytanie, przywrócenie układu bazowego | Panel popover | Domyślny · układ wczytany · układ zapisany | 3 | Menu `Układ ▼` |
 | Szybka konfiguracja sesji | Model i kanał, wykonawca, izolacja karty, powiązane repozytorium, zestaw zmiennych, gęstość interfejsu, motyw | Panel popover | Domyślny · zmiana zastosowana | 3 | Znacznik kontekstu w pasku górnym |
-| Ściągawka skrótów | Wykaz skrótów aktywnych w bieżącym kontekście | Nakładka nad obszarem roboczym | Zwinięta · rozwinięta | 4 | Skrót klawiszowy |
+| Ściągawka skrótów | Wykaz skrótów aktywnych w bieżącym kontekście | Warstwa modalna nad obszarem roboczym | Zwinięta · rozwinięta | 4 | Skrót klawiszowy |
 | Panel prowenancji | Złożony kontekst przekazany modelowi w bieżącym wywołaniu | Okno platformowe | Domyślny · wywołanie wybrane | 4 | Polecenie w Chat Window; okno Konfiguracji |
 | Mapa skrótów | Rejestr skrótów z edycją, wyszukiwaniem konfliktów i profilami | Okno platformowe | Domyślny · konflikt wykryty · profil zmieniony | 4 | Skrót klawiszowy; wyszukiwarka funkcji |
 

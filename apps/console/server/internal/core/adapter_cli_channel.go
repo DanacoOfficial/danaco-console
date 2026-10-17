@@ -120,7 +120,7 @@ func ustawieniaKanaluGlownego(d models.Definicja, z models.Zapytanie) injection.
 	return u
 }
 
-// overlayKanaluGlownego przenosi warstwy nakładki: konstytucja → profil/rola →
+// overlayKanaluGlownego przenosi warstwy overlay: konstytucja → profil/rola →
 // ekspertyza zadaniowa. Treść pochodzi z konfiguracji; rdzeń nie zna
 // ani jednego zdania promptu.
 func overlayKanaluGlownego(z models.Zapytanie) injection.Overlay {

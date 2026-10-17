@@ -168,7 +168,7 @@ func (a *adapterRozmowy) prowadzTure(kontekst context.Context, okno session.Okno
 	}
 	zapytanie.Overlay = a.overlayOkna(kontekst, okno)
 	a.uzupelnijSrodowisko(kontekst, okno, &zapytanie)
-	// Kolejność nakładek: środowisko okna, konfiguracja sesji, ekspert — późniejsza wygrywa.
+	// Kolejność warstw overlay: środowisko okna, konfiguracja sesji, ekspert — późniejsza wygrywa.
 	a.uzupelnijKonfiguracje(kontekst, okno, &zapytanie)
 	a.uzupelnijAgenta(kontekst, okno, &zapytanie)
 

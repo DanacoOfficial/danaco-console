@@ -179,7 +179,7 @@ func TestOdmowaNazwyNieZostawiaPrzepisanychSum(t *testing.T) {
 	}
 }
 
-// TestZnacznikUzgodnieniaNieSchodziZUserVersion pilnuje, by strażnika treści
+// TestZnacznikUzgodnieniaNieSchodziZUserVersion pilnuje, by mechanizmu guard treści
 // kroku nie znosiło jedno polecenie na pliku bazy. PRAGMA user_version ginie
 // przy zrzucie i wczytaniu bazy narzędziem sqlite3.
 func TestZnacznikUzgodnieniaNieSchodziZUserVersion(t *testing.T) {

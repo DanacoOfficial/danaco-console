@@ -528,7 +528,7 @@ func profilPokryciaZArgumentow(katalog string, argumenty []string) (string, bool
 //
 // Wiersz profilu ma postać `plik:od.kol,do.kol liczbaInstrukcji liczbaTrafien`.
 // Instrukcje sumują się po pliku, a bloki z zerem trafień dają wykaz wierszy
-// niepokrytych — to on zasila nakładkę w edytorze.
+// niepokrytych — to on zasila warstwę overlay w edytorze.
 func pokrycieZProfilu(sciezka string) []dane.PokryciePliku {
 	bajty, err := os.ReadFile(sciezka)
 	if err != nil {
@@ -608,7 +608,7 @@ func wierszeZakresuProfilu(zakres string) []int {
 	if err1 != nil || err2 != nil || doWiersza < od {
 		return nil
 	}
-	// Blok bez pokrycia bywa długi, lecz nakładka edytora potrzebuje każdego
+	// Blok bez pokrycia bywa długi, lecz warstwa overlay edytora potrzebuje każdego
 	// jego wiersza.
 	wiersze := make([]int, 0, doWiersza-od+1)
 	for numer := od; numer <= doWiersza; numer++ {

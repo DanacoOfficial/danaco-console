@@ -1,4 +1,4 @@
-// Plik rejestruje siedem komend rodziny `aod.*`, obsługujących nakładkę stałej
+// Plik rejestruje siedem komend rodziny `aod.*`, obsługujących warstwę overlay stałej
 // obecności asystenta przez jeden wspólny port telemetrii, sesji, rozmowy,
 // modułu Assistant i katalogu akcji.
 package core

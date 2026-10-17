@@ -232,7 +232,7 @@ Obszar roboczy karty mieści od jednej do trzech kolumn modułowych. Każda kolu
 
 ## 3. Komplet okien środowiska
 
-Środowisko TalkIn udostępnia komplet okien podzielony na cztery grupy: okna komunikacji operacyjnej, okna operacyjne modułów, okna pomocnicze powłoki oraz nakładki. Kolumna „Warstwa” podaje warstwę widoczności, kolumna „Sposób wywołania” — mechanizm otwarcia.
+Środowisko TalkIn udostępnia komplet okien podzielony na cztery grupy: okna komunikacji operacyjnej, okna operacyjne modułów, okna pomocnicze powłoki oraz warstwy modalne. Kolumna „Warstwa” podaje warstwę widoczności, kolumna „Sposób wywołania” — mechanizm otwarcia.
 
 ### 3.1. Okna komunikacji operacyjnej
 
@@ -267,9 +267,9 @@ Obszar roboczy karty mieści od jednej do trzech kolumn modułowych. Każda kolu
 | Graf referencji krzyżowych | Powiązania „ten wynik powstał z tych źródeł i tego dokumentu” utrzymywane przez powłokę między modułami | Kolumna boczna, otwierana jako rozszerzenie boczne | 4 | Polecenie w Chat Window, paleta poleceń albo akcja karty zasobu |
 | Kontekst wiedzy środowiska | Zbiory z Library aktywne jako tło wiedzy dla wszystkich modułów środowiska w bieżącej sesji | Kolumna boczna, otwierana jako rozszerzenie boczne | 4 | Paleta poleceń albo znacznik kontekstu wiedzy w Chat Window |
 
-### 3.4. Nakładki
+### 3.4. Warstwy modalne
 
-| Nakładka | Zawartość | Warstwa | Sposób wywołania |
+| Warstwa modalna | Zawartość | Warstwa | Sposób wywołania |
 |---|---|---|---|
 | Paleta poleceń | Pole wpisania i wykonania dowolnej akcji powłoki: przełącz moduł, otwórz kartę, uruchom preset układu, zmień model, otwórz okno pomocnicze | 4 | Skrót `Ctrl/Cmd + K` albo kliknięcie podpowiedzi skrótu w kolumnie stanu |
 | Menedżer kart | Siatka miniatur wszystkich otwartych kart z wyszukiwaniem, zamykaniem zbiorczym i przywracaniem zamkniętych | 3 | Skrót klawiszowy albo pozycja w menu środowiska (☰) |

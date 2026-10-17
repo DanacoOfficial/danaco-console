@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// Nazwy warstw nakładki uporządkowane wg krytyczności:
+// Nazwy warstw overlay uporządkowane wg krytyczności:
 // konstytucja stoi najwyżej, ekspertyza zadaniowa najniżej.
 const (
 	WarstwaKonstytucja = "konstytucja"
@@ -15,10 +15,10 @@ const (
 	WarstwaEkspertyza  = "ekspertyza"
 )
 
-// Tryby podania nakładki programowi `claude` — dopisanie do promptu własnego
+// Tryby podania warstwy overlay programowi `claude` — dopisanie do promptu własnego
 // programu albo jego pełne zastąpienie.
 const (
-	// TrybDopisz dokłada nakładkę do promptu własnego programu
+	// TrybDopisz dokłada warstwę overlay do promptu własnego programu
 	// (--append-system-prompt). Narzędzia i zachowanie powłoki zostają.
 	TrybDopisz = "dopisz"
 	// TrybZastap podmienia prompt programu w całości, przełącznikiem
@@ -34,7 +34,7 @@ var kolejnoscWarstw = map[string]int{
 	WarstwaEkspertyza:  3,
 }
 
-// Warstwa jest jednym poziomem nakładki. Treść pochodzi wyłącznie
+// Warstwa jest jednym poziomem warstwy overlay. Treść pochodzi wyłącznie
 // z konfiguracji — pakiet nie zna ani jednego zdania promptu.
 type Warstwa struct {
 	Nazwa string
@@ -44,13 +44,13 @@ type Warstwa struct {
 // Overlay jest złożeniem warstw promptu systemowego w jeden gotowy do
 // podania programowi prompt tekstowy.
 type Overlay struct {
-	// Tryb rozstrzyga, czy nakładka dopisuje się do promptu, czy go zastępuje.
+	// Tryb rozstrzyga, czy warstwa overlay dopisuje się do promptu, czy go zastępuje.
 	Tryb string
 	// Warstwy w dowolnej kolejności podania; Prompt układa je wg krytyczności.
 	Warstwy []Warstwa
 }
 
-// NowyOverlay składa nakładkę, pomijając warstwy puste. Brak warstwy nie jest
+// NowyOverlay składa warstwę overlay, pomijając warstwy puste. Brak warstwy nie jest
 // błędem i niczego nie wstrzymuje — kanał ruszy z samą powłoką.
 func NowyOverlay(tryb string, warstwy ...Warstwa) Overlay {
 	n := Overlay{Tryb: tryb}
@@ -81,7 +81,7 @@ func pozycjaWarstwy(nazwa string) int {
 	return len(kolejnoscWarstw) + 1
 }
 
-// Prompt skleja warstwy w jeden prompt systemowy. Pusta nakładka daje pusty
+// Prompt skleja warstwy w jeden prompt systemowy. Pusta warstwa overlay daje pusty
 // napis, a wtedy kanał nie podaje żadnego przełącznika promptu.
 func (n Overlay) Prompt() string {
 	uporzadkowane := n.Uporzadkowane()
@@ -92,7 +92,7 @@ func (n Overlay) Prompt() string {
 	return strings.Join(czesci, "\n\n")
 }
 
-// NazwyWarstw zwraca wykaz nazw warstw nakładki w kolejności ich złożenia,
+// NazwyWarstw zwraca wykaz nazw warstw overlay w kolejności ich złożenia,
 // przeznaczony do prowenancji.
 func (n Overlay) NazwyWarstw() []string {
 	uporzadkowane := n.Uporzadkowane()
@@ -114,7 +114,7 @@ func (n Overlay) Skrot() string {
 	return hex.EncodeToString(suma[:])
 }
 
-// Przelacznik zwraca przełącznik programu właściwy trybowi nakładki oraz
+// Przelacznik zwraca przełącznik programu właściwy trybowi warstwy overlay oraz
 // informację, czy w ogóle jest co podawać.
 func (n Overlay) Przelacznik() (string, string, bool) {
 	prompt := n.Prompt()

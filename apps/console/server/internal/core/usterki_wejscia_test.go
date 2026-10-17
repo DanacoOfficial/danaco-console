@@ -1,4 +1,4 @@
-// Straże drogi wejścia: trzy sprawdziany trzymają zachowania, których
+// Mechanizmy guard drogi wejścia: trzy sprawdziany trzymają zachowania, których
 // zerwanie zamyka Operatorowi drogę do platformy albo otwiera ją komuś, kto
 // nie powinien wejść.
 package core

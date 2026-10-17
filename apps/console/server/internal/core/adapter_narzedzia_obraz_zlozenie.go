@@ -23,7 +23,7 @@ import (
 const granicaPikseliZlozenia = 100_000_000
 
 // Zloz obsługuje `image.compose`. Kolejność jest zamierzona: najpierw oba
-// źródła, potem skala nakładki, potem mieszanie. Nakładka wychodząca poza
+// źródła, potem skala warstwy overlay, potem mieszanie. Warstwa overlay wychodząca poza
 // obszar podstawy nie jest odmową, jest przycinana jak każda inna warstwa
 // graficzna.
 func (a *adapterNarzedziObrazu) Zloz(ctx context.Context,
@@ -101,8 +101,8 @@ func odczytajObrazZlozenia(sciezka, rola string) (image.Image, error) {
 	return obraz, nil
 }
 
-// przeskalujOverlay zmienia rozmiar nakładki krotnością z żądania. Brak
-// krotności i krotność 1 zostawiają nakładkę nietkniętą, a filtr CatmullRom
+// przeskalujOverlay zmienia rozmiar warstwy overlay krotnością z żądania. Brak
+// krotności i krotność 1 zostawiają warstwę overlay nietkniętą, a filtr CatmullRom
 // jest brany zarówno przy pomniejszaniu, jak i powiększaniu.
 func przeskalujOverlay(overlay image.Image, krotnosc *float64) image.Image {
 	if krotnosc == nil || *krotnosc <= 0 || math.Abs(*krotnosc-1) < 0.0001 {
@@ -112,7 +112,7 @@ func przeskalujOverlay(overlay image.Image, krotnosc *float64) image.Image {
 	szerokosc := int(math.Round(float64(granice.Dx()) * *krotnosc))
 	wysokosc := int(math.Round(float64(granice.Dy()) * *krotnosc))
 	if szerokosc < 1 || wysokosc < 1 {
-		// Zerowa wielkość nakładki nie jest odmową, niczego nie zmienia.
+		// Zerowa wielkość warstwy overlay nie jest odmową, niczego nie zmienia.
 		return image.NewRGBA(image.Rect(0, 0, 0, 0))
 	}
 	if szerokosc*wysokosc > granicaPikseliZlozenia {
@@ -140,7 +140,7 @@ func krycieZlozenia(procent *int) float64 {
 	}
 }
 
-// zmieszajOverlay rysuje nakładkę na płótnie piksel po pikselu, własną pętlą
+// zmieszajOverlay rysuje warstwę overlay na płótnie piksel po pikselu, własną pętlą
 // zamiast `draw.Draw`, bo tryby mieszania inne niż zwykły nie mają odpowiednika
 // w bibliotece standardowej. Barwy liczy bez wstępnego mnożenia przez alfę.
 func zmieszajOverlay(plotno *image.RGBA, overlay image.Image, przesuniecie image.Point,

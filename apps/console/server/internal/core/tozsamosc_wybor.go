@@ -32,7 +32,7 @@ func pierwszenstwoOsi(os shared.ConfigAxis) int {
 }
 
 // wybierzTresci przypisuje każdej kategorii katalogu treść obowiązującą.
-// Kolejność wyniku jest kolejnością składania nakładki: warstwy według
+// Kolejność wyniku jest kolejnością składania warstwy overlay: warstwy według
 // krytyczności, a wewnątrz warstwy porządek katalogu.
 func wybierzTresci(kategorie []shared.IdentityCategory,
 	dokumenty []shared.IdentityDocument) []wybranaTresc {

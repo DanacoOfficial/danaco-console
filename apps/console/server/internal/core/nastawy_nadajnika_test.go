@@ -25,7 +25,7 @@ func TestKontoNadawczeBezZrodlaZostajePrzyStarcie(t *testing.T) {
 	}
 }
 
-// TestNastawaPustaNieKasujeKontaZeStartu jest sednem nakładki: pierwsze wejście
+// TestNastawaPustaNieKasujeKontaZeStartu jest sednem warstwy overlay: pierwsze wejście
 // do okna Konfiguracji zastaje pola puste, a puste pole ma znaczyć „nie
 // wskazałem”, nie „skasuj konto podane środowiskiem”.
 func TestNastawaPustaNieKasujeKontaZeStartu(t *testing.T) {

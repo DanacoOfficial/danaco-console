@@ -3,7 +3,7 @@
 
 Baza wdrożenia `danaco-system` poszła inną linią numeracji: kroki 405-480 noszą
 w niej nazwy, których repozytorium nie zna, a kroki 405-407 z repozytorium nie
-mają w niej wpisu. Strażnik rdzenia odmawia startu takiej bazy — słusznie, bo
+mają w niej wpisu. Mechanizm guard rdzenia odmawia startu takiej bazy — słusznie, bo
 numer sam tożsamości kroku nie dowodzi.
 
 Skrypt zdejmuje wpisy obce, dokłada wpisy brakujące i — dla kroków, których
