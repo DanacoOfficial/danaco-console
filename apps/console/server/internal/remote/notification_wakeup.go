@@ -1,5 +1,5 @@
 // Pakiet zdalne niesie pętlę tykającą kolejki powiadomień, wzorowaną na już działającej pętli tego rdzenia.
-package zdalne
+package remote
 
 import (
 	"context"

@@ -1,7 +1,7 @@
 // Pakiet poczta jest klientem cudzej skrzynki i niczym więcej: otwiera
 // gniazdo do serwera, który już stoi, mówi IMAP-em i SMTP-em tyle, ile
 // trzeba, i się rozłącza.
-package poczta
+package mailbox
 
 import (
 	"crypto/tls"

@@ -935,7 +935,7 @@ z pozycji 18 rejestru decyzji. **Kodu nie zmieniamy.**
 | | |
 |---|---|
 | **Galaz** | `teren/komentarz-studio-design` z `main` |
-| **Wykaz plikow** | `internal/core/adapter_modul_studio_*.go`, `adapter_modul_design_*.go`, pakiety `internal/wiedza/`, `internal/mowa/`, `internal/poczta/`, `internal/zewnetrzne/` |
+| **Wykaz plikow** | `internal/core/adapter_modul_studio_*.go`, `adapter_modul_design_*.go`, pakiety `internal/wiedza/`, `internal/mowa/`, `internal/mailbox/`, `internal/zewnetrzne/` |
 | **Skala** | 125 plikow, 854 tys. znakow komentarza (pomiar instrumentem, 27.08) |
 | **Poza terenem** | wszystko inne, w tym `apps/console/shared/`, `apps/console/klient/`, `apps/console/desktop/`, `design/`, `docs/management/` oraz pliki terenow `komentarz-moduly`, `komentarz-rdzen`, `komentarz-pakiety` |
 

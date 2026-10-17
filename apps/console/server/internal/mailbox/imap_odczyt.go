@@ -1,7 +1,7 @@
 // Odpowiedzialność pliku: odczyt skrzynki — foldery, wykaz nagłówków
 // i pobranie jednego listu w całości wraz z załącznikami; zapis leży
 // osobno.
-package poczta
+package mailbox
 
 import (
 	"fmt"

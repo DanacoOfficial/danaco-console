@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"danacoconsole/server/internal/dane"
-	"danacoconsole/server/internal/poczta"
+	"danacoconsole/server/internal/mailbox"
 	"danacoconsole/server/internal/protocol"
 	"danacoconsole/shared"
 )
@@ -85,14 +85,14 @@ func (a *adapterPoczty) Wyslij(ctx context.Context,
 // wyslijSzkic odczytuje zapisany szkic ze skrzynki i nadaje jego treść. Szkic
 // po wysłaniu nie jest kasowany: kontrakt tego nie obiecuje, a skasowanie
 // byłoby czynnością uboczną, której nikt nie zlecił.
-func (a *adapterPoczty) wyslijSzkic(ctx context.Context, klient *poczta.Klient,
+func (a *adapterPoczty) wyslijSzkic(ctx context.Context, klient *mailbox.Klient,
 	skrzynka dane.SkrzynkaOperatora, szkic string) (shared.MailSendResponse, shared.MailMessage, error) {
 
 	list, err := klient.Pobierz(szkic, true)
 	if err != nil {
 		return shared.MailSendResponse{}, shared.MailMessage{}, bladOdczytuListu(err)
 	}
-	return a.nadaj(ctx, klient, skrzynka, poczta.Wychodzacy{
+	return a.nadaj(ctx, klient, skrzynka, mailbox.Wychodzacy{
 		Od:               skrzynka.Adres,
 		NazwaWyswietlana: wartoscLubPustka(skrzynka.NazwaWyswietlana),
 		Do:               list.Do,
@@ -105,8 +105,8 @@ func (a *adapterPoczty) wyslijSzkic(ctx context.Context, klient *poczta.Klient,
 
 // nadaj wykonuje wysyłkę i zawsze zostawia ślad, wiersz w bazie zapisywany
 // zarówno po udanym, jak i po nieudanym nadaniu.
-func (a *adapterPoczty) nadaj(ctx context.Context, klient *poczta.Klient,
-	skrzynka dane.SkrzynkaOperatora, w poczta.Wychodzacy) (shared.MailSendResponse, shared.MailMessage, error) {
+func (a *adapterPoczty) nadaj(ctx context.Context, klient *mailbox.Klient,
+	skrzynka dane.SkrzynkaOperatora, w mailbox.Wychodzacy) (shared.MailSendResponse, shared.MailMessage, error) {
 
 	identyfikator, nadano, blad := klient.Wyslij(w)
 	a.zapiszSlad(ctx, skrzynka, w, blad)
@@ -121,7 +121,7 @@ func (a *adapterPoczty) nadaj(ctx context.Context, klient *poczta.Klient,
 	// nadania z serwera.
 	wyslana := shared.MailMessage{
 		Id:     identyfikator,
-		Folder: poczta.FolderWyslanych,
+		Folder: mailbox.FolderWyslanych,
 		From:   skrzynka.Adres,
 		To:     w.Do,
 		Cc:     w.Kopia,
@@ -137,7 +137,7 @@ func (a *adapterPoczty) nadaj(ctx context.Context, klient *poczta.Klient,
 // śladu nie unieważnia wysyłki: list już wyszedł i nie da się go cofnąć, więc
 // odmowa komendy z powodu bazy mówiłaby nieprawdę.
 func (a *adapterPoczty) zapiszSlad(ctx context.Context, skrzynka dane.SkrzynkaOperatora,
-	w poczta.Wychodzacy, blad error) {
+	w mailbox.Wychodzacy, blad error) {
 
 	if a.skrzynki == nil {
 		return
@@ -175,13 +175,13 @@ type wysylanyList struct {
 // zlozWychodzacy przekłada żądanie na list do nadania, dobierając bajty
 // wskazanych zasobów z magazynu.
 func (a *adapterPoczty) zlozWychodzacy(ctx context.Context, skrzynka dane.SkrzynkaOperatora,
-	z wysylanyList) (poczta.Wychodzacy, error) {
+	z wysylanyList) (mailbox.Wychodzacy, error) {
 
 	zalaczniki, err := a.zalacznikiZZasobow(ctx, z.Zasoby)
 	if err != nil {
-		return poczta.Wychodzacy{}, err
+		return mailbox.Wychodzacy{}, err
 	}
-	return poczta.Wychodzacy{
+	return mailbox.Wychodzacy{
 		Od:               skrzynka.Adres,
 		NazwaWyswietlana: wartoscLubPustka(skrzynka.NazwaWyswietlana),
 		Do:               z.Do,
@@ -197,7 +197,7 @@ func (a *adapterPoczty) zlozWychodzacy(ctx context.Context, skrzynka dane.Skrzyn
 // dołączenia. Zasób wskazany, a nieznany jest odmową całej komendy: wysłanie
 // listu bez załącznika, o który proszono, byłoby wysłaniem innego listu niż
 // zamówiony.
-func (a *adapterPoczty) zalacznikiZZasobow(ctx context.Context, zasoby []string) ([]poczta.Zalacznik, error) {
+func (a *adapterPoczty) zalacznikiZZasobow(ctx context.Context, zasoby []string) ([]mailbox.Zalacznik, error) {
 	if len(zasoby) == 0 {
 		return nil, nil
 	}
@@ -205,7 +205,7 @@ func (a *adapterPoczty) zalacznikiZZasobow(ctx context.Context, zasoby []string)
 		return nil, bladPoczty(errors.New(
 			"magazyn zasobów nie jest wpięty — nie ma skąd wziąć bajtów załączników"))
 	}
-	zalaczniki := make([]poczta.Zalacznik, 0, len(zasoby))
+	zalaczniki := make([]mailbox.Zalacznik, 0, len(zasoby))
 	for _, kod := range zasoby {
 		zasob, err := a.zasoby.Zasob(ctx, kod)
 		if errors.Is(err, dane.ErrBrakWiersza) {
@@ -225,7 +225,7 @@ func (a *adapterPoczty) zalacznikiZZasobow(ctx context.Context, zasoby []string)
 		if err != nil {
 			return nil, bladPoczty(err)
 		}
-		zalaczniki = append(zalaczniki, poczta.Zalacznik{
+		zalaczniki = append(zalaczniki, mailbox.Zalacznik{
 			Nazwa:     nazwaZalacznika(zasob, kod),
 			TypTresci: wartoscLubPustka(zasob.Format),
 			Bajty:     bajty,

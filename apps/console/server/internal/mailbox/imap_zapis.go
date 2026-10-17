@@ -1,7 +1,7 @@
 // Odpowiedzialność pliku: ZAPIS do skrzynki Operatora — szkic odpowiedzi
 // i oznaczenie listu; obie czynności robią dokładnie to, co zlecono, i nic
 // ponadto.
-package poczta
+package mailbox
 
 import (
 	"fmt"

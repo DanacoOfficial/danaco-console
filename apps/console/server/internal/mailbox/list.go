@@ -1,7 +1,7 @@
 // Odpowiedzialność pliku: list jako dokument — rozbiór przysłanego MIME na
 // treść i załączniki oraz złożenie MIME wychodzącego. Jedno i drugie stoi tu
 // razem, bo to jest ta sama wiedza czytana w dwie strony.
-package poczta
+package mailbox
 
 import (
 	"bytes"

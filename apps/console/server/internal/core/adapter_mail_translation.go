@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"danacoconsole/server/internal/dane"
-	"danacoconsole/server/internal/poczta"
+	"danacoconsole/server/internal/mailbox"
 	"danacoconsole/shared"
 )
 
@@ -31,7 +31,7 @@ func skrzynkaKontraktu(w dane.SkrzynkaOperatora, lacznosc bool) shared.MailAccou
 }
 
 // rozpoznanaKontraktu przekłada skrzynkę odczytaną z urządzenia; Id i Connected zostają puste, bo skrzynka nie jest podpięta ani rdzeń się z nią nie łączył.
-func rozpoznanaKontraktu(r poczta.Rozpoznana) shared.MailAccount {
+func rozpoznanaKontraktu(r mailbox.Rozpoznana) shared.MailAccount {
 	zrodlo := shared.MailAccountSource(shared.MailAccountSourceUrzadzenie)
 	return shared.MailAccount{
 		Address:      r.Adres,
@@ -50,7 +50,7 @@ func rozpoznanaKontraktu(r poczta.Rozpoznana) shared.MailAccount {
 
 // wiadomoscKontraktu przekłada nagłówek listu na `MailMessage`. Treść zostaje
 // pusta — wypełnia ją wyłącznie `mail.message.get`, tak jak stanowi kontrakt.
-func wiadomoscKontraktu(n poczta.Naglowek) shared.MailMessage {
+func wiadomoscKontraktu(n mailbox.Naglowek) shared.MailMessage {
 	nieprzeczytana := n.Nieprzeczytana
 	return shared.MailMessage{
 		Id:          n.Identyfikator,

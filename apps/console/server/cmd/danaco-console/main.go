@@ -15,8 +15,8 @@ import (
 	"danacoconsole/server/cmd/danaco-console/uruchomienie"
 	"danacoconsole/server/internal/core"
 	"danacoconsole/server/internal/konfiguracja"
+	"danacoconsole/server/internal/remote"
 	"danacoconsole/server/internal/store"
-	"danacoconsole/server/internal/zdalne"
 	"danacoconsole/server/internal/zewnetrzne"
 )
 
@@ -71,7 +71,7 @@ func main() {
 	}
 
 	// Wpięcie toru do hosta zdalnego następuje tutaj, bo plik SQLite ma jedną pulę połączeń w procesie.
-	zdalne.Zasil(baza.DB)
+	remote.Zasil(baza.DB)
 
 	kontekst, zatrzymaj := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer zatrzymaj()

@@ -1,5 +1,5 @@
 // Pakiet zdalne przenosi pliki torem zdalnym po tym samym SSH i tej samej zgodzie per host, co tor procesu.
-package zdalne
+package remote
 
 import (
 	"context"

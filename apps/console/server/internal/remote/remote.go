@@ -1,5 +1,5 @@
 // Pakiet zdalne obsługuje to, co leży poza procesem rdzenia: tor do hosta zdalnego oraz dosięgnięcie operatora powiadomieniami.
-package zdalne
+package remote
 
 import (
 	"database/sql"

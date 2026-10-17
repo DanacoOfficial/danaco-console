@@ -13,7 +13,7 @@ import (
 
 	"danacoconsole/server/internal/dane"
 	"danacoconsole/server/internal/konfiguracja"
-	"danacoconsole/server/internal/poczta"
+	"danacoconsole/server/internal/mailbox"
 	"danacoconsole/server/internal/protocol"
 	"danacoconsole/shared"
 )
@@ -124,12 +124,12 @@ func (a *adapterPoczty) Skrzynki(ctx context.Context,
 // polacz otwiera połączenie do wskazanej skrzynki. Wołający ZAWSZE domyka je
 // `Zamknij` — połączenie do cudzej skrzynki żyje tyle, co jedna komenda
 // (uzasadnienie przy typie `poczta.Klient`).
-func (a *adapterPoczty) polacz(ctx context.Context, wskazana *string) (*poczta.Klient, dane.SkrzynkaOperatora, error) {
+func (a *adapterPoczty) polacz(ctx context.Context, wskazana *string) (*mailbox.Klient, dane.SkrzynkaOperatora, error) {
 	wiersz, err := a.wybierzSkrzynke(ctx, wskazana)
 	if err != nil {
 		return nil, dane.SkrzynkaOperatora{}, err
 	}
-	klient, err := poczta.Polacz(a.nastawy(ctx, wiersz))
+	klient, err := mailbox.Polacz(a.nastawy(ctx, wiersz))
 	if err != nil {
 		// Kod `channel_unavailable`: niedostępność skrzynki bywa chwilowa,
 		// odmowa jest ponawialna.
@@ -176,12 +176,12 @@ func (a *adapterPoczty) wybierzSkrzynke(ctx context.Context, wskazana *string) (
 // nastawy składa nastawy połączenia, dobierając sekret z sejfu. Sekret żyje
 // tylko w tej strukturze i tylko do końca komendy; nie wraca do bazy, do
 // odpowiedzi ani do dziennika.
-func (a *adapterPoczty) nastawy(ctx context.Context, w dane.SkrzynkaOperatora) poczta.Nastawy {
+func (a *adapterPoczty) nastawy(ctx context.Context, w dane.SkrzynkaOperatora) mailbox.Nastawy {
 	sekret := ""
 	if a.magazynPoswiadczen != nil && w.HasloOdwolanie != nil {
 		sekret, _ = a.magazynPoswiadczen.Odczytaj(ctx, przedrostekBytuMagazynuPoswiadczenPoczty+w.Kod)
 	}
-	return poczta.Nastawy{
+	return mailbox.Nastawy{
 		Adres:            w.Adres,
 		NazwaWyswietlana: wartoscLubPustka(w.NazwaWyswietlana),
 		Uzytkownik:       w.Uzytkownik,
@@ -201,7 +201,7 @@ func (a *adapterPoczty) nastawy(ctx context.Context, w dane.SkrzynkaOperatora) p
 // połączenie nie jest tu błędem komendy: brak łączności jest faktem o
 // skrzynce, który wykaz ma pokazać.
 func (a *adapterPoczty) czyLacznosc(ctx context.Context, w dane.SkrzynkaOperatora) bool {
-	klient, err := poczta.Polacz(a.nastawy(ctx, w))
+	klient, err := mailbox.Polacz(a.nastawy(ctx, w))
 	if err != nil {
 		return false
 	}

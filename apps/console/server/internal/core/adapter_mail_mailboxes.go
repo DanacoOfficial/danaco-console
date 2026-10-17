@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"danacoconsole/server/internal/dane"
-	"danacoconsole/server/internal/poczta"
+	"danacoconsole/server/internal/mailbox"
 	"danacoconsole/server/internal/protocol"
 	"danacoconsole/shared"
 )
@@ -112,7 +112,7 @@ func (a *adapterPoczty) Rozpoznaj(_ context.Context,
 		return shared.MailAccountDiscoverResponse{}, bladPoczty(
 			fmt.Errorf("nie da się ustalić katalogu domowego Operatora: %w", err))
 	}
-	rozpoznane := poczta.Rozpoznaj(katalog)
+	rozpoznane := mailbox.Rozpoznaj(katalog)
 	skrzynki := make([]shared.MailAccount, 0, len(rozpoznane))
 	for _, r := range rozpoznane {
 		skrzynki = append(skrzynki, rozpoznanaKontraktu(r))
@@ -145,5 +145,5 @@ func protokolSkrzynki(wskazany *shared.MailProtocol) string {
 	if wskazany != nil && strings.TrimSpace(string(*wskazany)) != "" {
 		return string(*wskazany)
 	}
-	return poczta.ProtokolImap
+	return mailbox.ProtokolImap
 }

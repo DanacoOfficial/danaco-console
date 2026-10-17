@@ -14,7 +14,7 @@ import (
 	"danacoconsole/server/internal/dane"
 	"danacoconsole/server/internal/konfig"
 	"danacoconsole/server/internal/protocol"
-	"danacoconsole/server/internal/zdalne"
+	"danacoconsole/server/internal/remote"
 	"danacoconsole/shared"
 )
 
@@ -249,7 +249,7 @@ func (a *adapterCentrumPowiadomien) Zglos(ctx context.Context, z ZgloszenieCentr
 
 	if naTelefon {
 		// Jedyne wywołanie silnika kolejki doręczeń; niepowodzenie nie cofa zapisu.
-		_, _ = zdalne.Zglos(ctx, zdalne.Zgloszenie{
+		_, _ = remote.Zglos(ctx, remote.Zgloszenie{
 			Tytul:     tytulZgloszenia(z),
 			Tresc:     z.Tresc,
 			Priorytet: priorytetZgloszenia(pozycja.Weight),

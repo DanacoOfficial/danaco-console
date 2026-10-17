@@ -1,7 +1,7 @@
 // Odpowiedzialność pliku: rozstrzygnięcie toru dla okna. Jedno wejście —
 // Przeloz — prowadzi od tożsamości okna do gotowego wiersza poleceń transportu
 // albo do odmowy trójczęściowej nazywającej brakującą część drogi.
-package zdalne
+package remote
 
 import (
 	"context"

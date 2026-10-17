@@ -8,8 +8,8 @@ import (
 	"log"
 	"sync"
 
+	"danacoconsole/server/internal/remote"
 	"danacoconsole/server/internal/session"
-	"danacoconsole/server/internal/zdalne"
 	"danacoconsole/shared"
 )
 
@@ -77,10 +77,10 @@ func rozruchMiejscowy(p session.Polecenie) Rozruch {
 	}
 }
 
-// rozruchZdalny prowadzi polecenie okna torem SSH pakietu zdalne, dziedzicząc
+// rozruchZdalny prowadzi polecenie okna torem SSH pakietu remote, dziedzicząc
 // środowisko rdzenia dla własnej konfiguracji.
 func rozruchZdalny(ctx context.Context, o session.Okno, p session.Polecenie) (Rozruch, error) {
-	uruchomienie, err := zdalne.Przeloz(ctx, o.Id, zdalne.Polecenie{
+	uruchomienie, err := remote.Przeloz(ctx, o.Id, remote.Polecenie{
 		Program:    p.Program,
 		Argumenty:  p.Argumenty,
 		Katalog:    p.Katalog,

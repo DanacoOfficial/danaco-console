@@ -1,7 +1,7 @@
 // Odpowiedzialność pliku: przekład polecenia procesu okna na jedno wywołanie
 // SSH — komenda zdalna z katalogiem i środowiskiem, wiersz argumentów
 // transportu oraz plik known_hosts, z którego ssh bierze klucz hosta.
-package zdalne
+package remote
 
 import (
 	"fmt"

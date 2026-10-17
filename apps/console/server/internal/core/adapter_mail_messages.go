@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"danacoconsole/server/internal/dane"
-	"danacoconsole/server/internal/poczta"
+	"danacoconsole/server/internal/mailbox"
 	"danacoconsole/shared"
 )
 
@@ -48,7 +48,7 @@ func (a *adapterPoczty) Wiadomosci(ctx context.Context,
 	}
 	defer klient.Zamknij()
 
-	zawezenie := poczta.Zawezenie{
+	zawezenie := mailbox.Zawezenie{
 		Folder:              strings.TrimSpace(wartoscLubPustka(z.Folder)),
 		Fraza:               strings.TrimSpace(wartoscLubPustka(z.Query)),
 		Nadawca:             strings.TrimSpace(wartoscLubPustka(z.From)),
@@ -134,7 +134,7 @@ func (a *adapterPoczty) Oznacz(ctx context.Context,
 
 // wciagnijZalaczniki odkłada bajty w magazynie i zakłada wiersze zasobów; najpierw bajty, potem wiersz.
 func (a *adapterPoczty) wciagnijZalaczniki(ctx context.Context, kodSkrzynki string,
-	zalaczniki []poczta.Zalacznik) ([]string, error) {
+	zalaczniki []mailbox.Zalacznik) ([]string, error) {
 
 	if a.magazyn == nil {
 		return nil, bladPoczty(errors.New(

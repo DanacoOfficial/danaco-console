@@ -1,7 +1,7 @@
 // Odpowiedzialność pliku: wysyłka — jedyna czynność rdzenia, której skutek
 // wychodzi poza maszynę Operatora i której nie da się cofnąć. Kopia w `Sent`
 // idzie po udanym nadaniu, nigdy przed.
-package poczta
+package mailbox
 
 import (
 	"crypto/tls"

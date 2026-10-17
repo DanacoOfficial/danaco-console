@@ -1,7 +1,7 @@
 // Rozpoznanie skrzynek na urządzeniu — obsługa `mail.account.discover`.
 // Rdzeń czyta nastawy skonfigurowanego klienta poczty, żeby nie kazać
 // Operatorowi przepisywać ręcznie hosta, portu i nazwy użytkownika.
-package poczta
+package mailbox
 
 import (
 	"bufio"

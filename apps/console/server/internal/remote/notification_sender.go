@@ -1,5 +1,5 @@
 // Pakiet zdalne opisuje własny port nadajnika wołania urządzenia, niezależny od pakietu transportu, oraz prowadzi kolejkę i rozstrzyga kolejność doręczania powiadomień.
-package zdalne
+package remote
 
 import (
 	"context"

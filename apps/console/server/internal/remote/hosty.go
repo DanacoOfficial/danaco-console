@@ -1,5 +1,5 @@
 // Pakiet zdalne prowadzi wybór operatora maszyny od nazwy hosta wykonania do decyzji toru zdalnego SSH.
-package zdalne
+package remote
 
 import (
 	"context"

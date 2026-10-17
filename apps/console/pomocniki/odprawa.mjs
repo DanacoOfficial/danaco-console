@@ -8,7 +8,7 @@
 //
 // Użycie:
 //   node apps/console/pomocniki/odprawa.mjs klient/src/moduly/wiedza
-//   node apps/console/pomocniki/odprawa.mjs server/internal/poczta server/internal/wiedza
+//   node apps/console/pomocniki/odprawa.mjs server/internal/mailbox server/internal/wiedza
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
