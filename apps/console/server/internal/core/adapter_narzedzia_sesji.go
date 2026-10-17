@@ -260,7 +260,7 @@ func (a *adapterNarzedziSesji) pozycjaPoNazwie(ctx context.Context,
 // sesjaZadania przekłada identyfikator kontraktowy sesji na klucz jej wiersza
 // w repozytorium sesji rdzenia.
 func (a *adapterNarzedziSesji) sesjaZadania(ctx context.Context, wskazanie string) (int64, error) {
-	// Straż odbiornika zerowego, bo metoda jest wołana ze wszystkich czynności
+	// Mechanizm guard odbiornika zerowego, bo metoda jest wołana ze wszystkich czynności
 	// portu.
 	if a == nil {
 		return 0, bladNosnikaNarzedziSesji(nil)

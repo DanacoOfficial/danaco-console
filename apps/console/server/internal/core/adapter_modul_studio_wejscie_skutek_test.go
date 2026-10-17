@@ -16,7 +16,7 @@ import (
 // Sprawdziany skutku wejścia Studio: uczciwość konwersji PDF, osobność kopii
 // i przeżywalność postaci.
 
-// ── Uprząż ──────────────────────────────────────────────────────────────────
+// ── Test runner ──────────────────────────────────────────────────────────────────
 
 // wejsciePdfZWarstwaTekstowa składa PDF o wskazanej liczbie stron, w którym
 // każda strona niesie warstwę tekstową, złożony biblioteką pdfcpu, tą samą,

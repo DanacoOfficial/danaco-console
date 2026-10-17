@@ -1,4 +1,4 @@
-// Plik zawiera miejsca, w których rdzeń czyta zakres eksperta i odmawia: nałożenie eksperta na okno modułu spoza jego zakresu, oraz powołanie podagentów przez eksperta z wyłączonym Subagent Network. Straż milczy, gdy zakres nie jest zawężony.
+// Plik zawiera miejsca, w których rdzeń czyta zakres eksperta i odmawia: nałożenie eksperta na okno modułu spoza jego zakresu, oraz powołanie podagentów przez eksperta z wyłączonym Subagent Network. Mechanizm guard milczy, gdy zakres nie jest zawężony.
 package core
 
 import (
@@ -10,7 +10,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// GuardEksperta rozstrzyga, czy ekspert może działać w danym miejscu. Port stoi po stronie odbiorcy: pytają go adapter okien przy nałożeniu eksperta i adapter podagentów przy powołaniu. Straż niewpięta nie zmienia niczego.
+// GuardEksperta rozstrzyga, czy ekspert może działać w danym miejscu. Port stoi po stronie odbiorcy: pytają go adapter okien przy nałożeniu eksperta i adapter podagentów przy powołaniu. Mechanizm guard niewpięty nie zmienia niczego.
 type GuardEksperta interface {
 	// SprawdzModulOkna odmawia, gdy zakres eksperta nie obejmuje modułu tego
 	// okna. Nil znaczy „wolno".
@@ -29,7 +29,7 @@ type guardEksperta struct {
 
 var _ GuardEksperta = (*guardEksperta)(nil)
 
-// NowyGuardEksperta wiąże straż z biblioteką ekspertów i katalogiem modułów, tworząc gotowy do użycia port GuardEksperta.
+// NowyGuardEksperta wiąże mechanizm guard z biblioteką ekspertów i katalogiem modułów, tworząc gotowy do użycia port GuardEksperta.
 func NowyGuardEksperta(biblioteka dane.RepozytoriumAgentow,
 	moduly dane.RepozytoriumModulow) *guardEksperta {
 
@@ -90,7 +90,7 @@ func (s *guardEksperta) kodModuluOkna(ctx context.Context, modulID int64) (strin
 // GranicaPodagentowEksperta oddaje granicę Subagent Network eksperta.
 //
 // Druga wartość mówi, czy odpowiedź w ogóle dotyczy eksperta: ekspert
-// nierozpoznany i straż bez biblioteki dają `false`, a wołający zostaje wtedy
+// nierozpoznany i mechanizm guard bez biblioteki dają `false`, a wołający zostaje wtedy
 // przy granicy platformy.
 func (s *guardEksperta) GranicaPodagentowEksperta(ctx context.Context, kodEksperta string) (int, bool) {
 	if s == nil || s.biblioteka == nil || strings.TrimSpace(kodEksperta) == "" {

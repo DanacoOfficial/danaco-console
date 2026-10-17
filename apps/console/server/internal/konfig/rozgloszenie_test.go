@@ -211,7 +211,7 @@ func TestSledzenieBezOdbiorcyAlboBezKluczyDajeFunkcjePusta(t *testing.T) {
 	zerowy.Oglos(kluczTrybUprawnien)
 }
 
-// TestNastawaNaZywoNieStarzejeSie sprawdza uchwyt z drogi gorącej. Straż bramki
+// TestNastawaNaZywoNieStarzejeSie sprawdza uchwyt z drogi gorącej. Mechanizm guard bramki
 // rozstrzyga przy każdym pakiecie z gniazda, więc uchwyt zdejmuje koszt zejścia
 // do trwałości — i nie wolno mu przy tym zdjąć prawdy.
 func TestNastawaNaZywoNieStarzejeSie(t *testing.T) {

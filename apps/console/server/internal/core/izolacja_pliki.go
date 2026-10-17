@@ -25,8 +25,8 @@ type guardPlikow struct {
 	korzenie []korzenDozwolony
 }
 
-// nowyGuardPlikow składa straż z zasad izolacji, własnego katalogu roboczego
-// okna i kompletu nadań tego okna. Zakres wyłączony daje straż przepuszczającą
+// nowyGuardPlikow składa mechanizm guard z zasad izolacji, własnego katalogu roboczego
+// okna i kompletu nadań tego okna. Zakres wyłączony daje mechanizm guard przepuszczający
 // wszystko — pełny dostęp w ramach uprawnień Operatora jest stanem wyjściowym
 // platformy.
 func nowyGuardPlikow(zasady session.Zasady, katalogWlasny string,
@@ -86,7 +86,7 @@ func (s *guardPlikow) Katalogi(zadane []string) ([]string, error) {
 	return zadane, nil
 }
 
-// sprawdz rozstrzyga jedną ścieżkę; straż niewpięta i zakres wyłączony nie ograniczają niczego w oknie.
+// sprawdz rozstrzyga jedną ścieżkę; mechanizm guard niewpięty i zakres wyłączony nie ograniczają niczego w oknie.
 func (s *guardPlikow) sprawdz(sciezka string, zapis bool) error {
 	if s == nil || !s.zasady.Pliki {
 		return nil

@@ -115,9 +115,9 @@ func Zmontuj(kontekst context.Context, m Montaz) (*Zmontowany, error) {
 		ZMagazynem(m.Konfiguracja.KatalogDanych).ZKatalogiemRozszerzen(repozytoria.Rozszerzenia()).
 		ZLauncher(injection.LauncherOkien(), rozstrzygacz, katalogRoboczy)
 
-	// Zakresy narzędzi ma dwóch czytelników: port ZakresyNarzedzi rdzenia i straż komend modelu.
+	// Zakresy narzędzi ma dwóch czytelników: port ZakresyNarzedzi rdzenia i mechanizm guard komend modelu.
 	zakresyNarzedzi := NowyPortZakresowNarzedzi(repozytoria.ZakresyNarzedzi, repozytoria.Asystent)
-	// Straż zakresu eksperta czyta bibliotekę i katalog modułów przy nakładaniu eksperta na okno.
+	// Mechanizm guard zakresu eksperta czyta bibliotekę i katalog modułów przy nakładaniu eksperta na okno.
 	guardEkspertow := NowyGuardEksperta(repozytoria.Agenci, repozytoria.Moduly)
 
 	porty := zlozPorty(skladPortow{

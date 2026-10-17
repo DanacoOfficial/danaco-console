@@ -80,7 +80,7 @@ func TestSkutekModulowEkspertaOdmawiaNalozenia(t *testing.T) {
 		t.Fatalf("straż odmówiła w module, który JEST w zakresie eksperta: %v", err)
 	}
 
-	// Lista pusta znaczy brak ograniczenia — i straż ma wtedy milczeć.
+	// Lista pusta znaczy brak ograniczenia — i mechanizm guard ma wtedy milczeć.
 	wykonajUdana(t, zmontowany, zycie, shared.CommandAgentModulesSet,
 		shared.AgentModulesSetRequest{AgentId: ekspert, ModuleCodes: []string{}}, nil)
 	if err := guard.SprawdzModulOkna(zycie, ekspert, obcy); err != nil {
@@ -127,7 +127,7 @@ func TestSkutekUprawnieniaModuluOdmawiaNalozenia(t *testing.T) {
 		t.Fatal("straż wpuściła eksperta do modułu, który mu odebrano")
 	}
 
-	// agent.permission.remove przywraca stan bez ustawienia, więc straż
+	// agent.permission.remove przywraca stan bez ustawienia, więc mechanizm guard
 	// przestaje odmawiać dostępu.
 	grupa := shared.AgentPermissionGroup(shared.AgentPermissionGroupModules)
 	var zdjecie shared.AgentPermissionRemoveResponse

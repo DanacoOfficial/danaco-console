@@ -54,7 +54,7 @@ func (r *Rdzen) ZObserwatoremNiepowodzen(o ObserwatorNiepowodzen) *Rdzen {
 	return r
 }
 
-// ZeGuardZakresow wpina straż zakresów narzędzi, która rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
+// ZeGuardZakresow wpina mechanizm guard zakresów narzędzi, który rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
 func (r *Rdzen) ZeGuardZakresow(s GuardZakresowNarzedzi) *Rdzen {
 	r.guard = s
 	return r
@@ -180,7 +180,7 @@ func dziennikZKontekstu(ctx context.Context) *log.Logger {
 	return dziennik
 }
 
-// odmowaZakresu pyta straż o każdą rękę poza pracą własną rdzenia i rozpoznanym Operatorem: model, klawiaturę i gniazdo bez tożsamości. Zakres profilu asystenta nie obejmuje Operatora, a gniazdo nierozpoznane nie ma jak dowieść, że nim jest.
+// odmowaZakresu pyta mechanizm guard o każdą rękę poza pracą własną rdzenia i rozpoznanym Operatorem: model, klawiaturę i gniazdo bez tożsamości. Zakres profilu asystenta nie obejmuje Operatora, a gniazdo nierozpoznane nie ma jak dowieść, że nim jest.
 func (r *Rdzen) odmowaZakresu(ctx context.Context, z protocol.Request) *protocol.Blad {
 	if r == nil || r.guard == nil {
 		return nil

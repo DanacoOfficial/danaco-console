@@ -75,7 +75,7 @@ impl Drop for GuardWylacznosci {
 }
 
 /// Zajmuje wyłączność na aktualizację albo odmawia, bo już trwa. Zwróconą
-/// straż trzeba związać z nazwą na cały czas przebiegu — wartość upuszczona
+/// mechanizm guard trzeba związać z nazwą na cały czas przebiegu — wartość upuszczona
 /// od razu zwalnia zaporę i przywraca usterkę, przed którą ta funkcja stoi.
 #[must_use = "straż zwalnia zaporę w chwili upuszczenia — zwiąż ją z nazwą na czas całego przebiegu"]
 pub fn zajmij_wylacznosc() -> Result<GuardWylacznosci, Odmowa> {
@@ -110,7 +110,7 @@ pub fn wykonaj(aplikacja: &AppHandle, adres: &str, suma_sha256: &str) -> Result<
         ));
     })?;
 
-    // Straż idzie dalej pożyczką, nie luźnym wiązaniem, żeby uniknąć jej wcześniejszej utraty.
+    // Mechanizm guard idzie dalej pożyczką, nie luźnym wiązaniem, żeby uniknąć jego wcześniejszej utraty.
     przebieg_pod_guard(&guard, aplikacja, adres, suma_sha256)
 }
 

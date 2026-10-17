@@ -16,8 +16,8 @@ type guardSieci struct {
 	hosty  map[string]struct{}
 }
 
-// nowyGuardSieci składa straż z zasad izolacji i kompletu nadań okna. Zakres
-// wyłączony daje straż przepuszczającą wszystko — wspólny dostęp sieciowy
+// nowyGuardSieci składa mechanizm guard z zasad izolacji i kompletu nadań okna. Zakres
+// wyłączony daje mechanizm guard przepuszczający wszystko — wspólny dostęp sieciowy
 // serwera jest stanem wyjściowym platformy.
 func nowyGuardSieci(zasady session.Zasady, nadania []NadanieSerweraMcp) *guardSieci {
 	return &guardSieci{zasady: zasady, hosty: hostyNadan(nadania)}

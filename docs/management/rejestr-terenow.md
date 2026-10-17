@@ -1709,7 +1709,7 @@ miejsce. Zauważone przy terenie `warunek-ukonczenia-zadania`, poza jego zakrese
 **Zdjete 28.08 przegladem pomiarowym.** Stala `granicaKomendySprawdzianu` w apps/console/server/internal/core/zgodnosc_kontraktu_test.go:26 wynosi dzis `10 * time.Minute`, nie 15 s, i jest uzywana konsekwentnie: zgodnosc_kontraktu_test.go:192,231, skutek_zdolnosci_wyszukiwania_test.go:129 oraz blokady_skutek_test.go:103 (to sa dokladnie pliki wskazane w zgloszeniu). Komentarz przy stalej (linie 17-25) wprost tlumaczy podniesienie: granica obejmuje "najwolniejsza zmierzona komende liczaca modelem na procesorze ... okolo stu dziewiedziesieciu sekund". grep "15 \* time.Second" w internal/core/*.go trafia tylko w cztery NIEZWIAZANE stale (adapter_channels_check.go, adapter_modul_extension_protokol.go, przegladarka_pobieranie.go, skutek_terminala_test.go) — zadna nie nalezy do generycznego narzedzia test runner zgodnosci kontraktu. git log potwierdza commity 1a3c537a "Granica komendy w uprzezy wychodzi z granicy warstwy" i 9cdec8aa "Ujednolica granice czasu uprzezy i znosi obejscie komend z wagami". Nowa granica 10 min jest daleko powyzej ~14,8 s czynnosci skanera, wiec opisany konflikt nie wystepuje.
 
 Ustalenie zmierzone przez teren `odmowy-skanera` i potwierdzone przez kontrolę.
-Generyczna uprząż zgodności kontraktu woła każdą komendę rdzenia z twardym
+Generyczny test runner zgodności kontraktu woła każdą komendę rdzenia z twardym
 limitem 15 s: `zgodnosc_kontraktu_test.go:215` i `:254`,
 `blokady_skutek_test.go:127`. Tymczasem czynność skanera na tej maszynie
 dochodzi do ~14,8 s (`scanimage --format=png` ~7,4 s + wykaz `scanimage -L`
@@ -1722,9 +1722,9 @@ odmawiają natychmiast, więc chwiejność ujawnia się dopiero tam, gdzie warst
 realnie sonduje urządzenie — u Operatora na wolnej maszynie ta sama granica
 może uciąć legalną odmowę „brak urządzenia".
 
-Teren obejmuje uprząż zgodności kontraktu (pliki poza terenami zaplecza).
+Teren obejmuje test runner zgodności kontraktu (pliki poza terenami zaplecza).
 Rozstrzygnięcie progu — podnieść do wartości spójnej z limitami warstwy —
-należy rozważyć wraz z tym, jak uprząż ma traktować komendy o własnych,
+należy rozważyć wraz z tym, jak test runner ma traktować komendy o własnych,
 dłuższych limitach.
 
 ### Rejestr rozjechany na gałęzi centrum poprawek — rozstrzygnięcie przy scaleniu

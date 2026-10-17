@@ -51,7 +51,7 @@ func TestSkutekZakresuNarzedziaOdmawiaWywolania(t *testing.T) {
 		t.Fatal("zakres nie doszedł do bazy")
 	}
 
-	// Straż jest tą samą, którą pyta rdzeń przed skierowaniem komendy ręki modelu do obsługiwacza.
+	// Mechanizm guard jest tym samym, którego pyta rdzeń przed skierowaniem komendy ręki modelu do obsługiwacza.
 	guard := NowyPortZakresowNarzedzi(zmontowany.dane.ZakresyNarzedzi, zmontowany.dane.Asystent)
 	if err := guard.SprawdzWywolanie(zycie, shared.CommandSessionList, ""); err == nil {
 		t.Fatal("straż przepuściła wywołanie pozycji wyłączonej — zakres jest napisem, nie regułą")

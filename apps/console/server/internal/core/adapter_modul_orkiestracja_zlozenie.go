@@ -137,7 +137,7 @@ func (a *adapterPodagentow) zapisz(wzorzec string, argumenty ...any) {
 	a.dziennik.Printf(wzorzec, argumenty...)
 }
 
-// ZeGuardEksperta wpina straż zakresu eksperta. Bez niej powołanie idzie samą
+// ZeGuardEksperta wpina mechanizm guard zakresu eksperta. Bez niego powołanie idzie samą
 // granicą platformy — stanem wyjściowym jest pełny dostęp.
 func (a *adapterPodagentow) ZeGuardEksperta(guard GuardEksperta) *adapterPodagentow {
 	a.guard = guard

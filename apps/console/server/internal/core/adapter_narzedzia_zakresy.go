@@ -1,4 +1,4 @@
-// Plik obsługuje komendy tools.scope.list i tools.scope.set oraz straż, która zapis zakresu czyta przy wykonaniu narzędzia rdzenia.
+// Plik obsługuje komendy tools.scope.list i tools.scope.set oraz mechanizm guard, który zapis zakresu czyta przy wykonaniu narzędzia rdzenia.
 package core
 
 import (

@@ -17,7 +17,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// ── Uprząż wspólna ──────────────────────────────────────────────────────────
+// ── Test runner wspólny ──────────────────────────────────────────────────────────
 
 // ooxmlNaglowekXml jest nagłówkiem składnika XML archiwum biurowego, wspólnym dla każdego
 // pliku wpisywanego wprost do próbnego dokumentu.
