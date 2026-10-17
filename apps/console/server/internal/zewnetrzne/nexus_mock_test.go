@@ -16,44 +16,44 @@ import (
 )
 
 const (
-	zmiennaAtrapy          = "ATRAPA_SERWERA_MCP"
-	zmiennaProgramowAtrapy = "ATRAPA_PROGRAMY"
-	zmiennaDziennikaAtrapy = "ATRAPA_DZIENNIK"
-	zmiennaKataloguBinAtr  = "ATRAPA_BIN"
-	zmiennaNiedostepnosci  = "ATRAPA_NIEDOSTEPNY"
-	zmiennaPadnieciaPo     = "ATRAPA_PADNIJ_PO"
-	zmiennaLimituAtrapy    = "ATRAPA_LIMIT_S"
-	zmiennaPustegoWykazu   = "ATRAPA_WYKAZ_BLEDNY"
+	zmiennaMock           = "MOCK_SERWERA_MCP"
+	zmiennaProgramowMock  = "MOCK_PROGRAMY"
+	zmiennaDziennikaMock  = "MOCK_DZIENNIK"
+	zmiennaKataloguBinAtr = "MOCK_BIN"
+	zmiennaNiedostepnosci = "MOCK_NIEDOSTEPNY"
+	zmiennaPadnieciaPo    = "MOCK_PADNIJ_PO"
+	zmiennaLimituMock     = "MOCK_LIMIT_S"
+	zmiennaPustegoWykazu  = "MOCK_WYKAZ_BLEDNY"
 )
 
-func TestAtrapaSerweraMcp(t *testing.T) {
-	if os.Getenv(zmiennaAtrapy) != "1" {
+func TestMockSerweraMcp(t *testing.T) {
+	if os.Getenv(zmiennaMock) != "1" {
 		t.Skip("proces pomocniczy atrapy serwera MCP, uruchamiany przez sprawdziany toru")
 	}
-	atrapa := &atrapaSerwera{wyjscie: bufio.NewWriter(os.Stdout)}
+	mock := &mockSerwera{wyjscie: bufio.NewWriter(os.Stdout)}
 	czytnik := bufio.NewReaderSize(os.Stdin, 1<<20)
 	for {
 		linia, err := czytnik.ReadBytes('\n')
 		if len(strings.TrimSpace(string(linia))) > 0 {
-			atrapa.obsluz(linia)
+			mock.obsluz(linia)
 		}
 		if err != nil {
-			atrapa.czekaj()
+			mock.czekaj()
 			os.Exit(0)
 		}
 	}
 }
 
-type atrapaSerwera struct {
+type mockSerwera struct {
 	mu      sync.Mutex
 	wyjscie *bufio.Writer
 	watki   sync.WaitGroup
 	wywolan int
 }
 
-func (a *atrapaSerwera) czekaj() { a.watki.Wait() }
+func (a *mockSerwera) czekaj() { a.watki.Wait() }
 
-func (a *atrapaSerwera) odpowiedz(id any, wynik any) {
+func (a *mockSerwera) odpowiedz(id any, wynik any) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	bajty, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": id, "result": wynik})
@@ -61,13 +61,13 @@ func (a *atrapaSerwera) odpowiedz(id any, wynik any) {
 	a.wyjscie.Flush()
 }
 
-func (a *atrapaSerwera) tekst(id any, tekst string) {
+func (a *mockSerwera) tekst(id any, tekst string) {
 	a.odpowiedz(id, map[string]any{
 		"content": []map[string]string{{"type": "text", "text": tekst}}, "isError": false,
 	})
 }
 
-func (a *atrapaSerwera) obsluz(linia []byte) {
+func (a *mockSerwera) obsluz(linia []byte) {
 	var zadanie struct {
 		Id     any            `json:"id"`
 		Metoda string         `json:"method"`
@@ -91,7 +91,7 @@ func (a *atrapaSerwera) obsluz(linia []byte) {
 	}
 }
 
-func (a *atrapaSerwera) narzedzie(id any, nazwa string, argumenty map[string]any) {
+func (a *mockSerwera) narzedzie(id any, nazwa string, argumenty map[string]any) {
 	switch nazwa {
 	case "dzialy":
 		if os.Getenv(zmiennaPustegoWykazu) == "1" {
@@ -99,7 +99,7 @@ func (a *atrapaSerwera) narzedzie(id any, nazwa string, argumenty map[string]any
 			return
 		}
 		wiersze := []string{"Działy katalogu:"}
-		for _, dzial := range strings.Split(os.Getenv(zmiennaProgramowAtrapy), ";") {
+		for _, dzial := range strings.Split(os.Getenv(zmiennaProgramowMock), ";") {
 			czesci := strings.SplitN(dzial, ":", 2)
 			if len(czesci) == 2 {
 				wiersze = append(wiersze, fmt.Sprintf("- %s (%d): opis działu", czesci[0], len(strings.Split(czesci[1], ","))))
@@ -109,7 +109,7 @@ func (a *atrapaSerwera) narzedzie(id any, nazwa string, argumenty map[string]any
 	case "lista":
 		szukany, _ := argumenty["dzial"].(string)
 		wiersze := []string{"Dział " + szukany + ":"}
-		for _, dzial := range strings.Split(os.Getenv(zmiennaProgramowAtrapy), ";") {
+		for _, dzial := range strings.Split(os.Getenv(zmiennaProgramowMock), ";") {
 			czesci := strings.SplitN(dzial, ":", 2)
 			if len(czesci) == 2 && czesci[0] == szukany {
 				for _, program := range strings.Split(czesci[1], ",") {
@@ -123,9 +123,9 @@ func (a *atrapaSerwera) narzedzie(id any, nazwa string, argumenty map[string]any
 	}
 }
 
-func (a *atrapaSerwera) uruchom(id any, argumenty map[string]any) {
+func (a *mockSerwera) uruchom(id any, argumenty map[string]any) {
 	polecenie, _ := argumenty["polecenie"].(string)
-	if dziennik := os.Getenv(zmiennaDziennikaAtrapy); dziennik != "" {
+	if dziennik := os.Getenv(zmiennaDziennikaMock); dziennik != "" {
 		if plik, err := os.OpenFile(dziennik, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
 			fmt.Fprintln(plik, polecenie)
 			plik.Close()
@@ -136,7 +136,7 @@ func (a *atrapaSerwera) uruchom(id any, argumenty map[string]any) {
 		return
 	}
 	limit := "60"
-	if ustawiony := os.Getenv(zmiennaLimituAtrapy); ustawiony != "" {
+	if ustawiony := os.Getenv(zmiennaLimituMock); ustawiony != "" {
 		limit = ustawiony
 	}
 	zadanie, _ := os.MkdirTemp("", "atrapa-nexus-")
@@ -179,39 +179,39 @@ func shellQuote(tekst string) string {
 	return "'" + strings.ReplaceAll(tekst, "'", `'\''`) + "'"
 }
 
-type srodowiskoAtrapy struct {
+type srodowiskoMock struct {
 	bin      string
 	dziennik string
 }
 
 // Włącza tor na atrapie serwera; polecenia „nexusa" są skryptami w katalogu bin.
-func uruchomTorPrzyAtrapie(t *testing.T, programy string, opcje map[string]string) srodowiskoAtrapy {
+func uruchomTorPrzyMock(t *testing.T, programy string, opcje map[string]string) srodowiskoMock {
 	t.Helper()
 	katalog := t.TempDir()
 	bin := filepath.Join(katalog, "bin")
 	if err := os.MkdirAll(bin, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv(zmiennaAtrapy, "1")
-	t.Setenv(zmiennaProgramowAtrapy, programy)
+	t.Setenv(zmiennaMock, "1")
+	t.Setenv(zmiennaProgramowMock, programy)
 	t.Setenv(zmiennaKataloguBinAtr, bin)
 	dziennik := filepath.Join(katalog, "dziennik.txt")
-	t.Setenv(zmiennaDziennikaAtrapy, dziennik)
+	t.Setenv(zmiennaDziennikaMock, dziennik)
 	for klucz, wartosc := range opcje {
 		t.Setenv(klucz, wartosc)
 	}
 	err := WlaczTor(UstawieniaToru{
-		SerwerMCP:   "-test.run=^TestAtrapaSerweraMcp$",
+		SerwerMCP:   "-test.run=^TestMockSerweraMcp$",
 		Interpreter: os.Args[0],
 	})
 	if err != nil {
 		t.Fatalf("nie można włączyć toru: %v", err)
 	}
 	t.Cleanup(WylaczTor)
-	return srodowiskoAtrapy{bin: bin, dziennik: dziennik}
+	return srodowiskoMock{bin: bin, dziennik: dziennik}
 }
 
-func (s srodowiskoAtrapy) program(t *testing.T, nazwa, tresc string) {
+func (s srodowiskoMock) program(t *testing.T, nazwa, tresc string) {
 	t.Helper()
 	sciezka := filepath.Join(s.bin, nazwa)
 	if err := os.WriteFile(sciezka, []byte("#!/bin/bash\n"+tresc+"\n"), 0o755); err != nil {
@@ -219,7 +219,7 @@ func (s srodowiskoAtrapy) program(t *testing.T, nazwa, tresc string) {
 	}
 }
 
-func (s srodowiskoAtrapy) polecenia(t *testing.T) string {
+func (s srodowiskoMock) polecenia(t *testing.T) string {
 	t.Helper()
 	bajty, _ := os.ReadFile(s.dziennik)
 	return string(bajty)

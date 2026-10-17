@@ -464,7 +464,7 @@ func TestKondycjaIntegracjiMierzySerwerIZapisujeWynik(t *testing.T) {
 
 // TestPiaskownicaZostawiaDziennikPrzebiegu wykazuje, że za odwołaniem logu
 // piaskownicy leży plik z wejściem i wyjściem przebiegu.
-func TestPiaskownicaZostawiaDziennikPrzebiegu(t *testing.T) {
+func TestSandboxZostawiaDziennikPrzebiegu(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 
 	serwer := httptest.NewServer(http.HandlerFunc(

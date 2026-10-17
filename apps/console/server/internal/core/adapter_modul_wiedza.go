@@ -27,7 +27,7 @@ const domyslnaLiczbaTrafien = 10
 const granicaTrafien = 100
 
 type adapterWiedzy struct {
-	uruchamiacz   session.Uruchamiacz
+	launcher      session.Launcher
 	katalogDanych string
 	rozstrzygacz  *konfig.Rozstrzygacz
 	katalog       *KatalogRoboczy
@@ -37,9 +37,9 @@ type adapterWiedzy struct {
 	teraz         func() int64
 }
 
-func nowyAdapterWiedzy(uruchamiacz session.Uruchamiacz, katalogDanych string) *adapterWiedzy {
+func nowyAdapterWiedzy(launcher session.Launcher, katalogDanych string) *adapterWiedzy {
 	return &adapterWiedzy{
-		uruchamiacz:   uruchamiacz,
+		launcher:      launcher,
 		katalogDanych: katalogDanych,
 		teraz:         func() int64 { return time.Now().UTC().UnixMilli() },
 	}
@@ -212,7 +212,7 @@ func (a *adapterWiedzy) zPrzesiewem(ctx context.Context, okno session.Okno,
 	for i, kandydat := range kandydaci {
 		teksty[i] = kandydat.Pozycja.Tresc
 	}
-	oceny, err := wiedza.NowySilnikPrzesiewu(a.uruchamiacz, a.katalogDanych).
+	oceny, err := wiedza.NowySilnikPrzesiewu(a.launcher, a.katalogDanych).
 		ZUstawieniami(ustawienia).
 		Przesiej(ctx, okno, zasady, obszar, pytanie, teksty, wiedza.LimitPrzesiewu)
 	if err != nil {
@@ -301,7 +301,7 @@ func (a *adapterWiedzy) ustawienia(ctx context.Context) wiedza.Ustawienia {
 // silnik składa silnik osadzeń na nastawach danego wywołania, tworzony na
 // nowo za każdym razem, bo `ZUstawieniami` mutuje jego stan wewnętrzny.
 func (a *adapterWiedzy) silnik(ustawienia wiedza.Ustawienia) *wiedza.Silnik {
-	return wiedza.NowySilnik(a.uruchamiacz, a.katalogDanych).ZUstawieniami(ustawienia)
+	return wiedza.NowySilnik(a.launcher, a.katalogDanych).ZUstawieniami(ustawienia)
 }
 
 func (a *adapterWiedzy) zasiegPlatformy(ctx context.Context) (session.Okno, session.Zasady, session.Obszar) {

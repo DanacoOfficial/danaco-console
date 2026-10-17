@@ -170,13 +170,13 @@ func (a *adapterNarzedziObrazuModelu) poprawTwarze(ctx context.Context,
 	}
 	wyjscie := filepath.Join(pracownia.katalog, "twarze.png")
 
-	if a.wspolne == nil || a.wspolne.uruchamiacz == nil {
+	if a.wspolne == nil || a.wspolne.launcher == nil {
 		return nil, 0, bladZapleczaNiedostepnegoModeluObrazu(
 			"serwer nie ma uruchamiacza procesów — pomocnik twarzy nie ma czym wystartować; " +
 				"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
 	}
 	okno, zasady, obszar := a.wspolne.zasiegNarzedzi(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.wspolne.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.wspolne.launcher, okno, zasady, obszar,
 		narzedzieOdtwarzaniaTwarzy(),
 		[]string{skrypt, pracownia.wyjscie, wyjscie,
 			filepath.Join(katalog, wagiOdtwarzaniaTwarzy), katalog},

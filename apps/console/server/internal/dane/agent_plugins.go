@@ -17,19 +17,19 @@ import (
 // (`core/adapter_modul_agents_przeklad.go`); wtyczka jest bytem odrębnym, więc
 // dostaje własny przedrostek, po którym widać ją w dzienniku bez zaglądania
 // do tabeli.
-const przedrostekWtyczki = "aw-"
+const przedrostekPlugin = "aw-"
 
 // licznikWtyczek rozróżnia kody wytworzone w tej samej milisekundzie przez
 // równoległe wywołania — wzorzec `core/identyfikator.go`.
-var licznikWtyczek atomic.Uint64
+var licznikPlugin atomic.Uint64
 
 const (
-	wstawWtyczkeAgenta = `INSERT INTO agent_wtyczka (kod, agent_id, nazwa, zrodlo, wersja, aktywna)
+	wstawPluginAgenta = `INSERT INTO agent_wtyczka (kod, agent_id, nazwa, zrodlo, wersja, aktywna)
 	                      VALUES (?, ?, ?, ?, ?, 1)`
 
-	usunWtyczkeAgenta = `DELETE FROM agent_wtyczka WHERE kod = ? AND agent_id = ?`
+	usunPluginAgenta = `DELETE FROM agent_wtyczka WHERE kod = ? AND agent_id = ?`
 
-	wtyczkiAgenta = `SELECT w.id, w.kod, a.kod, w.nazwa, w.zrodlo, w.wersja, w.aktywna, w.utworzono
+	pluginsAgenta = `SELECT w.id, w.kod, a.kod, w.nazwa, w.zrodlo, w.wersja, w.aktywna, w.utworzono
 	                   FROM agent_wtyczka w JOIN agent a ON a.id = w.agent_id
 	                  WHERE w.agent_id = ?
 	                  ORDER BY w.nazwa, w.kod`
@@ -37,11 +37,11 @@ const (
 
 // Wtyczka nie ma wskazania konta; granicę niesie korzeń `agent` po stronie złączenia.
 var (
-	wtyczkaPoKodzie = `SELECT w.id, w.kod, a.kod, w.nazwa, w.zrodlo, w.wersja, w.aktywna, w.utworzono
+	pluginPoKodzie = `SELECT w.id, w.kod, a.kod, w.nazwa, w.zrodlo, w.wersja, w.aktywna, w.utworzono
 	                     FROM agent_wtyczka w JOIN agent a ON a.id = w.agent_id
 	                    WHERE w.kod = ? AND ` + warunekKontaEksperta
 
-	wtyczkiWszystkich = `SELECT w.id, w.kod, a.kod, w.nazwa, w.zrodlo, w.wersja, w.aktywna, w.utworzono
+	pluginsWszystkich = `SELECT w.id, w.kod, a.kod, w.nazwa, w.zrodlo, w.wersja, w.aktywna, w.utworzono
 	                       FROM agent_wtyczka w JOIN agent a ON a.id = w.agent_id
 	                      WHERE ` + warunekKontaEksperta + `
 	                      ORDER BY a.kod, w.nazwa, w.kod`
@@ -50,79 +50,79 @@ var (
 // DodajWtyczke przypisuje ekspertowi wtyczkę i oddaje zapisany wiersz. Wstawienie
 // i odczyt zwracanego wiersza idą w jednej transakcji, żeby oddany wpis był
 // dokładnie tym, który właśnie powstał, a nie stanem zastanym chwilę później.
-func (r *repozytoriumWarstwAgenta) DodajWtyczke(ctx context.Context, kodAgenta, nazwa string,
-	zrodlo, wersja *string) (WtyczkaAgenta, error) {
+func (r *repozytoriumWarstwAgenta) DodajPlugin(ctx context.Context, kodAgenta, nazwa string,
+	zrodlo, wersja *string) (PluginAgenta, error) {
 
 	numer, err := r.numerAgenta(ctx, kodAgenta)
 	if err != nil {
-		return WtyczkaAgenta{}, err
+		return PluginAgenta{}, err
 	}
-	nazwaWtyczki := strings.TrimSpace(nazwa)
-	if nazwaWtyczki == "" {
-		return WtyczkaAgenta{}, fmt.Errorf("dane: wtyczka eksperta %q wymaga nazwy", kodAgenta)
+	nazwaPlugin := strings.TrimSpace(nazwa)
+	if nazwaPlugin == "" {
+		return PluginAgenta{}, fmt.Errorf("dane: wtyczka eksperta %q wymaga nazwy", kodAgenta)
 	}
-	kod := nowyKodWtyczki()
-	var zapisana WtyczkaAgenta
+	kod := nowyKodPlugin()
+	var zapisana PluginAgenta
 	err = wTransakcji(ctx, r.db, func(transakcja *sql.Tx) error {
-		wstaw, err := r.zapytania.wTransakcji(ctx, transakcja, wstawWtyczkeAgenta)
+		wstaw, err := r.zapytania.wTransakcji(ctx, transakcja, wstawPluginAgenta)
 		if err != nil {
 			return err
 		}
-		_, err = wstaw.ExecContext(ctx, kod, numer, nazwaWtyczki,
+		_, err = wstaw.ExecContext(ctx, kod, numer, nazwaPlugin,
 			tekstDoKolumny(zrodlo), tekstDoKolumny(wersja))
 		if err != nil {
 			return fmt.Errorf("dane: nie można przypisać wtyczki %q ekspertowi %q: %w",
-				nazwaWtyczki, kodAgenta, err)
+				nazwaPlugin, kodAgenta, err)
 		}
-		odczyt, err := r.zapytania.wTransakcji(ctx, transakcja, wtyczkaPoKodzie)
+		odczyt, err := r.zapytania.wTransakcji(ctx, transakcja, pluginPoKodzie)
 		if err != nil {
 			return err
 		}
-		zapisana, err = odczytajWtyczke(odczyt.QueryRowContext(ctx, kod, KontoOperatora(ctx)))
+		zapisana, err = odczytajPlugin(odczyt.QueryRowContext(ctx, kod, KontoOperatora(ctx)))
 		if err != nil {
 			return fmt.Errorf("dane: nie można odczytać wtyczki %q: %w", kod, err)
 		}
 		return nil
 	})
 	if err != nil {
-		return WtyczkaAgenta{}, err
+		return PluginAgenta{}, err
 	}
 	return zapisana, nil
 }
 
 // UsunWtyczke odłącza wtyczkę od eksperta i zwraca informację, czy wiersz istniał; warunek na numer eksperta
 // pilnuje, żeby kod wtyczki cudzej nie skasował wiersza innego eksperta.
-func (r *repozytoriumWarstwAgenta) UsunWtyczke(ctx context.Context,
-	kodAgenta, kodWtyczki string) (bool, error) {
+func (r *repozytoriumWarstwAgenta) UsunPlugin(ctx context.Context,
+	kodAgenta, kodPlugin string) (bool, error) {
 
 	numer, err := r.numerAgenta(ctx, kodAgenta)
 	if err != nil {
 		return false, err
 	}
-	polecenie, err := r.zapytania.przygotuj(ctx, usunWtyczkeAgenta)
+	polecenie, err := r.zapytania.przygotuj(ctx, usunPluginAgenta)
 	if err != nil {
 		return false, err
 	}
-	wynik, err := polecenie.ExecContext(ctx, strings.TrimSpace(kodWtyczki), numer)
+	wynik, err := polecenie.ExecContext(ctx, strings.TrimSpace(kodPlugin), numer)
 	if err != nil {
 		return false, fmt.Errorf("dane: nie można odłączyć wtyczki %q eksperta %q: %w",
-			kodWtyczki, kodAgenta, err)
+			kodPlugin, kodAgenta, err)
 	}
 	zdjete, err := wynik.RowsAffected()
 	if err != nil {
-		return false, fmt.Errorf("dane: nie można ustalić skutku odłączenia wtyczki %q: %w", kodWtyczki, err)
+		return false, fmt.Errorf("dane: nie można ustalić skutku odłączenia wtyczki %q: %w", kodPlugin, err)
 	}
 	return zdjete > 0, nil
 }
 
 // Wtyczki zwraca wtyczki eksperta w porządku nazw — tak samo jak wykaz
 // konektorów. Ekspert bez wtyczek oddaje wykaz pusty, nie błąd.
-func (r *repozytoriumWarstwAgenta) Wtyczki(ctx context.Context, kodAgenta string) ([]WtyczkaAgenta, error) {
+func (r *repozytoriumWarstwAgenta) Plugins(ctx context.Context, kodAgenta string) ([]PluginAgenta, error) {
 	numer, err := r.numerAgenta(ctx, kodAgenta)
 	if err != nil {
 		return nil, err
 	}
-	polecenie, err := r.zapytania.przygotuj(ctx, wtyczkiAgenta)
+	polecenie, err := r.zapytania.przygotuj(ctx, pluginsAgenta)
 	if err != nil {
 		return nil, err
 	}
@@ -132,9 +132,9 @@ func (r *repozytoriumWarstwAgenta) Wtyczki(ctx context.Context, kodAgenta string
 	}
 	defer wiersze.Close()
 
-	zebrane := []WtyczkaAgenta{}
+	zebrane := []PluginAgenta{}
 	for wiersze.Next() {
-		wpis, err := odczytajWtyczke(wiersze)
+		wpis, err := odczytajPlugin(wiersze)
 		if err != nil {
 			return nil, fmt.Errorf("dane: przerwany odczyt wtyczek eksperta %q: %w", kodAgenta, err)
 		}
@@ -147,14 +147,14 @@ func (r *repozytoriumWarstwAgenta) Wtyczki(ctx context.Context, kodAgenta string
 }
 
 // odczytajWtyczke składa strukturę wtyczki eksperta wprost z jednego wiersza wyniku zapytania do bazy.
-func odczytajWtyczke(wiersz skaner) (WtyczkaAgenta, error) {
-	var wpis WtyczkaAgenta
+func odczytajPlugin(wiersz skaner) (PluginAgenta, error) {
+	var wpis PluginAgenta
 	var zrodlo, wersja sql.NullString
 	var aktywna int
 	err := wiersz.Scan(&wpis.ID, &wpis.Kod, &wpis.AgentKod, &wpis.Nazwa,
 		&zrodlo, &wersja, &aktywna, &wpis.Utworzono)
 	if err != nil {
-		return WtyczkaAgenta{}, err
+		return PluginAgenta{}, err
 	}
 	wpis.Zrodlo = tekstZKolumny(zrodlo)
 	wpis.Wersja = tekstZKolumny(wersja)
@@ -166,20 +166,20 @@ func odczytajWtyczke(wiersz skaner) (WtyczkaAgenta, error) {
 // źródło losowe zawiedzie, wystarcza część licznikowa — brak losowości nie ma
 // prawa wstrzymać zapisu. Kształt jest ten sam co w
 // `core/identyfikator.go:nowyIdentyfikator`.
-func nowyKodWtyczki() string {
-	kolejny := licznikWtyczek.Add(1)
+func nowyKodPlugin() string {
+	kolejny := licznikPlugin.Add(1)
 	losowe := make([]byte, 8)
 	if _, err := rand.Read(losowe); err != nil {
-		return przedrostekWtyczki + strconv.FormatUint(kolejny, 36)
+		return przedrostekPlugin + strconv.FormatUint(kolejny, 36)
 	}
-	return przedrostekWtyczki + strconv.FormatUint(kolejny, 36) + "-" + hex.EncodeToString(losowe)
+	return przedrostekPlugin + strconv.FormatUint(kolejny, 36) + "-" + hex.EncodeToString(losowe)
 }
 
 // WtyczkiWszystkich oddaje wtyczki wszystkich ekspertów jednym zapytaniem, tą samą drogą co WarstwyWszystkich; ekspert bez wtyczek nie dostaje wpisu.
-func (r *repozytoriumWarstwAgenta) WtyczkiWszystkich(
+func (r *repozytoriumWarstwAgenta) PluginsWszystkich(
 	ctx context.Context,
-) (map[string][]WtyczkaAgenta, error) {
-	polecenie, err := r.zapytania.przygotuj(ctx, wtyczkiWszystkich)
+) (map[string][]PluginAgenta, error) {
+	polecenie, err := r.zapytania.przygotuj(ctx, pluginsWszystkich)
 	if err != nil {
 		return nil, err
 	}
@@ -189,9 +189,9 @@ func (r *repozytoriumWarstwAgenta) WtyczkiWszystkich(
 	}
 	defer wiersze.Close()
 
-	zebrane := map[string][]WtyczkaAgenta{}
+	zebrane := map[string][]PluginAgenta{}
 	for wiersze.Next() {
-		wpis, err := odczytajWtyczke(wiersze)
+		wpis, err := odczytajPlugin(wiersze)
 		if err != nil {
 			return nil, err
 		}

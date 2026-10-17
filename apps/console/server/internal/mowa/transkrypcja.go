@@ -103,7 +103,7 @@ func (s *Silnik) Transkrybuj(ctx context.Context, z Zlecenie) (Transkrypcja, err
 		return Transkrypcja{}, s.odnotujOdmowe(ctx, z, model, jezyk, err)
 	}
 
-	wynik, err := Uruchom(ctx, s.uruchamiacz, z.Okno, z.Zasady, z.Obszar, pomocnik,
+	wynik, err := Uruchom(ctx, s.launcher, z.Okno, z.Zasady, z.Obszar, pomocnik,
 		pomocnik.Argumenty(argumentyRozpoznania(nagranie, model, jezyk, s.ustawienia.KatalogModeli)...),
 		s.katalogPracy(z.Obszar), granicaTranskrypcji)
 	if err != nil {

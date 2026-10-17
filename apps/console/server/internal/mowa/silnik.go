@@ -21,7 +21,7 @@ const przedrostekTranskrypcji = "mowa-"
 // w silniku, a nie odczytywane przy każdym zleceniu z bazy.
 type Silnik struct {
 	// uruchamiacz — jedyna droga startu procesu w drzewie.
-	uruchamiacz session.Uruchamiacz
+	launcher session.Launcher
 	// ustawienia — komplet nastaw obowiązujący dla zleceń tego silnika.
 	ustawienia Ustawienia
 	// dziennik — trwały ślad transkrypcji; nil znaczy pracę bez śladu.
@@ -33,11 +33,11 @@ type Silnik struct {
 
 // NowySilnik zakłada silnik na uruchamiaczu procesów; uruchamiacz jest
 // jedyną zależnością obowiązkową, bez niego nie ma czym wywołać pomocnika.
-func NowySilnik(uruchamiacz session.Uruchamiacz) *Silnik {
+func NowySilnik(launcher session.Launcher) *Silnik {
 	return &Silnik{
-		uruchamiacz: uruchamiacz,
-		ustawienia:  UstawieniaDomyslne(),
-		teraz:       func() int64 { return time.Now().UTC().UnixMilli() },
+		launcher:   launcher,
+		ustawienia: UstawieniaDomyslne(),
+		teraz:      func() int64 { return time.Now().UTC().UnixMilli() },
 	}
 }
 

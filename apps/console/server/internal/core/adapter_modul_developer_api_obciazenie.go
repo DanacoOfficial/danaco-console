@@ -62,7 +62,7 @@ func (a *adapterDevelopera) WykonajPrzebiegObciazeniowy(ctx context.Context,
 	if err := sprawdzZmianeSystemu(okno.TrybUprawnien, "przebieg obciążeniowy punktu końcowego"); err != nil {
 		return shared.DeveloperApiLoadRunResponse{}, err
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.DeveloperApiLoadRunResponse{}, protocol.JakoError(
 			protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 				"moduł Developer: serwer nie ma uruchamiacza procesów — przebieg obciążeniowy "+

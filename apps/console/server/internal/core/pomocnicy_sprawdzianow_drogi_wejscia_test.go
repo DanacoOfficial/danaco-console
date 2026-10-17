@@ -38,7 +38,7 @@ const (
 // uprzazWejscia trzyma wszystko, czym mierzy się skutek drogi wejścia: rdzeń,
 // jego kontekst życia, bazę pod nim i skrzynkę, do której idą listy. Poczta
 // jest zerowa bez działającego odbiornika, sprawdzian ma wtedy stanąć od razu.
-type uprzazWejscia struct {
+type testRunnerWejscia struct {
 	rdzen  *Zmontowany
 	zycie  context.Context
 	baza   *store.Baza
@@ -65,7 +65,7 @@ const (
 
 // zmontujDrogeWejscia składa rdzeń nad świeżą bazą, z nastawami nadajnika
 // ustawianymi zawsze, także na pusto, żeby wynik nie zależał od środowiska.
-func zmontujDrogeWejscia(t *testing.T, tryb trybPoczty) uprzazWejscia {
+func zmontujDrogeWejscia(t *testing.T, tryb trybPoczty) testRunnerWejscia {
 	t.Helper()
 
 	katalog := t.TempDir()
@@ -121,7 +121,7 @@ func zmontujDrogeWejscia(t *testing.T, tryb trybPoczty) uprzazWejscia {
 	}
 	t.Cleanup(zmontowany.Zamknij)
 
-	return uprzazWejscia{rdzen: zmontowany, zycie: zycie, baza: baza, poczta: poczta,
+	return testRunnerWejscia{rdzen: zmontowany, zycie: zycie, baza: baza, poczta: poczta,
 		katalog: katalog}
 }
 
@@ -378,7 +378,7 @@ func drogaZListu(t *testing.T, list listOdebrany) string {
 
 // liczbaWierszy odpowiada na pytanie, na które odpowiedź komendy odpowiedzieć
 // nie może: czy w bazie naprawdę coś zostało zapisane po wykonaniu drogi.
-func liczbaWierszy(t *testing.T, u uprzazWejscia, zapytanie string, argumenty ...any) int {
+func liczbaWierszy(t *testing.T, u testRunnerWejscia, zapytanie string, argumenty ...any) int {
 	t.Helper()
 
 	var ile int
@@ -392,7 +392,7 @@ func liczbaWierszy(t *testing.T, u uprzazWejscia, zapytanie string, argumenty ..
 
 // zarejestrujWlasciciela wykonuje `auth.register` i zwraca drogę potwierdzenia
 // z listu, który po niej przyszedł do skrzynki testowej.
-func zarejestrujWlasciciela(t *testing.T, u uprzazWejscia) string {
+func zarejestrujWlasciciela(t *testing.T, u testRunnerWejscia) string {
 	t.Helper()
 
 	var odpowiedz shared.AuthRegisterResponse
@@ -411,7 +411,7 @@ func zarejestrujWlasciciela(t *testing.T, u uprzazWejscia) string {
 // znacznikWSejfie odpowiada, czy bramka pamięta, że powstała bez poczty, i jaki
 // adres wtedy zapamiętała, czytając sejf poświadczeń, gdzie ten stan leży.
 // Wskazaniem jest konto najstarsze — jedyne, jakie te sprawdziany zakładają.
-func znacznikWSejfie(t *testing.T, u uprzazWejscia) (string, bool) {
+func znacznikWSejfie(t *testing.T, u testRunnerWejscia) (string, bool) {
 	t.Helper()
 
 	konto := liczbaWierszy(t, u, `SELECT COALESCE(MIN(id), 0) FROM konto_wlasciciela`)
@@ -420,7 +420,7 @@ func znacznikWSejfie(t *testing.T, u uprzazWejscia) (string, bool) {
 
 // ustawNadajnik zapisuje konto nadawcze platformy komendą `config.set` na
 // zasięgu aplikacji, tą samą drogą, którą idzie zmiana w oknie Konfiguracji.
-func ustawNadajnik(t *testing.T, u uprzazWejscia, odbiornik *odbiornikSMTP) {
+func ustawNadajnik(t *testing.T, u testRunnerWejscia, odbiornik *odbiornikSMTP) {
 	t.Helper()
 
 	nastawy := []struct {

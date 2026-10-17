@@ -93,7 +93,7 @@ func (a *adapterTerminala) OtworzTunel(ctx context.Context,
 	if err := sprawdzUprawnienie(okno.TrybUprawnien, shared.ProcessInitiatorOperator); err != nil {
 		return shared.TerminalTunnelOpenResponse{}, err
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.TerminalTunnelOpenResponse{}, bladWykonaniaTerminala(
 			"serwer nie ma uruchamiacza procesów, więc nie założy tunelu")
 	}
@@ -159,7 +159,7 @@ func (a *adapterTerminala) uruchomTunel(ctx context.Context, okno session.Okno, 
 	if err != nil {
 		return shared.TerminalTunnelStatusFailed, err.Error()
 	}
-	uchwyt, err := a.uruchamiacz.UruchomProces(ctx, okno, rozwinSrodowisko(dopuszczone))
+	uchwyt, err := a.launcher.UruchomProces(ctx, okno, rozwinSrodowisko(dopuszczone))
 	if err != nil {
 		return shared.TerminalTunnelStatusFailed, "nie można uruchomić programu ssh: " + err.Error()
 	}

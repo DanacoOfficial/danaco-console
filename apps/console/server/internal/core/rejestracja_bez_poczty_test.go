@@ -85,13 +85,13 @@ func sprawdzOdmoweBezPoczty(t *testing.T, odmowa protocol.Blad) {
 }
 
 // zalozKontoSprzedZmiany odtwarza konto założone dawną rejestracją bez poczty: konto, kotwica hasła, znacznik w sejfie.
-func zalozKontoSprzedZmiany(t *testing.T, u uprzazWejscia) {
+func zalozKontoSprzedZmiany(t *testing.T, u testRunnerWejscia) {
 	t.Helper()
 	zalozKontoAdapterem(t, u, loginSprawdzianu, adresSprawdzianu, hasloPierwsze, true)
 }
 
 // zalozKontoAdapterem zakłada konto tymi samymi krokami adaptera co dawna rejestracja; rejestracja z sieci zakłada już tylko pierwsze konto.
-func zalozKontoAdapterem(t *testing.T, u uprzazWejscia, login, email, haslo string, bezPoczty bool) int64 {
+func zalozKontoAdapterem(t *testing.T, u testRunnerWejscia, login, email, haslo string, bezPoczty bool) int64 {
 	t.Helper()
 	repozytoria, err := dane.Otworz(u.zycie, u.baza)
 	if err != nil {

@@ -35,14 +35,14 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	szynaZdarzen Nadajnik, kanaly *models.Rejestr) adapteryModulow {
 
 	// Terminal i Developer stoją na tym samym uruchamiaczu procesów i rozstrzygaczu zasad izolacji.
-	terminal := nowyAdapterTerminala(nadzorca.Rejestr(), injection.UruchamiaczOkien()).
+	terminal := nowyAdapterTerminala(nadzorca.Rejestr(), injection.LauncherOkien()).
 		ZTrwaloscia(repozytoria.Terminal).
 		ZIzolacja(rozstrzygacz, katalogRoboczy).
 		ZKatalogiemDanych(m.Konfiguracja.KatalogDanych).
 		ZWyjsciem(szynaZdarzen)
 	przygotujTerminal(kontekst, terminal, m.Dziennik)
 
-	developer := nowyAdapterDevelopera(nadzorca.Rejestr(), injection.UruchamiaczOkien()).
+	developer := nowyAdapterDevelopera(nadzorca.Rejestr(), injection.LauncherOkien()).
 		ZTrwaloscia(repozytoria.Developer).
 		ZIzolacja(rozstrzygacz, katalogRoboczy).
 		ZKanalami(kanaly)
@@ -71,7 +71,7 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	diagnostyka.PodepnijDziennik(m.Dziennik)
 
 	// Silnik mowy stoi na uruchamiaczu i źródłach izolacji tych samych co Terminal i Developer.
-	mowaModulu := nowyAdapterMowy(injection.UruchamiaczOkien()).
+	mowaModulu := nowyAdapterMowy(injection.LauncherOkien()).
 		ZIzolacja(rozstrzygacz, katalogRoboczy)
 	if m.Baza != nil {
 		mowaModulu = mowaModulu.ZDziennikiem(mowa.NowyDziennik(m.Baza.DB))

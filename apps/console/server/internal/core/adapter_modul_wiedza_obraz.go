@@ -32,7 +32,7 @@ func (a *adapterWiedzy) SzukajObrazu(ctx context.Context,
 	}
 
 	ustawienia := a.ustawienia(ctx)
-	silnik := wiedza.NowySilnikObrazu(a.uruchamiacz, a.katalogDanych).
+	silnik := wiedza.NowySilnikObrazu(a.launcher, a.katalogDanych).
 		ZUstawieniami(ustawienia).ZeSkladnica(a.skladnica)
 	okno, zasady, obszar := a.zasiegPlatformy(ctx)
 	if err := silnik.Gotowy(ctx, okno, zasady, obszar, wiedza.LimitOsiObrazu); err != nil {

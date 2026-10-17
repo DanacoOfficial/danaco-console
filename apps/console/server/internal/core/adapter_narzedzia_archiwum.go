@@ -46,7 +46,7 @@ type adapterNarzedziArchiwum struct {
 	repozytorium  dane.RepozytoriumDesignu
 	magazyn       *magazynTresciBiblioteki
 	katalogDanych string
-	uruchamiacz   session.Uruchamiacz
+	launcher      session.Launcher
 	rozstrzygacz  *konfig.Rozstrzygacz
 	katalog       *KatalogRoboczy
 }
@@ -65,10 +65,10 @@ func nowyAdapterNarzedziArchiwum(repozytorium dane.RepozytoriumDesignu,
 }
 
 // ZArsenalem wpina drogę do binarium: uruchamiacz procesów i te same dwa źródła izolacji, którymi pracują Terminal, Developer, silniki mowy oraz arsenały obrazu i mediów.
-func (a *adapterNarzedziArchiwum) ZArsenalem(uruchamiacz session.Uruchamiacz,
+func (a *adapterNarzedziArchiwum) ZArsenalem(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterNarzedziArchiwum {
 
-	a.uruchamiacz = uruchamiacz
+	a.launcher = launcher
 	a.rozstrzygacz = rozstrzygacz
 	a.katalog = katalog
 	return a
@@ -109,7 +109,7 @@ func (a *adapterNarzedziArchiwum) katalogRoboczyOkna(ctx context.Context) (strin
 func (a *adapterNarzedziArchiwum) wolaj7z(ctx context.Context,
 	argumenty []string, katalog string) (string, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return "", bladArchiwumNiedostepnego("serwer nie ma uruchamiacza procesów — " +
 			"narzędzia archiwum nie mają czym wystartować; " +
 			"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
@@ -119,7 +119,7 @@ func (a *adapterNarzedziArchiwum) wolaj7z(ctx context.Context,
 		katalog = strings.TrimSpace(obszar.KatalogRoboczy)
 	}
 
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzie7z(), argumenty, katalog, granicaNarzedziArchiwum)
 	if err != nil {
 		return string(wynik.Wyjscie), bladArsenaluArchiwum(err)

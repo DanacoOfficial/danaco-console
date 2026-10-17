@@ -31,7 +31,7 @@ type adapterPodagentow struct {
 	// rozgloszenie niesie subagent.changed do paneli; puste znosi się samo, bez zdarzeń.
 	rozgloszenie *emiter
 	// straz czyta zakres eksperta okna wykonawcy; pusta znaczy nie wpięto, obowiązuje granica.
-	straz StrazEksperta
+	guard GuardEksperta
 }
 
 // Asercja kompilatora: adapter wypełnia port. Bez niej rozjazd podpisu wyszedłby
@@ -55,7 +55,7 @@ func zlozPodagentow(s skladPortow) Podagenci {
 		zNadzorem(podagenci.ZSesji(s.nadzorca.Procesy())).
 		ZDziennikiem(s.montaz.Dziennik).
 		ZRozgloszeniem(s.szynaZdarzen).
-		ZeStrazaEksperta(s.strazEkspertow).
+		ZeGuardEksperta(s.guardEkspertow).
 		zZywotnoscia(s.zycie)
 }
 
@@ -139,7 +139,7 @@ func (a *adapterPodagentow) zapisz(wzorzec string, argumenty ...any) {
 
 // ZeStrazaEksperta wpina straż zakresu eksperta. Bez niej powołanie idzie samą
 // granicą platformy — stanem wyjściowym jest pełny dostęp.
-func (a *adapterPodagentow) ZeStrazaEksperta(straz StrazEksperta) *adapterPodagentow {
-	a.straz = straz
+func (a *adapterPodagentow) ZeGuardEksperta(guard GuardEksperta) *adapterPodagentow {
+	a.guard = guard
 	return a
 }

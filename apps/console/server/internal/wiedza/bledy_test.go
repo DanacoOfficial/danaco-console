@@ -32,7 +32,7 @@ func zasiegSprawdzianu() (session.Okno, session.Zasady, session.Obszar) {
 // tym samym, który mierzy sprawdziany odmowy w tym pakiecie.
 func silnikSprawdzianu(t *testing.T, u Ustawienia) *Silnik {
 	t.Helper()
-	return NowySilnik(injection.UruchamiaczOkien(), t.TempDir()).ZUstawieniami(u)
+	return NowySilnik(injection.LauncherOkien(), t.TempDir()).ZUstawieniami(u)
 }
 
 // brakZOdmowy wyłuskuje typowany brak albo przerywa sprawdzian; błąd, który

@@ -1,5 +1,5 @@
 // Plik prowadzi warstwy promptu eksperta oraz jego tożsamość własną: imię widoczne i favikon; wtyczki eksperta leżą
-// w agent_wtyczki.go jako ta sama implementacja repozytorium, rozdzielona wyłącznie na dwa pliki.
+// w agent_plugins.go jako ta sama implementacja repozytorium, rozdzielona wyłącznie na dwa pliki.
 package dane
 
 import (
@@ -24,7 +24,7 @@ type WarstwaAgenta struct {
 // WtyczkaAgenta to wiersz `agent_wtyczka`. `Kod` jest identyfikatorem trwałym
 // i odpowiada polu `AgentPlugin.id` kontraktu; `AgentKod` niesie kod eksperta,
 // bo warstwy wyższe wskazują eksperta kodem, nie numerem wiersza.
-type WtyczkaAgenta struct {
+type PluginAgenta struct {
 	ID        int64
 	Kod       string
 	AgentKod  string
@@ -43,11 +43,11 @@ type RepozytoriumWarstwAgenta interface {
 	Warstwy(ctx context.Context, kodAgenta string) ([]WarstwaAgenta, error)
 	// WarstwyWszystkich oddaje warstwy wszystkich ekspertów jednym zapytaniem, po kodzie eksperta.
 	WarstwyWszystkich(ctx context.Context) (map[string][]WarstwaAgenta, error)
-	DodajWtyczke(ctx context.Context, kodAgenta, nazwa string, zrodlo, wersja *string) (WtyczkaAgenta, error)
-	UsunWtyczke(ctx context.Context, kodAgenta, kodWtyczki string) (bool, error)
-	Wtyczki(ctx context.Context, kodAgenta string) ([]WtyczkaAgenta, error)
+	DodajPlugin(ctx context.Context, kodAgenta, nazwa string, zrodlo, wersja *string) (PluginAgenta, error)
+	UsunPlugin(ctx context.Context, kodAgenta, kodPlugin string) (bool, error)
+	Plugins(ctx context.Context, kodAgenta string) ([]PluginAgenta, error)
 	// WtyczkiWszystkich oddaje wtyczki wszystkich ekspertów — z tego samego powodu.
-	WtyczkiWszystkich(ctx context.Context) (map[string][]WtyczkaAgenta, error)
+	PluginsWszystkich(ctx context.Context) (map[string][]PluginAgenta, error)
 	UstawTozsamosc(ctx context.Context, kodAgenta, imieWlasne, favikon string) error
 	// UstawTrybNakladki zapisuje tryb nałożenia instrukcji; wartość spoza katalogu odrzuca warunek CHECK.
 	UstawTrybNakladki(ctx context.Context, kodAgenta, tryb string) error

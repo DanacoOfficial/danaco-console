@@ -30,7 +30,7 @@ func zapiszTestowo(t *testing.T, sciezka, tresc string) {
 }
 
 func TestWejscieIdzieDoKataloguZadaniaAWyjscieWracaPodOryginalnaSciezke(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:kopiuj-test", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:kopiuj-test", nil)
 	s.program(t, "kopiuj-test", `cp "$1" "$2"; echo "widzialem $1 $2"`)
 	katalog := t.TempDir()
 	wejscie, wyjscie := filepath.Join(katalog, "we.txt"), filepath.Join(katalog, "wy.txt")
@@ -51,7 +51,7 @@ func TestWejscieIdzieDoKataloguZadaniaAWyjscieWracaPodOryginalnaSciezke(t *testi
 }
 
 func TestProgramNaNexusieWidziSciezkiSpozaLokalnegoDysku(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:sprawdz-test", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:sprawdz-test", nil)
 	s.program(t, "sprawdz-test", `[ -f "$1" ] && grep -q "$WE" <<<"$1" && echo "wejscie-na-nexusie"`)
 	wejscie := filepath.Join(t.TempDir(), "plik.txt")
 	zapiszTestowo(t, wejscie, "x")
@@ -66,7 +66,7 @@ func TestProgramNaNexusieWidziSciezkiSpozaLokalnegoDysku(t *testing.T) {
 }
 
 func TestPrzedrostekWyjsciaOddajeWszystkiePowstaleStrony(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:pdftoppm", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:pdftoppm", nil)
 	s.program(t, "pdftoppm", `echo a > "$3-1.png"; echo b > "$3-2.png"`)
 	katalog := t.TempDir()
 	pdf := filepath.Join(katalog, "dok.pdf")
@@ -85,7 +85,7 @@ func TestPrzedrostekWyjsciaOddajeWszystkiePowstaleStrony(t *testing.T) {
 }
 
 func TestKatalogWyjsciowyZOpcjiOutdirOtrzymujeZawartosc(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:libreoffice", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:libreoffice", nil)
 	s.program(t, "libreoffice", `profil=; for a in "$@"; do [ "$a" = "--outdir" ] && wyj=1 && continue; [ -n "$wyj" ] && katalog=$a && wyj=; done; `+
 		`for ostatni; do :; done; echo pdf > "$katalog/$(basename "${ostatni%.*}").pdf"; printf '%s\n' "$@" | grep -c "UserInstallation=file://$WE/we/profil-libre"`)
 	katalog := t.TempDir()
@@ -115,7 +115,7 @@ func TestKatalogWyjsciowyZOpcjiOutdirOtrzymujeZawartosc(t *testing.T) {
 }
 
 func TestPrzyrostekKlatkiIPrzedrostekFormatuZostajaPrzyScieszce(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "obraz:magick", nil)
+	s := uruchomTorPrzyMock(t, "obraz:magick", nil)
 	s.program(t, "magick", `plik=${1%%\[*}; [ -f "$plik" ] && echo "klatka:${1##*/}"; [ "$2" = "png:-" ] && printf '\x89PNG\x00\xff\xfe'`)
 	obraz := filepath.Join(t.TempDir(), "gif.gif")
 	zapiszTestowo(t, obraz, "GIF")
@@ -133,7 +133,7 @@ func TestPrzyrostekKlatkiIPrzedrostekFormatuZostajaPrzyScieszce(t *testing.T) {
 }
 
 func TestKodNiezerowyWracaRazemZDiagnostykaIWynikiem(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:hunspell", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:hunspell", nil)
 	s.program(t, "hunspell", `echo "wynik cząstkowy"; echo "brak słownika" >&2; exit 3`)
 
 	wynik, err := wolajTestowo(Narzedzie{Nazwa: "hunspell", Nexus: "hunspell"}, []string{"-D"}, "", time.Minute)
@@ -149,7 +149,7 @@ func TestKodNiezerowyWracaRazemZDiagnostykaIWynikiem(t *testing.T) {
 }
 
 func TestGranicaCzasuKonczySieOdmowaZNaprawa(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:wolny-test", map[string]string{zmiennaLimituAtrapy: "1"})
+	s := uruchomTorPrzyMock(t, "dokumenty:wolny-test", map[string]string{zmiennaLimituMock: "1"})
 	s.program(t, "wolny-test", `sleep 30`)
 
 	_, err := wolajTestowo(Narzedzie{Nazwa: "Wolny", Nexus: "wolny-test"}, nil, "", time.Second)
@@ -159,7 +159,7 @@ func TestGranicaCzasuKonczySieOdmowaZNaprawa(t *testing.T) {
 }
 
 func TestNiedostepnyNexusDajeCzytelnaOdmowe(t *testing.T) {
-	uruchomTorPrzyAtrapie(t, "dokumenty:kopiuj-test", map[string]string{zmiennaNiedostepnosci: "1"})
+	uruchomTorPrzyMock(t, "dokumenty:kopiuj-test", map[string]string{zmiennaNiedostepnosci: "1"})
 
 	_, err := wolajTestowo(Narzedzie{Nazwa: "Kopiarka", Nexus: "kopiuj-test"}, nil, "", time.Minute)
 	var brak *BrakNarzedzia
@@ -186,7 +186,7 @@ func TestBrakSerweraMcpDajeOdmoweZeZmiennaDoNaprawy(t *testing.T) {
 }
 
 func TestProgramPozaPrzydzialemJestOdmowaAProgramWPrzydzialeStoi(t *testing.T) {
-	uruchomTorPrzyAtrapie(t, "dokumenty:pandoc,typst", nil)
+	uruchomTorPrzyMock(t, "dokumenty:pandoc,typst", nil)
 
 	if !Stoi(Narzedzie{Program: "pandoc", Nexus: "pandoc"}) {
 		t.Fatal("pandoc jest w przydziale, a Stoi mówi, że go nie ma")
@@ -202,7 +202,7 @@ func TestProgramPozaPrzydzialemJestOdmowaAProgramWPrzydzialeStoi(t *testing.T) {
 }
 
 func TestProgramBezPolaNexusZostajeNaDrodzeLokalnej(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:pandoc", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:pandoc", nil)
 
 	if Stoi(Narzedzie{Nazwa: "Lokalny", Program: "program-ktorego-nie-ma-nigdzie"}) {
 		t.Fatal("program bez pola Nexus nie może stać dzięki torowi")
@@ -214,7 +214,7 @@ func TestProgramBezPolaNexusZostajeNaDrodzeLokalnej(t *testing.T) {
 }
 
 func TestOknoZdalneOmijaTor(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:kopiuj-test", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:kopiuj-test", nil)
 	s.program(t, "kopiuj-test", `true`)
 	okno := session.Okno{Ustawienia: session.Ustawienia{SrodowiskoWykonania: shared.ExecutionEnvRemote}}
 
@@ -229,7 +229,7 @@ func TestOknoZdalneOmijaTor(t *testing.T) {
 }
 
 func TestArgumentyOperatoraNieTrafiajaDoPoleceniaPowloki(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:echo-test", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:echo-test", nil)
 	s.program(t, "echo-test", `printf '%s|' "$@"`)
 
 	wynik, err := wolajTestowo(Narzedzie{Nazwa: "Echo", Nexus: "echo-test"},
@@ -249,7 +249,7 @@ func TestArgumentyOperatoraNieTrafiajaDoPoleceniaPowloki(t *testing.T) {
 }
 
 func TestProcesSerweraPadlPoOdpowiedziIStajeNaNowo(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:echo-test", map[string]string{zmiennaPadnieciaPo: "1"})
+	s := uruchomTorPrzyMock(t, "dokumenty:echo-test", map[string]string{zmiennaPadnieciaPo: "1"})
 	s.program(t, "echo-test", `echo ok`)
 
 	for numer := 1; numer <= 3; numer++ {
@@ -262,7 +262,7 @@ func TestProcesSerweraPadlPoOdpowiedziIStajeNaNowo(t *testing.T) {
 }
 
 func TestWolaniaRownolegleNieMiesajaWynikow(t *testing.T) {
-	s := uruchomTorPrzyAtrapie(t, "dokumenty:kopiuj-test", nil)
+	s := uruchomTorPrzyMock(t, "dokumenty:kopiuj-test", nil)
 	s.program(t, "kopiuj-test", `sleep 0.$((RANDOM % 5)); cp "$1" "$2"`)
 	katalog := t.TempDir()
 
@@ -289,7 +289,7 @@ func TestWolaniaRownolegleNieMiesajaWynikow(t *testing.T) {
 }
 
 func TestWykazPustyTraktowanyJakoNiedostepnosc(t *testing.T) {
-	uruchomTorPrzyAtrapie(t, "", map[string]string{zmiennaPustegoWykazu: "1"})
+	uruchomTorPrzyMock(t, "", map[string]string{zmiennaPustegoWykazu: "1"})
 
 	if Stoi(Narzedzie{Program: "pandoc", Nexus: "pandoc"}) {
 		t.Fatal("pusty wykaz nie może uchodzić za dostępność programu")
@@ -297,7 +297,7 @@ func TestWykazPustyTraktowanyJakoNiedostepnosc(t *testing.T) {
 }
 
 func TestZasobyNexusaIstnienieISpisKatalogu(t *testing.T) {
-	uruchomTorPrzyAtrapie(t, "dokumenty:kopiuj-test", nil)
+	uruchomTorPrzyMock(t, "dokumenty:kopiuj-test", nil)
 	katalog := t.TempDir()
 	zapiszTestowo(t, filepath.Join(katalog, "b.onnx"), "x")
 	zapiszTestowo(t, filepath.Join(katalog, "a.onnx"), "x")

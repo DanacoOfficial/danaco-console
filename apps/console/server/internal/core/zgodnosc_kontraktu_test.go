@@ -44,13 +44,13 @@ import (
 //
 // Granica ta obowiązuje komendę, która liczy się sama. Komenda sięgająca po
 // model dostaje granicę własną — patrz `granicaKomendyNeuronowej` niżej.
-const granicaKomendySprawdzianu = granicaWykazuUrzadzen + zapasUprzezy
+const granicaKomendySprawdzianu = granicaWykazuUrzadzen + zapasTestRunner
 
 // zapasUprzezy to nadwyżka uprzęży ponad granicę warstwy: tyle trwa montaż
 // rdzenia i droga koperty wokół samej czynności. Stała stoi osobno, bo tę samą
 // nadwyżkę dolicza się do każdej granicy warstwy, a nie tylko do skanera —
 // wartość podana w dwóch miejscach rozjechałaby się przy pierwszej zmianie.
-const zapasUprzezy = 15 * time.Second
+const zapasTestRunner = 15 * time.Second
 
 // granicaKomendyNeuronowej wiąże komendę liczącą modelem z granicą czasu jej
 // własnych warstw. Wykaz jest RĘCZNY i musi taki być: rdzeń nie zna dziś cechy
@@ -99,7 +99,7 @@ var zmierzonyCzasKomendyNeuronowej = map[shared.MessageType]time.Duration{
 // wartość — granica dobrana na miejscu wywołania byłaby wykazem rozsypanym.
 func granicaSprawdzianuKomendy(komenda shared.MessageType) time.Duration {
 	if granica, neuronowa := granicaKomendyNeuronowej[komenda]; neuronowa {
-		return granica + zapasUprzezy
+		return granica + zapasTestRunner
 	}
 	return granicaKomendySprawdzianu
 }
@@ -111,7 +111,7 @@ func granicaSprawdzianuKomendy(komenda shared.MessageType) time.Duration {
 // Sprawdzian mierzy samą uprząż, nie model. Przebieg modelu jest tu niemożliwy
 // do dołożenia: powiększenie z twarzami zajmuje 190 s, a bieg pakietu ma się
 // nie wydłużyć.
-func TestUprzazDajeKomendzieNeuronowejCzasJejWarstwy(t *testing.T) {
+func TestRunnerDajeKomendzieNeuronowejCzasJejWarstwy(t *testing.T) {
 	for komenda, zmierzony := range zmierzonyCzasKomendyNeuronowej {
 		if granica := granicaSprawdzianuKomendy(komenda); granica < zmierzony {
 			t.Errorf("uprząż daje komendzie %s %s, a zmierzony czas jej pracy to %s — "+

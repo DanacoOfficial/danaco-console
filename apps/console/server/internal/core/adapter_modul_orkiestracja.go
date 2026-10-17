@@ -37,9 +37,9 @@ func (a *adapterPodagentow) Powolaj(ctx context.Context,
 	}
 	// Zakres eksperta czytany przed powołaniem: bez Subagent Network powołanie nie idzie dalej.
 	ile := a.liczbaPowolania(z.Count)
-	if a.straz != nil {
+	if a.guard != nil {
 		kod := wartoscTekstu(okno.AgentKod)
-		if granica, dotyczy := a.straz.GranicaPodagentowEksperta(ctx, kod); dotyczy {
+		if granica, dotyczy := a.guard.GranicaPodagentowEksperta(ctx, kod); dotyczy {
 			if granica <= 0 {
 				return shared.SubagentSpawnResponse{}, odmowaPodagentowEksperta(kod)
 			}

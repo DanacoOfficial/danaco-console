@@ -12,7 +12,7 @@ import (
 
 // obiektUprzazSprawdzianu składa adapter modułu nad bazą sprawdzianu, gotowy
 // do wywołania komend wstawiania i usuwania obiektów dokumentu.
-func obiektUprzazSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
+func obiektTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
 	t.Helper()
 	zmontowany, zycie, _ := zmontujDoPomiaruSkutku(t)
 	dokument := dokumentZTrescia(t, zmontowany, zycie, "okno-wstawienia",
@@ -23,7 +23,7 @@ func obiektUprzazSprawdzianu(t *testing.T) (*adapterStudia, context.Context, str
 // TestObiektBezPochodzeniaOdmawiaNazwanieDrog mierzy wymaganie zlecenia:
 // wstawienie obrazu bez pochodzenia jest brakiem, nie skrótem.
 func TestObiektBezPochodzeniaOdmawiaNazwanieDrog(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	_, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioObjectKindImage,
@@ -43,7 +43,7 @@ func TestObiektBezPochodzeniaOdmawiaNazwanieDrog(t *testing.T) {
 // TestKsztaltWstawionyNiesiePochodzenieIRozmiar mierzy kształt rysowany na
 // miejscu: pochodzenie zapisane, rozmiar niezerowy, warstwa nadana.
 func TestKsztaltWstawionyNiesiePochodzenieIRozmiar(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	rodzaj := shared.StudioShapeKind(shared.StudioShapeKindRectangle)
 	wstawiony, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
@@ -87,7 +87,7 @@ func TestKsztaltWstawionyNiesiePochodzenieIRozmiar(t *testing.T) {
 // TestKsztaltBezRodzajuOdmawia pilnuje, że kształt bez wskazania rodzaju nie
 // wchodzi jako obiekt bez postaci.
 func TestKsztaltBezRodzajuOdmawia(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	_, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioObjectKindShape,
@@ -103,7 +103,7 @@ func TestKsztaltBezRodzajuOdmawia(t *testing.T) {
 // TestWykresOdmawiaNazwaniemBrakuPoStronieRdzenia pilnuje uczciwości: rdzeń nie
 // ma rachunku wykresu i mówi to wprost, wraz z drogą, która działa.
 func TestWykresOdmawiaNazwaniemBrakuPoStronieRdzenia(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	_, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioObjectKindChart,
@@ -119,7 +119,7 @@ func TestWykresOdmawiaNazwaniemBrakuPoStronieRdzenia(t *testing.T) {
 // TestPoleTekstoweBezTresciOdmawia pilnuje zakazu odpowiedzi „ok" bez skutku:
 // pole tekstowe bez treści nie ma prawa wejść jako obiekt wstawiony.
 func TestPoleTekstoweBezTresciOdmawia(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioObjectKindTextbox,
@@ -131,7 +131,7 @@ func TestPoleTekstoweBezTresciOdmawia(t *testing.T) {
 // TestObiektRozmiarZachowujeProporcje mierzy, że podanie samej szerokości przy
 // zachowaniu proporcji przelicza wysokość, a nie rozciąga obiektu.
 func TestObiektRozmiarZachowujeProporcje(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	rodzaj := shared.StudioShapeKind(shared.StudioShapeKindEllipse)
 	wstawiony, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
@@ -170,7 +170,7 @@ func TestObiektRozmiarZachowujeProporcje(t *testing.T) {
 // TestObiektPostacBezCechyOdmawia pilnuje zakazu odpowiedzi bez skutku: obiekt
 // postaci bez wskazanej cechy nie ma prawa wejść jako narysowany.
 func TestObiektPostacBezCechyOdmawia(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	rodzaj := shared.StudioShapeKind(shared.StudioShapeKindLine)
 	wstawiony, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
@@ -190,7 +190,7 @@ func TestObiektPostacBezCechyOdmawia(t *testing.T) {
 // TestUsuniecieObiektuZdejmujeGoZWykazuIMowiOZasobie mierzy usunięcie: obiekt
 // schodzi z wykazu, a bilans mówi wprost, że bajty zostają w magazynie.
 func TestUsuniecieObiektuZdejmujeGoZWykazu(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	rodzaj := shared.StudioShapeKind(shared.StudioShapeKindStar)
 	wstawiony, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
@@ -230,7 +230,7 @@ func TestUsuniecieObiektuZdejmujeGoZWykazu(t *testing.T) {
 // TestIkonaNieznanaOdmawiaWskazaniemKatalogu pilnuje, że nazwy ikon biorą się
 // z katalogu modułu Design, a nie z drugiego wykazu w Studiu.
 func TestIkonaNieznanaOdmawiaWskazaniemKatalogu(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	_, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioObjectKindIcon,
@@ -247,7 +247,7 @@ func TestIkonaNieznanaOdmawiaWskazaniemKatalogu(t *testing.T) {
 // TestIkonaBezNazwyOdmawia pilnuje, że ikona nie wchodzi bez wskazania wzoru,
 // bo bez wzoru katalog Designu nie ma czego dopasować.
 func TestIkonaBezNazwyOdmawia(t *testing.T) {
-	adapter, zycie, dokument := obiektUprzazSprawdzianu(t)
+	adapter, zycie, dokument := obiektTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.WstawObiekt(zycie, shared.StudioObjectInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioObjectKindIcon,

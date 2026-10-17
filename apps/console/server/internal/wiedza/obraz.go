@@ -32,7 +32,7 @@ const (
 // SilnikObrazu porównuje zdanie z obrazami pomocnikiem lokalnym; niesie
 // uruchamiacz procesów, katalog danych na maszynie rdzenia i nastawy modelu.
 type SilnikObrazu struct {
-	uruchamiacz   session.Uruchamiacz
+	launcher      session.Launcher
 	katalogDanych string
 	ustawienia    Ustawienia
 	// skladnica trzyma wyniki policzone wcześniej, przy bazie rdzenia; pusta
@@ -43,9 +43,9 @@ type SilnikObrazu struct {
 
 // NowySilnikObrazu zakłada silnik na uruchamiaczu procesów i katalogu danych,
 // z nastawami domyślnymi; do innych nastaw służy metoda ZUstawieniami.
-func NowySilnikObrazu(uruchamiacz session.Uruchamiacz, katalogDanych string) *SilnikObrazu {
+func NowySilnikObrazu(launcher session.Launcher, katalogDanych string) *SilnikObrazu {
 	return &SilnikObrazu{
-		uruchamiacz:   uruchamiacz,
+		launcher:      launcher,
 		katalogDanych: katalogDanych,
 		ustawienia:    UstawieniaDomyslne(),
 	}
@@ -216,7 +216,7 @@ func (s *SilnikObrazu) wolaj(ctx context.Context, okno session.Okno,
 		Pakiet:  "python3 wraz z bibliotekami torch, transformers i pillow",
 		Nexus:   nexusInterpretera(s.ustawienia.Program),
 	}
-	wynik, err := zewnetrzne.Wolaj(ctx, s.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, s.launcher, okno, zasady, obszar,
 		narzedzie, []string{"-X", "utf8", skrypt, sciezkaZlecenia}, "", limit)
 	if err != nil {
 		var brakNarzedzia *zewnetrzne.BrakNarzedzia

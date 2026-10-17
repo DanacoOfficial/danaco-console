@@ -198,12 +198,12 @@ func (a *adapterAgentow) Wykaz(ctx context.Context,
 	}
 	// Warstwy i wtyczki dochodzą dwoma zapytaniami na cały wykaz, nie dwoma
 	// na eksperta.
-	warstwy, wtyczki := a.tozsamosciWykazu(ctx)
+	warstwy, plugins := a.tozsamosciWykazu(ctx)
 	eksperci := make([]shared.Agent, 0, len(wiersze))
 	for _, wiersz := range wiersze {
 		ekspert := ekspertKontraktu(wiersz)
 		ekspert.Layers = warstwyKontraktu(warstwy[wiersz.Kod])
-		ekspert.PluginIds = kodyWtyczek(wtyczki[wiersz.Kod])
+		ekspert.PluginIds = kodyPlugin(plugins[wiersz.Kod])
 		eksperci = append(eksperci, ekspert)
 	}
 	liczba := razem

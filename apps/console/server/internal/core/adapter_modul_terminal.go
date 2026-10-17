@@ -33,7 +33,7 @@ type adapterTerminala struct {
 	// okna daje tryb uprawnień okna i jego sesję; bez tego moduł nie uruchamia żadnego procesu.
 	okna *session.Rejestr
 	// uruchamiacz jest portem warstwy kanału — jedyną drogą startu procesu.
-	uruchamiacz session.Uruchamiacz
+	launcher session.Launcher
 	// rozstrzygacz i katalog składają zasady izolacji obowiązujące w oknie.
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
@@ -46,13 +46,13 @@ type adapterTerminala struct {
 }
 
 // nowyAdapterTerminala wiąże port z rejestrem okien i uruchamiaczem procesów, zakładając rejestry tuneli i obserwacji.
-func nowyAdapterTerminala(okna *session.Rejestr, uruchamiacz session.Uruchamiacz) *adapterTerminala {
+func nowyAdapterTerminala(okna *session.Rejestr, launcher session.Launcher) *adapterTerminala {
 	return &adapterTerminala{
-		rejestr:     nowyRejestrTerminala(),
-		tunele:      nowyRejestrTuneli(),
-		obserwacje:  nowyRejestrObserwacji(),
-		okna:        okna,
-		uruchamiacz: uruchamiacz,
+		rejestr:    nowyRejestrTerminala(),
+		tunele:     nowyRejestrTuneli(),
+		obserwacje: nowyRejestrObserwacji(),
+		okna:       okna,
+		launcher:   launcher,
 	}
 }
 

@@ -48,7 +48,7 @@ func (s *Silnik) Dostepnosc(ctx context.Context, okno session.Okno,
 		return Dostepnosc{Powod: err.Error()}, nil
 	}
 
-	wynik, err := Uruchom(ctx, s.uruchamiacz, okno, zasady, obszar,
+	wynik, err := Uruchom(ctx, s.launcher, okno, zasady, obszar,
 		pomocnik, pomocnik.Argumenty(argumentyGotowosci(s.ustawienia.Model, s.ustawienia.KatalogModeli)...),
 		s.katalogPracy(obszar),
 		granicaSprawdzenia)

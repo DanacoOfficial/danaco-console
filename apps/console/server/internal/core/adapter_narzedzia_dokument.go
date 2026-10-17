@@ -51,7 +51,7 @@ var (
 // które przechodzą obie komendy rodziny narzędzi dokumentowych.
 type adapterNarzedziDokumentu struct {
 	// uruchamiacz jest jedyną portową drogą startu procesu w drzewie.
-	uruchamiacz session.Uruchamiacz
+	launcher session.Launcher
 	// rozstrzygacz i katalog składają zasady izolacji i obszar zasięgu.
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
@@ -67,10 +67,10 @@ type adapterNarzedziDokumentu struct {
 // nowyAdapterNarzedziDokumentu wiąże port z uruchamiaczem procesów i wpina
 // magazyn wyników nad domyślnym katalogiem danych, zastępowanym montażem
 // `ZKatalogiemDanych`.
-func nowyAdapterNarzedziDokumentu(uruchamiacz session.Uruchamiacz) *adapterNarzedziDokumentu {
+func nowyAdapterNarzedziDokumentu(launcher session.Launcher) *adapterNarzedziDokumentu {
 	return &adapterNarzedziDokumentu{
-		uruchamiacz: uruchamiacz,
-		magazyn:     magazynZasobowDesignu(konfiguracja.KatalogDanychDomyslny()),
+		launcher: launcher,
+		magazyn:  magazynZasobowDesignu(konfiguracja.KatalogDanychDomyslny()),
 	}
 }
 
@@ -131,13 +131,13 @@ func (a *adapterNarzedziDokumentu) zasiegDokumentu(ctx context.Context) (session
 func (a *adapterNarzedziDokumentu) wolaj(ctx context.Context, n zewnetrzne.Narzedzie,
 	argumenty []string, granica time.Duration) ([]byte, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, odmowaDokumentu(shared.ErrorCodeInternalError,
 			"serwer nie ma uruchamiacza procesów, więc narzędzie "+n.Nazwa+
 				" nie ma czym wystartować; naprawa: podpiąć warstwę kanału przy składaniu serwera")
 	}
 	okno, zasady, obszar := a.zasiegDokumentu(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar, n, argumenty, "", granica)
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar, n, argumenty, "", granica)
 	if err != nil {
 		return wynik.Wyjscie, bladNarzedziaDokumentu(err)
 	}

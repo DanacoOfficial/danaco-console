@@ -36,7 +36,7 @@ type adapterTlumaczenia struct {
 	wyjscie             *emiter
 	biblioteka          dane.RepozytoriumBiblioteki
 	magazynWytworow     *magazynTresciBiblioteki
-	uruchamiacz         session.Uruchamiacz
+	launcher            session.Launcher
 	rozstrzygaczMowy    *konfig.Rozstrzygacz
 	katalogIzolacji     *KatalogRoboczy
 	katalogDanych       string

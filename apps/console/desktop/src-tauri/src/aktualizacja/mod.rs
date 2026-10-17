@@ -66,9 +66,9 @@ static W_TOKU: AtomicBool = AtomicBool::new(false);
 
 /// Zwalnia zaporę także wtedy, gdy przebieg wyszedł błędem albo paniką —
 /// inaczej jedno niepowodzenie zamykałoby aktualizacje do końca życia procesu.
-pub struct StrazWylacznosci;
+pub struct GuardWylacznosci;
 
-impl Drop for StrazWylacznosci {
+impl Drop for GuardWylacznosci {
     fn drop(&mut self) {
         W_TOKU.store(false, Ordering::Release);
     }
@@ -78,7 +78,7 @@ impl Drop for StrazWylacznosci {
 /// straż trzeba związać z nazwą na cały czas przebiegu — wartość upuszczona
 /// od razu zwalnia zaporę i przywraca usterkę, przed którą ta funkcja stoi.
 #[must_use = "straż zwalnia zaporę w chwili upuszczenia — zwiąż ją z nazwą na czas całego przebiegu"]
-pub fn zajmij_wylacznosc() -> Result<StrazWylacznosci, Odmowa> {
+pub fn zajmij_wylacznosc() -> Result<GuardWylacznosci, Odmowa> {
     if W_TOKU
         .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
         .is_err()
@@ -91,7 +91,7 @@ pub fn zajmij_wylacznosc() -> Result<StrazWylacznosci, Odmowa> {
                 .to_string(),
         ));
     }
-    Ok(StrazWylacznosci)
+    Ok(GuardWylacznosci)
 }
 
 /// Wykonuje aktualizację od początku do końca. Wołane przez polecenie IPC.
@@ -103,7 +103,7 @@ pub fn wykonaj(aplikacja: &AppHandle, adres: &str, suma_sha256: &str) -> Result<
     dziennik::dopisz(&format!("aktualizacja: żądanie wydania spod {adres}"));
 
     // Jedna aktualizacja naraz: zapora wyłączności nie dopuszcza drugiego przebiegu.
-    let straz = zajmij_wylacznosc().inspect_err(|odmowa| {
+    let guard = zajmij_wylacznosc().inspect_err(|odmowa| {
         dziennik::dopisz(&format!(
             "aktualizacja: odmowa ({}) {}",
             odmowa.powod, odmowa.zdanie
@@ -111,14 +111,14 @@ pub fn wykonaj(aplikacja: &AppHandle, adres: &str, suma_sha256: &str) -> Result<
     })?;
 
     // Straż idzie dalej pożyczką, nie luźnym wiązaniem, żeby uniknąć jej wcześniejszej utraty.
-    przebieg_pod_straza(&straz, aplikacja, adres, suma_sha256)
+    przebieg_pod_guard(&guard, aplikacja, adres, suma_sha256)
 }
 
 /// Właściwy przebieg aktualizacji, wykonywany pod zajętą wyłącznością; parametr
 /// straży, choć nieużywany, jest dowodem sprawdzanym przez kompilator, że nikt
 /// nie wywoła tego przebiegu bez zajętej zapory.
-fn przebieg_pod_straza(
-    _straz: &StrazWylacznosci,
+fn przebieg_pod_guard(
+    _guard: &GuardWylacznosci,
     aplikacja: &AppHandle,
     adres: &str,
     suma_sha256: &str,

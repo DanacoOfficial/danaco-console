@@ -544,7 +544,7 @@ func (a *adapterDesignu) odczytajPismoObszarowDesignu(ctx context.Context, obraz
 	if len(numery) == 0 {
 		return map[int]string{}, nil
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, fmt.Errorf(
 			"serwer nie ma uruchamiacza procesów, więc program rozpoznający pismo nie ma czym " +
 				"wystartować; naprawa: podpiąć warstwę kanału przy składaniu serwera")
@@ -577,7 +577,7 @@ func (a *adapterDesignu) odczytajPismoObszarowDesignu(ctx context.Context, obraz
 
 		// Bez tego czytnik szuka układu stron w wycinku wysokości wiersza i oddaje
 		// pojedyncze znaki albo nic.
-		wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszarZasiegu,
+		wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszarZasiegu,
 			narzedzieTesseract,
 			[]string{sciezka, "stdout", "-l", jezykiOdczytuPismaZrzutuDesignu, "--psm", "7"},
 			"", granicaCzasuOdczytuPismaZrzutuDesignu)

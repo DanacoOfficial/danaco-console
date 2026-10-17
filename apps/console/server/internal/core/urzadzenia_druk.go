@@ -73,18 +73,18 @@ type ZlecenieDruku struct {
 // WarstwaDruku jest wejściem do drukarki systemowej; uruchamiacz, zasady
 // izolacji i obszar roboczy idą razem w strukturze, żeby żadne wywołanie ich nie pominęło.
 type WarstwaDruku struct {
-	uruchamiacz session.Uruchamiacz
-	okno        session.Okno
-	zasady      session.Zasady
-	obszar      session.Obszar
+	launcher session.Launcher
+	okno     session.Okno
+	zasady   session.Zasady
+	obszar   session.Obszar
 }
 
 // NowaWarstwaDruku składa warstwę z kompletu, który rdzeń już ma w adapterze,
 // wystawiona poza pakiet do wzięcia jedną linią przez adapter wołający.
-func NowaWarstwaDruku(uruchamiacz session.Uruchamiacz, okno session.Okno,
+func NowaWarstwaDruku(launcher session.Launcher, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar) *WarstwaDruku {
 
-	return &WarstwaDruku{uruchamiacz: uruchamiacz, okno: okno, zasady: zasady, obszar: obszar}
+	return &WarstwaDruku{launcher: launcher, okno: okno, zasady: zasady, obszar: obszar}
 }
 
 // Drukarki oddaje wykaz drukarek systemu drogą właściwą dla systemu; pusty
@@ -387,13 +387,13 @@ func odmowaDrukuWindows(rozpoznanie, plik string) error {
 func (w *WarstwaDruku) wolaj(ctx context.Context, n zewnetrzne.Narzedzie,
 	argumenty []string, granica time.Duration) ([]byte, error) {
 
-	if w == nil || w.uruchamiacz == nil {
+	if w == nil || w.launcher == nil {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 			"druk lokalny: serwer nie ma uruchamiacza procesów, więc warstwa druku ("+
 				n.Nazwa+") nie ma czym wystartować; naprawa: podpiąć warstwę kanału "+
 				"przy składaniu serwera"))
 	}
-	wynik, err := zewnetrzne.Wolaj(ctx, w.uruchamiacz, w.okno, w.zasady, w.obszar, n,
+	wynik, err := zewnetrzne.Wolaj(ctx, w.launcher, w.okno, w.zasady, w.obszar, n,
 		argumenty, "", granica)
 	if err != nil {
 		return wynik.Wyjscie, err

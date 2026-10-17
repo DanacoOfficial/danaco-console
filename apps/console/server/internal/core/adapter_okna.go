@@ -18,7 +18,7 @@ type adapterOkien struct {
 	wiezie       czytelnikWiezi
 	kanaly       czytelnikKanalow
 	moduly       czytelnikModulow
-	straz        StrazEksperta
+	guard        GuardEksperta
 	// konta rozstrzyga granicę wykazu okien: bez wskazania sesji wykaz szedłby
 	// po rejestrze całej instalacji, więc konto musi być czym rozstrzygnąć.
 	konta dane.RepozytoriumKontaWlasciciela

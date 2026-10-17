@@ -160,7 +160,7 @@ func (a *adapterDevelopera) wolajNarzedzieWarsztatu(ctx context.Context, okno se
 	if a.rozstrzygacz != nil {
 		zasady = ZasadyIzolacji(a.rozstrzygacz, konfigKontekstOkna(ctx, okno))
 	}
-	return zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, a.obszarDevelopera(okno),
+	return zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, a.obszarDevelopera(okno),
 		narzedzie, argumenty, katalog, limit)
 }
 

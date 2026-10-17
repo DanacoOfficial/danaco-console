@@ -30,7 +30,7 @@ type adapterAplikacji struct {
 	sejf              sejfKluczaWydawcy
 	katalogRozszerzen dane.RepozytoriumRozszerzen
 	podglady          *rejestrPodgladowApp
-	uruchamiacz       session.Uruchamiacz
+	launcher          session.Launcher
 	rozstrzygacz      *konfig.Rozstrzygacz
 	katalog           *KatalogRoboczy
 }
@@ -57,10 +57,10 @@ func (a *adapterAplikacji) PodepnijPrzyrostEtapu(rozglos func(context.Context, s
 	a.przyrostEtapu = rozglos
 }
 
-func (a *adapterAplikacji) ZUruchamiaczem(uruchamiacz session.Uruchamiacz,
+func (a *adapterAplikacji) ZLauncher(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterAplikacji {
 
-	a.uruchamiacz, a.rozstrzygacz, a.katalog = uruchamiacz, rozstrzygacz, katalog
+	a.launcher, a.rozstrzygacz, a.katalog = launcher, rozstrzygacz, katalog
 	return a
 }
 

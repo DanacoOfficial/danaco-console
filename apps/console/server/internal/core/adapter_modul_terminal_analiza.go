@@ -193,7 +193,7 @@ func (a *adapterTerminala) SprawdzSkrypt(ctx context.Context,
 			Analyzer:          analizator.narzedzie.Nazwa + " (" + analizator.narzedzie.Program + ")",
 		}, nil
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.TerminalScriptLintResponse{}, bladWykonaniaTerminala(
 			"serwer nie ma uruchamiacza procesów, więc nie uruchomi programu analizy")
 	}
@@ -208,7 +208,7 @@ func (a *adapterTerminala) SprawdzSkrypt(ctx context.Context,
 		AnalyzerAvailable: true,
 		Analyzer:          analizator.narzedzie.Nazwa + " (" + analizator.narzedzie.Program + ")",
 	}
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, session.Okno{}, session.Zasady{},
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, session.Okno{}, session.Zasady{},
 		session.Obszar{}, analizator.narzedzie, analizator.argumenty(sciezka),
 		filepath.Dir(sciezka), granicaCzasuAnalizy)
 	// Kod wyjścia różny od zera jest wynikiem analizy, nie usterką rdzenia.
@@ -226,7 +226,7 @@ func (a *adapterTerminala) SprawdzSkrypt(ctx context.Context,
 	if z.Format != nil && *z.Format && analizator.formatowanie != nil {
 		narzedzie, argumenty := analizator.formatowanie(sciezka)
 		if zewnetrzne.Stoi(narzedzie) {
-			sformatowane, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, session.Okno{},
+			sformatowane, err := zewnetrzne.Wolaj(ctx, a.launcher, session.Okno{},
 				session.Zasady{}, session.Obszar{}, narzedzie, argumenty,
 				filepath.Dir(sciezka), granicaCzasuAnalizy)
 			// Formatowanie nieudane nie unieważnia analizy; pole treści

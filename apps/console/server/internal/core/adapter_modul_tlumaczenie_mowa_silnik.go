@@ -50,10 +50,10 @@ const (
 // izolacji i katalog danych rdzenia, pod którym lądują nagrania. Zależność
 // opcjonalna: jej brak psuje wyłącznie `speech.synthesize`, która wtedy
 // odmawia nazywając brak.
-func (a *adapterTlumaczenia) ZSynteza(uruchamiacz session.Uruchamiacz,
+func (a *adapterTlumaczenia) ZSynteza(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy, katalogDanych string) *adapterTlumaczenia {
 
-	a.uruchamiacz = uruchamiacz
+	a.launcher = launcher
 	a.rozstrzygaczMowy = rozstrzygacz
 	a.katalogIzolacji = katalog
 	a.katalogDanych = katalogDanych
@@ -66,7 +66,7 @@ func (a *adapterTlumaczenia) ZSynteza(uruchamiacz session.Uruchamiacz,
 func (a *adapterTlumaczenia) zsyntezujDoPliku(ctx context.Context,
 	kodPanelu, jezyk, tekst string) (string, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return "", bladBrakuSyntezatora("serwer nie ma uruchamiacza procesów — nie ma czym wystartować " +
 			"syntezatora mowy; naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
 	}
@@ -93,7 +93,7 @@ func (a *adapterTlumaczenia) zsyntezujDoPliku(ctx context.Context,
 	defer func() { _ = os.Remove(sciezkaTekstu) }()
 
 	okno, zasady, obszar := a.zasiegProgramowTlumaczenia(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		wybor.narzedzie, wybor.argumenty(sciezkaTekstu, sciezka), katalogPracySyntezy(obszar), granicaSyntezy)
 	if err != nil {
 		// Naruszenie izolacji jest znakowane osobno — punkt izolacji Operatora to

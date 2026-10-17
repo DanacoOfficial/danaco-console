@@ -13,7 +13,7 @@ import (
 
 // poleUprzazSprawdzianu składa adapter modułu nad bazą sprawdzianu, gotowy do
 // wywołania komend odczytu i wstawiania pól dokumentu.
-func poleUprzazSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
+func poleTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
 	t.Helper()
 	zmontowany, zycie, _ := zmontujDoPomiaruSkutku(t)
 	dokument := dokumentZTrescia(t, zmontowany, zycie, "okno-pola",
@@ -43,7 +43,7 @@ func poleZWykazu(t *testing.T, adapter *adapterStudia, zycie context.Context,
 // TestPoleLiczbyStronWchodziPoliczone mierzy, że pole nie wchodzi puste,
 // tylko z wartością rzeczywiście policzoną przez rdzeń.
 func TestPoleLiczbyStronWchodziPoliczone(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	wstawione, err := adapter.WstawPole(zycie, shared.StudioFieldInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioFieldKindPageCount,
@@ -63,7 +63,7 @@ func TestPoleLiczbyStronWchodziPoliczone(t *testing.T) {
 // TestPoleNumeruStronyIWlasciwosciLiczaSie mierzy numer strony i właściwość
 // dokumentu — obie wartości mają być policzone przez rdzeń, nie zgadnięte.
 func TestPoleNumeruStronyIWlasciwosciLiczaSie(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	numer, err := adapter.WstawPole(zycie, shared.StudioFieldInsertRequest{
 		DocumentId: dokument, Offset: 3, Kind: shared.StudioFieldKindPageNumber,
@@ -92,7 +92,7 @@ func TestPoleNumeruStronyIWlasciwosciLiczaSie(t *testing.T) {
 // TestPoleObliczaneSumujeKolumneTabeli mierzy sedno pola obliczanego: rachunek
 // stoi w rdzeniu i liczy na zawartości tabeli dokumentu.
 func TestPoleObliczaneSumujeKolumneTabeli(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	komorki, err := json.Marshal([]shared.StudioTableCell{
 		{Row: 0, Column: 0, Text: wskaznik("Pozycja")},
@@ -141,7 +141,7 @@ func TestPoleObliczaneSumujeKolumneTabeli(t *testing.T) {
 // TestPoleObliczaneNazwaneOdmowyPrzyBledzie pilnoje, że rachunek nie udaje
 // wyniku: wyrażenie, którego nie zna, wraca odmową nazywającą miejsce.
 func TestPoleObliczaneNazwaneOdmowyPrzyBledzie(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.WstawPole(zycie, shared.StudioFieldInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioFieldKindCalculated,
@@ -188,7 +188,7 @@ func TestPoleObliczaneDzieliPrzezZeroOdmawia(t *testing.T) {
 // TestPoleWlasciwosciNieznanejMowiWykaz pilnuje uczciwości: rdzeń nazywa, czego
 // nie zna, i wymienia, o co wolno pytać.
 func TestPoleWlasciwosciNieznanejMowiWykaz(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	wstawione, err := adapter.WstawPole(zycie, shared.StudioFieldInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioFieldKindDocumentProperty,
@@ -212,7 +212,7 @@ func TestPoleWlasciwosciNieznanejMowiWykaz(t *testing.T) {
 // TestPoleDatyBierzeWzorOperatora mierzy, że wzór daty jest pisany znakami
 // z pakietu biurowego, a nie układem odniesienia biblioteki.
 func TestPoleDatyBierzeWzorOperatora(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	wstawione, err := adapter.WstawPole(zycie, shared.StudioFieldInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioFieldKindDate,
@@ -234,7 +234,7 @@ func TestPoleDatyBierzeWzorOperatora(t *testing.T) {
 // TestPoleRodzajuNieznanegoOdmawia pilnuje granicy kontraktu: rodzaj pola
 // spoza wyliczenia ma dostać odmowę, a nie wejść jako pole zwykłe.
 func TestPoleRodzajuNieznanegoOdmawia(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.WstawPole(zycie, shared.StudioFieldInsertRequest{
 		DocumentId: dokument, Offset: 0, Kind: shared.StudioFieldKind("numerFaktury"),
@@ -246,7 +246,7 @@ func TestPoleRodzajuNieznanegoOdmawia(t *testing.T) {
 // TestOdswiezeniePolBezPolOdmawia pilnuje, że odświeżenie niczego nie wraca
 // jako wykonane, gdy dokument nie niesie ani jednego pola obliczanego.
 func TestOdswiezeniePolBezPolOdmawia(t *testing.T) {
-	adapter, zycie, dokument := poleUprzazSprawdzianu(t)
+	adapter, zycie, dokument := poleTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.OdswiezPola(zycie, shared.StudioFieldRefreshRequest{
 		DocumentId: dokument,

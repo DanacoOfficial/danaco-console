@@ -52,7 +52,7 @@ func (a *adapterPrzegladarki) ZbadajDostepnosc(ctx context.Context,
 	if err != nil {
 		return shared.BrowserAccessibilityAuditResponse{}, err
 	}
-	if a.silnik == nil || a.silnik.uruchamiacz == nil {
+	if a.silnik == nil || a.silnik.launcher == nil {
 		return shared.BrowserAccessibilityAuditResponse{}, protocol.JakoError(
 			protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 				"moduł Browser: serwer nie ma uruchamiacza procesów — audyt dostępności nie ma "+
@@ -198,7 +198,7 @@ func (a *adapterPrzegladarki) wolajAudytDostepnosci(ctx context.Context, adres, 
 	argumenty = append(argumenty, adres)
 
 	okno, zasady, obszar := a.silnik.zasiegSilnika(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.silnik.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.silnik.launcher, okno, zasady, obszar,
 		narzedziePa11y, argumenty, obszar.KatalogRoboczy, granica+granicaZapasuAudytu)
 	if err != nil {
 		return zewnetrzne.Wynik{}, bladSilnikaPrzegladarki("browser.accessibility.audit", err)
@@ -244,11 +244,11 @@ func poziomDostepnosci(nazwa string) string {
 // wersjaProgramuAudytu pyta program o jego własną wersję. Odpowiedź wchodzi do
 // wyniku, bo wykaz naruszeń zależy od wydania reguł programu audytującego.
 func wersjaProgramuAudytu(ctx context.Context, silnik *silnikPrzegladarki) string {
-	if silnik == nil || silnik.uruchamiacz == nil {
+	if silnik == nil || silnik.launcher == nil {
 		return ""
 	}
 	okno, zasady, obszar := silnik.zasiegSilnika(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, silnik.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, silnik.launcher, okno, zasady, obszar,
 		narzedziePa11y, []string{"--version"}, obszar.KatalogRoboczy, granicaSondyWersji)
 	if err != nil {
 		return ""

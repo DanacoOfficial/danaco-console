@@ -26,7 +26,7 @@ func wlaczTorNiedostepny(t *testing.T) {
 
 func TestKorektaOdmawiaGdySerwerProgramowNieOdpowiada(t *testing.T) {
 	wlaczTorNiedostepny(t)
-	adapter := &adapterTlumaczenia{uruchamiacz: uruchamiaczNieruszany{}}
+	adapter := &adapterTlumaczenia{launcher: launcherNieruszany{}}
 
 	ustalenia, err := adapter.ustaleniaSilnikow(context.Background(), "pl-PL", "Zdanie do sprawdzenia.")
 	if err == nil {

@@ -30,7 +30,7 @@ const (
 func (a *adapterStudia) wolajNarzedzie(ctx context.Context, n zewnetrzne.Narzedzie,
 	argumenty []string) ([]byte, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 			"moduł Studio: serwer nie ma uruchamiacza procesów, więc narzędzie "+n.Nazwa+
 				" nie ma czym wystartować; naprawa: podpiąć warstwę kanału przy składaniu serwera"))
@@ -40,7 +40,7 @@ func (a *adapterStudia) wolajNarzedzie(ctx context.Context, n zewnetrzne.Narzedz
 		granica = granicaRozpoznaniaStudia
 	}
 	okno, zasady, obszar := a.zasiegStudia(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar, n, argumenty, "", granica)
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar, n, argumenty, "", granica)
 	if err != nil {
 		return wynik.Wyjscie, bladArsenaluStudia(err)
 	}

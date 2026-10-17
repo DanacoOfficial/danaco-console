@@ -54,7 +54,7 @@ func TestPotwierdzenieAdresuZdejmujeZnacznikPostawionyBezPoczty(t *testing.T) {
 }
 
 // wydajDrogeWeryfikacji zakłada drogę potwierdzenia adresu i oddaje materiał, który trzeba przepisać z listu, zapisując go tak samo jak funkcja wyslijDrogePotwierdzenia: skrót materiału, cel weryfikacji, godzinę ważności.
-func wydajDrogeWeryfikacji(t *testing.T, u uprzazWejscia) string {
+func wydajDrogeWeryfikacji(t *testing.T, u testRunnerWejscia) string {
 	t.Helper()
 
 	droga, err := nowyTokenBramki()

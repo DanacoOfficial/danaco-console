@@ -81,10 +81,10 @@ func (a *adapterPrzegladarki) ZMagazynem(katalogDanych string) *adapterPrzeglada
 // ZSilnikiem wpina silnik przeglądarki wraz z jego zasięgiem izolacji. Bez niego
 // rodziny wymagające uruchomienia strony (zrzut, DOM, konsola, sieć, emulacja,
 // przewinięcie) odmawiają zdaniem nazywającym brak.
-func (a *adapterPrzegladarki) ZSilnikiem(uruchamiacz session.Uruchamiacz,
+func (a *adapterPrzegladarki) ZSilnikiem(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterPrzegladarki {
 
-	a.silnik = &silnikPrzegladarki{uruchamiacz: uruchamiacz, rozstrzygacz: rozstrzygacz, katalog: katalog}
+	a.silnik = &silnikPrzegladarki{launcher: launcher, rozstrzygacz: rozstrzygacz, katalog: katalog}
 	return a
 }
 

@@ -15,7 +15,7 @@ import (
 // TestWydanieTekstemNazywaZgubionaTabele mierzy zasadę rozstrzygającą wydania:
 // format uboższy niż dokument jest normalny, przemilczenie straty — nie.
 func TestWydanieTekstemNazywaZgubionaTabele(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	postac := wejscieDokumentWzorcowy("")
 	tresc := wejscieTrescZPostaci(&postac)
@@ -88,7 +88,7 @@ func wydanieWniesDokument(t *testing.T, adapter *adapterStudia, zycie context.Co
 // TestWydanieDocxPrzenosiPostac mierzy, że wydanie do formatu bogatego NIE gubi
 // postaci: plik wydany i wczytany z powrotem niesie styl, sekcje i tabelę.
 func TestWydanieDocxPrzenosiPostac(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	postac := wejscieDokumentWzorcowy("")
 	tresc := wejscieTrescZPostaci(&postac)
@@ -210,7 +210,7 @@ func TestWydanieRtfemJestWykonalne(t *testing.T) {
 // TestWydanieWsadoweNieWstrzymujeSie mierzy zasadę wsadu: odmowa jednego
 // dokumentu nie wstrzymuje pozostałych, a każda odmowa jest nazwana.
 func TestWydanieWsadoweNieWstrzymujeSie(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	pierwszy, err := adapter.ZalozDokument(zycie, shared.StudioDocumentCreateRequest{
 		WindowId: "okno-wsad", Title: wskaznik("Pismo pierwsze"),
@@ -264,7 +264,7 @@ func TestWydanieWsadoweNieWstrzymujeSie(t *testing.T) {
 // TestWydanieOdmawiaFormatuNieznanego mierzy, że format spoza wykazu kontraktu
 // kończy się odmową NAZWANĄ, a nie plikiem o obcym rozszerzeniu.
 func TestWydanieOdmawiaFormatuNieznanego(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	zalozony, err := adapter.ZalozDokument(zycie, shared.StudioDocumentCreateRequest{
 		WindowId: "okno-format", Title: wskaznik("Pismo"),

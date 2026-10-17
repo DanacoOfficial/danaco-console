@@ -89,7 +89,7 @@ type ustalenieSilnika struct {
 func (a *adapterTlumaczenia) ustaleniaSilnikow(ctx context.Context,
 	jezyk, tresc string) ([]ustalenieSilnika, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		// Rdzeń złożony bez warstwy kanału nie ma czym wystartować programu.
 		return nil, nil
 	}
@@ -389,7 +389,7 @@ func (a *adapterTlumaczenia) slownikHunspella(ctx context.Context,
 		return "", bladKorektyZewnetrznej("nie można założyć pliku pomocniczego: " + err.Error())
 	}
 	okno, zasady, obszar := a.zasiegProgramowTlumaczenia(ctx)
-	wynik, blad := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	wynik, blad := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzieHunspella, []string{"-D", pusty}, katalog, granicaKorektyPisowni)
 
 	// Kod wyjścia tego wywołania nie rozstrzyga niczego i nie jest tu czytany.
@@ -519,7 +519,7 @@ func (a *adapterTlumaczenia) wolajKorekte(ctx context.Context, katalog string,
 	narzedzie zewnetrzne.Narzedzie, argumenty []string, granica time.Duration) ([]byte, error) {
 
 	okno, zasady, obszar := a.zasiegProgramowTlumaczenia(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzie, argumenty, katalog, granica)
 	if err != nil {
 		return nil, bladNarzedziaKorekty(err)

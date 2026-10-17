@@ -323,8 +323,8 @@ func zawinWiersze(tekst string, szerokosc int) []string {
 // po rozszerzeniu pliku docelowego, a zapis do strumienia wymagałby wskazania
 // go osobno i tak samo tworzyłby plik pośredni.
 func (a *adapterDebaty) zamienNaDocx(ctx context.Context, tekst string) ([]byte, error) {
-	if a.uruchamiacz == nil {
-		return nil, odmowaBrakuUruchamiacza()
+	if a.launcher == nil {
+		return nil, odmowaBrakuLauncher()
 	}
 	katalog, err := os.MkdirTemp("", "roundtable-docx-")
 	if err != nil {
@@ -339,7 +339,7 @@ func (a *adapterDebaty) zamienNaDocx(ctx context.Context, tekst string) ([]byte,
 	}
 
 	okno, zasady, obszar := a.zasiegNarzedziDebaty(ctx)
-	if _, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	if _, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedziePandoc, []string{zrodlo, "-o", docelowy}, katalog,
 		granicaZamianyFormatu); err != nil {
 		return nil, odmowaZamianyFormatu(err)

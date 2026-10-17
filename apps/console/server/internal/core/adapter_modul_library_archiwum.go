@@ -626,7 +626,7 @@ func archiwumTarGzBiblioteki(pozycje []pozycjaArchiwumBiblioteki) ([]byte, error
 func (a *adapterBiblioteki) archiwum7z(ctx context.Context,
 	pozycje []pozycjaArchiwumBiblioteki) ([]byte, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, bladWskazaniaBiblioteki(
 			"format 7z żąda arsenału serwerowego, którego serwer nie ma wpiętego; " +
 				"paczka w postaci zip i tar.gz powstaje bez niego")
@@ -660,7 +660,7 @@ func (a *adapterBiblioteki) archiwum7z(ctx context.Context,
 	if a.katalog != nil {
 		obszar = ObszarOkna(a.katalog.Ustal(zasieg, ""), "")
 	}
-	_, err = zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	_, err = zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedziePakowaniaBiblioteki,
 		[]string{"a", "-t7z", wynikowa, filepath.Join(katalog, "zawartosc", "*")},
 		"", granicaPakowaniaArsenalem)

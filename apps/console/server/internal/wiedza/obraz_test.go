@@ -15,12 +15,12 @@ import (
 	"danacoconsole/server/internal/store"
 )
 
-type atrapaPomocnikaObrazu struct {
+type mockPomocnikaObrazu struct {
 	odpowiedzi []string
 	wolania    int
 }
 
-func (a *atrapaPomocnikaObrazu) UruchomProces(context.Context, session.Okno,
+func (a *mockPomocnikaObrazu) UruchomProces(context.Context, session.Okno,
 	session.Polecenie) (session.UchwytProcesu, error) {
 
 	if a.wolania >= len(a.odpowiedzi) {
@@ -28,20 +28,20 @@ func (a *atrapaPomocnikaObrazu) UruchomProces(context.Context, session.Okno,
 	}
 	odpowiedz := a.odpowiedzi[a.wolania]
 	a.wolania++
-	return &uchwytAtrapyObrazu{wyjscie: strings.NewReader(odpowiedz)}, nil
+	return &uchwytMockObrazu{wyjscie: strings.NewReader(odpowiedz)}, nil
 }
 
 // PID stały i niedodatni: drzewo procesu sesji nie przejmuje ani nie ubija.
-type uchwytAtrapyObrazu struct {
+type uchwytMockObrazu struct {
 	wyjscie io.Reader
 }
 
-func (u *uchwytAtrapyObrazu) Pid() int                { return 1 }
-func (u *uchwytAtrapyObrazu) Wejscie() io.WriteCloser { return zapisNigdzie{} }
-func (u *uchwytAtrapyObrazu) Wyjscie() io.Reader      { return u.wyjscie }
-func (u *uchwytAtrapyObrazu) Diagnostyka() io.Reader  { return strings.NewReader("") }
-func (u *uchwytAtrapyObrazu) Czekaj() error           { return nil }
-func (u *uchwytAtrapyObrazu) Ubij() error             { return nil }
+func (u *uchwytMockObrazu) Pid() int                { return 1 }
+func (u *uchwytMockObrazu) Wejscie() io.WriteCloser { return zapisNigdzie{} }
+func (u *uchwytMockObrazu) Wyjscie() io.Reader      { return u.wyjscie }
+func (u *uchwytMockObrazu) Diagnostyka() io.Reader  { return strings.NewReader("") }
+func (u *uchwytMockObrazu) Czekaj() error           { return nil }
+func (u *uchwytMockObrazu) Ubij() error             { return nil }
 
 type zapisNigdzie struct{}
 
@@ -59,14 +59,14 @@ func skladnicaSprawdzianuObrazu(t *testing.T) *Skladnica {
 }
 
 func silnikObrazuSprawdzianu(t *testing.T, model string,
-	odpowiedzi ...string) (*SilnikObrazu, *atrapaPomocnikaObrazu) {
+	odpowiedzi ...string) (*SilnikObrazu, *mockPomocnikaObrazu) {
 
 	t.Helper()
-	atrapa := &atrapaPomocnikaObrazu{odpowiedzi: odpowiedzi}
-	silnik := NowySilnikObrazu(atrapa, t.TempDir()).
+	mock := &mockPomocnikaObrazu{odpowiedzi: odpowiedzi}
+	silnik := NowySilnikObrazu(mock, t.TempDir()).
 		ZUstawieniami(Ustawienia{Program: "/bin/sh", ModelObrazu: model}).
 		ZeSkladnica(skladnicaSprawdzianuObrazu(t))
-	return silnik, atrapa
+	return silnik, mock
 }
 
 func plikSprawdzianu(t *testing.T, nazwa, tresc string) string {
@@ -80,7 +80,7 @@ func plikSprawdzianu(t *testing.T, nazwa, tresc string) string {
 
 // Przed naprawą sprawdzian pada: Dopasuj wołało pomocnika przy każdym wywołaniu.
 func TestDopasujDrugieZapytanieOTenSamObrazNieWolaPomocnika(t *testing.T) {
-	silnik, atrapa := silnikObrazuSprawdzianu(t, "model-sprawdzianu",
+	silnik, mock := silnikObrazuSprawdzianu(t, "model-sprawdzianu",
 		`{"ok":true,"model":"model-sprawdzianu","oceny":[0.42],"pominiete":[]}`)
 	sciezka := plikSprawdzianu(t, "obraz.png", "treść obrazu")
 	okno, zasady, obszar := zasiegSprawdzianu()
@@ -94,8 +94,8 @@ func TestDopasujDrugieZapytanieOTenSamObrazNieWolaPomocnika(t *testing.T) {
 	if len(oceny1) != 1 || oceny1[0] != 0.42 {
 		t.Fatalf("pierwsze zapytanie oddało %v zamiast [0.42]", oceny1)
 	}
-	if atrapa.wolania != 1 {
-		t.Fatalf("pierwsze zapytanie wywołało pomocnika %d razy zamiast raz", atrapa.wolania)
+	if mock.wolania != 1 {
+		t.Fatalf("pierwsze zapytanie wywołało pomocnika %d razy zamiast raz", mock.wolania)
 	}
 
 	oceny2, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, "czerwone koło",
@@ -106,15 +106,15 @@ func TestDopasujDrugieZapytanieOTenSamObrazNieWolaPomocnika(t *testing.T) {
 	if len(oceny2) != 1 || oceny2[0] != 0.42 {
 		t.Fatalf("drugie zapytanie oddało %v zamiast [0.42] ze składnicy", oceny2)
 	}
-	if atrapa.wolania != 1 {
+	if mock.wolania != 1 {
 		t.Fatalf("drugie zapytanie o ten sam obraz wywołało pomocnika zewnętrznego — "+
-			"licznik wywołań wynosi %d zamiast pozostać przy jednym", atrapa.wolania)
+			"licznik wywołań wynosi %d zamiast pozostać przy jednym", mock.wolania)
 	}
 }
 
 // Kryterium 2: wynik innego modelu opisuje inną przestrzeń, więc zmiana wiedza_model_obrazu unieważnia zapis.
 func TestZmianaModeluObrazuWymuszaPonowneLiczenie(t *testing.T) {
-	silnik, atrapa := silnikObrazuSprawdzianu(t, "pierwszy-model",
+	silnik, mock := silnikObrazuSprawdzianu(t, "pierwszy-model",
 		`{"ok":true,"model":"pierwszy-model","oceny":[0.3],"pominiete":[]}`,
 		`{"ok":true,"model":"drugi-model","oceny":[0.9],"pominiete":[]}`)
 	sciezka := plikSprawdzianu(t, "obraz.png", "treść obrazu")
@@ -136,14 +136,14 @@ func TestZmianaModeluObrazuWymuszaPonowneLiczenie(t *testing.T) {
 		t.Fatalf("zapytanie po zmianie modelu oddało %v zamiast wyniku nowego modelu [0.9] — "+
 			"zmieszało wyniki dwóch przestrzeni", oceny)
 	}
-	if atrapa.wolania != 2 {
+	if mock.wolania != 2 {
 		t.Fatalf("zmiana modelu nie wymusiła ponownego liczenia: pomocnik wywołany %d razy "+
-			"zamiast dwóch", atrapa.wolania)
+			"zamiast dwóch", mock.wolania)
 	}
 }
 
 func TestZmianaObrazuWymuszaPonowneLiczenie(t *testing.T) {
-	silnik, atrapa := silnikObrazuSprawdzianu(t, "model-sprawdzianu",
+	silnik, mock := silnikObrazuSprawdzianu(t, "model-sprawdzianu",
 		`{"ok":true,"model":"model-sprawdzianu","oceny":[0.1],"pominiete":[]}`,
 		`{"ok":true,"model":"model-sprawdzianu","oceny":[0.8],"pominiete":[]}`)
 	sciezka := plikSprawdzianu(t, "obraz.png", "treść pierwsza")
@@ -168,8 +168,8 @@ func TestZmianaObrazuWymuszaPonowneLiczenie(t *testing.T) {
 		t.Fatalf("zapytanie po zmianie obrazu oddało %v zamiast świeżego wyniku [0.8] — "+
 			"użyło wyniku policzonego dla obrazu sprzed zmiany", oceny)
 	}
-	if atrapa.wolania != 2 {
+	if mock.wolania != 2 {
 		t.Fatalf("zmiana obrazu nie wymusiła ponownego liczenia: pomocnik wywołany %d razy "+
-			"zamiast dwóch", atrapa.wolania)
+			"zamiast dwóch", mock.wolania)
 	}
 }

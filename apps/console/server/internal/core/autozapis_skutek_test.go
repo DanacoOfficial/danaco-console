@@ -20,42 +20,42 @@ const autozapisSkutekTresc = "Pismo w toku redakcji.\nAkapit niezapisany."
 // uczciwości zapisu: po nieudanym zapisie samoczynnym odpowiedź mówi wprost, że
 // się nie udało, wskaźnik NIE stoi na „zapisano", a praca zostaje w kopii.
 func TestAutozapisSkutekNieudanyZapisNiePokazujeZapisano(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	// Autozapis włączony jawnie, jak przełącznikiem na pasku szybkiego dostępu.
 	odstep := 60
 	var nastawy shared.StudioAutosaveSetResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioAutosaveSet,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioAutosaveSet,
 		shared.StudioAutosaveSetRequest{
-			DocumentId: &uprzaz.dokument, Enabled: true, IntervalSeconds: &odstep,
+			DocumentId: &testRunner.dokument, Enabled: true, IntervalSeconds: &odstep,
 		}, &nastawy)
 
 	// Zapis udany na wejściu, żeby było widać różnicę między stało a padło.
 	tresc := autozapisSkutekTresc
 	var udany shared.StudioAutosaveRunResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioAutosaveRun,
-		shared.StudioAutosaveRunRequest{DocumentId: uprzaz.dokument, Content: &tresc}, &udany)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioAutosaveRun,
+		shared.StudioAutosaveRunRequest{DocumentId: testRunner.dokument, Content: &tresc}, &udany)
 	if !udany.Saved {
 		t.Fatalf("zapis samoczynny nie doszedł do skutku na zdrowej bazie: %+v", udany.FailureReason)
 	}
 
 	// Wyzwalacz odrzuca zapis postaci, odczyt zostawia nietknięty: rdzeń czyta,
 	// ale zapisać nie może.
-	if _, err := uprzaz.baza.Exec(
+	if _, err := testRunner.baza.Exec(
 		`CREATE TRIGGER awaria_zapisu_postaci
 		 BEFORE UPDATE ON postac_dokumentu_studio
 		 BEGIN SELECT RAISE(ABORT, 'awaria nosnika w sprawdzianie'); END`); err != nil {
 		t.Fatalf("nie można wywołać awarii zapisu: %v", err)
 	}
 	t.Cleanup(func() {
-		_, _ = uprzaz.baza.Exec(`DROP TRIGGER IF EXISTS awaria_zapisu_postaci`)
+		_, _ = testRunner.baza.Exec(`DROP TRIGGER IF EXISTS awaria_zapisu_postaci`)
 	})
 
 	nowaTresc := autozapisSkutekTresc + "\nAkapit dopisany po awarii."
 	var nieudany shared.StudioAutosaveRunResponse
-	odpowiedz := wykonajKomende(t, uprzaz.zmontowany, uprzaz.zycie,
+	odpowiedz := wykonajKomende(t, testRunner.zmontowany, testRunner.zycie,
 		shared.CommandStudioAutosaveRun,
-		shared.StudioAutosaveRunRequest{DocumentId: uprzaz.dokument, Content: &nowaTresc})
+		shared.StudioAutosaveRunRequest{DocumentId: testRunner.dokument, Content: &nowaTresc})
 
 	// Odmowa też jest dopuszczalna, byle nie zapisano.
 	if odpowiedz.Error == nil {
@@ -78,11 +78,11 @@ func TestAutozapisSkutekNieudanyZapisNiePokazujeZapisano(t *testing.T) {
 	// ── Pomiar niezależny: praca ZOSTAŁA w kopii ────────────────────────────
 	var trescKopii sql.NullString
 	var niezapisane int
-	err := uprzaz.baza.QueryRow(
+	err := testRunner.baza.QueryRow(
 		`SELECT k.tresc, k.zmiany_niezapisane FROM kopia_zapasowa_studio k
 		 JOIN dokument_studio d ON d.id = k.dokument_id
 		 WHERE d.identyfikator_zewnetrzny = ? AND k.zmiany_niezapisane = 1
-		 ORDER BY k.id DESC LIMIT 1`, uprzaz.dokument).Scan(&trescKopii, &niezapisane)
+		 ORDER BY k.id DESC LIMIT 1`, testRunner.dokument).Scan(&trescKopii, &niezapisane)
 	if err != nil {
 		t.Fatalf("po nieudanym zapisie nie ma kopii niosącej zmiany niezapisane: %v", err)
 	}
@@ -94,10 +94,10 @@ func TestAutozapisSkutekNieudanyZapisNiePokazujeZapisano(t *testing.T) {
 	// ── Pomiar niezależny: wskaźnik stanu w bazie ───────────────────────────
 	var nieudanyWBazie int
 	var ostatniZapis sql.NullString
-	err = uprzaz.baza.QueryRow(
+	err = testRunner.baza.QueryRow(
 		`SELECT n.ostatni_zapis_nieudany, n.ostatni_zapis FROM nastawa_pracy_studio n
 		 JOIN dokument_studio d ON d.id = n.dokument_id
-		 WHERE d.identyfikator_zewnetrzny = ?`, uprzaz.dokument).Scan(&nieudanyWBazie, &ostatniZapis)
+		 WHERE d.identyfikator_zewnetrzny = ?`, testRunner.dokument).Scan(&nieudanyWBazie, &ostatniZapis)
 	if err != nil {
 		t.Fatalf("nie można odczytać wskaźnika stanu autozapisu: %v", err)
 	}
@@ -111,7 +111,7 @@ func TestAutozapisSkutekNieudanyZapisNiePokazujeZapisano(t *testing.T) {
 // nie zaśmiecają historii Operatora: idą osobnym szeregiem, odróżnialnym
 // w wykazie.
 func TestAutozapisSkutekWersjaIdzieOsobnymSzeregiem(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	// Trzy zapisy samoczynne, jeden po drugim, tworzące osobny szereg wersji.
 	for _, tresc := range []string{"Wersja robocza jeden.", "Wersja robocza dwa.",
@@ -119,8 +119,8 @@ func TestAutozapisSkutekWersjaIdzieOsobnymSzeregiem(t *testing.T) {
 
 		zapis := tresc
 		var wynik shared.StudioAutosaveRunResponse
-		wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioAutosaveRun,
-			shared.StudioAutosaveRunRequest{DocumentId: uprzaz.dokument, Content: &zapis}, &wynik)
+		wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioAutosaveRun,
+			shared.StudioAutosaveRunRequest{DocumentId: testRunner.dokument, Content: &zapis}, &wynik)
 		if wynik.Version == nil {
 			t.Fatal("zapis samoczynny nie odłożył wersji")
 		}
@@ -128,13 +128,13 @@ func TestAutozapisSkutekWersjaIdzieOsobnymSzeregiem(t *testing.T) {
 
 	// Pomiar niezależny: wersje szeregu autozapisu i szeregu Operatora osobno.
 	var autozapisu, operatora int
-	err := uprzaz.baza.QueryRow(
+	err := testRunner.baza.QueryRow(
 		`SELECT
 		     SUM(CASE WHEN w.szereg = 'autosave' THEN 1 ELSE 0 END),
 		     SUM(CASE WHEN w.szereg = 'operator' THEN 1 ELSE 0 END)
 		 FROM wersja_dokumentu_studio w
 		 JOIN dokument_studio d ON d.id = w.dokument_id
-		 WHERE d.identyfikator_zewnetrzny = ?`, uprzaz.dokument).Scan(&autozapisu, &operatora)
+		 WHERE d.identyfikator_zewnetrzny = ?`, testRunner.dokument).Scan(&autozapisu, &operatora)
 	if err != nil {
 		t.Fatalf("nie można policzyć wersji w szeregach: %v", err)
 	}
@@ -148,8 +148,8 @@ func TestAutozapisSkutekWersjaIdzieOsobnymSzeregiem(t *testing.T) {
 
 	// Wykaz szeregów oddaje oba liczniki i wskazuje wersję założycielską dokumentu.
 	var wykaz shared.StudioVersionSeriesListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioVersionSeriesList,
-		shared.StudioVersionSeriesListRequest{DocumentId: uprzaz.dokument}, &wykaz)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioVersionSeriesList,
+		shared.StudioVersionSeriesListRequest{DocumentId: testRunner.dokument}, &wykaz)
 	if wykaz.AutosaveCount != 3 || wykaz.OperatorCount != 1 {
 		t.Errorf("wykaz szeregów liczy autozapis=%d operator=%d, a w bazie stoi 3 i 1",
 			wykaz.AutosaveCount, wykaz.OperatorCount)
@@ -159,8 +159,8 @@ func TestAutozapisSkutekWersjaIdzieOsobnymSzeregiem(t *testing.T) {
 	// liczbą pozycji wykazu.
 	szereg := shared.StudioVersionSeries(shared.StudioVersionSeriesOperator)
 	var tylkoOperator shared.StudioVersionSeriesListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioVersionSeriesList,
-		shared.StudioVersionSeriesListRequest{DocumentId: uprzaz.dokument, Series: &szereg},
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioVersionSeriesList,
+		shared.StudioVersionSeriesListRequest{DocumentId: testRunner.dokument, Series: &szereg},
 		&tylkoOperator)
 	if len(tylkoOperator.Versions) != 1 {
 		t.Errorf("wykaz zawężony do szeregu Operatora niesie %d pozycji, a Operator "+
@@ -171,8 +171,8 @@ func TestAutozapisSkutekWersjaIdzieOsobnymSzeregiem(t *testing.T) {
 	// I odwrotnie: zawężenie do szeregu autozapisu oddaje wyłącznie zapisy samoczynne.
 	szeregAutozapisu := shared.StudioVersionSeries(shared.StudioVersionSeriesAutosave)
 	var tylkoAutozapis shared.StudioVersionSeriesListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioVersionSeriesList,
-		shared.StudioVersionSeriesListRequest{DocumentId: uprzaz.dokument, Series: &szeregAutozapisu},
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioVersionSeriesList,
+		shared.StudioVersionSeriesListRequest{DocumentId: testRunner.dokument, Series: &szeregAutozapisu},
 		&tylkoAutozapis)
 	if len(tylkoAutozapis.Versions) != 3 {
 		t.Errorf("wykaz zawężony do szeregu autozapisu niesie %d pozycji, a zapisów "+
@@ -184,14 +184,14 @@ func TestAutozapisSkutekWersjaIdzieOsobnymSzeregiem(t *testing.T) {
 // zapasowej do nowego dokumentu nie kasuje tego, co jest, bo nowy dokument
 // jest osobnym bytem.
 func TestKopiaSkutekPrzywrocenieDoNowegoDokumentu(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	// Kopia niosąca treść wcześniejszą.
 	trescKopii := "Brzmienie sprzed pomyłki."
 	var zalozenie shared.StudioBackupCreateResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioBackupCreate,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioBackupCreate,
 		shared.StudioBackupCreateRequest{
-			DocumentId: uprzaz.dokument, Content: &trescKopii,
+			DocumentId: testRunner.dokument, Content: &trescKopii,
 		}, &zalozenie)
 	if zalozenie.Backup.Id == "" {
 		t.Fatal("kopia zapasowa założona bez identyfikatora")
@@ -200,28 +200,28 @@ func TestKopiaSkutekPrzywrocenieDoNowegoDokumentu(t *testing.T) {
 	// Dokument pierwotny idzie dalej swoją drogą.
 	trescBiezaca := "Brzmienie bieżące, którego nie wolno stracić."
 	var zapis shared.StudioDocumentSaveResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioDocumentSave,
-		shared.StudioDocumentSaveRequest{DocumentId: uprzaz.dokument, Content: trescBiezaca}, &zapis)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioDocumentSave,
+		shared.StudioDocumentSaveRequest{DocumentId: testRunner.dokument, Content: trescBiezaca}, &zapis)
 
 	doNowego := true
 	nazwa := "Przywrócone z kopii"
 	var przywrocenie shared.StudioBackupRestoreResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioBackupRestore,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioBackupRestore,
 		shared.StudioBackupRestoreRequest{
 			BackupId: zalozenie.Backup.Id, AsNewDocument: &doNowego, Title: &nazwa,
 		}, &przywrocenie)
 
-	if przywrocenie.Document.Id == uprzaz.dokument {
+	if przywrocenie.Document.Id == testRunner.dokument {
 		t.Fatal("przywrócenie DO NOWEGO dokumentu nadpisało dokument pierwotny — " +
 			"przywracanie skasowało to, co było")
 	}
 
 	// Pomiar niezależny: dwa osobne wiersze, każdy o swojej treści.
-	if biezaca := uprzaz.blokadaTrescZBazy(t); !strings.Contains(biezaca, "Brzmienie bieżące") {
+	if biezaca := testRunner.blokadaTrescZBazy(t); !strings.Contains(biezaca, "Brzmienie bieżące") {
 		t.Errorf("dokument pierwotny stracił swoją treść: %q", biezaca)
 	}
 	var trescNowego sql.NullString
-	err := uprzaz.baza.QueryRow(
+	err := testRunner.baza.QueryRow(
 		`SELECT tresc FROM dokument_studio WHERE identyfikator_zewnetrzny = ?`,
 		przywrocenie.Document.Id).Scan(&trescNowego)
 	if err != nil {
@@ -236,32 +236,32 @@ func TestKopiaSkutekPrzywrocenieDoNowegoDokumentu(t *testing.T) {
 // zamknięciu: rdzeń sam zgłasza, że ma niezapisany dokument, a nie czeka, aż
 // Operator się domyśli.
 func TestKopiaSkutekWykazZglaszaNiezapisane(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	// Kopia niosąca zmiany niezapisane powstaje przy zapisie samoczynnym.
 	tresc := "Praca, której Operator nie zapisał."
 	var zapis shared.StudioAutosaveRunResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioAutosaveRun,
-		shared.StudioAutosaveRunRequest{DocumentId: uprzaz.dokument, Content: &tresc}, &zapis)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioAutosaveRun,
+		shared.StudioAutosaveRunRequest{DocumentId: testRunner.dokument, Content: &tresc}, &zapis)
 
 	// Kopię niosącą zmiany niezapisane zakłada się wprost, mierząc stan po
 	// nagłym zamknięciu, bez zapisu.
 	trescNiezapisana := "Akapit, który nie doszedł na dysk."
-	if _, err := uprzaz.baza.Exec(
+	if _, err := testRunner.baza.Exec(
 		`INSERT INTO kopia_zapasowa_studio
 		     (identyfikator_zewnetrzny, dokument_id, powod, tresc, rozmiar_bajtow,
 		      udalo_sie, zmiany_niezapisane)
 		 SELECT 'studio-kop-sprawdzian', d.id, 'event', ?, ?, 1, 1
 		 FROM dokument_studio d WHERE d.identyfikator_zewnetrzny = ?`,
-		trescNiezapisana, len(trescNiezapisana), uprzaz.dokument); err != nil {
+		trescNiezapisana, len(trescNiezapisana), testRunner.dokument); err != nil {
 		t.Fatalf("nie można odłożyć kopii niezapisanej: %v", err)
 	}
 
 	tylkoNiezapisane := true
 	var wykaz shared.StudioBackupListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioBackupList,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioBackupList,
 		shared.StudioBackupListRequest{
-			DocumentId: &uprzaz.dokument, UnsavedOnly: &tylkoNiezapisane,
+			DocumentId: &testRunner.dokument, UnsavedOnly: &tylkoNiezapisane,
 		}, &wykaz)
 
 	if wykaz.UnsavedCount == 0 {

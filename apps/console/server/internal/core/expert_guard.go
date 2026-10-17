@@ -11,7 +11,7 @@ import (
 )
 
 // StrazEksperta rozstrzyga, czy ekspert może działać w danym miejscu. Port stoi po stronie odbiorcy: pytają go adapter okien przy nałożeniu eksperta i adapter podagentów przy powołaniu. Straż niewpięta nie zmienia niczego.
-type StrazEksperta interface {
+type GuardEksperta interface {
 	// SprawdzModulOkna odmawia, gdy zakres eksperta nie obejmuje modułu tego
 	// okna. Nil znaczy „wolno".
 	SprawdzModulOkna(ctx context.Context, kodEksperta string, modulID int64) error
@@ -22,22 +22,22 @@ type StrazEksperta interface {
 // strazEksperta wypełnia port trzema repozytoriami: biblioteką (uprawnienia
 // i granica podagentów), zakresem (moduły zastosowania) i katalogiem modułów
 // (przekład numeru wiersza okna na kod modułu).
-type strazEksperta struct {
+type guardEksperta struct {
 	biblioteka dane.RepozytoriumAgentow
 	moduly     dane.RepozytoriumModulow
 }
 
-var _ StrazEksperta = (*strazEksperta)(nil)
+var _ GuardEksperta = (*guardEksperta)(nil)
 
 // NowaStrazEksperta wiąże straż z biblioteką ekspertów i katalogiem modułów, tworząc gotowy do użycia port StrazEksperta.
-func NowaStrazEksperta(biblioteka dane.RepozytoriumAgentow,
-	moduly dane.RepozytoriumModulow) *strazEksperta {
+func NowyGuardEksperta(biblioteka dane.RepozytoriumAgentow,
+	moduly dane.RepozytoriumModulow) *guardEksperta {
 
-	return &strazEksperta{biblioteka: biblioteka, moduly: moduly}
+	return &guardEksperta{biblioteka: biblioteka, moduly: moduly}
 }
 
 // SprawdzModulOkna odmawia nałożenia eksperta na okno modułu spoza jego zakresu, rozstrzyganego wykazem modułów zastosowania oraz wpisem uprawnienia grupy modules. Ekspert nierozpoznany przechodzi bez odmowy jako brak, nie zawężenie.
-func (s *strazEksperta) SprawdzModulOkna(ctx context.Context, kodEksperta string, modulID int64) error {
+func (s *guardEksperta) SprawdzModulOkna(ctx context.Context, kodEksperta string, modulID int64) error {
 	if s == nil || s.biblioteka == nil || strings.TrimSpace(kodEksperta) == "" || modulID == 0 {
 		return nil
 	}
@@ -71,7 +71,7 @@ func (s *strazEksperta) SprawdzModulOkna(ctx context.Context, kodEksperta string
 // kodModuluOkna przekłada numer wiersza modułu okna na jego kod. Katalog
 // nieodczytany daje „nie wiadomo", a nie odmowę: zawężenie ma wynikać z decyzji
 // Operatora, nie z nieudanego odczytu.
-func (s *strazEksperta) kodModuluOkna(ctx context.Context, modulID int64) (string, bool) {
+func (s *guardEksperta) kodModuluOkna(ctx context.Context, modulID int64) (string, bool) {
 	if s.moduly == nil {
 		return "", false
 	}
@@ -92,7 +92,7 @@ func (s *strazEksperta) kodModuluOkna(ctx context.Context, modulID int64) (strin
 // Druga wartość mówi, czy odpowiedź w ogóle dotyczy eksperta: ekspert
 // nierozpoznany i straż bez biblioteki dają `false`, a wołający zostaje wtedy
 // przy granicy platformy.
-func (s *strazEksperta) GranicaPodagentowEksperta(ctx context.Context, kodEksperta string) (int, bool) {
+func (s *guardEksperta) GranicaPodagentowEksperta(ctx context.Context, kodEksperta string) (int, bool) {
 	if s == nil || s.biblioteka == nil || strings.TrimSpace(kodEksperta) == "" {
 		return 0, false
 	}

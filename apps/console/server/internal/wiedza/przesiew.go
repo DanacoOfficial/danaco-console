@@ -33,16 +33,16 @@ const (
 // samego powodu co w silniku osadzeń: dwie drogi do tej samej wartości byłyby
 // dwiema prawdami.
 type SilnikPrzesiewu struct {
-	uruchamiacz   session.Uruchamiacz
+	launcher      session.Launcher
 	katalogDanych string
 	ustawienia    Ustawienia
 }
 
 // NowySilnikPrzesiewu zakłada silnik na uruchamiaczu procesów i katalogu
 // danych, z nastawami domyślnymi.
-func NowySilnikPrzesiewu(uruchamiacz session.Uruchamiacz, katalogDanych string) *SilnikPrzesiewu {
+func NowySilnikPrzesiewu(launcher session.Launcher, katalogDanych string) *SilnikPrzesiewu {
 	return &SilnikPrzesiewu{
-		uruchamiacz:   uruchamiacz,
+		launcher:      launcher,
 		katalogDanych: katalogDanych,
 		ustawienia:    UstawieniaDomyslne(),
 	}
@@ -151,7 +151,7 @@ func (s *SilnikPrzesiewu) wolaj(ctx context.Context, okno session.Okno,
 		Nexus:   nexusInterpretera(s.ustawienia.Program),
 	}
 	// `-X utf8` idzie zawsze, bo pomocnik oddaje polski tekst.
-	wynik, err := zewnetrzne.Wolaj(ctx, s.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, s.launcher, okno, zasady, obszar,
 		narzedzie, []string{"-X", "utf8", skrypt, sciezkaZlecenia}, "", limit)
 	if err != nil {
 		var brakNarzedzia *zewnetrzne.BrakNarzedzia

@@ -25,15 +25,15 @@ type adapterDesignu struct {
 	magazyn             *magazynTresciBiblioteki
 	obecnosc            *rejestrObecnosciDesignu
 	sejf                SejfPoswiadczen
-	uruchamiacz         session.Uruchamiacz
+	launcher            session.Launcher
 	rozstrzygacz        *konfig.Rozstrzygacz
 	katalogRoboczy      *KatalogRoboczy
 }
 
-func (a *adapterDesignu) ZOdczytemPisma(uruchamiacz session.Uruchamiacz,
+func (a *adapterDesignu) ZOdczytemPisma(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterDesignu {
 
-	a.uruchamiacz, a.rozstrzygacz, a.katalogRoboczy = uruchamiacz, rozstrzygacz, katalog
+	a.launcher, a.rozstrzygacz, a.katalogRoboczy = launcher, rozstrzygacz, katalog
 	return a
 }
 

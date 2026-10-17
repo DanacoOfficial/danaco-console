@@ -61,7 +61,7 @@ func Stoi(n Narzedzie) bool {
 }
 
 // Środowisko nie jest dziedziczone: binaria arsenału są samodzielne.
-func Wolaj(ctx context.Context, u session.Uruchamiacz, okno session.Okno,
+func Wolaj(ctx context.Context, u session.Launcher, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,
 	n Narzedzie, argumenty []string, katalog string, limit time.Duration) (Wynik, error) {
 

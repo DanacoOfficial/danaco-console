@@ -192,12 +192,12 @@ func (a *adapterDevelopera) UruchomDebugowanie(ctx context.Context,
 		_ = nasluch.Close()
 		return shared.DeveloperDebugSessionStartResponse{}, err
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		_ = nasluch.Close()
 		return shared.DeveloperDebugSessionStartResponse{}, bladWykonaniaDevelopera(
 			"serwer nie ma uruchamiacza procesów")
 	}
-	uchwyt, err := a.uruchamiacz.UruchomProces(ctx, okno, polecenie)
+	uchwyt, err := a.launcher.UruchomProces(ctx, okno, polecenie)
 	if err != nil {
 		_ = nasluch.Close()
 		return shared.DeveloperDebugSessionStartResponse{}, bladZasobuDevelopera(

@@ -18,7 +18,7 @@ import (
 )
 
 type adapterMowy struct {
-	uruchamiacz   session.Uruchamiacz
+	launcher      session.Launcher
 	dziennik      mowa.Dziennik
 	rozstrzygacz  *konfig.Rozstrzygacz
 	katalog       *KatalogRoboczy
@@ -29,8 +29,8 @@ type adapterMowy struct {
 	nadajnik      *emiter
 }
 
-func nowyAdapterMowy(uruchamiacz session.Uruchamiacz) *adapterMowy {
-	return &adapterMowy{uruchamiacz: uruchamiacz, nasluchy: nowyRejestrNasluchow()}
+func nowyAdapterMowy(launcher session.Launcher) *adapterMowy {
+	return &adapterMowy{launcher: launcher, nasluchy: nowyRejestrNasluchow()}
 }
 
 func (a *adapterMowy) ZMagazynemNagran(nagrania dane.RepozytoriumNagranMowy,
@@ -147,7 +147,7 @@ func (a *adapterMowy) Przepisz(ctx context.Context,
 }
 
 func (a *adapterMowy) silnik(ustawienia mowa.Ustawienia) *mowa.Silnik {
-	return mowa.NowySilnik(a.uruchamiacz).ZUstawieniami(ustawienia).ZDziennikiem(a.dziennik)
+	return mowa.NowySilnik(a.launcher).ZUstawieniami(ustawienia).ZDziennikiem(a.dziennik)
 }
 
 func (a *adapterMowy) ustawienia(ctx context.Context) mowa.Ustawienia {

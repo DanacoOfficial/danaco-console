@@ -29,12 +29,12 @@ func zarejestrujZakresyNarzedzi(r *Rejestr, zn ZakresyNarzedzi) {
 
 // StrazZakresowNarzedzi rozstrzyga, czy wywołanie modelu mieści się w zakresie zapisanym dla
 // profilu asystenta, i odnotowuje dopuszczone wywołanie w rachunku limitu.
-type StrazZakresowNarzedzi interface {
+type GuardZakresowNarzedzi interface {
 	// SprawdzWywolanie zwraca odmowę, gdy zakres jej nie obejmuje; nil oznacza wywołanie dozwolone.
 	SprawdzWywolanie(ctx context.Context, komenda shared.MessageType, idSesji string) error
 }
 
-var _ StrazZakresowNarzedzi = (*adapterZakresowNarzedzi)(nil)
+var _ GuardZakresowNarzedzi = (*adapterZakresowNarzedzi)(nil)
 
 // SprawdzWywolanie czyta zakres pozycji i odmawia wywołania, gdy profil wyłączył pozycję albo
 // wyczerpał limit wywołań w oknie czasu, odnotowując każde wywołanie dopuszczone w rachunku.

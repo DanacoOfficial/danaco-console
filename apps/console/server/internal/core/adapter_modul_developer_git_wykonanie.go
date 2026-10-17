@@ -54,14 +54,14 @@ type wynikGita struct {
 func (a *adapterDevelopera) uruchomGit(ctx context.Context, okno session.Okno,
 	argumenty []string, granica time.Duration) (wynikGita, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return wynikGita{}, bladWykonaniaDevelopera("serwer nie ma uruchamiacza procesów")
 	}
 	polecenie, err := a.polecenieDopuszczoneDevelopera(ctx, okno, programGita, argumenty)
 	if err != nil {
 		return wynikGita{}, err
 	}
-	uchwyt, err := a.uruchamiacz.UruchomProces(ctx, okno, polecenie)
+	uchwyt, err := a.launcher.UruchomProces(ctx, okno, polecenie)
 	if err != nil {
 		return wynikGita{}, bladWykonaniaDevelopera(
 			"nie można uruchomić polecenia git w " + polecenie.Katalog + ": " + err.Error())

@@ -13,7 +13,7 @@ import (
 
 // wejscieUprzazSprawdzianu składa adapter modułu Studia razem z bazą danych
 // sprawdzianu, gotowy do wniesienia i odczytu dokumentu w teście.
-func wejscieUprzazSprawdzianu(t *testing.T) (*adapterStudia, context.Context) {
+func wejscieTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context) {
 	t.Helper()
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 	adapter := nowyAdapterStudia(zmontowany.dane.Studio).
@@ -86,7 +86,7 @@ func wejscieDokumentWzorcowy(kod string) shared.StudioDocumentForm {
 // do pliku `.docx`, wniesiona z powrotem i odczytana z bazy zachowuje styl,
 // sekcje i tabele, a porównanie idzie po odczycie, nie po bajtach.
 func TestWejscieDocxZachowujePostacPoWniesieniu(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	wzorcowa := wejscieDokumentWzorcowy("")
 	tresc := wejscieTrescZPostaci(&wzorcowa)
@@ -226,7 +226,7 @@ func TestWejscieOdtZachowujePostac(t *testing.T) {
 // TestWejscieRozpoznajeStroneKodowa mierzy, że pismo w Windows-1250 wchodzi jako
 // polskie litery, a bilans NAZYWA rozpoznany zapis znaków.
 func TestWejscieRozpoznajeStroneKodowa(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	zdanie := "Zażółć gęślą jaźń — pismo urzędowe."
 	przelozone, err := charmap.Windows1250.NewEncoder().Bytes([]byte(zdanie))
@@ -264,7 +264,7 @@ func TestWejscieRozpoznajeStroneKodowa(t *testing.T) {
 // TestWejscieKopiaJestOsobnymDokumentem mierzy niezależność kopii od oryginału:
 // zmiana treści kopii nie zmienia treści oryginału.
 func TestWejscieKopiaJestOsobnymDokumentem(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	zalozony, err := adapter.ZalozDokument(zycie, shared.StudioDocumentCreateRequest{
 		WindowId: "okno-kopia",
@@ -332,7 +332,7 @@ func TestWejscieKopiaJestOsobnymDokumentem(t *testing.T) {
 // TestWejscieObrazWchodziWMiejsceKursora mierzy, że obraz wnosi się wprost do
 // dokumentu, z bajtami odłożonymi w magazynie zasobów rdzenia.
 func TestWejscieObrazWchodziWMiejsceKursora(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	zalozony, err := adapter.ZalozDokument(zycie, shared.StudioDocumentCreateRequest{
 		WindowId: "okno-obraz",
@@ -389,7 +389,7 @@ func TestWejscieObrazWchodziWMiejsceKursora(t *testing.T) {
 // TestWejsciePdfNiesieBilansOdzyskanego mierzy zasadę rozstrzygającą: odzyskanie
 // z PDF jest ODTWORZENIEM i odpowiedź ma to powiedzieć liczbami.
 func TestWejsciePdfNiesieBilansOdzyskanego(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	bajty, err := dokumentPdfZTekstu(strings.Join([]string{
 		"Umowa najmu",

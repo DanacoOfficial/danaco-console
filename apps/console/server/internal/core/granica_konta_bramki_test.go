@@ -151,7 +151,7 @@ func TestKontoDrugieNieSiegaKontaPierwszego(t *testing.T) {
 
 // zarejestrujKonto zakłada kolejne konto (rejestracja z sieci zakłada już tylko pierwsze, 09.10.2026)
 // i oddaje drogę potwierdzenia z listu, który `auth.recover` wysyła kontu niepotwierdzonemu.
-func zarejestrujKonto(t *testing.T, u uprzazWejscia, login, email, haslo string) string {
+func zarejestrujKonto(t *testing.T, u testRunnerWejscia, login, email, haslo string) string {
 	t.Helper()
 
 	zalozKontoAdapterem(t, u, login, email, haslo, false)
@@ -163,7 +163,7 @@ func zarejestrujKonto(t *testing.T, u uprzazWejscia, login, email, haslo string)
 
 // zalogujHaslem wchodzi przez bramkę hasłem i przerywa sprawdzian, gdy wejście
 // nie wydało tokenu — hasło, które przestało otwierać, jest tu niepowodzeniem.
-func zalogujHaslem(t *testing.T, u uprzazWejscia, ctx context.Context,
+func zalogujHaslem(t *testing.T, u testRunnerWejscia, ctx context.Context,
 	login, haslo string) shared.AuthLoginResponse {
 
 	t.Helper()
@@ -182,7 +182,7 @@ func zalogujHaslem(t *testing.T, u uprzazWejscia, ctx context.Context,
 
 // kodKotwicyKonta czyta z bazy identyfikator hasła wskazanego konta — tę samą
 // wartość, którą wykaz metod oddaje oknu.
-func kodKotwicyKonta(t *testing.T, u uprzazWejscia, login string) string {
+func kodKotwicyKonta(t *testing.T, u testRunnerWejscia, login string) string {
 	t.Helper()
 
 	var kod string

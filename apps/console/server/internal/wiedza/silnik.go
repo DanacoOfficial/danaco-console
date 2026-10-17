@@ -31,7 +31,7 @@ const (
 // z konfiguracji zasięgu i podaje gotowe.
 type Silnik struct {
 	// uruchamiacz — jedyna droga startu procesu w drzewie.
-	uruchamiacz session.Uruchamiacz
+	launcher session.Launcher
 	// katalogDanych — ten sam katalog, w którym leżą baza i magazyn biblioteki.
 	katalogDanych string
 	// ustawienia — komplet nastaw obowiązujący dla zleceń tego silnika.
@@ -40,9 +40,9 @@ type Silnik struct {
 
 // NowySilnik zakłada silnik na uruchamiaczu procesów i katalogu danych,
 // z domyślnym modelem i domyślnymi limitami czasu, gotowy do użycia.
-func NowySilnik(uruchamiacz session.Uruchamiacz, katalogDanych string) *Silnik {
+func NowySilnik(launcher session.Launcher, katalogDanych string) *Silnik {
 	return &Silnik{
-		uruchamiacz:   uruchamiacz,
+		launcher:      launcher,
 		katalogDanych: katalogDanych,
 		ustawienia:    UstawieniaDomyslne(),
 	}
@@ -160,7 +160,7 @@ func (s *Silnik) wolaj(ctx context.Context, okno session.Okno,
 		Nexus:   nexusInterpretera(s.ustawienia.Program),
 	}
 	// `-X utf8` idzie zawsze, bo Python bez niego koduje wyjście regionalnie.
-	wynik, err := zewnetrzne.Wolaj(ctx, s.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, s.launcher, okno, zasady, obszar,
 		narzedzie, []string{"-X", "utf8", skrypt, sciezkaZlecenia}, "", limit)
 	if err != nil {
 		var brakNarzedzia *zewnetrzne.BrakNarzedzia

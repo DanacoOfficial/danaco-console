@@ -51,7 +51,7 @@ const jakoscPngquant = "65-95"
 func (a *adapterNarzedziObrazu) dogniecZapisObrazu(ctx context.Context, bajty []byte,
 	format string, bezstratnie *bool) []byte {
 
-	if len(bajty) == 0 || a.uruchamiacz == nil {
+	if len(bajty) == 0 || a.launcher == nil {
 		return bajty
 	}
 	stratnieWolno := bezstratnie != nil && !*bezstratnie
@@ -124,7 +124,7 @@ func (a *adapterNarzedziObrazu) przezPlik(ctx context.Context, bajty []byte,
 	}
 
 	okno, zasady, obszar := a.zasiegNarzedzi(ctx)
-	if _, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	if _, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzie, argumenty(wejscie, wyjscie), katalog, granicaNarzedziObrazu); err != nil {
 		// Kod niezerowy znaczy tu najczęściej „nie umiem tego skrócić".
 

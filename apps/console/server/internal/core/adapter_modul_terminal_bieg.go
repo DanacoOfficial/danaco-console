@@ -17,11 +17,11 @@ import (
 func (a *adapterTerminala) uruchom(ctx context.Context, karta *kartaTerminala, okno session.Okno,
 	polecenie session.Polecenie, tresc string, inicjator shared.ProcessInitiator) (*procesTerminala, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 			"moduł Terminal: serwer nie ma uruchamiacza procesów"))
 	}
-	uchwyt, err := a.uruchamiacz.UruchomProces(ctx, okno, polecenie)
+	uchwyt, err := a.launcher.UruchomProces(ctx, okno, polecenie)
 	if err != nil {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 			"moduł Terminal: nie można uruchomić polecenia w powłoce "+string(karta.powloka)+": "+err.Error()))

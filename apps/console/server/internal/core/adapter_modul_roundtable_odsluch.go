@@ -44,8 +44,8 @@ func (a *adapterDebaty) Odsluch(ctx context.Context,
 		return shared.RoundtableSpeechSynthesizeResponse{},
 			bladWskazaniaDebaty("komenda bez wskazania okna debaty")
 	}
-	if a.uruchamiacz == nil {
-		return shared.RoundtableSpeechSynthesizeResponse{}, odmowaBrakuUruchamiacza()
+	if a.launcher == nil {
+		return shared.RoundtableSpeechSynthesizeResponse{}, odmowaBrakuLauncher()
 	}
 
 	glosy := map[string]string{}
@@ -92,7 +92,7 @@ func (a *adapterDebaty) Odsluch(ctx context.Context,
 		tresc := podpis(podpisy, wypowiedz.Uczestnik) + ". " + strings.TrimSpace(wypowiedz.Tresc)
 
 		plik := filepath.Join(katalog, "glos-"+itoa(numer)+".wav")
-		if _, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, oknoZasiegu, zasady, obszar,
+		if _, err := zewnetrzne.Wolaj(ctx, a.launcher, oknoZasiegu, zasady, obszar,
 			narzedzieSyntezyMowy, []string{"-v", glos, "-w", plik, tresc}, katalog,
 			granicaSyntezyMowy); err != nil {
 			return shared.RoundtableSpeechSynthesizeResponse{}, odmowaSyntezyMowy(err)

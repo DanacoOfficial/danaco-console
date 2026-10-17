@@ -50,7 +50,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
 
   let filtr = 'wszystkie';
   let konektory: AgentConnector[] = [];
-  let wtyczki: AgentPlugin[] = [];
+  let plugins: AgentPlugin[] = [];
   let katalog: Extension[] = [];
   let mosty: AccessPoint[] = [];
 
@@ -60,19 +60,19 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     nazwa: string,
     opis: string,
     wlaczony: boolean,
-    wtyczka: boolean,
+    plugin: boolean,
   ): void {
     if (wzor === null) return;
     const wiersz = wzor.cloneNode(true) as HTMLElement;
     wiersz.dataset.rozszerzenie = identyfikator;
-    wiersz.dataset.rodzajWpisu = wtyczka ? 'plugin' : rodzaj;
+    wiersz.dataset.rodzajWpisu = plugin ? 'plugin' : rodzaj;
     tekst(wiersz.querySelector('.nazwa'), nazwa);
     tekst(wiersz.querySelector('.tresc small'), opis);
     const przelacznik = wiersz.querySelector('.dn-przelacznik');
     przelacz(przelacznik, wlaczony);
     przelacznik?.setAttribute('aria-label', nazwa);
     // Wtyczka nie ma w kontrakcie komendy zmiany stanu — jest tylko dopięcie i zdjęcie.
-    if (wtyczka) przelacznik?.setAttribute('aria-disabled', 'true');
+    if (plugin) przelacznik?.setAttribute('aria-disabled', 'true');
     tresc.insertBefore(wiersz, baner ?? dodaj);
   }
 
@@ -90,17 +90,17 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     const widoczneKonektory = konektory.filter(
       (konektor) => filtr === 'wszystkie' || konektor.kind === filtr,
     );
-    const widoczneWtyczki = filtr === 'wszystkie' || filtr === 'plugin' ? wtyczki : [];
-    tekst(znacznik, `${konektory.length + wtyczki.length} podłączonych`);
+    const widocznePlugins = filtr === 'wszystkie' || filtr === 'plugin' ? plugins : [];
+    tekst(znacznik, `${konektory.length + plugins.length} podłączonych`);
     for (const konektor of widoczneKonektory) {
       const punkt = konektor.accessPointId ?? 'bez punktu dostępu';
       wypelnijWiersz(konektor.id, konektor.kind, konektor.name, `${konektor.kind} · ${punkt}`,
         konektor.enabled, false);
     }
-    for (const wtyczka of widoczneWtyczki) {
-      const zrodlo = wtyczka.source ?? 'bez źródła';
-      const wersja = wtyczka.version === undefined ? '' : ` · ${wtyczka.version}`;
-      wypelnijWiersz(wtyczka.id, 'plugin', wtyczka.name, `${zrodlo}${wersja}`, wtyczka.enabled, true);
+    for (const plugin of widocznePlugins) {
+      const zrodlo = plugin.source ?? 'bez źródła';
+      const wersja = plugin.version === undefined ? '' : ` · ${plugin.version}`;
+      wypelnijWiersz(plugin.id, 'plugin', plugin.name, `${zrodlo}${wersja}`, plugin.enabled, true);
     }
     for (const pozycja of katalog) {
       const stanPozycji = pozycja.installed ? 'zainstalowane' : 'dostępne w katalogu';
@@ -114,7 +114,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
       przelacz(wiersz.querySelector('.dn-przelacznik'), pozycja.installed && pozycja.enabled);
       tresc.insertBefore(wiersz, baner ?? dodaj);
     }
-    if (widoczneKonektory.length + widoczneWtyczki.length + katalog.length === 0) {
+    if (widoczneKonektory.length + widocznePlugins.length + katalog.length === 0) {
       pustka(tresc, 'Ekspert nie ma podłączonego rozszerzenia tego rodzaju.');
     }
     tekst(baner, `Punkty dostępu z rdzenia: ${mosty.length}. Menu podręczne zdejmuje pozycję.`);
@@ -124,21 +124,21 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     const agent = stan.ekspert();
     if (agent === null) {
       konektory = [];
-      wtyczki = [];
+      plugins = [];
       pokaz(null);
       return;
     }
     const wykazKonektorow = await wywolaj(stan.kanal, Command.AgentConnectorList, {
       agentId: agent.id,
     });
-    const wykazWtyczek = await wywolaj(stan.kanal, Command.AgentPluginList, { agentId: agent.id });
+    const wykazPlugin = await wywolaj(stan.kanal, Command.AgentPluginList, { agentId: agent.id });
     const wykazKatalogu = await wywolaj(stan.kanal, Command.ExtensionList, { agentId: agent.id });
     const wykazMostow = await wywolaj(stan.kanal, Command.AccessPointList, {
       kind: AccessPointKind.McpBridge,
       enabledOnly: true,
     });
     konektory = wykazKonektorow.udany ? wykazKonektorow.wynik?.connectors ?? [] : [];
-    wtyczki = wykazWtyczek.udany ? wykazWtyczek.wynik?.plugins ?? [] : [];
+    plugins = wykazPlugin.udany ? wykazPlugin.wynik?.plugins ?? [] : [];
     katalog = wykazKatalogu.udany ? wykazKatalogu.wynik?.extensions ?? [] : [];
     mosty = wykazMostow.udany ? wykazMostow.wynik?.points ?? [] : [];
     pokaz(agent);

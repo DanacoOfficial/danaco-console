@@ -101,7 +101,7 @@ func (a *adapterTerminala) odczytZdalny(ctx context.Context, karta *kartaTermina
 	okno session.Okno, wskazanie string, granica int,
 	ogon *int) (shared.TerminalFileReadResponse, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.TerminalFileReadResponse{}, protocol.JakoError(protocol.NowyBlad(
 			shared.ErrorCodeInternalError, "moduł Terminal: serwer nie ma uruchamiacza procesów"))
 	}
@@ -116,7 +116,7 @@ func (a *adapterTerminala) odczytZdalny(ctx context.Context, karta *kartaTermina
 	argumenty := append([]string{"-T"}, zdalne...)
 	argumenty = append(argumenty, "cat", "--", sciezka)
 
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, a.zasadyOkna(okno),
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, a.zasadyOkna(okno),
 		a.obszarOkna(okno), narzedzieSSH, argumenty, karta.katalog, granicaCzasuOdczytuZdalnego)
 	if err != nil {
 		var brak *zewnetrzne.BrakNarzedzia

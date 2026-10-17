@@ -27,7 +27,7 @@ type Rdzen struct {
 	// niepowodzenia przyjmuje odmowy wykonania komend, żeby stały się widoczne w module Diagnostics.
 	niepowodzenia ObserwatorNiepowodzen
 	// straz rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
-	straz StrazZakresowNarzedzi
+	guard GuardZakresowNarzedzi
 	// wiez trzyma przypisania połączenie -> sesja bramki i nigdy nie jest zerowa po założeniu.
 	wiez *wiezBramki
 	// konta rozpoznaje, do którego konta należy sesja bramki wołającego. Zerowe
@@ -55,8 +55,8 @@ func (r *Rdzen) ZObserwatoremNiepowodzen(o ObserwatorNiepowodzen) *Rdzen {
 }
 
 // ZeStrazaZakresow wpina straż zakresów narzędzi, która rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
-func (r *Rdzen) ZeStrazaZakresow(s StrazZakresowNarzedzi) *Rdzen {
-	r.straz = s
+func (r *Rdzen) ZeGuardZakresow(s GuardZakresowNarzedzi) *Rdzen {
+	r.guard = s
 	return r
 }
 
@@ -182,14 +182,14 @@ func dziennikZKontekstu(ctx context.Context) *log.Logger {
 
 // odmowaZakresu pyta straż o każdą rękę poza pracą własną rdzenia i rozpoznanym Operatorem: model, klawiaturę i gniazdo bez tożsamości. Zakres profilu asystenta nie obejmuje Operatora, a gniazdo nierozpoznane nie ma jak dowieść, że nim jest.
 func (r *Rdzen) odmowaZakresu(ctx context.Context, z protocol.Request) *protocol.Blad {
-	if r == nil || r.straz == nil {
+	if r == nil || r.guard == nil {
 		return nil
 	}
 	rodzaj, _ := sprawca(ctx)
 	if rodzaj != nil && (*rodzaj == shared.ActorKindCore || *rodzaj == shared.ActorKindOperator) {
 		return nil
 	}
-	if err := r.straz.SprawdzWywolanie(ctx, z.Komenda, z.Zasieg.Sesja); err != nil {
+	if err := r.guard.SprawdzWywolanie(ctx, z.Komenda, z.Zasieg.Sesja); err != nil {
 		blad := protocol.BladZeZrodla(shared.ErrorCodePermissionDenied, err)
 		return &blad
 	}

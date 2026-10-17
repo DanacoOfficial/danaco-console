@@ -15,17 +15,17 @@ import (
 
 // uruchamiaczOkien wypełnia port session.Uruchamiacz, uruchamiając procesy
 // okien komunikacji platformy.
-type uruchamiaczOkien struct{}
+type launcherOkien struct{}
 
 // UruchamiaczOkien zwraca uruchamiacz procesów okien dla warstwy sesji.
 // Wynik podaje się nadzorcy przy montażu: session.ZUruchamiaczem(...).
-func UruchamiaczOkien() session.Uruchamiacz {
-	return uruchamiaczOkien{}
+func LauncherOkien() session.Launcher {
+	return launcherOkien{}
 }
 
 // UruchomProces startuje proces okna i oddaje jego uchwyt sesji, jako korzeń
 // własnego drzewa procesów.
-func (u uruchamiaczOkien) UruchomProces(ctx context.Context, o session.Okno, p session.Polecenie) (session.UchwytProcesu, error) {
+func (u launcherOkien) UruchomProces(ctx context.Context, o session.Okno, p session.Polecenie) (session.UchwytProcesu, error) {
 	rozruch, err := rozruchWedlugZasiegu(ctx, o, p)
 	if err != nil {
 		return nil, err

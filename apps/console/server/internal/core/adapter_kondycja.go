@@ -34,7 +34,7 @@ const (
 
 type adapterKondycji struct {
 	repozytorium dane.RepozytoriumKondycji
-	uruchamiacz  session.Uruchamiacz
+	launcher     session.Launcher
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
 	kanaly       *models.Rejestr
@@ -46,10 +46,10 @@ func nowyAdapterKondycji(repozytorium dane.RepozytoriumKondycji) *adapterKondycj
 	return &adapterKondycji{repozytorium: repozytorium}
 }
 
-func (a *adapterKondycji) ZArsenalem(uruchamiacz session.Uruchamiacz,
+func (a *adapterKondycji) ZArsenalem(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterKondycji {
 
-	a.uruchamiacz = uruchamiacz
+	a.launcher = launcher
 	a.rozstrzygacz = rozstrzygacz
 	a.katalog = katalog
 	return a

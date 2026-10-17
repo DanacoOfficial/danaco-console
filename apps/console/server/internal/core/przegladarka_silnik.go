@@ -73,7 +73,7 @@ type zdarzenieCdp struct {
 }
 
 type silnikPrzegladarki struct {
-	uruchamiacz  session.Uruchamiacz
+	launcher     session.Launcher
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
 }
@@ -97,7 +97,7 @@ type sesjaStrony struct {
 }
 
 func (s *silnikPrzegladarki) dostepny() error {
-	if s == nil || s.uruchamiacz == nil {
+	if s == nil || s.launcher == nil {
 		return errors.New("serwer nie ma uruchamiacza procesów — silnik przeglądarki nie ma czym wystartować; " +
 			"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
 	}
@@ -183,7 +183,7 @@ func (s *silnikPrzegladarki) otworz(ctx context.Context, nastawy nastawyStrony) 
 		_ = os.RemoveAll(profil)
 		return nil, wynikOtwarcia{}, err
 	}
-	uchwyt, err := s.uruchamiacz.UruchomProces(ctx, okno, dopuszczone)
+	uchwyt, err := s.launcher.UruchomProces(ctx, okno, dopuszczone)
 	if err != nil {
 		_ = os.RemoveAll(profil)
 		return nil, wynikOtwarcia{}, fmt.Errorf("silnik przeglądarki: nie można uruchomić Chromium: %w", err)

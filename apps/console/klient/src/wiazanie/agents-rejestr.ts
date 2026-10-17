@@ -185,7 +185,7 @@ async function wykonaj(otoczenie: Otoczenie, kod: string, panel: string): Promis
   if (kod === 'zuzycie') return zuzycieKonektorow(otoczenie, panel);
   if (kod === 'narzedzia') return wykazNarzedzi(otoczenie, panel);
   if (kod === 'wywolaj') return wywolajNarzedzie(otoczenie, panel);
-  if (kod === 'proba') return probaWPiaskownicy(otoczenie, panel);
+  if (kod === 'proba') return probaWSandbox(otoczenie, panel);
   if (kod === 'przeklad') return zapiszPrzeklad(otoczenie, panel);
   if (kod === 'zestaw-wnies') return wniesZestaw(otoczenie, panel);
   if (kod === 'opis-wnies') return wniesZOpisu(otoczenie, panel);
@@ -410,7 +410,7 @@ async function wywolajNarzedzie(otoczenie: Otoczenie, panel: string): Promise<vo
   wynik.wynik.ok ? 'informacja' : 'ostrzezenie');
 }
 
-async function probaWPiaskownicy(otoczenie: Otoczenie, panel: string): Promise<void> {
+async function probaWSandbox(otoczenie: Otoczenie, panel: string): Promise<void> {
   const wartosci = await wskazKonektor(otoczenie, panel, 'Próba w piaskownicy',
     'Przeprowadź próbę', [
       { klucz: 'wejscie', etykieta: 'Wejście w zapisie JSON', wartosc: '{}', obszerne: true },

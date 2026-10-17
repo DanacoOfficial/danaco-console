@@ -45,7 +45,7 @@ func narzedzieImageMagick(program string) zewnetrzne.Narzedzie {
 type adapterNarzedziObrazu struct {
 	repozytorium dane.RepozytoriumDesignu
 	magazyn      *magazynTresciBiblioteki
-	uruchamiacz  session.Uruchamiacz
+	launcher     session.Launcher
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
 }
@@ -66,10 +66,10 @@ func nowyAdapterNarzedziObrazu(repozytorium dane.RepozytoriumDesignu,
 // izolacji, którymi jadą Terminal, Developer oraz silniki mowy. Brak zależności
 // nie psuje montażu — odmawia sama droga zapasowa, nazywając brak zamiast
 // udawać przetworzenie.
-func (a *adapterNarzedziObrazu) ZArsenalem(uruchamiacz session.Uruchamiacz,
+func (a *adapterNarzedziObrazu) ZArsenalem(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterNarzedziObrazu {
 
-	a.uruchamiacz = uruchamiacz
+	a.launcher = launcher
 	a.rozstrzygacz = rozstrzygacz
 	a.katalog = katalog
 	return a
@@ -172,7 +172,7 @@ func (a *adapterNarzedziObrazu) zrodloZePliku(sciezka string) (zrodloObrazu, err
 func (a *adapterNarzedziObrazu) wolajImageMagick(ctx context.Context,
 	podpolecenie string, argumenty []string, zapasowy string) ([]byte, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, bladZapleczaNiedostepnego("serwer nie ma uruchamiacza procesów — " +
 			"narzędzia obrazu nie mają czym wystartować; " +
 			"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
@@ -185,7 +185,7 @@ func (a *adapterNarzedziObrazu) wolajImageMagick(ctx context.Context,
 	narzedzie := narzedzieImageMagick(program)
 	okno, zasady, obszar := a.zasiegNarzedzi(ctx)
 
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzie, argumenty, strings.TrimSpace(obszar.KatalogRoboczy), granicaNarzedziObrazu)
 	if err != nil {
 		return nil, bladArsenaluObrazu(err)

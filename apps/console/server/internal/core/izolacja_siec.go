@@ -11,7 +11,7 @@ import (
 )
 
 // strazSieci rozstrzyga, czy adres mieści się w obszarze sieciowym okna komunikacji tego rdzenia platformy.
-type strazSieci struct {
+type guardSieci struct {
 	zasady session.Zasady
 	hosty  map[string]struct{}
 }
@@ -19,8 +19,8 @@ type strazSieci struct {
 // nowaStrazSieci składa straż z zasad izolacji i kompletu nadań okna. Zakres
 // wyłączony daje straż przepuszczającą wszystko — wspólny dostęp sieciowy
 // serwera jest stanem wyjściowym platformy.
-func nowaStrazSieci(zasady session.Zasady, nadania []NadanieMostu) *strazSieci {
-	return &strazSieci{zasady: zasady, hosty: hostyNadan(nadania)}
+func nowyGuardSieci(zasady session.Zasady, nadania []NadanieMostu) *guardSieci {
+	return &guardSieci{zasady: zasady, hosty: hostyNadan(nadania)}
 }
 
 // hostyNadan wylicza maszyny jawnie nadane oknu. Odsiew nadań nieczynnych
@@ -40,7 +40,7 @@ func hostyNadan(nadania []NadanieMostu) map[string]struct{} {
 // sprawdzAdres odrzuca połączenie wychodzące do maszyny, której Operator nie
 // nadał oknu. Adres bez nazwy maszyny również odpada: przy izolacji włączonej
 // nie ma czego porównać z wykazem nadań.
-func (s *strazSieci) sprawdzAdres(adres string) error {
+func (s *guardSieci) sprawdzAdres(adres string) error {
 	if s == nil || !s.zasady.DostepSieciowy {
 		return nil
 	}
@@ -59,7 +59,7 @@ func (s *strazSieci) sprawdzAdres(adres string) error {
 // mosty przepuszcza wykaz punktów mostowych podawany procesowi modelu. Most
 // spoza nadań okna zatrzymuje złożenie konfiguracji — wykaz obcięty po cichu
 // dawałby Operatorowi obraz niezgodny z tym, co dostał proces.
-func (s *strazSieci) mosty(punkty []shared.AccessPoint) ([]shared.AccessPoint, error) {
+func (s *guardSieci) mosty(punkty []shared.AccessPoint) ([]shared.AccessPoint, error) {
 	if s == nil || !s.zasady.DostepSieciowy {
 		return punkty, nil
 	}

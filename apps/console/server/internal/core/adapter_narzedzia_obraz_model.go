@@ -152,13 +152,13 @@ func odczytajWynikSilnika(sciezka, silnik string) ([]byte, error) {
 func (a *adapterNarzedziObrazuModelu) wolajSilnik(ctx context.Context,
 	narzedzie zewnetrzne.Narzedzie, argumenty []string, limit time.Duration) error {
 
-	if a.wspolne == nil || a.wspolne.uruchamiacz == nil {
+	if a.wspolne == nil || a.wspolne.launcher == nil {
 		return bladZapleczaNiedostepnegoModeluObrazu(
 			"serwer nie ma uruchamiacza procesów — silniki obrazu nie mają czym wystartować; " +
 				"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
 	}
 	okno, zasady, obszar := a.wspolne.zasiegNarzedzi(ctx)
-	_, err := zewnetrzne.Wolaj(ctx, a.wspolne.uruchamiacz, okno, zasady, obszar,
+	_, err := zewnetrzne.Wolaj(ctx, a.wspolne.launcher, okno, zasady, obszar,
 		narzedzie, argumenty, strings.TrimSpace(obszar.KatalogRoboczy), limit)
 	if err != nil {
 		return bladArsenaluModeluObrazu(err)

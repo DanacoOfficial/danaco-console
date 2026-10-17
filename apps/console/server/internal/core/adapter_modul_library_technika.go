@@ -104,7 +104,7 @@ func (a *adapterBiblioteki) metadaneTechniczne(ctx context.Context,
 func (a *adapterBiblioteki) dopiszMetadaneOsadzone(ctx context.Context, sciezka string,
 	techniczne *shared.LibraryTechnicalMetadata) {
 
-	if a.uruchamiacz == nil || !zewnetrzne.Stoi(narzedzieMetadanychBiblioteki) {
+	if a.launcher == nil || !zewnetrzne.Stoi(narzedzieMetadanychBiblioteki) {
 		return
 	}
 	praca, przerwij := context.WithTimeout(ctx, granicaOdczytuMetadanych)
@@ -124,7 +124,7 @@ func (a *adapterBiblioteki) dopiszMetadaneOsadzone(ctx context.Context, sciezka 
 	}
 
 	// `-g1` grupuje wynik rodziną pierwszą; `-n` wyłącza upiększanie wartości pól.
-	wynik, err := zewnetrzne.Wolaj(praca, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(praca, a.launcher, okno, zasady, obszar,
 		narzedzieMetadanychBiblioteki, []string{
 			"-json", "-n", "-g1", "-IPTC:all", "-XMP:all", "-ID3:all", sciezka,
 		}, "", granicaOdczytuMetadanych)
@@ -172,7 +172,7 @@ func (a *adapterBiblioteki) zmierzCzasTrwania(ctx context.Context, sciezka, rodz
 	if !strings.HasPrefix(rodzaj, "audio/") && !strings.HasPrefix(rodzaj, "video/") {
 		return nil
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil
 	}
 	praca, przerwij := context.WithTimeout(ctx, granicaPomiaruNagrania)
@@ -193,7 +193,7 @@ func (a *adapterBiblioteki) zmierzCzasTrwania(ctx context.Context, sciezka, rodz
 		obszar = ObszarOkna(a.katalog.Ustal(zasieg, ""), "")
 	}
 
-	wynik, err := zewnetrzne.Wolaj(praca, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(praca, a.launcher, okno, zasady, obszar,
 		narzedziePomiaruBiblioteki, []string{
 			"-v", "error", "-show_entries", "format=duration",
 			"-of", "default=noprint_wrappers=1:nokey=1", sciezka,

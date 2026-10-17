@@ -142,7 +142,7 @@ func TestKanalModeluNalezyDoKonta(t *testing.T) {
 // zalozKanalEcho zakłada kanał modelu z gniazda wskazanego konta. Adapter echo
 // odpowiada bez sieci i bez dostawcy, więc sprawdzian mierzy granicę konta,
 // a nie łącze.
-func zalozKanalEcho(t *testing.T, u uprzazWejscia, gniazdo context.Context,
+func zalozKanalEcho(t *testing.T, u testRunnerWejscia, gniazdo context.Context,
 	nazwa string) shared.Channel {
 
 	t.Helper()
@@ -161,7 +161,7 @@ func zalozKanalEcho(t *testing.T, u uprzazWejscia, gniazdo context.Context,
 }
 
 // kodyKanalow oddaje kody z wykazu `channel.list` wykonanego z gniazda konta.
-func kodyKanalow(t *testing.T, u uprzazWejscia, gniazdo context.Context) []string {
+func kodyKanalow(t *testing.T, u testRunnerWejscia, gniazdo context.Context) []string {
 	t.Helper()
 
 	var wykaz shared.ChannelListResponse
@@ -185,7 +185,7 @@ func kodJest(kody []string, szukany string) bool {
 
 // wywolajKanal woła kanał wprost przez rejestr rdzenia — drugą drogą do tych
 // samych danych, obok zapytań warstwy dane — i oddaje zebraną treść odpowiedzi.
-func wywolajKanal(u uprzazWejscia, zadanie context.Context, kod string) (string, error) {
+func wywolajKanal(u testRunnerWejscia, zadanie context.Context, kod string) (string, error) {
 	var zebrana strings.Builder
 	ujscie := models.UjscieFunkcji(func(_ context.Context, f models.Fragment) error {
 		if f.Kind == shared.ChunkKindText {
@@ -201,7 +201,7 @@ func wywolajKanal(u uprzazWejscia, zadanie context.Context, kod string) (string,
 
 // idKonta czyta identyfikator konta spod loginu — tę samą wartość, którą bramka
 // wkłada do kontekstu żądania po rozpoznaniu sesji.
-func idKonta(t *testing.T, u uprzazWejscia, login string) int64 {
+func idKonta(t *testing.T, u testRunnerWejscia, login string) int64 {
 	t.Helper()
 
 	var id int64

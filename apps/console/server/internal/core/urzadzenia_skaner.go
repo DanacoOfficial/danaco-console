@@ -466,14 +466,14 @@ func bladWarstwyWia(err error) error {
 func (a *adapterStudia) wolajUrzadzenie(ctx context.Context, n zewnetrzne.Narzedzie,
 	argumenty []string, granica time.Duration) ([]byte, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 			"moduł Studio: serwer nie ma uruchamiacza procesów, więc warstwa urządzeń ("+
 				n.Nazwa+") nie ma czym wystartować; naprawa: podpiąć warstwę kanału "+
 				"przy składaniu serwera"))
 	}
 	okno, zasady, obszar := a.zasiegStudia(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar, n,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar, n,
 		argumenty, "", granica)
 	if err != nil {
 		// Brak programu wychodzi stąd surowy — tylko gałąź drogi wołającej zna

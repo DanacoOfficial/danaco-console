@@ -322,7 +322,7 @@ func odmowaBrakuMagazynuDebaty() error {
 // odmowaBrakuUruchamiacza odmawia czynności wymagającej programu serwerowego,
 // gdy rdzeń nie ma uruchamiacza procesów, i wskazuje warstwę kanału jako
 // brakującą zależność.
-func odmowaBrakuUruchamiacza() error {
+func odmowaBrakuLauncher() error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 		"moduł Roundtable: serwer nie ma uruchamiacza procesów, więc nie ruszy programu "+
 			"serwerowego; naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera."))

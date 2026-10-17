@@ -14,10 +14,10 @@ import (
 type WarstwyEksperta interface {
 	UstawWarstwe(ctx context.Context, z shared.AgentLayerSetRequest) (shared.AgentLayerSetResponse, error)
 	UsunWarstwe(ctx context.Context, z shared.AgentLayerRemoveRequest) (shared.AgentLayerRemoveResponse, error)
-	DodajWtyczke(ctx context.Context, z shared.AgentPluginAddRequest) (shared.AgentPluginAddResponse, error)
-	UsunWtyczke(ctx context.Context, z shared.AgentPluginRemoveRequest) (shared.AgentPluginRemoveResponse, error)
+	DodajPlugin(ctx context.Context, z shared.AgentPluginAddRequest) (shared.AgentPluginAddResponse, error)
+	UsunPlugin(ctx context.Context, z shared.AgentPluginRemoveRequest) (shared.AgentPluginRemoveResponse, error)
 	// WykazWtyczek oddaje wtyczki eksperta wraz z ich definicją, nie tylko identyfikatorami.
-	WykazWtyczek(ctx context.Context, z shared.AgentPluginListRequest) (shared.AgentPluginListResponse, error)
+	WykazPlugin(ctx context.Context, z shared.AgentPluginListRequest) (shared.AgentPluginListResponse, error)
 	// EkspertPelny oddaje eksperta wraz z warstwami i wtyczkami, dla rozgłoszenia po dodaniu
 	// wtyczki.
 	EkspertPelny(ctx context.Context, idEksperta string) (shared.Agent, error)
@@ -51,7 +51,7 @@ func zarejestrujWarstwyAgenta(r *Rejestr, warstwy WarstwyEksperta, e *emiter) {
 
 	r.Zarejestruj(shared.CommandAgentPluginAdd,
 		obsluz(func(ctx context.Context, z shared.AgentPluginAddRequest) (shared.AgentPluginAddResponse, error) {
-			w, err := warstwy.DodajWtyczke(ctx, z)
+			w, err := warstwy.DodajPlugin(ctx, z)
 			if err == nil {
 				rozglosEkspertaPelnego(ctx, warstwy, e, z.AgentId)
 			}
@@ -60,7 +60,7 @@ func zarejestrujWarstwyAgenta(r *Rejestr, warstwy WarstwyEksperta, e *emiter) {
 
 	r.Zarejestruj(shared.CommandAgentPluginRemove,
 		obsluz(func(ctx context.Context, z shared.AgentPluginRemoveRequest) (shared.AgentPluginRemoveResponse, error) {
-			w, err := warstwy.UsunWtyczke(ctx, z)
+			w, err := warstwy.UsunPlugin(ctx, z)
 			if err == nil {
 				e.agent(ctx, shared.ChangeKindUpdated, w.Agent)
 			}
@@ -68,7 +68,7 @@ func zarejestrujWarstwyAgenta(r *Rejestr, warstwy WarstwyEksperta, e *emiter) {
 		}))
 
 	// Odczyt bez zdarzenia: wykaz niczego nie zmienia, więc nie ma czego rozgłaszać.
-	r.Zarejestruj(shared.CommandAgentPluginList, obsluz(warstwy.WykazWtyczek))
+	r.Zarejestruj(shared.CommandAgentPluginList, obsluz(warstwy.WykazPlugin))
 }
 
 // rozglosEkspertaPelnego dobiera eksperta wraz z warstwami i rozgłasza jego zmianę, wzorem
