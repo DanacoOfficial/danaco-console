@@ -11,7 +11,7 @@ import (
 
 // bytZnacznikaBezPoczty jest kluczem wpisu zastanego, sprzed rozdzielenia
 // znacznika na konta. Powstać mógł wyłącznie na instalacji jednokontowej.
-const bytZnacznikaBezPoczty = przedrostekBytuSejfu + "bramka-bez-poczty"
+const bytZnacznikaBezPoczty = przedrostekBytuMagazynuPoswiadczen + "bramka-bez-poczty"
 
 // bytZnacznikaKonta składa klucz wpisu konta; konto zerowe klucza nie ma.
 func bytZnacznikaKonta(kontoId int64) string {
@@ -26,7 +26,7 @@ func bytZnacznikaKonta(kontoId int64) string {
 func (a *adapterUwierzytelnienia) zapiszZnacznikBezPoczty(ctx context.Context,
 	kontoId int64, email string) error {
 
-	if a.sejf == nil {
+	if a.magazynPoswiadczen == nil {
 		return bladBramki(shared.ErrorCodeInternalError,
 			"Magazyn haseł jest niedostępny.")
 	}
@@ -35,7 +35,7 @@ func (a *adapterUwierzytelnienia) zapiszZnacznikBezPoczty(ctx context.Context,
 		return bladBramki(shared.ErrorCodeInternalError,
 			"Znacznik bramki nie ma wskazanego konta.")
 	}
-	if _, err := a.sejf.Zapisz(ctx, byt, email); err != nil {
+	if _, err := a.magazynPoswiadczen.Zapisz(ctx, byt, email); err != nil {
 		return err
 	}
 	return nil
@@ -45,14 +45,14 @@ func (a *adapterUwierzytelnienia) zapiszZnacznikBezPoczty(ctx context.Context,
 func (a *adapterUwierzytelnienia) znacznikBezPoczty(ctx context.Context,
 	kontoId int64) (string, bool) {
 
-	if a == nil || a.sejf == nil {
+	if a == nil || a.magazynPoswiadczen == nil {
 		return "", false
 	}
 	byt := bytZnacznikaKonta(kontoId)
 	if byt == "" {
 		return "", false
 	}
-	if email, jest := a.sejf.Odczytaj(ctx, byt); jest {
+	if email, jest := a.magazynPoswiadczen.Odczytaj(ctx, byt); jest {
 		return email, true
 	}
 	return a.przejmijZnacznikZastany(ctx, kontoId, byt)
@@ -78,23 +78,23 @@ func (a *adapterUwierzytelnienia) przejmijZnacznikZastany(ctx context.Context,
 	if najstarsze.Id != kontoId {
 		return "", false
 	}
-	email, jest := a.sejf.Odczytaj(ctx, bytZnacznikaBezPoczty)
+	email, jest := a.magazynPoswiadczen.Odczytaj(ctx, bytZnacznikaBezPoczty)
 	if !jest {
 		return "", false
 	}
-	if _, err := a.sejf.Zapisz(ctx, byt, email); err != nil {
+	if _, err := a.magazynPoswiadczen.Zapisz(ctx, byt, email); err != nil {
 		return email, true
 	}
-	_ = a.sejf.Usun(ctx, bytZnacznikaBezPoczty)
+	_ = a.magazynPoswiadczen.Usun(ctx, bytZnacznikaBezPoczty)
 	return email, true
 }
 
 // zdejmijZnacznikBezPoczty kasuje wpis konta; niepowodzenie nie ma komu wrócić.
 func (a *adapterUwierzytelnienia) zdejmijZnacznikBezPoczty(ctx context.Context, kontoId int64) {
-	if a == nil || a.sejf == nil {
+	if a == nil || a.magazynPoswiadczen == nil {
 		return
 	}
 	if byt := bytZnacznikaKonta(kontoId); byt != "" {
-		_ = a.sejf.Usun(ctx, byt)
+		_ = a.magazynPoswiadczen.Usun(ctx, byt)
 	}
 }

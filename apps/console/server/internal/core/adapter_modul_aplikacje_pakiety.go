@@ -214,7 +214,7 @@ func (a *adapterAplikacji) PodpiszPakiet(ctx context.Context,
 		return shared.AppsPackageSignResponse{}, bladWskazaniaAplikacji(
 			"apps.package.sign wymaga odwołania do klucza wydawcy")
 	}
-	if a.sejf == nil {
+	if a.magazynPoswiadczen == nil {
 		return shared.AppsPackageSignResponse{}, bladBrakuMagazynuApp("podpisanie pakietu")
 	}
 
@@ -733,8 +733,8 @@ func pakietKontraktuApp(wiersz dane.PakietApp) (shared.AppPackage, error) {
 // raz pierwszy zakłada klucz wydawcy nowy; sejf trzyma jego ziarno w postaci
 // base64, bo przechowuje wyłącznie napisy.
 func (a *adapterAplikacji) kluczWydawcyApp(ctx context.Context, odwolanie string) (ed25519.PrivateKey, error) {
-	const bytWSejfie = "apps.package.signingKey:"
-	if zapisane, jest := a.sejf.Odczytaj(ctx, bytWSejfie+odwolanie); jest && zapisane != "" {
+	const bytWMagazyniePoswiadczen = "apps.package.signingKey:"
+	if zapisane, jest := a.magazynPoswiadczen.Odczytaj(ctx, bytWMagazyniePoswiadczen+odwolanie); jest && zapisane != "" {
 		ziarno, err := base64.StdEncoding.DecodeString(zapisane)
 		if err != nil {
 			return nil, fmt.Errorf("moduł Apps: klucz wydawcy %q w sejfie jest nieczytelny: %w",
@@ -752,7 +752,7 @@ func (a *adapterAplikacji) kluczWydawcyApp(ctx context.Context, odwolanie string
 		return nil, fmt.Errorf("moduł Apps: nie można wytworzyć klucza wydawcy %q: %w", odwolanie, err)
 	}
 	_ = publiczny
-	if _, err := a.sejf.Zapisz(ctx, bytWSejfie+odwolanie,
+	if _, err := a.magazynPoswiadczen.Zapisz(ctx, bytWMagazyniePoswiadczen+odwolanie,
 		base64.StdEncoding.EncodeToString(prywatny.Seed())); err != nil {
 		return nil, fmt.Errorf("moduł Apps: nie można odłożyć klucza wydawcy %q w sejfie: %w",
 			odwolanie, err)

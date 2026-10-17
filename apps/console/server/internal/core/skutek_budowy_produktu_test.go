@@ -1172,8 +1172,8 @@ func TestPakowaniePodpisIPublikacjaDajaPlikPodpisIPozycje(t *testing.T) {
 	}
 
 	// Klucz wydawcy leży w sejfie, a nie w bazie modułu.
-	sejf, err := os.ReadFile(filepath.Join(katalog, "poswiadczenia.json"))
-	if err == nil && !strings.Contains(string(sejf), "wydawca/danaco") {
+	magazynPoswiadczen, err := os.ReadFile(filepath.Join(katalog, "poswiadczenia.json"))
+	if err == nil && !strings.Contains(string(magazynPoswiadczen), "wydawca/danaco") {
 		t.Fatal("klucz wydawcy nie trafił do sejfu poświadczeń")
 	}
 

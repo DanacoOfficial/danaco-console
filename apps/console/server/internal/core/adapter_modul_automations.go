@@ -20,12 +20,12 @@ const (
 )
 
 type adapterAutomatyk struct {
-	repozytorium dane.RepozytoriumAutomatyk
-	kolejki      *adapterKolejek
-	obserwatorzy *pamiecObserwatorowPrzebiegow
-	uklad        dane.RepozytoriumUkladuOrkiestracji
-	sejf         SejfPoswiadczenAutomatyki
-	okna         dane.RepozytoriumOkien
+	repozytorium       dane.RepozytoriumAutomatyk
+	kolejki            *adapterKolejek
+	obserwatorzy       *pamiecObserwatorowPrzebiegow
+	uklad              dane.RepozytoriumUkladuOrkiestracji
+	magazynPoswiadczen MagazynPoswiadczenAutomatyki
+	okna               dane.RepozytoriumOkien
 
 	// konta daje adres, na który idzie list o zakończonym przebiegu.
 	konta dane.RepozytoriumKontaWlasciciela
@@ -68,8 +68,8 @@ func (a *adapterAutomatyk) ZKolejkami(kolejki *adapterKolejek) *adapterAutomatyk
 }
 
 // Jedna instancja sejfu pod jednym zamkiem: dwa sejfy nad tym samym plikiem ścigałyby się o zapis.
-func (a *adapterAutomatyk) ZSejfem(sejf SejfPoswiadczenAutomatyki) *adapterAutomatyk {
-	a.sejf = sejf
+func (a *adapterAutomatyk) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczenAutomatyki) *adapterAutomatyk {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 

@@ -42,7 +42,7 @@ func (a *adapterPoczty) Podepnij(ctx context.Context,
 	kod := kodSkrzynki(istniejace, adres)
 
 	// Sekret idzie do sejfu przed zapisem wiersza, przed skrzynką bez poświadczenia.
-	odwolanie, err := odwolaniePoswiadczenia(ctx, a.sejf, przedrostekBytuSejfuPoczty+kod, z.Secret)
+	odwolanie, err := odwolaniePoswiadczenia(ctx, a.magazynPoswiadczen, przedrostekBytuMagazynuPoswiadczenPoczty+kod, z.Secret)
 	if err != nil {
 		return shared.MailAccountAddResponse{}, bladPoczty(err)
 	}
@@ -99,7 +99,7 @@ func (a *adapterPoczty) Odepnij(ctx context.Context,
 		return shared.MailAccountRemoveResponse{}, bladPoczty(err)
 	}
 	if odpiete {
-		usunPoswiadczenie(ctx, a.sejf, przedrostekBytuSejfuPoczty+kod)
+		usunPoswiadczenie(ctx, a.magazynPoswiadczen, przedrostekBytuMagazynuPoswiadczenPoczty+kod)
 	}
 	return shared.MailAccountRemoveResponse{Removed: odpiete}, nil
 }

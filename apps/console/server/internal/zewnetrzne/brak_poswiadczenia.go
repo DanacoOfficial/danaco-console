@@ -8,9 +8,9 @@ import "strings"
 // własną drogę naprawy — kilka różnych usterek pod jednym zdaniem zostawia
 // Operatora ze zgadywaniem.
 const (
-	// PowodSejfNiewpiety — wiersz wskazuje sejf poświadczeń, a rdzeń złożono bez
+	// PowodMagazynPoswiadczenNiewpiety — wiersz wskazuje sejf poświadczeń, a rdzeń złożono bez
 	// wpiętego sejfu do warstwy modeli.
-	PowodSejfNiewpiety = "sejf-niewpiety"
+	PowodMagazynPoswiadczenNiewpiety = "sejf-niewpiety"
 	// PowodBrakWpisu — sejf poświadczeń stoi, ale wpisu o tej nazwie w nim brak
 	// wśród zapisanych sekretów.
 	PowodBrakWpisu = "brak-wpisu"
@@ -27,7 +27,7 @@ const (
 type BrakPoswiadczenia struct {
 	// Kanal jest kodem kanału z wiersza rejestru.
 	Kanal string
-	// Powod jest rozpoznaniem braku (PowodSejfNiewpiety i dalsze).
+	// Powod jest rozpoznaniem braku (PowodMagazynPoswiadczenNiewpiety i dalsze).
 	Powod string
 	// Poswiadczenie opisuje odwołanie, które nie dało sekretu. Bez wartości.
 	Poswiadczenie Poswiadczenie
@@ -59,7 +59,7 @@ func (b *BrakPoswiadczenia) Error() string {
 // gałąź switch opisuje inną usterkę źródła sekretu.
 func (b *BrakPoswiadczenia) opisBraku() string {
 	switch b.Powod {
-	case PowodSejfNiewpiety:
+	case PowodMagazynPoswiadczenNiewpiety:
 		return "wiersz kanału wskazuje sejf poświadczeń (odwołanie „" + b.Poswiadczenie.Odwolanie +
 			"”), a serwer pracuje BEZ WPIĘTEGO SEJFU — sekretu nie ma skąd wziąć " +
 			"i żądanie nie zostało wysłane"
@@ -83,7 +83,7 @@ func (b *BrakPoswiadczenia) opisBraku() string {
 // do Operatora i zdanie mówi to wprost: gdyby zapisał sekret przez
 // `account.update`, wpis powstałby poprawnie, a kanał i tak by go nie zobaczył.
 func (b *BrakPoswiadczenia) naprawaBraku() string {
-	if b.Powod == PowodSejfNiewpiety {
+	if b.Powod == PowodMagazynPoswiadczenNiewpiety {
 		return "to usterka SKŁADANIA RDZENIA, nie nastawa Operatora: montaż ma wpiąć " +
 			"sejf do warstwy modeli (core/montaz_porty.go, models.UstawSejfPoswiadczen). " +
 			"Obejście na teraz: wskazać kanałowi odwołanie do zmiennej środowiskowej " +

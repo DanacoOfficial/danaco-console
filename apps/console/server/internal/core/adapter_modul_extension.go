@@ -16,20 +16,20 @@ import (
 const przedrostekRozszerzenia = "rozsz-"
 
 type adapterRozszerzen struct {
-	rejestr       dane.RepozytoriumRozszerzen
-	punkty        dane.RepozytoriumPunktowDostepu
-	agenci        dane.RepozytoriumAgentow
-	rozgloszenie  *emiter
-	teraz         func() int64
-	magazyn       *magazynTresciBiblioteki
-	katalogDanych string
-	sejf          sejfKluczaWydawcy
+	rejestr            dane.RepozytoriumRozszerzen
+	punkty             dane.RepozytoriumPunktowDostepu
+	agenci             dane.RepozytoriumAgentow
+	rozgloszenie       *emiter
+	teraz              func() int64
+	magazyn            *magazynTresciBiblioteki
+	katalogDanych      string
+	magazynPoswiadczen magazynPoswiadczenKluczaWydawcy
 }
 
 func (a *adapterRozszerzen) ZMagazynemRozszerzen(katalogDanych string) *adapterRozszerzen {
 	a.katalogDanych = katalogDanych
 	a.magazyn = magazynWytworowApp(katalogDanych)
-	a.sejf = dane.NowySejfPlikowy(katalogDanych)
+	a.magazynPoswiadczen = dane.NowyMagazynPoswiadczenPlikowy(katalogDanych)
 	return a
 }
 

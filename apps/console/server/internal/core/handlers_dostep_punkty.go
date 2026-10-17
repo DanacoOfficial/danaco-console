@@ -20,8 +20,8 @@ var _ PunktyDostepu = (*adapterPunktowDostepu)(nil)
 // adapterPunktowDostepu wypełnia port PunktyDostepu tabelą `punkt_dostepu`,
 // wraz z sejfem poświadczeń i próbą osiągalności.
 type adapterPunktowDostepu struct {
-	repozytorium dane.RepozytoriumPunktowDostepu
-	sejf         SejfPoswiadczen
+	repozytorium       dane.RepozytoriumPunktowDostepu
+	magazynPoswiadczen MagazynPoswiadczen
 	// sprawdzenie bada osiągalność punktu, polem zamiast funkcją wolnostojącą,
 	// by test mógł je podstawić.
 	sprawdzenie ProbaPunktu
@@ -33,10 +33,10 @@ func nowyAdapterPunktowDostepu(repozytorium dane.RepozytoriumPunktowDostepu) *ad
 	return &adapterPunktowDostepu{repozytorium: repozytorium, sprawdzenie: probaKorzeniLokalnych}
 }
 
-// ZSejfem wpina magazyn sekretów. Bez niego punkt powstaje bez odwołania do
+// ZMagazynemPoswiadczen wpina magazyn sekretów. Bez niego punkt powstaje bez odwołania do
 // poświadczenia, a podany sekret jest odrzucany w tym samym wywołaniu.
-func (a *adapterPunktowDostepu) ZSejfem(sejf SejfPoswiadczen) *adapterPunktowDostepu {
-	a.sejf = sejf
+func (a *adapterPunktowDostepu) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterPunktowDostepu {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 
@@ -56,7 +56,7 @@ func (a *adapterPunktowDostepu) Dodaj(ctx context.Context,
 		return shared.AccessPointAddResponse{}, err
 	}
 	kod := nowyIdentyfikator(przedrostekPunktuDostepu)
-	odwolanie, err := odwolaniePoswiadczenia(ctx, a.sejf, kod, z.Credential)
+	odwolanie, err := odwolaniePoswiadczenia(ctx, a.magazynPoswiadczen, kod, z.Credential)
 	if err != nil {
 		return shared.AccessPointAddResponse{}, err
 	}
@@ -72,7 +72,7 @@ func (a *adapterPunktowDostepu) Dodaj(ctx context.Context,
 		// Punkt nie powstał, więc nikt już nie sięgnie po jego sekret; w sejfie
 		// zostałby wpisem bez wiersza, którego nie zdejmie żadna komenda.
 		if odwolanie != nil {
-			usunPoswiadczenie(ctx, a.sejf, kod)
+			usunPoswiadczenie(ctx, a.magazynPoswiadczen, kod)
 		}
 		return shared.AccessPointAddResponse{}, odmowaUrzadzeniaPunktu(err)
 	}
@@ -122,7 +122,7 @@ func (a *adapterPunktowDostepu) Zmien(ctx context.Context,
 	if err != nil {
 		return shared.AccessPointUpdateResponse{}, bladWskazania(err, "punkt dostępu", z.AccessPointId)
 	}
-	odwolanie, err := odwolaniePoswiadczenia(ctx, a.sejf, punkt.Kod, z.Credential)
+	odwolanie, err := odwolaniePoswiadczenia(ctx, a.magazynPoswiadczen, punkt.Kod, z.Credential)
 	if err != nil {
 		return shared.AccessPointUpdateResponse{}, err
 	}

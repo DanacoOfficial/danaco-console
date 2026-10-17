@@ -11,10 +11,10 @@ import (
 	"danacoconsole/shared"
 )
 
-// SejfPoswiadczenAutomatyki jest portem magazynu wartości poświadczeń
-// leżącego POZA bazą. Wypełnia go `dane.SejfPlikowy` — ten sam byt, który
+// MagazynPoswiadczenAutomatyki jest portem magazynu wartości poświadczeń
+// leżącego POZA bazą. Wypełnia go `dane.MagazynPoswiadczenPlikowy` — ten sam byt, który
 // trzyma sekrety kont i punktów dostępu.
-type SejfPoswiadczenAutomatyki interface {
+type MagazynPoswiadczenAutomatyki interface {
 	Zapisz(ctx context.Context, byt, poswiadczenie string) (string, error)
 	Usun(ctx context.Context, byt string) error
 }
@@ -103,7 +103,7 @@ func (a *adapterAutomatyk) UstawBudzetyPrzebiegu(ctx context.Context,
 func (a *adapterAutomatyk) ZapiszPoswiadczenie(ctx context.Context,
 	z shared.AutomationSecretSetRequest) (shared.AutomationSecretSetResponse, error) {
 
-	if a.sejf == nil {
+	if a.magazynPoswiadczen == nil {
 		return shared.AutomationSecretSetResponse{}, errBrakSkarbca
 	}
 	if z.Name == "" {
@@ -111,7 +111,7 @@ func (a *adapterAutomatyk) ZapiszPoswiadczenie(ctx context.Context,
 			bladWskazaniaAutomatyki("poświadczenie bez nazwy nie ma jak zostać przywołane z kroku")
 	}
 	byt := nowyIdentyfikator(przedrostekPoswiadczenia)
-	odwolanie, err := a.sejf.Zapisz(ctx, byt, z.Value)
+	odwolanie, err := a.magazynPoswiadczen.Zapisz(ctx, byt, z.Value)
 	if err != nil {
 		return shared.AutomationSecretSetResponse{}, bladAutomatyki(err)
 	}
@@ -124,7 +124,7 @@ func (a *adapterAutomatyk) ZapiszPoswiadczenie(ctx context.Context,
 	}
 	if err := a.repozytorium.ZapiszPoswiadczenieAutomatyki(ctx, poswiadczenie); err != nil {
 		// Baza odmówiła, więc osierocony wpis sejfu zostaje zdjęty od razu.
-		_ = a.sejf.Usun(ctx, byt)
+		_ = a.magazynPoswiadczen.Usun(ctx, byt)
 		return shared.AutomationSecretSetResponse{}, bladAutomatyki(err)
 	}
 	a.zapisAudytu(ctx, nil, "zapis poświadczenia w skarbcu", map[string]any{"nazwa": z.Name})
@@ -174,10 +174,10 @@ func (a *adapterAutomatyk) UsunPoswiadczenie(ctx context.Context,
 	if err != nil {
 		return shared.AutomationSecretRemoveResponse{}, bladAutomatyki(err)
 	}
-	if usuniete && a.sejf != nil {
+	if usuniete && a.magazynPoswiadczen != nil {
 		// Sejf kluczuje bytem, a referencja niesie przedrostek `sejf:`, który
 		// rozbiera wołający.
-		_ = a.sejf.Usun(ctx, bytSejfuZOdwolania(z.SecretRef))
+		_ = a.magazynPoswiadczen.Usun(ctx, bytMagazynuPoswiadczenZOdwolania(z.SecretRef))
 	}
 	a.zapisAudytu(ctx, nil, "usunięcie poświadczenia ze skarbca",
 		map[string]any{"odwolanie": z.SecretRef, "usuniete": usuniete})
@@ -305,9 +305,9 @@ func poswiadczenieKontraktu(wiersz dane.PoswiadczenieAutomatyki) shared.Automati
 	return referencja
 }
 
-// bytSejfuZOdwolania zdejmuje przedrostek `sejf:` z referencji. Sejf kluczuje
+// bytMagazynuPoswiadczenZOdwolania zdejmuje przedrostek `sejf:` z referencji. Sejf kluczuje
 // bytem, a referencja jest bytem opatrzonym znakiem pochodzenia.
-func bytSejfuZOdwolania(odwolanie string) string {
+func bytMagazynuPoswiadczenZOdwolania(odwolanie string) string {
 	const przedrostek = "sejf:"
 	if len(odwolanie) > len(przedrostek) && odwolanie[:len(przedrostek)] == przedrostek {
 		return odwolanie[len(przedrostek):]

@@ -18,7 +18,7 @@ func TestPotwierdzenieAdresuZdejmujeZnacznikPostawionyBezPoczty(t *testing.T) {
 	// Konto sprzed zmiany z 09.10.2026: nowej rejestracji bez poczty już nie ma.
 	zalozKontoSprzedZmiany(t, u)
 
-	if _, jest := znacznikWSejfie(t, u); !jest {
+	if _, jest := znacznikWMagazyniePoswiadczen(t, u); !jest {
 		t.Fatal("konto sprzed zmiany nie ma znacznika — dalszy pomiar mierzyłby zdejmowanie czegoś, czego nie ma")
 	}
 
@@ -35,7 +35,7 @@ func TestPotwierdzenieAdresuZdejmujeZnacznikPostawionyBezPoczty(t *testing.T) {
 		`SELECT COUNT(*) FROM konto_wlasciciela WHERE potwierdzone = 1`); ile != 1 {
 		t.Errorf("po potwierdzeniu kont potwierdzonych: %d, oczekiwane 1", ile)
 	}
-	if adres, jest := znacznikWSejfie(t, u); jest {
+	if adres, jest := znacznikWMagazyniePoswiadczen(t, u); jest {
 		t.Errorf("po potwierdzeniu adresu w sejfie dalej leży znacznik bramki bez poczty"+
 			" (adres %q) — wyjątek pierwszego uruchomienia przeżył swój powód i zdejmuje"+
 			" warunek potwierdzenia na instalce, która ten adres właśnie potwierdziła", adres)

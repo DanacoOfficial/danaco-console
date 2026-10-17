@@ -31,7 +31,7 @@ const (
 	zmiennaSekretNawiazania = "DANACO_SEKRET_NAWIAZANIA"
 	// Plik klucza sejfu poświadczeń; czyta go pakiet dane. Puste = klucz
 	// własny rdzenia w katalogu danych.
-	zmiennaKluczSejfu = "DANACO_ENCRYPTION_KEY"
+	zmiennaKluczaSzyfrowania = "DANACO_ENCRYPTION_KEY"
 
 	// Konto nadawcze platformy, nie skrzynka operatora. Idą nim dwa listy
 	// systemowe: potwierdzenie adresu przy rejestracji i droga odzyskania
@@ -60,7 +60,7 @@ func ZmienneSrodowiska() []string {
 		zmiennaAdres, zmiennaWszystkieInterfejsy,
 		zmiennaCertyfikatTLS, zmiennaKluczTLS, zmiennaPochodzenia,
 		zmiennaWymogLogowania, zmiennaZniesienieBramki, zmiennaSekretNawiazania,
-		zmiennaKluczSejfu, zmiennaAdresKonsoli,
+		zmiennaKluczaSzyfrowania, zmiennaAdresKonsoli,
 		zmiennaNadawcaHost, zmiennaNadawcaPort, zmiennaNadawcaUzytkownik,
 		zmiennaNadawcaSekret, zmiennaNadawcaAdres, zmiennaNadawcaNazwa,
 		zmiennaNadawcaStartTLS,

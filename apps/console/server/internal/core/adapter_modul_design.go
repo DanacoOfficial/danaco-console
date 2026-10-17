@@ -24,7 +24,7 @@ type adapterDesignu struct {
 	repozytoriumKanalow dane.RepozytoriumKanalow
 	magazyn             *magazynTresciBiblioteki
 	obecnosc            *rejestrObecnosciDesignu
-	sejf                SejfPoswiadczen
+	magazynPoswiadczen  MagazynPoswiadczen
 	launcher            session.Launcher
 	rozstrzygacz        *konfig.Rozstrzygacz
 	katalogRoboczy      *KatalogRoboczy
@@ -37,8 +37,8 @@ func (a *adapterDesignu) ZOdczytemPisma(launcher session.Launcher,
 	return a
 }
 
-func (a *adapterDesignu) ZSejfem(sejf SejfPoswiadczen) *adapterDesignu {
-	a.sejf = sejf
+func (a *adapterDesignu) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterDesignu {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 

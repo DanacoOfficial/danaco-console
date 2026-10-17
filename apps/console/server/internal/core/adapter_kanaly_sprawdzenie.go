@@ -21,12 +21,12 @@ const (
 	trescSprawdzeniaKanalu = "ping"
 )
 
-type sejfPoswiadczen interface {
+type magazynPoswiadczen interface {
 	Odczytaj(ctx context.Context, byt string) (string, bool)
 }
 
-func (a *adapterKanalow) ZSejfem(sejf sejfPoswiadczen) *adapterKanalow {
-	a.sejf = sejf
+func (a *adapterKanalow) ZMagazynemPoswiadczen(magazynPoswiadczen magazynPoswiadczen) *adapterKanalow {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 
@@ -121,8 +121,8 @@ func (a *adapterKanalow) StanPoswiadczenia(ctx context.Context,
 	zarzadca := zarzadcaPoswiadczeniaKanalu(kanal)
 	stan.ManagedBy = &zarzadca
 
-	if a.sejf != nil {
-		if wartosc, jest := a.sejf.Odczytaj(ctx, odwolanie); jest {
+	if a.magazynPoswiadczen != nil {
+		if wartosc, jest := a.magazynPoswiadczen.Odczytaj(ctx, odwolanie); jest {
 			// Wartość służy wyłącznie rozstrzygnięciu, czy jest niepusta, i nigdzie nie wychodzi.
 			stan.Present = strings.TrimSpace(wartosc) != ""
 		}

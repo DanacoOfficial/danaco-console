@@ -20,23 +20,23 @@ const (
 )
 
 type adapterAplikacji struct {
-	repozytorium      dane.RepozytoriumAplikacji
-	przyrostWdrozenia func(context.Context, shared.ChangeKind, shared.AppDeployment)
-	przyrostWarsztatu func(context.Context, shared.ChangeKind, string, shared.AppWorkspaceLayer, shared.DeveloperFile)
-	okna              *session.Rejestr
-	przyrostEtapu     func(context.Context, shared.ChangeKind, shared.AppStage)
-	magazyn           *magazynTresciBiblioteki
-	katalogDanych     string
-	sejf              sejfKluczaWydawcy
-	katalogRozszerzen dane.RepozytoriumRozszerzen
-	podglady          *rejestrPodgladowApp
-	launcher          session.Launcher
-	rozstrzygacz      *konfig.Rozstrzygacz
-	katalog           *KatalogRoboczy
+	repozytorium       dane.RepozytoriumAplikacji
+	przyrostWdrozenia  func(context.Context, shared.ChangeKind, shared.AppDeployment)
+	przyrostWarsztatu  func(context.Context, shared.ChangeKind, string, shared.AppWorkspaceLayer, shared.DeveloperFile)
+	okna               *session.Rejestr
+	przyrostEtapu      func(context.Context, shared.ChangeKind, shared.AppStage)
+	magazyn            *magazynTresciBiblioteki
+	katalogDanych      string
+	magazynPoswiadczen magazynPoswiadczenKluczaWydawcy
+	katalogRozszerzen  dane.RepozytoriumRozszerzen
+	podglady           *rejestrPodgladowApp
+	launcher           session.Launcher
+	rozstrzygacz       *konfig.Rozstrzygacz
+	katalog            *KatalogRoboczy
 }
 
-// sejfKluczaWydawcy jest wycinkiem sejfu poświadczeń, którego moduł potrzebuje. Wycinek, nie cały sejf: `apps.package.sign` czyta i — przy pierwszym użyciu odwołania — zakłada klucz wydawcy, a kasowanie poświadczeń do modułu nie należy.
-type sejfKluczaWydawcy interface {
+// magazynPoswiadczenKluczaWydawcy jest wycinkiem sejfu poświadczeń, którego moduł potrzebuje. Wycinek, nie cały sejf: `apps.package.sign` czyta i — przy pierwszym użyciu odwołania — zakłada klucz wydawcy, a kasowanie poświadczeń do modułu nie należy.
+type magazynPoswiadczenKluczaWydawcy interface {
 	Odczytaj(ctx context.Context, byt string) (string, bool)
 	Zapisz(ctx context.Context, byt, poswiadczenie string) (string, error)
 }
@@ -44,7 +44,7 @@ type sejfKluczaWydawcy interface {
 func (a *adapterAplikacji) ZMagazynem(katalogDanych string) *adapterAplikacji {
 	a.katalogDanych = katalogDanych
 	a.magazyn = magazynWytworowApp(katalogDanych)
-	a.sejf = dane.NowySejfPlikowy(katalogDanych)
+	a.magazynPoswiadczen = dane.NowyMagazynPoswiadczenPlikowy(katalogDanych)
 	return a
 }
 

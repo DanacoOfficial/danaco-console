@@ -24,7 +24,7 @@ func TestRejestracjaBezKontaNadawczegoOdmowiona(t *testing.T) {
 	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM konto_wlasciciela`); ile != 0 {
 		t.Errorf("odmowa rejestracji zostawiła kont: %d, oczekiwane 0", ile)
 	}
-	if _, jest := znacznikWSejfie(t, u); jest {
+	if _, jest := znacznikWMagazyniePoswiadczen(t, u); jest {
 		t.Error("odmowa rejestracji zostawiła znacznik bramki bez poczty")
 	}
 	wykonajOdmowna(t, u.rdzen, u.zycie, shared.CommandAuthLogin, shared.AuthLoginRequest{
@@ -45,7 +45,7 @@ func TestRejestracjaPrzyNieosiagalnejPoczcieCofnieta(t *testing.T) {
 	if ile := liczbaWierszy(t, u, `SELECT COUNT(*) FROM konto_wlasciciela`); ile != 0 {
 		t.Errorf("rejestracja z nieodesłanym listem zostawiła kont: %d, oczekiwane 0", ile)
 	}
-	if _, jest := znacznikWSejfie(t, u); jest {
+	if _, jest := znacznikWMagazyniePoswiadczen(t, u); jest {
 		t.Error("rejestracja z nieodesłanym listem zostawiła znacznik bramki bez poczty")
 	}
 }
@@ -98,7 +98,7 @@ func zalozKontoAdapterem(t *testing.T, u testRunnerWejscia, login, email, haslo 
 		t.Fatalf("nie można otworzyć repozytoriów sprawdzianu: %v", err)
 	}
 	a := nowyAdapterUwierzytelnienia(repozytoria.Uwierzytelnienie).
-		ZSejfem(dane.NowySejfPlikowy(u.katalog)).
+		ZMagazynemPoswiadczen(dane.NowyMagazynPoswiadczenPlikowy(u.katalog)).
 		ZKontem(repozytoria.KontoWlasciciela)
 	teraz := time.Now().UnixMilli()
 	kontoId, err := a.konto.ZalozKonto(u.zycie, dane.KontoWlasciciela{

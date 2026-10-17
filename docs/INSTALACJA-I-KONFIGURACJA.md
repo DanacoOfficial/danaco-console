@@ -1681,7 +1681,7 @@ wyłącznie przy składaniu instalki. Pełny wykaz nazw prowadzi nadal `ZmienneS
 `apps/console/.env.example`; poniżej te, bez których wdrożenie nie stanie albo stanie niezabezpieczone.
 
 **`DANACO_ENCRYPTION_KEY`** — ścieżka pliku klucza pieczętującego sejf poświadczeń (hasła IMAP/SMTP,
-klucze API; `server/internal/dane/sejf_poswiadczen.go`). Plik niesie 32 bajty albo 64 znaki
+klucze API; `server/internal/dane/credential_store.go`). Plik niesie 32 bajty albo 64 znaki
 szesnastkowe; poza Windows rdzeń przyjmuje wyłącznie prawa `0400` i przy innych odmawia otwarcia sejfu
 komunikatem `dane: sejf: klucz … ma prawa …, wymagane 0400`. Jednostka systemd wskazuje
 `/etc/danaco-console/sejf.klucz`; skrypt `postinst` pakietu zakłada ten plik, gdy go nie ma (64 znaki

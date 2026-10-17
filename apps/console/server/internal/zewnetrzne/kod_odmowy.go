@@ -28,7 +28,7 @@ func KodOdmowy(rodzaj string) shared.ErrorCode {
 // wysyłką. Niewpięty sejf jest błędem rdzenia, nie Operatora, i kod mówi to
 // samo, co zdanie.
 func KodBraku(powod string) shared.ErrorCode {
-	if powod == PowodSejfNiewpiety {
+	if powod == PowodMagazynPoswiadczenNiewpiety {
 		return shared.ErrorCodeInternalError
 	}
 	return shared.ErrorCodeNotAuthenticated

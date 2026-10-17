@@ -136,7 +136,7 @@ func (a *adapterUwierzytelnienia) ZdejmijMetodeWejscia(ctx context.Context,
 	}
 	// Sekret bez właściciela byłby śmieciem w sejfie; sprzątanie nie cofa
 	// zdjęcia metody.
-	usunPoswiadczenie(ctx, a.sejf, przedrostekBytuSejfu+metoda.Kod)
+	usunPoswiadczenie(ctx, a.magazynPoswiadczen, przedrostekBytuMagazynuPoswiadczen+metoda.Kod)
 	metody, err := a.MetodyWejscia(ctx)
 	if err != nil {
 		return shared.AuthMethodRemoveResponse{}, err
@@ -235,7 +235,7 @@ func (a *adapterUwierzytelnienia) podmienSekret(ctx context.Context,
 	if err != nil {
 		return bladBramki(shared.ErrorCodeInternalError, err.Error())
 	}
-	odwolanie, err := a.sejf.Zapisz(ctx, przedrostekBytuSejfu+metoda.Kod, zapis)
+	odwolanie, err := a.magazynPoswiadczen.Zapisz(ctx, przedrostekBytuMagazynuPoswiadczen+metoda.Kod, zapis)
 	if err != nil {
 		return err
 	}

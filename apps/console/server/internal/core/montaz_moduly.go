@@ -57,7 +57,7 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	// Automatyki stoją na tym samym adapterze kolejek, dzieląc port modułu i budzik harmonogramu.
 	automatyki := nowyAdapterAutomatyk(repozytoria.Automatyki).ZKolejkami(kolejki).
 		ZUkladem(repozytoria.UkladOrkiestracji).ZOknami(repozytoria.Okna).
-		ZSejfem(dane.NowySejfPlikowy(m.Konfiguracja.KatalogDanych)).
+		ZMagazynemPoswiadczen(dane.NowyMagazynPoswiadczenPlikowy(m.Konfiguracja.KatalogDanych)).
 		/* Poczta przebiegów: list o zakończeniu idzie na adres konta, do którego
 		   należy automatyka. Konto nadawcze bierze się z nastaw startowych —
 		   adapter ustawień powstaje przy montażu portów, później niż moduły. */

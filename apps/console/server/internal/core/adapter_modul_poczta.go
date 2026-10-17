@@ -24,10 +24,10 @@ const (
 	// sejfu, więc odwołanie do sekretu da się odtworzyć z samej skrzynki.
 	przedrostekSkrzynki = "skrzynka-"
 
-	// przedrostekBytuSejfuPoczty znakuje wpis sejfu należący do poczty — tak samo,
+	// przedrostekBytuMagazynuPoswiadczenPoczty znakuje wpis sejfu należący do poczty — tak samo,
 	// jak robią to konta (`konto:<kod>`). Dzięki temu jeden plik sejfu unosi
 	// sekrety wielu rodzajów bytów bez zderzenia kluczy.
-	przedrostekBytuSejfuPoczty = "poczta:"
+	przedrostekBytuMagazynuPoswiadczenPoczty = "poczta:"
 
 	// Magazyn załączników leży w katalogu danych rdzenia, obok magazynu
 	// biblioteki i zasobów Designu. Podkatalog własny, bo moduły nie dzielą
@@ -41,8 +41,8 @@ const (
 // sejfu, miejsce na bajty załączników i wiersz zasobu dla arsenału obrazu i
 // dokumentów.
 type adapterPoczty struct {
-	skrzynki dane.RepozytoriumSkrzynek
-	sejf     SejfPoswiadczen
+	skrzynki           dane.RepozytoriumSkrzynek
+	magazynPoswiadczen MagazynPoswiadczen
 	// zasoby jest repozytorium Designu, tym samym do którego pisze
 	// `design.asset.upload`.
 	zasoby dane.RepozytoriumDesignu
@@ -61,11 +61,11 @@ func nowyAdapterPoczty(skrzynki dane.RepozytoriumSkrzynek) *adapterPoczty {
 	}
 }
 
-// ZSejfem wpina sejf poświadczeń — TEN SAM, którym jadą konta, punkty dostępu
+// ZMagazynemPoswiadczen wpina sejf poświadczeń — TEN SAM, którym jadą konta, punkty dostępu
 // i bramka. Bez niego `mail.account.add` nie ma gdzie odłożyć sekretu, a każde
 // późniejsze połączenie odmawia, nazywając brak poświadczenia.
-func (a *adapterPoczty) ZSejfem(sejf SejfPoswiadczen) *adapterPoczty {
-	a.sejf = sejf
+func (a *adapterPoczty) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterPoczty {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 
@@ -178,8 +178,8 @@ func (a *adapterPoczty) wybierzSkrzynke(ctx context.Context, wskazana *string) (
 // odpowiedzi ani do dziennika.
 func (a *adapterPoczty) nastawy(ctx context.Context, w dane.SkrzynkaOperatora) poczta.Nastawy {
 	sekret := ""
-	if a.sejf != nil && w.HasloOdwolanie != nil {
-		sekret, _ = a.sejf.Odczytaj(ctx, przedrostekBytuSejfuPoczty+w.Kod)
+	if a.magazynPoswiadczen != nil && w.HasloOdwolanie != nil {
+		sekret, _ = a.magazynPoswiadczen.Odczytaj(ctx, przedrostekBytuMagazynuPoswiadczenPoczty+w.Kod)
 	}
 	return poczta.Nastawy{
 		Adres:            w.Adres,

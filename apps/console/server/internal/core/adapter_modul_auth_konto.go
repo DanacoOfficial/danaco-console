@@ -539,7 +539,7 @@ func (a *adapterUwierzytelnienia) ustawNoweHasloKonta(ctx context.Context,
 	if err != nil {
 		return shared.AuthResetResponse{}, 0, err
 	}
-	odwolanie, err := a.sejf.Zapisz(ctx, przedrostekBytuSejfu+kotwica.Kod, sekret)
+	odwolanie, err := a.magazynPoswiadczen.Zapisz(ctx, przedrostekBytuMagazynuPoswiadczen+kotwica.Kod, sekret)
 	if err != nil {
 		return shared.AuthResetResponse{}, 0, err
 	}

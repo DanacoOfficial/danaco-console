@@ -154,10 +154,10 @@ func TestSkutekOkienWykonaniaPrzezywaZlozenieRdzenia(t *testing.T) {
 	}
 }
 
-// TestSkutekKluczaPodpisuWebhookaWSejfie mierzy dwie rzeczy: że referencja
+// TestSkutekKluczaPodpisuWebhookaWMagazyniePoswiadczen mierzy dwie rzeczy: że referencja
 // klucza zostaje w bazie i przeżywa złożenie rdzenia, oraz że sama WARTOŚĆ
 // klucza nie znalazła się w bazie ani w odpowiedzi.
-func TestSkutekKluczaPodpisuWebhookaWSejfie(t *testing.T) {
+func TestSkutekKluczaPodpisuWebhookaWMagazyniePoswiadczen(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 	baza := bazaZakresuSprawdzianu(t, katalog)
 	kodAutomatyki, _, idHarmonogramu := harmonogramSprawdzianu(t, zmontowany, zycie, baza)

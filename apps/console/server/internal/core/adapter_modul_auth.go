@@ -24,9 +24,9 @@ const trwanieSesjiBramki = 12 * time.Hour
 // nadal obowiązuje, tylko z dłuższym oknem odnawianym każdym wejściem.
 const trwanieSesjiBramkiDlugie = 365 * 24 * time.Hour
 
-// przedrostekBytuSejfu znakuje wpisy bramki w sejfie poświadczeń, żeby nie
+// przedrostekBytuMagazynuPoswiadczen znakuje wpisy bramki w sejfie poświadczeń, żeby nie
 // mieszały się z poświadczeniami kont i punktów dostępu w tym samym pliku.
-const przedrostekBytuSejfu = "auth:"
+const przedrostekBytuMagazynuPoswiadczen = "auth:"
 
 // adapterUwierzytelnienia wypełnia port Uwierzytelnianie.
 //
@@ -34,8 +34,8 @@ const przedrostekBytuSejfu = "auth:"
 // każda czynność dotykająca sekretu odmawia wtedy wprost, bo hasła nie ma gdzie
 // odłożyć ani z czym porównać.
 type adapterUwierzytelnienia struct {
-	repozytorium dane.RepozytoriumUwierzytelnienia
-	sejf         SejfPoswiadczen
+	repozytorium       dane.RepozytoriumUwierzytelnienia
+	magazynPoswiadczen MagazynPoswiadczen
 
 	// konto trzyma tożsamość właściciela i drogi potwierdzenia; zerowe konto
 	// odmawia rejestracji wprost.
@@ -71,10 +71,10 @@ func nowyAdapterUwierzytelnienia(repozytorium dane.RepozytoriumUwierzytelnienia)
 	return &adapterUwierzytelnienia{repozytorium: repozytorium, dlawik: nowyDlawikDrog()}
 }
 
-// ZSejfem wpina magazyn sekretów do adaptera; bez wpiętego sejfu żadna
+// ZMagazynemPoswiadczen wpina magazyn sekretów do adaptera; bez wpiętego sejfu żadna
 // czynność dotykająca hasła bramki się nie wykona.
-func (a *adapterUwierzytelnienia) ZSejfem(sejf SejfPoswiadczen) *adapterUwierzytelnienia {
-	a.sejf = sejf
+func (a *adapterUwierzytelnienia) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterUwierzytelnienia {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 
@@ -224,7 +224,7 @@ func odmowaRejestracjiBezPoczty() error {
 func (a *adapterUwierzytelnienia) cofnijRejestracje(ctx context.Context, kodKotwicy string, kontoId int64) {
 	if kodKotwicy != "" {
 		_, _ = a.repozytorium.UsunMetode(ctx, kodKotwicy)
-		usunPoswiadczenie(ctx, a.sejf, przedrostekBytuSejfu+kodKotwicy)
+		usunPoswiadczenie(ctx, a.magazynPoswiadczen, przedrostekBytuMagazynuPoswiadczen+kodKotwicy)
 	}
 	// Znacznik bramki bez poczty odchodzi z kontem, żeby nie przeżył w sejfie
 	// usuniętej rejestracji.
@@ -418,7 +418,7 @@ func (a *adapterUwierzytelnienia) gotowa() error {
 		return bladBramki(shared.ErrorCodeInternalError,
 			"Magazyn kont jest niedostępny.")
 	}
-	if a.sejf == nil {
+	if a.magazynPoswiadczen == nil {
 		return bladBramki(shared.ErrorCodeInternalError,
 			"Magazyn haseł jest niedostępny.")
 	}
@@ -474,15 +474,15 @@ func (a *adapterUwierzytelnienia) zalozMetode(ctx context.Context,
 	if err != nil {
 		return dane.MetodaUwierzytelnienia{}, bladBramki(shared.ErrorCodeInternalError, err.Error())
 	}
-	byt := przedrostekBytuSejfu + metoda.Kod
-	odwolanie, err := a.sejf.Zapisz(ctx, byt, zapis)
+	byt := przedrostekBytuMagazynuPoswiadczen + metoda.Kod
+	odwolanie, err := a.magazynPoswiadczen.Zapisz(ctx, byt, zapis)
 	if err != nil {
 		return dane.MetodaUwierzytelnienia{}, err
 	}
 	metoda.OdwolanieSekretu = odwolanie
 	zapisana, err := a.repozytorium.ZalozMetode(ctx, metoda)
 	if err != nil {
-		usunPoswiadczenie(ctx, a.sejf, byt)
+		usunPoswiadczenie(ctx, a.magazynPoswiadczen, byt)
 		return dane.MetodaUwierzytelnienia{}, kolizjaMetody(metoda, err)
 	}
 	return zapisana, nil
@@ -515,7 +515,7 @@ func kolizjaMetody(metoda dane.MetodaUwierzytelnienia, err error) error {
 func (a *adapterUwierzytelnienia) sekretZgadzaSieZWpisem(ctx context.Context,
 	metoda dane.MetodaUwierzytelnienia, sekret string) (bool, error) {
 
-	zapis, jest := a.sejf.Odczytaj(ctx, przedrostekBytuSejfu+metoda.Kod)
+	zapis, jest := a.magazynPoswiadczen.Odczytaj(ctx, przedrostekBytuMagazynuPoswiadczen+metoda.Kod)
 	if !jest || zapis == "" {
 		return false, bladBramki(shared.ErrorCodeInternalError,
 			"sejf nie niesie sekretu metody wejścia "+metoda.Kod)

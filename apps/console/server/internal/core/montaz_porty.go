@@ -69,11 +69,11 @@ func nastawyNadajnika(k konfiguracja.Konfiguracja) nadajnik.Nastawy {
 func zlozPorty(s skladPortow) Porty {
 	katalogDanych := s.montaz.Konfiguracja.KatalogDanych
 	// Jeden sejf poświadczeń nad katalogiem danych: druga instancja ścigałaby się o zapis.
-	sejf := dane.NowySejfPlikowy(katalogDanych)
+	magazynPoswiadczen := dane.NowyMagazynPoswiadczenPlikowy(katalogDanych)
 	if s.montaz.Dziennik != nil {
-		s.montaz.Dziennik.Printf("sejf poświadczeń: %s", sejf.OpisKlucza())
+		s.montaz.Dziennik.Printf("sejf poświadczeń: %s", magazynPoswiadczen.OpisKlucza())
 	}
-	models.UstawSejfPoswiadczen(sejf)
+	models.UstawMagazynPoswiadczen(magazynPoswiadczen)
 	sesje := nowyAdapterSesji(s.nadzorca).ZTrwaloscia(s.trwalosc).
 		ZObecnoscia(s.obecnosc).ZZapewnieniem(s.utrwalacz).
 		ZProjektami(s.repozytoria.PrzestrzenRobocza).ZZestawem(s.repozytoria).
@@ -130,7 +130,7 @@ func zlozPorty(s skladPortow) Porty {
 		Okna:         okna,
 		Rozmowa:      s.telemetria.OwinRozmowe(s.rozmowa),
 		Ustawienia:   s.ustawienia.ZProwenancja(s.rozmowa),
-		Kanaly:       nowyAdapterKanalow(s.repozytoria.Kanaly, s.kanaly).ZSejfem(sejf),
+		Kanaly:       nowyAdapterKanalow(s.repozytoria.Kanaly, s.kanaly).ZMagazynemPoswiadczen(magazynPoswiadczen),
 		Kolejki:      s.kolejki,
 		Przenoszenie: przenoszenie,
 		Nawigacja: nowyAdapterNawigacji(s.repozytoria, s.nadzorca, s.ustawienia, s.klienci,
@@ -141,10 +141,10 @@ func zlozPorty(s skladPortow) Porty {
 		Akcje:              akcje,
 		CentrumPowiadomien: centrumPowiadomien,
 		KatalogUstawien:    nowyAdapterKatalogUstawien(s.repozytoria.KatalogUstawien),
-		PunktyDostepu:      nowyAdapterPunktowDostepu(s.repozytoria.PunktyDostepu).ZSejfem(sejf),
+		PunktyDostepu:      nowyAdapterPunktowDostepu(s.repozytoria.PunktyDostepu).ZMagazynemPoswiadczen(magazynPoswiadczen),
 		NadaniaDostepu: nowyAdapterNadanDostepu(s.repozytoria.Nadania, s.repozytoria.Okna,
 			s.repozytoria.PunktyDostepu),
-		Konta:     nowyAdapterKont(s.repozytoria.Konta).ZSejfem(sejf),
+		Konta:     nowyAdapterKont(s.repozytoria.Konta).ZMagazynemPoswiadczen(magazynPoswiadczen),
 		Tozsamosc: s.tozsamosc,
 		Agenci: nowyAdapterAgentow(s.repozytoria.Agenci).
 			ZKanalami(s.kanaly).
@@ -190,7 +190,7 @@ func zlozPorty(s skladPortow) Porty {
 			ZMagazynem(katalogDanych).
 			ZSilnikiem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Design: nowyAdapterDesignu(s.repozytoria.Design).ZKanalami(s.kanaly, s.repozytoria.Kanaly).
-			ZKatalogiemDanych(katalogDanych).ZSejfem(sejf).
+			ZKatalogiemDanych(katalogDanych).ZMagazynemPoswiadczen(magazynPoswiadczen).
 			ZOdczytemPisma(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Badania: nowyAdapterBadan(s.repozytoria.Badania).ZKanalami(s.kanaly, s.repozytoria.Kanaly).
 			ZKatalogiemDanych(katalogDanych).
@@ -215,7 +215,7 @@ func zlozPorty(s skladPortow) Porty {
 			ZKatalogiemAkcji(s.repozytoria.Akcje),
 		Izolacja: nowyAdapterIzolacji(s.repozytoria, s.rozstrzygacz).ZRozgloszeniem(s.szynaZdarzen),
 		Uwierzytelnianie: nowyAdapterUwierzytelnienia(s.repozytoria.Uwierzytelnienie).
-			ZSejfem(sejf).
+			ZMagazynemPoswiadczen(magazynPoswiadczen).
 			ZKontem(s.repozytoria.KontoWlasciciela).
 			ZZmianaAdresu(s.repozytoria.ZmianaAdresu).
 			ZNadajnikiem(s.nadajnik).
@@ -260,7 +260,7 @@ func zlozPorty(s skladPortow) Porty {
 		NarzedziaArchiwum: nowyAdapterNarzedziArchiwum(s.repozytoria.Design, katalogDanych).
 			ZArsenalem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Poczta: nowyAdapterPoczty(s.repozytoria.SkrzynkiOperatora()).
-			ZSejfem(sejf).ZKatalogiemDanych(katalogDanych).
+			ZMagazynemPoswiadczen(magazynPoswiadczen).ZKatalogiemDanych(katalogDanych).
 			ZZasobami(s.repozytoria.Design),
 		NarzedziaSesji: s.dolozenia,
 		Doradcy:        s.doradcy,

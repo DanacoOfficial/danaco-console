@@ -169,7 +169,7 @@ func (a *adapterDesignu) SzukajWBazachZdjeciowych(ctx context.Context,
 				// Brak klucza nie jest odmową całej komendy, tylko tego dostawcy.
 				nieudani = append(nieudani, fmt.Sprintf(
 					"%s (brak klucza w sejfie pod bytem %s%s)",
-					dostawca.Nazwa, przedrostekBytuSejfuZdjecDesignu, dostawca.Nazwa))
+					dostawca.Nazwa, przedrostekBytuMagazynuPoswiadczenZdjecDesignu, dostawca.Nazwa))
 				continue
 			}
 		}
@@ -249,7 +249,7 @@ func (a *adapterDesignu) WciagnijZBazyZdjeciowej(ctx context.Context,
 				"dostawca %s wymaga klucza, a w sejfie serwera nie ma wpisu pod bytem %s%s — "+
 					"wciągnięcie pojedynczego zasobu nie ma czym zapytać; dostawcy pracujący bez "+
 					"klucza: openverse, wikimedia, met, nasa",
-				dostawca.Nazwa, przedrostekBytuSejfuZdjecDesignu, dostawca.Nazwa))
+				dostawca.Nazwa, przedrostekBytuMagazynuPoswiadczenZdjecDesignu, dostawca.Nazwa))
 		}
 	}
 

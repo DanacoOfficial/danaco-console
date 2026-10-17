@@ -68,29 +68,29 @@ func (k *KanalAPI) zbudujCialo(z Zapytanie) ([]byte, error) {
 	return surowe, nil
 }
 
-// przedrostekSejfu znakuje odwołanie, które wskazuje wpis sejfu poświadczeń,
+// przedrostekMagazynuPoswiadczen znakuje odwołanie, które wskazuje wpis sejfu poświadczeń,
 // a nie zmienną środowiskową; wartość jest tym samym napisem, którym sejf
 // znakuje własny zapis w pakiecie dane.
-const przedrostekSejfu = "sejf:"
+const przedrostekMagazynuPoswiadczen = "sejf:"
 
-// czytnikSejfu jest wąskim portem odczytu sejfu poświadczeń, którym kanał API
+// czytnikMagazynuPoswiadczen jest wąskim portem odczytu sejfu poświadczeń, którym kanał API
 // rozwiązuje odwołanie sejf:<byt>; typ sejfu mieszka w pakiecie dane, więc
 // pakiet models bierze go strukturalnie, przez tę jedną metodę.
-type czytnikSejfu interface {
+type czytnikMagazynuPoswiadczen interface {
 	// Odczytaj zwraca poświadczenie bytu i znacznik, czy wpis istnieje.
 	Odczytaj(ctx context.Context, byt string) (string, bool)
 }
 
-// sejfPoswiadczen trzyma sejf wpięty przez montaż, jeden na cały proces,
+// magazynPoswiadczen trzyma sejf wpięty przez montaż, jeden na cały proces,
 // ponieważ kanały API budowane fabryką nie mają innej wspólnej drogi do jego
 // uchwytu. Do wpięcia jest nil, a odwołanie sejf: wtedy odmawia jawnie.
-var sejfPoswiadczen czytnikSejfu
+var magazynPoswiadczen czytnikMagazynuPoswiadczen
 
-// UstawSejfPoswiadczen wpina sejf poświadczeń do kanału API. Woła go montaż raz,
+// UstawMagazynPoswiadczen wpina sejf poświadczeń do kanału API. Woła go montaż raz,
 // przy składaniu portów, tym samym sejfem, którym jadą adaptery kont i punktów
 // dostępu.
-func UstawSejfPoswiadczen(c czytnikSejfu) {
-	sejfPoswiadczen = c
+func UstawMagazynPoswiadczen(c czytnikMagazynuPoswiadczen) {
+	magazynPoswiadczen = c
 }
 
 // dolozKlucz wstawia dane dostępowe do nagłówka żądania. Odwołanie w wierszu
@@ -118,12 +118,12 @@ func dolozKlucz(d Definicja, zadanie *http.Request) error {
 // Referencja sejfu prowadzi do sejfu wpiętego przy montażu, każda inna postać
 // jest nazwą zmiennej środowiskowej.
 func poswiadczenieZOdwolania(ctx context.Context, d Definicja, odwolanie string) (string, error) {
-	if byt, jestReferencja := strings.CutPrefix(odwolanie, przedrostekSejfu); jestReferencja {
-		sejf := sejfPoswiadczen
-		if sejf == nil {
+	if byt, jestReferencja := strings.CutPrefix(odwolanie, przedrostekMagazynuPoswiadczen); jestReferencja {
+		magazynPoswiadczen := magazynPoswiadczen
+		if magazynPoswiadczen == nil {
 			return "", fmt.Errorf("models: kanał %s: odwołanie %s wskazuje sejf, a sejfu nie wpięto", d.Kod, odwolanie)
 		}
-		klucz, jest := sejf.Odczytaj(ctx, strings.TrimSpace(byt))
+		klucz, jest := magazynPoswiadczen.Odczytaj(ctx, strings.TrimSpace(byt))
 		if !jest || strings.TrimSpace(klucz) == "" {
 			return "", fmt.Errorf("models: kanał %s: brak poświadczenia w sejfie pod odwołaniem %s", d.Kod, odwolanie)
 		}

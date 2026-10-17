@@ -56,12 +56,12 @@ WPIECIA = [
     (
         "zadanie_api.go",
         (
-            '\tif byt, jestReferencja := strings.CutPrefix(odwolanie, przedrostekSejfu); jestReferencja {\n'
-            '\t\tsejf := sejfPoswiadczen\n'
-            '\t\tif sejf == nil {\n'
+            '\tif byt, jestReferencja := strings.CutPrefix(odwolanie, przedrostekMagazynuPoswiadczen); jestReferencja {\n'
+            '\t\tmagazyn := magazynPoswiadczen\n'
+            '\t\tif magazyn == nil {\n'
             '\t\t\treturn "", fmt.Errorf("models: kanał %s: odwołanie %s wskazuje sejf, a sejfu nie wpięto", d.Kod, odwolanie)\n'
             '\t\t}\n'
-            '\t\tklucz, jest := sejf.Odczytaj(ctx, strings.TrimSpace(byt))\n'
+            '\t\tklucz, jest := magazyn.Odczytaj(ctx, strings.TrimSpace(byt))\n'
             '\t\tif !jest || strings.TrimSpace(klucz) == "" {\n'
             '\t\t\treturn "", fmt.Errorf("models: kanał %s: brak poświadczenia w sejfie pod odwołaniem %s", d.Kod, odwolanie)\n'
             '\t\t}\n'
@@ -74,12 +74,12 @@ WPIECIA = [
             '\treturn klucz, nil',
 
             '\topis := zewnetrzne.RozpoznajPoswiadczenie(odwolanie)\n'
-            '\tif opis.ZSejfu() {\n'
-            '\t\tsejf := sejfPoswiadczen\n'
-            '\t\tif sejf == nil {\n'
-            '\t\t\treturn "", zewnetrzne.NowyBrakPoswiadczenia(d.Kod, odwolanie, zewnetrzne.PowodSejfNiewpiety)\n'
+            '\tif opis.ZMagazynuPoswiadczen() {\n'
+            '\t\tmagazyn := magazynPoswiadczen\n'
+            '\t\tif magazyn == nil {\n'
+            '\t\t\treturn "", zewnetrzne.NowyBrakPoswiadczenia(d.Kod, odwolanie, zewnetrzne.PowodMagazynPoswiadczenNiewpiety)\n'
             '\t\t}\n'
-            '\t\tklucz, jest := sejf.Odczytaj(ctx, opis.Byt)\n'
+            '\t\tklucz, jest := magazyn.Odczytaj(ctx, opis.Byt)\n'
             '\t\tif !jest {\n'
             '\t\t\treturn "", zewnetrzne.NowyBrakPoswiadczenia(d.Kod, odwolanie, zewnetrzne.PowodBrakWpisu)\n'
             '\t\t}\n'

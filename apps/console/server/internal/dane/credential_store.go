@@ -19,8 +19,8 @@ import (
 	"sync"
 )
 
-// nazwaPlikuSejfu to plik sekretów w katalogu danych rdzenia, zapisywany z prawami tylko dla właściciela.
-const nazwaPlikuSejfu = "poswiadczenia.sejf"
+// nazwaPlikuMagazynuPoswiadczen to plik sekretów w katalogu danych rdzenia, zapisywany z prawami tylko dla właściciela.
+const nazwaPlikuMagazynuPoswiadczen = "poswiadczenia.sejf"
 
 // przedrostekOdwolania znakuje odwołanie oddawane bazie, żeby było widać, że
 // wskazuje wpis sejfu, a nie zmienną środowiskową ani ścieżkę profilu.
@@ -50,18 +50,18 @@ const dlugoscKlucza = 32
 // sprzed pieczętowania i jest czytany jako czysty JSON — pierwszy zapis pieczętuje go.
 const znacznikPostaci = "danaco-sejf-aes256gcm-v1\n"
 
-// SejfPlikowy jest sejfem poświadczeń opartym o plik katalogu danych. Spełnia
-// port core.SejfPoswiadczen strukturalnie (metody Zapisz/Usun) — pakiet dane
+// MagazynPoswiadczenPlikowy jest sejfem poświadczeń opartym o plik katalogu danych. Spełnia
+// port core.MagazynPoswiadczen strukturalnie (metody Zapisz/Usun) — pakiet dane
 // nie importuje pakietu core.
-type SejfPlikowy struct {
+type MagazynPoswiadczenPlikowy struct {
 	mu      sync.Mutex
 	sciezka string
 }
 
-// NowySejfPlikowy składa sejf nad plikiem w podanym katalogu danych. Katalog nie
+// NowyMagazynPoswiadczenPlikowy składa sejf nad plikiem w podanym katalogu danych. Katalog nie
 // musi jeszcze istnieć — powstanie przy pierwszym zapisie.
-func NowySejfPlikowy(katalogDanych string) *SejfPlikowy {
-	return &SejfPlikowy{sciezka: filepath.Join(katalogDanych, nazwaPlikuSejfu)}
+func NowyMagazynPoswiadczenPlikowy(katalogDanych string) *MagazynPoswiadczenPlikowy {
+	return &MagazynPoswiadczenPlikowy{sciezka: filepath.Join(katalogDanych, nazwaPlikuMagazynuPoswiadczen)}
 }
 
 // Zapisz umieszcza poświadczenie bytu w sejfie i zwraca odwołanie do niego.
@@ -69,7 +69,7 @@ func NowySejfPlikowy(katalogDanych string) *SejfPlikowy {
 // sekret i oddaje to samo odwołanie. Bez klucza zapis kończy się odmową; sekret
 // nie ląduje na dysku otwartym tekstem nawet wtedy, gdy odmowa zatrzyma czynność
 // Operatora.
-func (s *SejfPlikowy) Zapisz(_ context.Context, byt, poswiadczenie string) (string, error) {
+func (s *MagazynPoswiadczenPlikowy) Zapisz(_ context.Context, byt, poswiadczenie string) (string, error) {
 	byt = strings.TrimSpace(byt)
 	if byt == "" {
 		return "", fmt.Errorf("dane: sejf: zapis bez wskazania bytu")
@@ -88,7 +88,7 @@ func (s *SejfPlikowy) Zapisz(_ context.Context, byt, poswiadczenie string) (stri
 }
 
 // Odczytaj zwraca poświadczenie bytu i znacznik, czy wpis w sejfie istnieje; brak pliku i brak wpisu dają ten sam wynik bez błędu.
-func (s *SejfPlikowy) Odczytaj(_ context.Context, byt string) (string, bool) {
+func (s *MagazynPoswiadczenPlikowy) Odczytaj(_ context.Context, byt string) (string, bool) {
 	byt = strings.TrimSpace(byt)
 	if byt == "" {
 		return "", false
@@ -104,7 +104,7 @@ func (s *SejfPlikowy) Odczytaj(_ context.Context, byt string) (string, bool) {
 }
 
 // Usun kasuje poświadczenie bytu z sejfu wraz z jego odwołaniem w bazie danych; brak wpisu nie jest błędem.
-func (s *SejfPlikowy) Usun(_ context.Context, byt string) error {
+func (s *MagazynPoswiadczenPlikowy) Usun(_ context.Context, byt string) error {
 	byt = strings.TrimSpace(byt)
 	if byt == "" {
 		return nil
@@ -127,7 +127,7 @@ func (s *SejfPlikowy) Usun(_ context.Context, byt string) error {
 // plik bez znacznika postaci pochodzi sprzed pieczętowania i idzie jako czysty
 // JSON, bo odmowa odczytu nie usunęłaby go z dysku, a odcięłaby dostęp do
 // poświadczeń już zapisanych. Wołane pod zamkiem.
-func (s *SejfPlikowy) wczytaj() (map[string]string, error) {
+func (s *MagazynPoswiadczenPlikowy) wczytaj() (map[string]string, error) {
 	surowe, err := os.ReadFile(s.sciezka)
 	if os.IsNotExist(err) {
 		return map[string]string{}, nil
@@ -158,7 +158,7 @@ func (s *SejfPlikowy) wczytaj() (map[string]string, error) {
 // zapisz utrwala mapę sekretów zapieczętowaną kluczem spoza bazy, z prawami
 // tylko dla właściciela. Zapis idzie przez plik tymczasowy i przemianowanie, żeby
 // awaria w połowie nie zostawiła pliku obciętego. Wołane pod zamkiem.
-func (s *SejfPlikowy) zapisz(wpisy map[string]string) error {
+func (s *MagazynPoswiadczenPlikowy) zapisz(wpisy map[string]string) error {
 	if err := os.MkdirAll(filepath.Dir(s.sciezka), 0o700); err != nil {
 		return fmt.Errorf("dane: sejf: katalog %s: %w", filepath.Dir(s.sciezka), err)
 	}
@@ -188,7 +188,7 @@ func (s *SejfPlikowy) zapisz(wpisy map[string]string) error {
 // klucza własnego w katalogu danych, założonego przy pierwszym użyciu. Prawa
 // szersze niż odczyt właściciela i zła długość kończą się odmową nazwaną —
 // sekret nie ma innej drogi na dysk niż przez ten klucz.
-func (s *SejfPlikowy) wczytajKlucz() ([]byte, error) {
+func (s *MagazynPoswiadczenPlikowy) wczytajKlucz() ([]byte, error) {
 	sciezka := strings.TrimSpace(os.Getenv(zmiennaKlucza))
 	wlasny := sciezka == ""
 	if wlasny {
@@ -225,7 +225,7 @@ func (s *SejfPlikowy) wczytajKlucz() ([]byte, error) {
 }
 
 // sciezkaKluczaWlasnego wskazuje klucz zakładany przez rdzeń obok pliku sejfu.
-func (s *SejfPlikowy) sciezkaKluczaWlasnego() string {
+func (s *MagazynPoswiadczenPlikowy) sciezkaKluczaWlasnego() string {
 	return filepath.Join(filepath.Dir(s.sciezka), nazwaPlikuKlucza)
 }
 
@@ -258,7 +258,7 @@ func zalozKluczWlasny(sciezka string) error {
 
 // OpisKlucza mówi do dziennika startu, skąd sejf bierze klucz. Nie czyta ani
 // nie zakłada klucza — to robi pierwsze użycie sejfu.
-func (s *SejfPlikowy) OpisKlucza() string {
+func (s *MagazynPoswiadczenPlikowy) OpisKlucza() string {
 	if sciezka := strings.TrimSpace(os.Getenv(zmiennaKlucza)); sciezka != "" {
 		return "klucz ze zmiennej " + zmiennaKlucza + ": " + sciezka
 	}

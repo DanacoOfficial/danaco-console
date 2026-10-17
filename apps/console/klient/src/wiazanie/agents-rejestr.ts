@@ -995,7 +995,7 @@ async function zapiszWejscie(otoczenie: Otoczenie, panel: string): Promise<void>
     },
     { klucz: 'adres', etykieta: 'Adres', podpowiedz: 'Wymagany dla kierunku od nas' },
     { klucz: 'zdarzenia', etykieta: 'Rodzaje zdarzeń', podpowiedz: 'Rozdzielone spacją' },
-    { klucz: 'sejf', etykieta: 'Odwołanie do sejfu z podpisem' },
+    { klucz: 'magazynPoswiadczen', etykieta: 'Odwołanie do sejfu z podpisem' },
   ]);
   if (wartosci === null) return;
   const zdarzenia = (wartosci.zdarzenia ?? '').split(/\s+/).filter((rodzaj) => rodzaj !== '');
@@ -1005,7 +1005,7 @@ async function zapiszWejscie(otoczenie: Otoczenie, panel: string): Promise<void>
       ?? ExtensionWebhookDirection.Inbound) as ExtensionWebhookDirection,
     ...(wartosci.adres === '' ? {} : { url: wartosci.adres }),
     ...(zdarzenia.length === 0 ? {} : { eventTypes: zdarzenia }),
-    ...(wartosci.sejf === '' ? {} : { secretRef: wartosci.sejf }),
+    ...(wartosci.magazynPoswiadczen === '' ? {} : { secretRef: wartosci.magazynPoswiadczen }),
     enabled: true,
   });
   if (!wynik.udany) {

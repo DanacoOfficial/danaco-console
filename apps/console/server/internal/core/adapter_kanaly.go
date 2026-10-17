@@ -13,9 +13,9 @@ import (
 )
 
 type adapterKanalow struct {
-	repozytorium dane.RepozytoriumKanalow
-	rejestr      *models.Rejestr
-	sejf         sejfPoswiadczen
+	repozytorium       dane.RepozytoriumKanalow
+	rejestr            *models.Rejestr
+	magazynPoswiadczen magazynPoswiadczen
 }
 
 func nowyAdapterKanalow(repozytorium dane.RepozytoriumKanalow, rejestr *models.Rejestr) *adapterKanalow {
