@@ -152,7 +152,7 @@ const WNETRZA_OKIEN = [
     otwarcie: '<main class="us-plotno" id="us-plotno">',
     zamkniecie: '</main>',
   },
-  /* Konfiguracja jest nakładką nad bieżącym widokiem, nie osobnym oknem: wchodzi
+  /* Konfiguracja jest warstwą modalną nad bieżącym widokiem, nie osobnym oknem: wchodzi
      z menu Ustawień i zamyka się, zostawiając widok pod spodem nietknięty. */
   {
     gniazdo: 'dn-tresc-konfiguracja',

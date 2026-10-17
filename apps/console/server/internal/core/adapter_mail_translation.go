@@ -9,7 +9,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// skrzynkaKontraktu przekłada wiersz skrzynki na MailAccount, bez poświadczenia ani odwołania sejfu, sprawy rdzenia, nie klienta.
+// skrzynkaKontraktu przekłada wiersz skrzynki na MailAccount, bez poświadczenia ani odwołania magazynu poświadczeń, sprawy rdzenia, nie klienta.
 func skrzynkaKontraktu(w dane.SkrzynkaOperatora, lacznosc bool) shared.MailAccount {
 	zrodlo := shared.MailAccountSource(w.Zrodlo)
 	skrzynka := shared.MailAccount{

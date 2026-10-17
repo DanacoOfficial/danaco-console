@@ -24,7 +24,7 @@ func KatalogDanychDomyslny() string {
 }
 
 // prawaKatalogu odcinają grupę i pozostałych. W katalogu danych leży plik bazy
-// z rozmowami i skrótami sesji bramki oraz sejf poświadczeń, więc prawo wejścia
+// z rozmowami i skrótami sesji bramki oraz magazyn poświadczeń, więc prawo wejścia
 // ma wyłącznie właściciel procesu rdzenia.
 const prawaKatalogu = 0o700
 

@@ -17,7 +17,7 @@ import (
 // okien komunikacji platformy.
 type launcherOkien struct{}
 
-// LauncherOkien zwraca uruchamiacz procesów okien dla warstwy sesji.
+// LauncherOkien zwraca launcher procesów okien dla warstwy sesji.
 // Wynik podaje się nadzorcy przy montażu: session.ZLauncher(...).
 func LauncherOkien() session.Launcher {
 	return launcherOkien{}

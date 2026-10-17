@@ -165,7 +165,7 @@ Centrum dowodzenia nie jest jednorodną siatką równoważnych elementów, lecz 
 
 Otwarcie Execution Loop Window wstawia jego kolumnę bezpośrednio po prawej stronie Chat Window; strefy wyboru przesuwają się w prawo, zachowując pionowy podział lewa–prawa. Regulacji podlega wyłącznie szerokość kolumn.
 
-Hierarchia wagi determinuje formę prezentacji każdej ze stref, opisaną szczegółowo w rozdziale 3. Strona główna jest jednocześnie punktem powrotu: użytkownik znajdujący się w dowolnym środowisku wraca do centrum dowodzenia, aby wybrać inne środowisko, skonfigurować kolejny komponent własny lub otworzyć ustawienia. Mechanizm powrotu i jego skutki dla otwartych kart sesji opisuje rozdział 8.2.
+Hierarchia wagi determinuje formę prezentacji każdej ze stref, opisaną szczegółowo w rozdziale 3. Strona główna jest jednocześnie miejscem powrotu: użytkownik znajdujący się w dowolnym środowisku wraca do centrum dowodzenia, aby wybrać inne środowisko, skonfigurować kolejny komponent własny lub otworzyć ustawienia. Mechanizm powrotu i jego skutki dla otwartych kart sesji opisuje rozdział 8.2.
 
 ---
 
@@ -566,7 +566,7 @@ Panel orkiestracji zawiera sześć sekcji, ustalonych w Koncepcji platformy (roz
 |---|---|---|---|---|---|
 | Zespoły | Zapisane konfiguracje zespołu — presety ról, powiązań i kolejek; zapis, wczytanie, duplikowanie | rozdz. 11.1 | Konfiguracje ról (rozdz. 11.3) | 1 | Pozycja panelu widoczna bez interakcji |
 | Role | Cztery okna robocze: Executor 1, Executor 2, Coordinator, Executor 3 / Validator; przypisanie agentów z modułu Agents do ról; Subagent Network | rozdz. 11.3, 9.15 | Agent Builder, Permissions Center (moduł Agents) | 1 | Pozycja panelu widoczna bez interakcji |
-| Kolejki | Definicje kolejek globalnych, lokalnych, modeli, agentów i projektów oraz ich akcje | rozdz. 11.4 | Silnik kolejek, Queue Manager (moduł Automations) | 1 | Pozycja panelu widoczna bez interakcji |
+| Kolejki | Definicje kolejek globalnych, lokalnych, modeli, agentów i projektów oraz ich akcje | rozdz. 11.4 | Wykonawca kolejek, Queue Manager (moduł Automations) | 1 | Pozycja panelu widoczna bez interakcji |
 | Orkiestracja | Zależności między modelami, agentami, zadaniami, kolejkami, automatyzacjami i projektami | rozdz. 11.5 | Orchestrator (moduł Automations) | 1 | Pozycja panelu widoczna bez interakcji |
 | Harmonogram i automatyki | Harmonogram pracy ciągłej oraz wpięte automatyki z modułu Automations | rozdz. 11.6, 9.3 | Scheduler, Execution Monitor (moduł Automations) | 1 | Pozycja panelu widoczna bez interakcji |
 | Monitor procesu | Podgląd przebiegu pętli, statusy przebiegów, hierarchia decyzji; miejsce nadzoru Always On Display | rozdz. 11.2, 7.4, 10.1 | Always On Display, Mobile | 1 | Pozycja panelu widoczna bez interakcji |

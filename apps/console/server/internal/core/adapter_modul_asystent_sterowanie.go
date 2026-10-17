@@ -12,7 +12,7 @@ import (
 	"danacoconsole/server/internal/session"
 )
 
-// ZSerweramiMcp wpina składacz konfiguracji mostów MCP okna — ten sam, którym
+// ZSerweramiMcp wpina składacz konfiguracji serwerów MCP okna — ten sam, którym
 // jedzie rozmowa. Sprawdzenie na nil jest tu z tego samego powodu co przy
 // `ZMowa`.
 func (a *adapterAsystenta) ZSerweramiMcp(m *serweryMcpOkna) *adapterAsystenta {

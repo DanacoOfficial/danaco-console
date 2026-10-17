@@ -463,7 +463,7 @@ func TestKondycjaIntegracjiMierzySerwerIZapisujeWynik(t *testing.T) {
 }
 
 // TestSandboxZostawiaDziennikPrzebiegu wykazuje, że za odwołaniem logu
-// piaskownicy leży plik z wejściem i wyjściem przebiegu.
+// środowiska sandbox leży plik z wejściem i wyjściem przebiegu.
 func TestSandboxZostawiaDziennikPrzebiegu(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 
@@ -923,7 +923,7 @@ func TestReferencjaSekretuNieNiesieTresciPoswiadczenia(t *testing.T) {
 		t.Fatalf("w bazie stoi odwołanie %q", odwolanie)
 	}
 	// W bazie modułu nie ma treści poświadczenia — leży tam wyłącznie
-	// nazwa, po której sejf je wydaje.
+	// nazwa, po której magazyn poświadczeń je wydaje.
 	if ile := wierszyApps(t, baza,
 		`SELECT COUNT(*) FROM integracja_rozszerzenia WHERE odwolanie_sekretu LIKE '%tajne%'`); ile != 0 {
 		t.Fatal("w wierszu integracji znalazła się treść zamiast odwołania")
@@ -960,7 +960,7 @@ func TestReferencjaSekretuNieNiesieTresciPoswiadczenia(t *testing.T) {
 	if rejestr.Total != 1 || rejestr.Secrets[0].Ref != "sejf:crm/klucz" {
 		t.Fatalf("rejestr referencji: %+v", rejestr.Secrets)
 	}
-	// Sejf poświadczeń rdzenia nie dostał od tej drogi wpisu: poświadczenie
+	// Magazyn poświadczeń rdzenia nie dostał od tej drogi wpisu: poświadczenie
 	// wprowadza Operator.
 	if _, err := os.Stat(katalog + "/poswiadczenia.json"); err == nil {
 		tresc, _ := os.ReadFile(katalog + "/poswiadczenia.json")

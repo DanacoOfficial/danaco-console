@@ -18,7 +18,7 @@ const interwalBudzika = time.Minute
 
 // budzikHarmonogramu odpala automatyki o wyliczonej godzinie. Stoi na tym samym
 // adapterze Automations, którym jedzie moduł — nie zna drugiego repozytorium ani
-// drugiego silnika kolejek.
+// drugiego wykonawcy kolejek.
 type budzikHarmonogramu struct {
 	automatyki *adapterAutomatyk
 	konta      dane.RepozytoriumKontaWlasciciela

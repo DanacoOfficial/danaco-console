@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: silnik syntezy mowy modułu Translate — wybór
+// Odpowiedzialność pliku: program syntezy mowy modułu Translate — wybór
 // syntezatora, wiersz wywołania, sprawdzenie skutku i przekład odmów na kody
 // kontraktu. Uruchomienia procesu tu nie ma: idzie ono pakietem zewnetrzne.
 package core
@@ -20,8 +20,8 @@ import (
 )
 
 const (
-	// Nazwy silników. Wchodzą do nazwy pliku nagrania, więc Operator czyta
-	// z `path`, którym silnikiem powstało to, czego słucha.
+	// Nazwy programów. Wchodzą do nazwy pliku nagrania, więc Operator czyta
+	// z `path`, którym programem powstało to, czego słucha.
 	programPiper  = "piper"
 	programEspeak = "espeak-ng"
 
@@ -46,7 +46,7 @@ const (
 	granicaSyntezy = 60 * time.Second
 )
 
-// ZSynteza wpina silnik syntezy mowy: uruchamiacz procesów, dwa źródła
+// ZSynteza wpina program syntezy mowy: launcher procesów, dwa źródła
 // izolacji i katalog danych rdzenia, pod którym lądują nagrania. Zależność
 // opcjonalna: jej brak psuje wyłącznie `speech.synthesize`, która wtedy
 // odmawia nazywając brak.
@@ -119,16 +119,16 @@ func (a *adapterTlumaczenia) zsyntezujDoPliku(ctx context.Context,
 	return sciezka, nil
 }
 
-// wyborSyntezatora niesie rozstrzygnięcie „czym jest czytane": nazwę silnika (idzie
-// w nazwę pliku), narzędzie dla `zewnetrzne.Wolaj` i głos, gdy silnik go używa.
+// wyborSyntezatora niesie rozstrzygnięcie „czym jest czytane": nazwę programu (idzie
+// w nazwę pliku), narzędzie dla `zewnetrzne.Wolaj` i głos, gdy program go używa.
 type wyborSyntezatora struct {
 	program   string
 	narzedzie zewnetrzne.Narzedzie
 	glos      string
 }
 
-// argumenty składa wiersz wywołania wybranego silnika. Jedno miejsce na oba
-// wiersze, bo różnica między silnikami sprowadza się właśnie do nich — reszta
+// argumenty składa wiersz wywołania wybranego programu. Jedno miejsce na oba
+// wiersze, bo różnica między programami sprowadza się właśnie do nich — reszta
 // drogi (plik tekstu, plik wyjścia, granica czasu, brama izolacji) jest wspólna.
 func (w wyborSyntezatora) argumenty(sciezkaTekstu, sciezkaNagrania string) []string {
 	if w.program == programPiper {
@@ -155,7 +155,7 @@ func (a *adapterTlumaczenia) katalogNagran() (string, error) {
 	return katalog, nil
 }
 
-// nazwaNagrania składa nazwę pliku z kodu panelu, nazwy silnika i chwili
+// nazwaNagrania składa nazwę pliku z kodu panelu, nazwy programu i chwili
 // syntezy. Program jest w nazwie, bo kontrakt jej nie niesie. Chwila jest
 // w nazwie, bo odsłuch bywa powtarzany po korekcie — nadpisanie skasowałoby
 // plik wcześniejszego śladu.
@@ -218,7 +218,7 @@ func bladSyntezyMowy(powod string) error {
 }
 
 // bladIzolacjiSyntezy znakuje zatrzymanie przez punkt izolacji Operatora — tak
-// samo znakuje je Terminal i silnik rozpoznawania mowy.
+// samo znakuje je Terminal i usługa rozpoznawania mowy.
 func bladIzolacjiSyntezy(err error) error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodePermissionDenied,
 		"moduł Translate: punkt izolacji zatrzymał uruchomienie syntezatora mowy: "+err.Error()))

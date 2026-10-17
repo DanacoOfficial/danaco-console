@@ -9,7 +9,7 @@ import (
 )
 
 // Podagenci jest portem rodziny `subagent.*`. Wypełnia go adapter nad
-// repozytorium podagentów i silnikiem kolejek; rdzeń nie zna implementacji.
+// repozytorium podagentów i wykonawcą kolejek; rdzeń nie zna implementacji.
 type Podagenci interface {
 	// Powolaj uruchamia podagentów okna; górna granica piętnastu przycina, nie odmawia żądania.
 	Powolaj(ctx context.Context, z shared.SubagentSpawnRequest) (shared.SubagentSpawnResponse, error)

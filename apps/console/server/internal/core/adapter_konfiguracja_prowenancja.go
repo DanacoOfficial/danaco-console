@@ -59,7 +59,7 @@ func (a *adapterProwenancjiKonfiguracji) ProwenancjaWywolania(ctx context.Contex
 		Argv:         argvProwenancji(definicja, ustawieniaKanaluGlownego(definicja, zapytanie), overlay),
 		SystemPrompt: overlay.Prompt(),
 		Settings:     ustawieniaProwenancji(zapytanie.PlikUstawien),
-		// Suma kontrolna dotyczy samej konstytucji, nie całej nakładki roli i ekspertyzy zadaniowej.
+		// Suma kontrolna dotyczy samej konstytucji, nie całej warstwy overlay roli i ekspertyzy zadaniowej.
 		ConstitutionHash: models.SkrotTresci(zapytanie.Overlay.Konstytucja),
 	}, nil
 }
@@ -77,7 +77,7 @@ func (a *adapterProwenancjiKonfiguracji) zapytanieProwenancji(ctx context.Contex
 	zapytanie.Overlay = a.rozmowa.overlayOkna(ctx, okno)
 	a.rozmowa.uzupelnijSrodowisko(ctx, okno, &zapytanie)
 	a.rozmowa.uzupelnijKonfiguracje(ctx, okno, &zapytanie)
-	// Ekspert okna nakłada model, ustawienia i mosty MCP w tej samej kolejności co w turze.
+	// Ekspert okna nakłada model, ustawienia i serwery MCP w tej samej kolejności co w turze.
 	a.rozmowa.uzupelnijAgenta(ctx, okno, &zapytanie)
 	return zapytanie
 }

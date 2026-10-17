@@ -427,7 +427,7 @@ Stan spoczynku — warstwa 1 oraz zwinięte wyzwalacze warstw 2–3
 | Pasek postępu kroków | Lista podpunktów z ikoną statusu | Szczegółowy widok etapów realizacji zlecenia | Mała lista zagnieżdżona w karcie zlecenia | ukończony krok (✓) · bieżący (animowany) · oczekujący | — (odczytowy, aktualizowany na żywo) | Wewnątrz karty zlecenia | 1 | Widoczny bez interakcji w karcie zlecenia |
 | Przyciski sterujące (pauza, anuluj) | Małe ikony `.dn-btn-ikona` | Kontrola nad trwającym zleceniem | Bardzo małe ikony przy karcie | dostępne (zlecenie w toku) · niedostępne (zlecenie zakończone) | Wstrzymuje, wznawia lub anuluje realizację | Prawa krawędź karty zlecenia w toku | 3 | Menu kebab (⋮) karty zlecenia; dostępne także poleceniem języka naturalnego |
 | Brama potwierdzenia akcji | Blok `.dn-alert--ostrz` z przyciskiem | Jawne potwierdzenie akcji o skutkach ubocznych | Mały blok z akcją | ukryta · oczekująca na decyzję | Potwierdzenie uruchamia krok, odmowa anuluje go z zapisem przyczyny | Karta zlecenia oczekującego na decyzję | 2 | Ujawnia się samoczynnie przy akcji o skutkach ubocznych i znika po decyzji |
-| Przycisk „Pokaż wynik” | Mały przycisk `--zarys` | Podgląd rezultatu zakończonego zlecenia | Mały przycisk tekstowy | domyślny | Otwiera podgląd wyniku (dokument, lista, podsumowanie) w nakładce | Karta zlecenia zakończonego | 3 | Menu kebab (⋮) karty zlecenia zakończonego |
+| Przycisk „Pokaż wynik” | Mały przycisk `--zarys` | Podgląd rezultatu zakończonego zlecenia | Mały przycisk tekstowy | domyślny | Otwiera podgląd wyniku (dokument, lista, podsumowanie) w warstwie modalnej | Karta zlecenia zakończonego | 3 | Menu kebab (⋮) karty zlecenia zakończonego |
 | Alert nieudanego kroku | Blok `.dn-alert--blad` | Informacja o przyczynie niepowodzenia | Mały blok z kreską lewą czerwoną | ukryty · widoczny | Przycisk „Ponów” uruchamia krok ponownie; „Szczegóły” pokazuje pełny log | Karta zlecenia nieudanego | 2 | Ujawnia się samoczynnie wyłącznie przy kroku nieudanym |
 
 ---
@@ -906,7 +906,7 @@ Każda pozycja: nazwa, opis działania oraz zależności techniczne (biblioteki,
 | **Dekompozycja polecenia na zadania** | Złożone zlecenie („przygotuj notatkę i zapisz w bibliotece”) planowane i wykonywane etapami w pętli wykonawczej | Planer `kanal_modelu`; `zadanie`, `komponent_kompozycji` |
 | **Łańcuchowanie i polecenia kontekstowe** | Odwołania do poprzedniej wypowiedzi i łączenie poleceń („a potem zrób to samo dla przyszłego tygodnia”) | Pamięć krótkoterminowa; rozwiązywanie odniesień |
 | **Podgląd i sterowanie realizacją** | Wstrzymanie, wznowienie, anulowanie, priorytetyzacja i ponowienie zadań na żywo | Execution Loop Window, Actions Monitor; kolejka rdzenia; WebSocket |
-| **Wyniki pośrednie każdego zadania** | Podgląd artefaktu lub informacji z każdego etapu bez opuszczania modułu | `artefakt`; nakładka podglądu |
+| **Wyniki pośrednie każdego zadania** | Podgląd artefaktu lub informacji z każdego etapu bez opuszczania modułu | `artefakt`; warstwa modalna podglądu |
 | **Kontrola jakości i ponawianie** | Ocena wyniku zadania, zapis przyczyny niepowodzenia i ponowienie kroku z korektą argumentów | Log błędów; polityka ponowień; wskaźniki pętli |
 | **Potwierdzenie głosowe zakończenia** | Komunikat „zrobione” lub „gotowe” po realizacji, także przy nieaktywnym oknie | TTS; powiadomienia platformy |
 
@@ -935,7 +935,7 @@ Każda pozycja: nazwa, opis działania oraz zależności techniczne (biblioteki,
 | Funkcja | Co robi | Zależności |
 |---|---|---|
 | **Rozmowa wielojęzyczna** | Rozumienie i odpowiadanie w wielu językach, tłumaczenie wypowiedzi w locie | `pemistahl/lingua-go`; integracja z **Translate** |
-| **Tryb „tłumacz rozmowy”** | Dwustronne tłumaczenie mowy między dwoma językami w czasie rzeczywistym | STT + TTS dwujęzycznie; silnik Translate |
+| **Tryb „tłumacz rozmowy”** | Dwustronne tłumaczenie mowy między dwoma językami w czasie rzeczywistym | STT + TTS dwujęzycznie; moduł Translate |
 | **Tryb bez rąk** | Pełne sterowanie głosem dla dostępności; potwierdzenia dźwiękowe, sterowanie tempem odczytu | Fraza wybudzająca; VAD; komendy nawigacyjne |
 | **Tryb cichy (tylko tekst)** | Wyłączenie głosu w otoczeniu wymagającym ciszy, pełna praca tekstowa | Przełącznik trybu; wyłączenie TTS |
 

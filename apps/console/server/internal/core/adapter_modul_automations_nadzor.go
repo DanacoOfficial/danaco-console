@@ -1,5 +1,5 @@
 // Pięć czynności rodziny schedule.* zapisują stan do bazy, bo muszą obowiązywać
-// po ponownym złożeniu rdzenia. Klucz podpisu webhooka leży w sejfie; kontrakt
+// po ponownym złożeniu rdzenia. Klucz podpisu webhooka leży w magazynie poświadczeń; kontrakt
 // oddaje wyłącznie referencję klucza, nigdy samą wartość.
 package core
 

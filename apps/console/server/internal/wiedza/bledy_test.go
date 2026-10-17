@@ -28,7 +28,7 @@ func zasiegSprawdzianu() (session.Okno, session.Zasady, session.Obszar) {
 	return okno, session.Zasady{}, session.Obszar{}
 }
 
-// uslugaSprawdzianu składa silnik na prawdziwym uruchamiaczu procesów,
+// uslugaSprawdzianu składa usługę na prawdziwym mechanizmie launcher procesów,
 // tym samym, który mierzy sprawdziany odmowy w tym pakiecie.
 func uslugaSprawdzianu(t *testing.T, u Ustawienia) *Usluga {
 	t.Helper()

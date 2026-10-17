@@ -30,7 +30,7 @@ type adapterPodagentow struct {
 	prace   map[string]context.CancelFunc
 	// rozgloszenie niesie subagent.changed do paneli; puste znosi się samo, bez zdarzeń.
 	rozgloszenie *emiter
-	// straz czyta zakres eksperta okna wykonawcy; pusta znaczy nie wpięto, obowiązuje granica.
+	// guard czyta zakres eksperta okna wykonawcy; pusty znaczy nie wpięto, obowiązuje granica.
 	guard GuardEksperta
 }
 
@@ -73,7 +73,7 @@ func (a *adapterPodagentow) zBiegami(biegi dane.RepozytoriumBiegow) *adapterPoda
 	return a
 }
 
-// zWykonaniem wpina silnik kolejek i kontekst życia rdzenia, jedyną drogę wykonania podagenta, oraz ustawia adapter jako ujście wyniku silnika, przez które wraca treść tury.
+// zWykonaniem wpina wykonawcę kolejek i kontekst życia rdzenia, jedyną drogę wykonania podagenta, oraz ustawia adapter jako ujście wyniku wykonawcy, przez które wraca treść tury.
 func (a *adapterPodagentow) zWykonaniem(kolejki *adapterKolejek, zycie context.Context) *adapterPodagentow {
 	a.kolejki, a.zycie = kolejki, zycie
 	if kolejki != nil {
@@ -113,7 +113,7 @@ func kodyPodagentow(powolani []dane.Podagent) []string {
 	return kody
 }
 
-// przyjmijWynikPozycji jest ujściem wyniku silnika kolejek: utrwala zebraną treść tury na wierszu podagenta związanym z pozycją, kontekstem życia rdzenia, nie tury.
+// przyjmijWynikPozycji jest ujściem wyniku wykonawcy kolejek: utrwala zebraną treść tury na wierszu podagenta związanym z pozycją, kontekstem życia rdzenia, nie tury.
 func (a *adapterPodagentow) przyjmijWynikPozycji(ctx context.Context, pozycjaID int64, tresc string) {
 	if a.zycie != nil {
 		ctx = a.zycie

@@ -228,7 +228,7 @@ func warstwyKontraktu(wiersze []dane.WarstwaAgenta) []shared.AgentLayer {
 	return warstwy
 }
 
-// pluginKontraktu przekłada wiersz wtyczki na strukturę AgentPlugin, kodem
+// pluginKontraktu przekłada wiersz rozszerzenia plugin na strukturę AgentPlugin, kodem
 // trwałym, nie numerem wiersza — tak samo jak konektor.
 func pluginKontraktu(w dane.PluginAgenta) shared.AgentPlugin {
 	plugin := shared.AgentPlugin{
@@ -245,7 +245,7 @@ func pluginKontraktu(w dane.PluginAgenta) shared.AgentPlugin {
 	return plugin
 }
 
-// kodyPlugin zbiera kody wtyczek do pola `Agent.pluginIds`. Ekspert niesie
+// kodyPlugin zbiera kody rozszerzeń plugin do pola `Agent.pluginIds`. Ekspert niesie
 // wskazania, a nie treść — pełna struktura wraca wynikiem `agent.plugin.add`.
 func kodyPlugin(wiersze []dane.PluginAgenta) []string {
 	if len(wiersze) == 0 {

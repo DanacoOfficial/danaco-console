@@ -13,7 +13,7 @@ import (
 )
 
 // WykonajZrzut obsługuje `browser.screenshot.capture`: wykonuje zrzut
-// silnikiem przeglądarki i odkłada go w magazynie pod odwołaniem, zanim
+// sterownikiem przeglądarki i odkłada go w magazynie pod odwołaniem, zanim
 // zapisze wiersz.
 func (a *adapterPrzegladarki) WykonajZrzut(ctx context.Context,
 	z shared.BrowserScreenshotCaptureRequest) (shared.BrowserScreenshotCaptureResponse, error) {

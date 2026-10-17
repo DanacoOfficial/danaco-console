@@ -70,7 +70,7 @@ type ZlecenieDruku struct {
 	Tytul string
 }
 
-// WarstwaDruku jest wejściem do drukarki systemowej; uruchamiacz, zasady
+// WarstwaDruku jest wejściem do drukarki systemowej; launcher, zasady
 // izolacji i obszar roboczy idą razem w strukturze, żeby żadne wywołanie ich nie pominęło.
 type WarstwaDruku struct {
 	launcher session.Launcher

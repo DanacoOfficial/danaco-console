@@ -60,7 +60,7 @@ func (a *adapterUwierzytelnienia) KontoSesjiBramki(ctx context.Context,
 }
 
 /*
-WaznoscSesjiBramki odpowiada straży bramki na pytanie o wiersz sesji: czy nadal
+WaznoscSesjiBramki odpowiada mechanizmowi guard bramki na pytanie o wiersz sesji: czy nadal
 nadaje i do kiedy. Chwila wygaśnięcia wraca razem z rozstrzygnięciem, bo więź
 połączenia zapamiętuje ją i nie pyta bazy o sesję, o której już wie, że minęła.
 
@@ -146,7 +146,7 @@ func bladBramkiZPowodem(kod protocol.KodBledu, rozpoznanie string, powod string)
 	return protocol.JakoError(blad)
 }
 
-// metodaBramkiKontraktu przekłada wiersz na `AuthMethod`. Odwołania do sejfu
+// metodaBramkiKontraktu przekłada wiersz na `AuthMethod`. Odwołania do magazynu poświadczeń
 // w wyniku nie ma: kontrakt mówi wprost, że odpowiedź nie niesie ani skrótu
 // hasła, ani skrótu PIN-u, ani materiału klucza.
 func metodaBramkiKontraktu(m dane.MetodaUwierzytelnienia) shared.AuthMethod {

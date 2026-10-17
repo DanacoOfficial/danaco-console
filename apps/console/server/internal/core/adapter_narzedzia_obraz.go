@@ -40,7 +40,7 @@ func narzedzieImageMagick(program string) zewnetrzne.Narzedzie {
 }
 
 // adapterNarzedziObrazu wypełnia port `NarzedziaObrazu`: repozytorium Designu
-// daje odczyt i zapis zasobu, magazyn trzyma bajty, uruchamiacz startuje
+// daje odczyt i zapis zasobu, magazyn trzyma bajty, launcher startuje
 // proces. Adapter nie trzyma stanu między wywołaniami, bo obraz nie jest sesją.
 type adapterNarzedziObrazu struct {
 	repozytorium dane.RepozytoriumDesignu
@@ -62,8 +62,8 @@ func nowyAdapterNarzedziObrazu(repozytorium dane.RepozytoriumDesignu,
 	}
 }
 
-// ZArsenalem wpina drogę do binariów: uruchamiacz procesów i te same dwa źródła
-// izolacji, którymi jadą Terminal, Developer oraz silniki mowy. Brak zależności
+// ZArsenalem wpina drogę do binariów: launcher procesów i te same dwa źródła
+// izolacji, którymi jadą Terminal, Developer oraz usługi mowy. Brak zależności
 // nie psuje montażu — odmawia sama droga zapasowa, nazywając brak zamiast
 // udawać przetworzenie.
 func (a *adapterNarzedziObrazu) ZArsenalem(launcher session.Launcher,
@@ -316,7 +316,7 @@ func bladArsenaluObrazu(err error) error {
 
 // bladZapleczaNiedostepnego znakuje zaplecze niedostępne: żądanie było
 // poprawne, brakuje czegoś w instalacji i komunikat mówi czego. Ten sam kod, co
-// przy braku silnika mowy.
+// przy braku usługi mowy.
 func bladZapleczaNiedostepnego(powod string) error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 		"narzędzia obrazu: "+powod))

@@ -1,6 +1,6 @@
 //go:build !windows
 
-// Odpowiedzialność pliku: postać klucza własnego sejfu poza Windows — jawny zapis szesnastkowy, chroniony prawami pliku 0400.
+// Odpowiedzialność pliku: postać klucza szyfrowania magazynu poświadczeń poza Windows — jawny zapis szesnastkowy, chroniony prawami pliku 0400.
 package dane
 
 import "encoding/hex"

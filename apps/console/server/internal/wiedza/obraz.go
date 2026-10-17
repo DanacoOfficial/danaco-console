@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: silnik osi obrazu — porównanie zdania Operatora
+// Odpowiedzialność pliku: usługa osi obrazu — porównanie zdania Operatora
 // z obrazami jego biblioteki, przez model z dwiema wieżami, jedną dla pikseli
 // i drugą dla słów, uczonymi tak, żeby kończyły w jednej przestrzeni.
 package wiedza
@@ -30,18 +30,18 @@ const (
 )
 
 // UslugaObrazu porównuje zdanie z obrazami pomocnikiem lokalnym; niesie
-// uruchamiacz procesów, katalog danych na maszynie rdzenia i nastawy modelu.
+// launcher procesów, katalog danych na maszynie rdzenia i nastawy modelu.
 type UslugaObrazu struct {
 	launcher      session.Launcher
 	katalogDanych string
 	ustawienia    Ustawienia
 	// skladnica trzyma wyniki policzone wcześniej, przy bazie rdzenia; pusta
-	// oznacza pracę bez trwałości — silnik liczy każdy wynik od nowa, tak jak
+	// oznacza pracę bez trwałości — usługa liczy każdy wynik od nowa, tak jak
 	// przed dołożeniem trwałości.
 	skladnica *Skladnica
 }
 
-// NowaUslugaObrazu zakłada silnik na uruchamiaczu procesów i katalogu danych,
+// NowaUslugaObrazu zakłada usługę na porcie Launcher procesów i katalogu danych,
 // z nastawami domyślnymi; do innych nastaw służy metoda ZUstawieniami.
 func NowaUslugaObrazu(launcher session.Launcher, katalogDanych string) *UslugaObrazu {
 	return &UslugaObrazu{
@@ -51,8 +51,8 @@ func NowaUslugaObrazu(launcher session.Launcher, katalogDanych string) *UslugaOb
 	}
 }
 
-// ZUstawieniami oddaje silnikowi komplet nastaw złożony z konfiguracji,
-// zamiast nastaw domyślnych założonych przy tworzeniu silnika.
+// ZUstawieniami oddaje usłudze komplet nastaw złożony z konfiguracji,
+// zamiast nastaw domyślnych założonych przy tworzeniu usługi.
 func (s *UslugaObrazu) ZUstawieniami(u Ustawienia) *UslugaObrazu {
 	s.ustawienia = u
 	return s
@@ -67,7 +67,7 @@ func (s *UslugaObrazu) ZeSkladnica(skladnica *Skladnica) *UslugaObrazu {
 }
 
 // Model oddaje nazwę modelu osi obrazu. Wchodzi do odpowiedzi komendy i do
-// treści odmowy, gdy silnik nie potrafi porównać zdania z obrazami.
+// treści odmowy, gdy usługa nie potrafi porównać zdania z obrazami.
 func (s *UslugaObrazu) Model() string {
 	return s.ustawienia.ModelObrazu
 }
@@ -317,7 +317,7 @@ func odciskPliku(sciezka string) string {
 
 // podobienstwaZeSkladnicy czyta wyniki już policzone dla tego zdania i tego
 // modelu, indeksowane po ścieżce. Składnica pusta oddaje wykaz pusty, nie
-// odmowę — silnik bez trwałości ma prawo liczyć wszystko od nowa.
+// odmowę — usługa bez trwałości ma prawo liczyć wszystko od nowa.
 func (s *UslugaObrazu) podobienstwaZeSkladnicy(ctx context.Context, sciezki []string,
 	pytanie string) (map[string]wpisPodobienstwaObrazu, error) {
 

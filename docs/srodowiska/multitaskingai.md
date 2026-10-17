@@ -18,13 +18,13 @@
 | **Tytuł** | Środowisko MultitaskingAI — warstwa centralna, kanały komunikacji, role, silnik kolejek, panel orkiestracji, powłoka środowiska, integracja z Automations, makiety i katalog interfejsu |
 | **Przeznaczenie** | Pełnozakresowy, gęsty wizualnie materiał źródłowy do projektowania i budowy interfejsu środowiska MultitaskingAI: co ma powstać, gdzie ma leżeć, w jakiej formie i do czego służy — dla każdego elementu, każdej roli, każdego okna |
 | **Odbiorcy** | Designer (co, gdzie, w jakiej formie, do czego) · Deweloper (co zbudować) |
-| **Zakres** | Środowisko w całości: warstwa centralna, kanały komunikacji, role, silnik kolejek, orkiestracja, integracja z Automations oraz powłoka środowiska — nawigacja, przestrzeń robocza okien ról, karty sesji, panel stanu procesu, skróty i paleta poleceń, współdzielenie kontekstu, funkcje wspólne i punkty sterowania z okna konfiguracji |
+| **Zakres** | Środowisko w całości: warstwa centralna, kanały komunikacji, role, wykonawca kolejek, orkiestracja, integracja z Automations oraz powłoka środowiska — nawigacja, przestrzeń robocza okien ról, karty sesji, panel stanu procesu, skróty i paleta poleceń, współdzielenie kontekstu, funkcje wspólne i punkty sterowania z okna konfiguracji |
 | **Środowisko** | MultitaskingAI — czwarte, najbardziej zaawansowane konfiguracyjnie środowisko platformy (Koncepcja platformy, rozdz. 9.4 i 13) |
 | **Autorytatywne źródło** | architektura/koncepcja-platformy.md |
 | **Źródła pomocnicze** | specyfikacje/specyfikacja-modulow.md, specyfikacje/specyfikacja-okien-operacyjnych.md, interfejs-uzytkownika/strona-glowna-i-nawigacja.md, interfejs-uzytkownika/system-wizualny.md, architektura/model-konfiguracji.md, architektura/model-danych.md, architektura/architektura.md, architektura/integracja-modeli.md, specyfikacje/specyfikacja-agentow.md, architektura/izolacja-i-zaleznosci.md, architektura/rozszerzenia.md, `interfejs-uzytkownika/przeplyw-okien.md`, `interfejs-uzytkownika/elementy-okien.md`, `funkcje-globalne/always-on-display.md` |
 | **Opracowanie** | Danaco Console — dokumentacja projektu UI |
 
-Dokument zestawia w jednym miejscu, w formie gęstej wizualnie (tabele, schematy, diagramy przepływu, makiety tekstowe), wszystko, co potrzebne do zaprojektowania i zbudowania interfejsu środowiska MultitaskingAI: warstwę centralną Always On Display, dwa kanały komunikacji operacyjnej (Chat Window oraz Execution Loop Window), pięć pozycji zespołu (Executor 1, Subagent Network, Coordinator, Executor 2, Executor 3 / Validator) z pełnym oprzyrządowaniem każdej z nich, silnik kolejek z jedenastoma akcjami, panel orkiestracji jako boczną nawigację środowiska, integrację z modułem Automations dającą pracę ciągłą 24 godziny na dobę, 7 dni w tygodniu, 365 dni w roku, powłokę środowiska wraz z jej funkcjami i punktami sterowania, makiety tekstowe wszystkich okien środowiska, zbiorczy katalog elementów interfejsu oraz katalog stanów. Dokument jest jedynym opracowaniem środowiska MultitaskingAI w zbiorze: łączy warstwę systemową (definicje mechanizmów, role, silnik kolejek, orkiestracja, hierarchia decyzji, zgodność ze źródłami) z warstwą projektową interfejsu (makiety, katalogi elementów, stany, powłoka środowiska).
+Dokument zestawia w jednym miejscu, w formie gęstej wizualnie (tabele, schematy, diagramy przepływu, makiety tekstowe), wszystko, co potrzebne do zaprojektowania i zbudowania interfejsu środowiska MultitaskingAI: warstwę centralną Always On Display, dwa kanały komunikacji operacyjnej (Chat Window oraz Execution Loop Window), pięć pozycji zespołu (Executor 1, Subagent Network, Coordinator, Executor 2, Executor 3 / Validator) z pełnym oprzyrządowaniem każdej z nich, wykonawca kolejek z jedenastoma akcjami, panel orkiestracji jako boczną nawigację środowiska, integrację z modułem Automations dającą pracę ciągłą 24 godziny na dobę, 7 dni w tygodniu, 365 dni w roku, powłokę środowiska wraz z jej funkcjami i punktami sterowania, makiety tekstowe wszystkich okien środowiska, zbiorczy katalog elementów interfejsu oraz katalog stanów. Dokument jest jedynym opracowaniem środowiska MultitaskingAI w zbiorze: łączy warstwę systemową (definicje mechanizmów, role, wykonawca kolejek, orkiestracja, hierarchia decyzji, zgodność ze źródłami) z warstwą projektową interfejsu (makiety, katalogi elementów, stany, powłoka środowiska).
 
 **Zasada nadrzędna obowiązująca cały dokument.** Danaco Console nie narzuca twardych blokad, bram bezpieczeństwa ani wymuszonych zgód. Domyślne zachowanie systemu to wykonanie polecenia. Izolacja techniczna, izolacja kontekstu i wszelkie ograniczenia uprawnień opisane w dalszej części dokumentu są ustawieniami konfiguracyjnymi sterowanymi przez Operatora z okna konfiguracji — nigdy wymogiem stawianym przez platformę. Wszędzie tam, gdzie w dokumencie pojawia się słowo „ograniczenie”, „profil izolacji” lub „uprawnienia”, czyta się je jako ustawienie do świadomego włączenia, ze stanem wyjściowym „wyłączone / pełny dostęp”.
 
@@ -38,7 +38,7 @@ Dokument zestawia w jednym miejscu, w formie gęstej wizualnie (tabele, schematy
 1. [Miejsce środowiska w platformie i architektura ogólna](#1-miejsce-środowiska-w-platformie-i-architektura-ogólna)
 2. [Warstwa centralna — Always On Display](#2-warstwa-centralna--always-on-display)
 3. [Role zespołu środowiska MultitaskingAI](#3-role-zespołu-środowiska-multitaskingai)
-4. [Silnik kolejek](#4-silnik-kolejek)
+4. [Wykonawca kolejek](#4-wykonawca-kolejek)
 5. [Orkiestracja i zależności](#5-orkiestracja-i-zależności)
 6. [Panel orkiestracji — boczna nawigacja środowiska](#6-panel-orkiestracji--boczna-nawigacja-środowiska)
 7. [Integracja z modułem Automations — praca ciągła 24/7/365](#7-integracja-z-modułem-automations--praca-ciągła-247365)
@@ -65,9 +65,9 @@ Dokument zestawia w jednym miejscu, w formie gęstej wizualnie (tabele, schematy
 
 ## Wprowadzenie
 
-MultitaskingAI jest jedynym środowiskiem platformy, w którym jednostką organizacji pracy nie jest pojedynczy użytkownik wspierany przez AI, lecz zespół modeli i agentów realizujących wspólny proces. Zamiast bocznej nawigacji modułów środowisko udostępnia panel orkiestracji — sześć sekcji sterowania zespołem — a obok Chat Window, głównego okna komunikacji Użytkownik ↔ Wykonawca obecnego w każdej przestrzeni roboczej platformy, prowadzi Execution Loop Window (Koordynator ↔ Wykonawca), cztery okna robocze ról, mechanizm Subagent Network uruchamiany przez wykonawcę, silnik kolejek o jedenastu akcjach oraz warstwę orkiestracji egzekwującą zależności między nimi. Po spięciu z modułem Automations całość działa jako autonomiczna, wieloagentowa pętla pracująca w sposób ciągły bez stałej obecności użytkownika przy stanowisku roboczym.
+MultitaskingAI jest jedynym środowiskiem platformy, w którym jednostką organizacji pracy nie jest pojedynczy użytkownik wspierany przez AI, lecz zespół modeli i agentów realizujących wspólny proces. Zamiast bocznej nawigacji modułów środowisko udostępnia panel orkiestracji — sześć sekcji sterowania zespołem — a obok Chat Window, głównego okna komunikacji Użytkownik ↔ Wykonawca obecnego w każdej przestrzeni roboczej platformy, prowadzi Execution Loop Window (Koordynator ↔ Wykonawca), cztery okna robocze ról, mechanizm Subagent Network uruchamiany przez wykonawcę, wykonawca kolejek o jedenastu akcjach oraz warstwę orkiestracji egzekwującą zależności między nimi. Po spięciu z modułem Automations całość działa jako autonomiczna, wieloagentowa pętla pracująca w sposób ciągły bez stałej obecności użytkownika przy stanowisku roboczym.
 
-Środowisko obejmuje również własną **powłokę** — ramę operacyjną orkiestracji wieloagentowej. Powłoka spina pasek nawigacji, karty sesji, panel orkiestracji, wielookienną przestrzeń roboczą ról, panel stanu procesu oraz warstwę centralną Always On Display w jedną przestrzeń, w której użytkownik prowadzi równolegle wiele procesów zespołowych. W odróżnieniu od trzech środowisk modułowych (TalkIn, WorkSpace, CodeStudio), których powłoka jest wspólna, MultitaskingAI ma powłokę własną: nawiguje nie po modułach, lecz po rolach, kolejkach i orkiestracji (rozdz. 6.1). Powłoka udostępnia okna ról i grupuje akcje silnika kolejek, przypisuje do ról gotowych agentów zbudowanych w module Agents i wiąże proces z automatykami modułu Automations; wewnętrzna logika ról (rozdz. 3), semantyka akcji kolejek (rozdz. 4), budowa agentów oraz silnik harmonogramów należą do mechanizmów opisanych w odpowiednich rozdziałach i modułach. Granica powłoki jest kompozycyjna: wiąże się ona z modułami i mechanizmami przez jawne, konfigurowalne powiązania (rozdz. 20, 22).
+Środowisko obejmuje również własną **powłokę** — ramę operacyjną orkiestracji wieloagentowej. Powłoka spina pasek nawigacji, karty sesji, panel orkiestracji, wielookienną przestrzeń roboczą ról, panel stanu procesu oraz warstwę centralną Always On Display w jedną przestrzeń, w której użytkownik prowadzi równolegle wiele procesów zespołowych. W odróżnieniu od trzech środowisk modułowych (TalkIn, WorkSpace, CodeStudio), których powłoka jest wspólna, MultitaskingAI ma powłokę własną: nawiguje nie po modułach, lecz po rolach, kolejkach i orkiestracji (rozdz. 6.1). Powłoka udostępnia okna ról i grupuje akcje wykonawcy kolejek, przypisuje do ról gotowych agentów zbudowanych w module Agents i wiąże proces z automatykami modułu Automations; wewnętrzna logika ról (rozdz. 3), semantyka akcji kolejek (rozdz. 4), budowa agentów oraz wykonawca harmonogramów należą do mechanizmów opisanych w odpowiednich rozdziałach i modułach. Granica powłoki jest kompozycyjna: wiąże się ona z modułami i mechanizmami przez jawne, konfigurowalne powiązania (rozdz. 20, 22).
 
 Dokument czyta się w pięciu warstwach nałożonych na siebie:
 
@@ -93,7 +93,7 @@ MultitaskingAI jest zaawansowanym środowiskiem wielomodelowym, umożliwiającym
 |---|---|---|
 | Jednostka organizacji pracy | Pojedynczy użytkownik wspierany przez AI, w ramach jednego zadania | Zespół modeli i agentów realizujących wspólny proces |
 | Zawartość bocznej nawigacji | Lista modułów dostępnych w środowisku | Panel orkiestracji — sześć sekcji sterowania zespołem (rozdz. 6) |
-| Podstawowa jednostka pracy | Moduł → okno operacyjne | Rola → akcja silnika kolejek → orkiestracja |
+| Podstawowa jednostka pracy | Moduł → okno operacyjne | Rola → akcja wykonawcy kolejek → orkiestracja |
 | Obecność w macierzy dostępności modułów | Tak — jako kolumna macierzy | Nie — środowisko nie udostępnia modułów w bocznej nawigacji |
 | Domyślny tryb pracy | Interakcja konwersacyjna, jednorazowa lub sesyjna | Zdolność do pracy ciągłej po skonfigurowaniu integracji z Automations (rozdz. 7) |
 | Rola Always On Display | Doradztwo kontekstowe | Doradztwo kontekstowe oraz funkcja obserwatora lub operatora procesu (rozdz. 2) |
@@ -104,7 +104,7 @@ MultitaskingAI jest zaawansowanym środowiskiem wielomodelowym, umożliwiającym
 |---|---|---|
 | Forma wielomodelowości | Debata i wypracowanie konsensusu | Zorganizowany podział pracy między wyspecjalizowane role |
 | Sposób pracy modeli | Kilka modeli odpowiada równolegle na to samo zagadnienie | Role realizują rozdzielone zakresy wspólnego procesu |
-| Mechanizmy porządkujące | Moderator Panel, Consensus Panel | Podział ról, silnik kolejek, orkiestracja zależności |
+| Mechanizmy porządkujące | Moderator Panel, Consensus Panel | Podział ról, wykonawca kolejek, orkiestracja zależności |
 | Punkt ciężkości | Debata | Zorganizowany podział pracy |
 
 ### 1.3. Typowe zastosowania
@@ -181,14 +181,14 @@ Każdy element interfejsu środowiska należy do dokładnie jednej z czterech wa
 |---|---|---|---|
 | 1 | Zawsze widoczna | Chat Window, Execution Loop Window, aktywne okno wiodące roli, pasek kontekstu procesu, podstawowa nawigacja panelu orkiestracji, wskaźniki stanu wykonania ról i kolejek. Zajmuje ponad 80% powierzchni interfejsu | Widoczna bez interakcji |
 | 2 | Widoczna na żądanie | Wybór agenta lub modelu bazowego dla roli, wybór kanału modelu, wybór trybu współpracy wykonawców, wybór wcielenia Executora 3 / Validatora, wybór zasięgu kolejki, tryb Always On Display | Znacznik kontekstowy, ikona, przycisk, przełącznik; po użyciu element zwija się samoczynnie |
-| 3 | Rozwinięcia kontekstowe | Zestaw jedenastu akcji silnika kolejek, ustawienia szybkie karty sesji, warianty operacji na sekcjach panelu, panel Subagent Network, panel porównania wyników | Menu kebab (⋮), menu hamburger (☰), menu kontekstowe, panel popover, lista rozwijana |
+| 3 | Rozwinięcia kontekstowe | Zestaw jedenastu akcji wykonawcy kolejek, ustawienia szybkie karty sesji, warianty operacji na sekcjach panelu, panel Subagent Network, panel porównania wyników | Menu kebab (⋮), menu hamburger (☰), menu kontekstowe, panel popover, lista rozwijana |
 | 4 | Funkcje eksperckie | Macierz punktów izolacji na poziomie roli, edytor skrótów klawiszowych, dziennik zdarzeń środowiska, tryb administracyjny, narzędzia diagnostyczne kanału modelu | Polecenie języka naturalnego w Chat Window, skrót klawiszowy, paleta poleceń, tryb administracyjny, konfiguracja roli. Użytkownik podstawowy nie widzi tych elementów |
 
 Mechanizmy ukrywania funkcjonalności stosowane w środowisku:
 
 - **Menu progresywne.** Jednorodne zbiory wyborów prezentowane są jako jeden element zwinięty (`Rola ▼`, `Agent ▼`, `Wcielenie ▼`), a lista pozycji rozwija się po kliknięciu.
 - **Panele wysuwane.** Panel Subagent Network, panel porównania wyników, kreator reguły warunkowej i macierz izolacji otwierają się jako kolumny boczne i panele popover; po zamknięciu znikają całkowicie z przestrzeni roboczej.
-- **Grupowanie logiczne akcji.** Jedenaście akcji silnika kolejek prezentowanych jest jako jeden element zbiorczy (`Operacje ▼`), którego rozwinięcie zawiera pełną listę akcji; sterowanie procesem prezentowane jest jako `Sterowanie ▼`.
+- **Grupowanie logiczne akcji.** Jedenaście akcji wykonawcy kolejek prezentowanych jest jako jeden element zbiorczy (`Operacje ▼`), którego rozwinięcie zawiera pełną listę akcji; sterowanie procesem prezentowane jest jako `Sterowanie ▼`.
 - **Znaczniki kontekstowe.** Środowisko, proces, zespół, rola, model i wykonawca występują jako lekkie znaczniki w pasku kontekstu, na przykład `[Danaco Console] [MultitaskingAI] [Zespół „Budowa aplikacji"] [Executor 1] [Ultra]`; kliknięcie znacznika otwiera odpowiedni selektor.
 
 **Zasada jednego kliknięcia.** Każda ukryta funkcja środowiska jest osiągalna jednym kliknięciem, jednym skrótem klawiszowym albo jednym poleceniem języka naturalnego wydanym w Chat Window. Zagnieżdżanie funkcji głęboko w hierarchii menu jest zabronione — ukrycie zmniejsza chaos wizualny, nie utrudnia dostępu.
@@ -204,7 +204,7 @@ Makiety w niniejszym dokumencie przedstawiają interfejs w stanie spoczynku: wid
 | Kanał pierwszy | **Chat Window** | Użytkownik ↔ Wykonawca | Główne okno komunikacji: przyjmuje polecenia w języku naturalnym, prezentuje strumień odpowiedzi i wyników, umożliwia zatwierdzanie i przerywanie działań oraz wyjaśnianie wyniku i kontekstu. Stanowi centralny punkt pracy użytkownika i podstawowy mechanizm sterowania wszystkimi procesami środowiska | Lewa kolumna, stała, pełna wysokość obszaru roboczego | 1 |
 | Kanał drugi | **Execution Loop Window** | Koordynator ↔ Wykonawca | Okno pętli wykonawczej: prowadzenie pętli, koordynacja zadań, nadzór nad realizacją, orkiestracja działań i kontrola realizacji procesów przy pracy wielowątkowej. Zawiera bieżące zlecenie i jego dekompozycję na zadania, kolejkę i stan zadań, wymianę komunikatów sterujących, wyniki kontroli jakości i decyzje o ponowieniu, wskaźniki przebiegu pętli oraz sterowanie przebiegiem | Kolumna sąsiadująca z Chat Window | 1 |
 
-**Chat Window w środowisku MultitaskingAI.** Okno jest obecne w każdej przestrzeni roboczej środowiska — w każdej karcie sesji, przy każdym układzie okien ról i w każdej sekcji panelu orkiestracji — zawsze w tym samym miejscu układu, w lewej kolumnie obszaru roboczego. Polecenie wydane w Chat Window steruje całym procesem: uruchamia i zatrzymuje pętlę, przypisuje role, dodaje zadania do kolejki, wywołuje dowolną z jedenastu akcji silnika kolejek i otwiera dowolne okno środowiska.
+**Chat Window w środowisku MultitaskingAI.** Okno jest obecne w każdej przestrzeni roboczej środowiska — w każdej karcie sesji, przy każdym układzie okien ról i w każdej sekcji panelu orkiestracji — zawsze w tym samym miejscu układu, w lewej kolumnie obszaru roboczego. Polecenie wydane w Chat Window steruje całym procesem: uruchamia i zatrzymuje pętlę, przypisuje role, dodaje zadania do kolejki, wywołuje dowolną z jedenastu akcji wykonawcy kolejek i otwiera dowolne okno środowiska.
 
 **Execution Loop Window w środowisku MultitaskingAI.** Okno jest pierwszoplanowym elementem tego środowiska, ponieważ MultitaskingAI z definicji prowadzi pracę wielowątkową. Execution Loop Window prezentuje pętlę wykonawczą prowadzoną przez Koordynatora wobec wykonawców: dekompozycję zlecenia na zadania, przydział zadań rolom, stan kolejek pięciu zasięgów, komunikaty sterujące (`route`, `retry`, `pause`, `resume`, `branch`, `condition`), wyniki kontroli jakości Executora 3 / Validatora, wskaźniki przebiegu pętli oraz sterowanie przebiegiem — wstrzymanie, wznowienie, przerwanie i korektę zlecenia. Rola Koordynatora w kanale drugim odpowiada roli Coordinatora w składzie zespołu (rozdz. 3.3); Wykonawcą są Executor 1, Executor 2 oraz — pośrednio, przez wykonawcę macierzystego — podagenci Subagent Network.
 
@@ -320,7 +320,7 @@ MultitaskingAI udostępnia cztery okna robocze odpowiadające czterem rolom oraz
 
 | Rola | Cel roli | Wejście | Wyjście |
 |---|---|---|---|
-| Executor 1 — główny wykonawca | Faktyczna realizacja pracy: tworzenie dokumentów, analiza danych, programowanie, projektowanie, budowa aplikacji, przetwarzanie materiałów; nie zarządza procesem | Zadanie z kolejki przypisanej roli, polecenie użytkownika, prompt zbudowany przez Coordinatora | Rezultat pracy, status wykonania do silnika kolejek, podzadania do Subagent Network przy złożonych zleceniach |
+| Executor 1 — główny wykonawca | Faktyczna realizacja pracy: tworzenie dokumentów, analiza danych, programowanie, projektowanie, budowa aplikacji, przetwarzanie materiałów; nie zarządza procesem | Zadanie z kolejki przypisanej roli, polecenie użytkownika, prompt zbudowany przez Coordinatora | Rezultat pracy, status wykonania do wykonawcy kolejek, podzadania do Subagent Network przy złożonych zleceniach |
 | Subagent Network | Mechanizm uruchamiany przez wykonawcę, nie odrębna rola | Zakres zadania wydzielony przez wykonawcę (`split`) | Wynik cząstkowy agregowany przez wykonawcę (`merge`) |
 | Coordinator — koordynator | Nie tworzy końcowego produktu; projektuje i kontroluje sposób jego wytwarzania | Cel procesu ustalony przez użytkownika, wyniki cząstkowe wykonawców, raporty Executora 3 / Validatora | Plan pracy, prompty dla wykonawców, polecenia sterujące kolejką i orkiestracją |
 | Executor 2 — równoległy wykonawca | Drugi niezależny model wykonawczy, procesy równoległe (backend/frontend, badania/raport, kod/dokumentacja) | Jak Executor 1; dodatkowo wyniki pośrednie Executora 1, zależnie od trybu współpracy | Jak Executor 1; wynik przekazywany zależnie od trybu współpracy |
@@ -334,9 +334,9 @@ MultitaskingAI udostępnia cztery okna robocze odpowiadające czterem rolom oraz
 |---|---|
 | Przypisanie wykonawcy | Agent skonfigurowany w module Agents (siedem komponentów definicji: model bazowy, tożsamość, instrukcje systemowe, skille, pluginy i konektory, pamięć, uprawnienia) albo model bazowy podłączony bezpośrednio jednym z czterech kanałów |
 | Kanał modelu | API · CLI · SSH · HTTP — wybór dokonywany per rola, nadpisujący kanał domyślny zapisany w definicji agenta |
-| Rozszerzenia dostępne wykonawcy | Wtyczki i umiejętności (Skills Manager) rozszerzające sposób wykonania zadania; konektory i serwery MCP (Connectors Manager) otwierające dostęp do systemów poza platformą |
+| Rozszerzenia dostępne wykonawcy | Rozszerzenia plugin i umiejętności (Skills Manager) rozszerzające sposób wykonania zadania; konektory i serwery MCP (Connectors Manager) otwierające dostęp do systemów poza platformą |
 | Pamięć | Poziomy: globalna, projekt, sesja, środowisko — korzystanie z pamięci projektu jako pole wejścia/wyjścia roli |
-| Akcje silnika kolejek dostępne roli | `dequeue` — pobranie zadania; `split` — podział złożonego zadania przy uruchamianiu Subagent Network; `merge` — scalenie wyników podagentów |
+| Akcje wykonawcy kolejek dostępne roli | `dequeue` — pobranie zadania; `split` — podział złożonego zadania przy uruchamianiu Subagent Network; `merge` — scalenie wyników podagentów |
 | Uruchamianie Subagent Network | Do 15 równoczesnych podagentów (rozdz. 3.2) |
 | Profil izolacji | Poziom zasięgu „Rola” — najwyższe pierwszeństwo spośród siedmiu poziomów; konfigurowalny, domyślnie brak aktywnej izolacji technicznej |
 | Okno robocze | Executor Chat (rozdz. 9) |
@@ -389,7 +389,7 @@ MultitaskingAI udostępnia cztery okna robocze odpowiadające czterem rolom oraz
 | Sterowanie procesem | Start, stop, pauza, wznowienie, przekazanie, powtórzenie, walidacja |
 | Zarządzanie kolejką | Budowa zaawansowanych struktur kolejkujących |
 
-**Sterowanie procesem → akcje silnika kolejek.**
+**Sterowanie procesem → akcje wykonawcy kolejek.**
 
 | Operacja sterująca | Odpowiadająca akcja lub mechanizm |
 |---|---|
@@ -408,7 +408,7 @@ MultitaskingAI udostępnia cztery okna robocze odpowiadające czterem rolom oraz
 | Przypisanie | Agent z modułu Agents lub model bazowy, jak pozostałe role |
 | Widok planu | Panel etapów projektu z zależnościami i harmonogramem |
 | Kreator promptów | Wewnętrzny mechanizm budowy i optymalizacji promptów przekazywanych wykonawcom, na podstawie celu procesu i uwag Executora 3 / Validatora |
-| Akcje silnika kolejek dostępne roli | `enqueue`, `delay`, `retry`, `pause`, `resume`, `route`, `branch`, `condition` — pełny zestaw poza `dequeue`, `split`, `merge`, właściwymi wykonawcom |
+| Akcje wykonawcy kolejek dostępne roli | `enqueue`, `delay`, `retry`, `pause`, `resume`, `route`, `branch`, `condition` — pełny zestaw poza `dequeue`, `split`, `merge`, właściwymi wykonawcom |
 | Widok stanu kolejki | Podgląd zawartości kolejek przypisanych procesowi, bez konieczności przełączania się do sekcji Kolejki panelu orkiestracji |
 | Okno robocze | Coordinator Chat (rozdz. 9) |
 
@@ -458,7 +458,7 @@ Konkretne wcielenie roli jest w pełni zależne od charakteru realizowanego proc
 |---|---|
 | Przypisanie | Agent z modułu Agents lub model bazowy |
 | Wejście oceny | Rezultat pracy Executora 1 i Executora 2, wynik Subagent Network po agregacji |
-| Akcje silnika kolejek dostępne roli | `retry` (zwrot etapu do Coordinatora), udział w `condition`/`branch` jako źródło warunku |
+| Akcje wykonawcy kolejek dostępne roli | `retry` (zwrot etapu do Coordinatora), udział w `condition`/`branch` jako źródło warunku |
 | Narzędzie rozstrzygania konfliktów | Panel porównania wyników dwóch wykonawców, dostępny we wcieleniu Arbitrator |
 | Okno robocze | Results Analyzer (rozdz. 9) |
 
@@ -476,9 +476,9 @@ Warstwą centralną nadrzędną wobec wszystkich pięciu pozycji tabeli jest Alw
 
 ---
 
-## 4. Silnik kolejek
+## 4. Wykonawca kolejek
 
-Silnik kolejek jest mechanizmem technicznym leżącym u podstaw zarządzania kolejką realizowanego przez Coordinatora. Udostępnia operacje, za pomocą których zadania są dodawane, wstrzymywane, dzielone, łączone lub kierowane warunkowo między wykonawcami i podagentami. W warstwie komunikacji jest realizowany poleceniem `queue.action`, przyjmującym jako parametr jedną z jedenastu akcji.
+Wykonawca kolejek jest mechanizmem technicznym leżącym u podstaw zarządzania kolejką realizowanego przez Coordinatora. Udostępnia operacje, za pomocą których zadania są dodawane, wstrzymywane, dzielone, łączone lub kierowane warunkowo między wykonawcami i podagentami. W warstwie komunikacji jest realizowany poleceniem `queue.action`, przyjmującym jako parametr jedną z jedenastu akcji.
 
 ### 4.1. Zasięgi kolejek
 
@@ -490,7 +490,7 @@ Silnik kolejek jest mechanizmem technicznym leżącym u podstaw zarządzania kol
 | Dla agenta | Przypisana konkretnemu agentowi z modułu Agents | Kolejka zadań przypisanych agentowi pełniącemu rolę Executora 1 |
 | Dla projektu | Przypisana projektowi prowadzonemu w module Workspace | Kolejka zadań realizowanych w ramach jednego, izolowanego projektu |
 
-### 4.2. Jedenaście akcji silnika kolejek
+### 4.2. Jedenaście akcji wykonawcy kolejek
 
 | Akcja | Grupa funkcjonalna | Działanie | Typowy inicjator | Reprezentacja w interfejsie |
 |---|---|---|---|---|
@@ -536,7 +536,7 @@ Coordinator ── enqueue ──► KOLEJKA (globalna / lokalna / modelu / agen
 
 ### 4.4. Powiązanie z modułem Automations
 
-Silnik kolejek środowiska MultitaskingAI może zostać powiązany z silnikiem kolejek modułu Automations (Queue Manager) — połączenie nie jest domyślne i wymaga decyzji użytkownika podjętej w oknie konfiguracji oraz w ustawieniach okna modułu Automations (rozdz. 7).
+Wykonawca kolejek środowiska MultitaskingAI może zostać powiązany z wykonawcą kolejek modułu Automations (Queue Manager) — połączenie nie jest domyślne i wymaga decyzji użytkownika podjętej w oknie konfiguracji oraz w ustawieniach okna modułu Automations (rozdz. 7).
 
 ### 4.5. Katalog elementów interfejsu sekcji Kolejki
 
@@ -545,7 +545,7 @@ Silnik kolejek środowiska MultitaskingAI może zostać powiązany z silnikiem k
 | Tabela kolejek | Lista wszystkich zdefiniowanych kolejek z ich zasięgiem, priorytetem i liczbą zadań | Przegląd i zarządzanie wszystkimi kolejkami procesu | Duża tabela (`.dn-tabela`) | Domyślna · pusty stan (`.dn-pusty-stan` przed pierwszą konfiguracją) · ładowanie · błąd pobrania danych | Kliknięcie wiersza rozwija szczegóły kolejki i zadania w niej zawarte | Sekcja Kolejki panelu orkiestracji | 1 | Widoczna bez interakcji |
 | Selektor zasięgu kolejki | Pole wyboru jednego z pięciu zasięgów | Określenie, do jakiego poziomu należy tworzona lub edytowana kolejka | Pole wyboru (`.dn-select`) | Domyślny (globalna) · rozwinięty · wybrany | Zmiana zasięgu przypisuje kolejkę do wskazanego poziomu | Formularz nowej kolejki, wiersz tabeli kolejek | 2 | Lista rozwijana `Zasięg ▼` |
 | Przycisk „Nowa kolejka” | Kontrolka dodania kolejki | Utworzenie nowej definicji kolejki | Przycisk (`.dn-btn--zloty`), ikona `plus` | Domyślny · najechanie · wciśnięty | Otwiera formularz definicji nowej kolejki | Nagłówek sekcji Kolejki | 1 | Widoczny bez interakcji |
-| Zestaw przycisków akcji | Jedenaście przycisków ikonowych odpowiadających akcjom silnika kolejek | Wykonanie akcji na wskazanym zadaniu lub kolejce (rozdz. 4.2) | Mały przycisk ikonowy (`.dn-btn-ikona`), zestaw w kolumnie akcji wiersza | Domyślny · ładowanie (akcja w toku) · sukces (krótkie potwierdzenie) | Każdy przycisk pozostaje klikalny niezależnie od stanu zadania i wywołuje odpowiednią akcję `queue.action`; gdy akcja nie pasuje do bieżącego stanu zadania, wyświetla komunikat kontekstowy zamiast się blokować; wynik odświeża wiersz | Kolumna akcji tabeli kolejek | 3 | Rozwinięcie `Operacje ▼` w wierszu zadania |
+| Zestaw przycisków akcji | Jedenaście przycisków ikonowych odpowiadających akcjom wykonawcy kolejek | Wykonanie akcji na wskazanym zadaniu lub kolejce (rozdz. 4.2) | Mały przycisk ikonowy (`.dn-btn-ikona`), zestaw w kolumnie akcji wiersza | Domyślny · ładowanie (akcja w toku) · sukces (krótkie potwierdzenie) | Każdy przycisk pozostaje klikalny niezależnie od stanu zadania i wywołuje odpowiednią akcję `queue.action`; gdy akcja nie pasuje do bieżącego stanu zadania, wyświetla komunikat kontekstowy zamiast się blokować; wynik odświeża wiersz | Kolumna akcji tabeli kolejek | 3 | Rozwinięcie `Operacje ▼` w wierszu zadania |
 | Pole priorytetu | Wartość liczbowa porządkująca kolejność obsługi | Ustalenie, które zadanie w kolejce obsłużyć w pierwszej kolejności | Pole liczbowe (`.dn-input`) | Domyślny · edytowany · ostrzeżenie (wartość nietypowa) | Zmiana wartości przelicza kolejność wyświetlania zadań w tabeli; wartość nietypowa jest sygnalizowana ostrzeżeniem, które nie blokuje zapisu | Wiersz zadania w tabeli kolejek | 2 | Kliknięcie wartości w wierszu |
 | Selektor obsługi błędów | Pole wyboru zachowania przy niepowodzeniu zadania | Ustalenie domyślnej reakcji kolejki na błąd: `retry`, `route` lub `pause` | Pole wyboru (`.dn-select`) | Domyślny (`retry`) · rozwinięty · wybrany | Zmiana ustawia regułę stosowaną automatycznie przy kolejnym niepowodzeniu | Formularz definicji kolejki | 3 | Rozwinięcie formularza definicji kolejki |
 | Kreator reguły warunkowej | Panel formularza budowy warunku `branch` lub `condition` | Zdefiniowanie reguły kierującej przepływ pracy na podstawie wyniku poprzedniego kroku | Panel formularza średniej wielkości | Domyślny (pusty) · w edycji · zapisany · ostrzeżenie walidacji reguły | Zapis dodaje regułę do listy zależności orkiestracji (rozdz. 5); reguła wewnętrznie sprzeczna zostaje zapisana z oznaczeniem ostrzegawczym zamiast odrzucenia zapisu | Sekcja Kolejki i sekcja Orkiestracja | 3 | Menu kebab (⋮) wiersza, sekcja Orkiestracja |
@@ -595,7 +595,7 @@ Orkiestracja pozwala definiować zależności pomiędzy modelami, agentami, zada
 
 ### 5.3. Odpowiedzialność za orkiestrację
 
-Zależności ustala Coordinator w ramach obszaru „Zarządzanie kolejką” i „Planowanie” (rozdz. 3.3); ich respektowanie w toku wykonania zapewnia warstwa orkiestracji działająca w powiązaniu z silnikiem kolejek. Żadna zależność nie jest wbudowana na stałe — każda jest możliwością świadomie ustanowioną przez użytkownika lub Coordinatora, w każdej chwili odwracalną.
+Zależności ustala Coordinator w ramach obszaru „Zarządzanie kolejką” i „Planowanie” (rozdz. 3.3); ich respektowanie w toku wykonania zapewnia warstwa orkiestracji działająca w powiązaniu z wykonawcą kolejek. Żadna zależność nie jest wbudowana na stałe — każda jest możliwością świadomie ustanowioną przez użytkownika lub Coordinatora, w każdej chwili odwracalną.
 
 ### 5.4. Katalog elementów interfejsu sekcji Orkiestracja
 
@@ -645,7 +645,7 @@ Trzy środowiska modułowe — TalkIn, WorkSpace i CodeStudio — udostępniają
 |---|---|---|---|---|---|---|
 | Zespoły | Zapisane konfiguracje zespołu — presety ról, powiązań i kolejek | Zapis nowego zespołu, wczytanie zapisanego zespołu, duplikowanie, usunięcie | Szablony konfiguracji zespołu | 14 | 1 | Pozycja panelu orkiestracji, widoczna bez interakcji; zestaw akcji zespołu w menu kebab (⋮) — warstwa 3 |
 | Role | Cztery okna robocze: Executor 1, Executor 2, Coordinator, Executor 3 / Validator; przypisanie agentów; uruchomienie i podgląd Subagent Network | Przypisanie agenta lub modelu bazowego, wybór kanału modelu, ustalenie trybu współpracy, aktywacja Subagent Network | Agent Builder, Permissions Center | 3, 9 | 1 | Pozycja panelu orkiestracji; wybór wykonawcy i trybu współpracy jako znaczniki `▼` — warstwa 2 |
-| Kolejki | Definicje kolejek pięciu zasięgów oraz ich akcje | Utworzenie kolejki, przypisanie zasięgu, konfiguracja reguł warunkowych, podgląd zawartości | Silnik kolejek, Queue Manager | 4 | 1 | Pozycja panelu orkiestracji; akcje kolejki w menu kebab (⋮) — warstwa 3 |
+| Kolejki | Definicje kolejek pięciu zasięgów oraz ich akcje | Utworzenie kolejki, przypisanie zasięgu, konfiguracja reguł warunkowych, podgląd zawartości | Wykonawca kolejek, Queue Manager | 4 | 1 | Pozycja panelu orkiestracji; akcje kolejki w menu kebab (⋮) — warstwa 3 |
 | Orkiestracja | Zależności między modelami, agentami, zadaniami, kolejkami, automatyzacjami i projektami | Definicja zależności sekwencyjnych, warunkowych, równoległych | Orchestrator | 5 | 2 | Pozycja panelu orkiestracji; edycja reguł zależności — warstwa 4 |
 | Harmonogram i automatyki | Harmonogram pracy ciągłej oraz wpięte automatyki z modułu Automations | Ustalenie reguły czasowej i cykliczności, wpięcie lub odpięcie automatyki | Scheduler, Execution Monitor | 7 | 2 | Pozycja panelu orkiestracji; wpięcie automatyki — warstwa 4 |
 | Monitor procesu | Podgląd przebiegu pętli, statusy przebiegów, hierarchia decyzji; miejsce nadzoru Always On Display | Podgląd stanu ról i kolejek, historia przebiegów, przełączenie AOD między trybami | Always On Display, Mobile | 2, 8, 12 | 1 | Pozycja panelu orkiestracji, otwierana jako panel wysuwany; przełączenie trybu Always On Display — warstwa 4 |
@@ -707,7 +707,7 @@ Po skonfigurowaniu połączenia między środowiskiem MultitaskingAI a modułem 
 
 | Mechanizm MultitaskingAI | Okno modułu Automations | Funkcja po spięciu |
 |---|---|---|
-| Silnik kolejek (rozdz. 4) | Queue Manager | Trwałe zarządzanie kolejkami zadań poza pojedynczą sesją |
+| Wykonawca kolejek (rozdz. 4) | Queue Manager | Trwałe zarządzanie kolejkami zadań poza pojedynczą sesją |
 | Harmonogram pracy ciągłej (sekcja Harmonogram i automatyki) | Scheduler | Cykliczne uruchamianie procesu według reguły czasowej |
 | Orkiestracja (rozdz. 5) | Orchestrator | Trwałe egzekwowanie zależności między kolejnymi przebiegami procesu |
 | Monitor procesu (rozdz. 8, 12) | Execution Monitor | Status każdego przebiegu oraz sygnalizacja błędów wymagających interwencji |
@@ -746,7 +746,7 @@ Praca w trybie 24/7/365 z natury przebiega poza stałą obecnością użytkownik
 
 | Element | Co to jest | Do czego służy | Forma i waga | Stany | Zachowanie po interakcji | Gdzie występuje | Warstwa | Sposób wywołania |
 |---|---|---|---|---|---|---|---|---|
-| Przełącznik „Powiąż z Automations” | Kontrolka spięcia silnika kolejek środowiska z Queue Managerem modułu Automations | Włączenie operacyjnego zaplecza harmonogramów i trwałego wykonania cyklicznego | Duży przełącznik (`.dn-suwak`) z etykietą | Domyślny (wyłączony) · włączony · ładowanie (w trakcie spinania) | Włączenie otwiera panel wyboru automatyki i harmonogramu | Sekcja Harmonogram i automatyki | 2 | Sekcja Harmonogram i automatyki |
+| Przełącznik „Powiąż z Automations” | Kontrolka spięcia wykonawcy kolejek środowiska z Queue Managerem modułu Automations | Włączenie operacyjnego zaplecza harmonogramów i trwałego wykonania cyklicznego | Duży przełącznik (`.dn-suwak`) z etykietą | Domyślny (wyłączony) · włączony · ładowanie (w trakcie spinania) | Włączenie otwiera panel wyboru automatyki i harmonogramu | Sekcja Harmonogram i automatyki | 2 | Sekcja Harmonogram i automatyki |
 | Plakietka statusu połączenia | Wskaźnik, czy integracja jest aktywna | Szybka sygnalizacja, czy proces działa w trybie ciągłym | Mała plakietka (`.dn-plakietka--stan`) | Niespięte (neutralny) · spięte (sukces) · błąd połączenia | Kliknięcie otwiera szczegóły połączenia z modułem Automations | Sekcja Harmonogram i automatyki, pasek stanu procesu | 1 | Widoczna bez interakcji |
 | Pole harmonogramu | Formularz reguły czasowej i cykliczności | Ustalenie, kiedy i jak często proces ma być uruchamiany ponownie | Pole formularza (`.dn-pole` + selektor cykliczności) | Domyślny (brak harmonogramu) · skonfigurowany · ostrzeżenie (reguła sprzeczna) | Zapis aktywuje regułę w powiązanym Scheduler; reguła sprzeczna zostaje zapisana z ostrzeżeniem zamiast blokady zapisu | Sekcja Harmonogram i automatyki | 3 | Rozwinięcie panelu po włączeniu powiązania |
 | Lista wpiętych automatyk | Zestawienie automatyk z modułu Automations powiązanych z bieżącym procesem | Przegląd i zarządzanie automatykami zasilającymi pętlę ciągłą | Lista pozycji (`.dn-karta--pozycja`) | Domyślna · pusty stan · z pozycją aktywną | Kliknięcie pozycji otwiera szczegóły automatyki | Sekcja Harmonogram i automatyki | 1 | Widoczna bez interakcji |
@@ -1103,7 +1103,7 @@ Pełny katalog elementów panelu — pozycje nawigacyjne sześciu sekcji, uchwyt
 | Przycisk „Rozstrzygnij” (Arbitrator) | Kontrolka dostępna we wcieleniu Arbitrator | Rozstrzygnięcie, które podejście spośród wyników Executora 1 i Executora 2 przyjąć | Przycisk (`.dn-btn--zarys`), ikona `waga` | Widoczny wyłącznie przy wykrytej rozbieżności · ładowanie | Wywołuje `branch`, kierując dalszy przepływ na wybraną ścieżkę | Results Analyzer, przy aktywnym panelu porównania | 3 | Rozwinięcie `⚖ ▼` przy wykrytej rozbieżności |
 | Pole uzasadnienia oceny | Pole tekstowe towarzyszące decyzji | Zapisanie uwag przekazywanych do Coordinatora wraz z decyzją | Pole tekstowe (`.dn-textarea`) | Domyślne (puste) · wypełnione | Treść dołączana jest do zdarzenia `retry` lub do historii etapu | Results Analyzer | 1 | Widoczne bez interakcji |
 
-### 10.8. Elementy silnika kolejek i sekcji Orkiestracja
+### 10.8. Elementy wykonawcy kolejek i sekcji Orkiestracja
 
 Pełny katalog przedstawiają rozdziały 4.5 i 5.4.
 
@@ -1117,7 +1117,7 @@ Katalog elementów integracji z modułem Automations przedstawia rozdział 7.6. 
 | Plakietka statusu przebiegu | Znacznik sukcesu, błędu lub trwania przebiegu | Szybka orientacja w wyniku każdego cyklu | Plakietka + kropka (`.dn-plakietka--stan`) | Sukces · w toku · błąd · wstrzymany | Kliknięcie przy błędzie otwiera bezpośrednio przyczynę niepowodzenia | Wiersz tabeli przebiegów | 1 | Widoczna bez interakcji |
 | Widok hierarchii decyzji | Wizualizacja sześciu poziomów hierarchii (rozdz. 8) z zaznaczeniem, kto obecnie podejmuje decyzję | Zrozumienie, na jakim poziomie znajduje się bieżący etap procesu | Schemat/diagram interaktywny | Domyślny · z podświetlonym bieżącym poziomem | Kliknięcie poziomu pokazuje uprawnienia i zakres decyzji tego poziomu | Sekcja Monitor procesu | 2 | Zakładka sekcji Monitor procesu |
 | Przełącznik trybu AOD w monitorze | Kontrolka tożsama z opisaną w rozdziale 2.6 | Zmiana trybu Always On Display bezpośrednio z poziomu monitora | Przełącznik segmentowy | Obserwator · operator | Jak w rozdziale 2.6 | Nagłówek sekcji Monitor procesu | 2 | Znacznik `AOD ▼` w nagłówku sekcji |
-| Przycisk „Szczegóły przebiegu” | Odnośnik/przycisk otwierający pełny log cyklu | Głęboki wgląd w każdy krok danego przebiegu — pełna, nieograniczona widoczność procesu | Przycisk tekstowy / link | Domyślny · najechanie | Otwiera pełny, chronologiczny log zdarzeń przebiegu, łącznie z każdą akcją silnika kolejek | Wiersz tabeli przebiegów | 3 | Menu kebab (⋮) wiersza tabeli przebiegów |
+| Przycisk „Szczegóły przebiegu” | Odnośnik/przycisk otwierający pełny log cyklu | Głęboki wgląd w każdy krok danego przebiegu — pełna, nieograniczona widoczność procesu | Przycisk tekstowy / link | Domyślny · najechanie | Otwiera pełny, chronologiczny log zdarzeń przebiegu, łącznie z każdą akcją wykonawcy kolejek | Wiersz tabeli przebiegów | 3 | Menu kebab (⋮) wiersza tabeli przebiegów |
 
 ### 10.10. Elementy Chat Window i Execution Loop Window
 
@@ -1202,7 +1202,7 @@ Rozdział zbiera i domyka w jednym miejscu wszystkie diagramy przepływu środow
 
 Pętla wykonawcza całego przepływu prowadzona jest w Execution Loop Window: okno prezentuje dekompozycję zlecenia na zadania, przydział zadań rolom, stan kolejek, komunikaty sterujące, wyniki kontroli jakości oraz wskaźniki przebiegu, a także udostępnia sterowanie przebiegiem — wstrzymanie, wznowienie, przerwanie i korektę zlecenia. Polecenia użytkownika wchodzą do przepływu przez Chat Window, obecne w każdej przestrzeni roboczej środowiska.
 
-### 11.2. Przepływ silnika kolejek — cykl życia pojedynczego zadania
+### 11.2. Przepływ wykonawcy kolejek — cykl życia pojedynczego zadania
 
 Pełny diagram i tabela akcji: rozdział 4.2–4.3. Poniżej wersja skrócona z zaznaczeniem punktów decyzyjnych.
 
@@ -1368,7 +1368,7 @@ Stany z poniższej tabeli obowiązują jednolicie dla wszystkich elementów inte
 | Najechanie (hover) | Subtelna zmiana tła lub uniesienie dla elementów akcentowanych złotem | Przyciski, karty, pozycje list |
 | Aktywny / wciśnięty | Przesunięcie `translateY(1px)` lub zaznaczenie trwałe (zakładki, karty ról) | Przyciski, zakładki, pozycje nawigacyjne |
 | Niegotowy (aktywny, z komunikatem) | Wygląd tożsamy ze stanem domyślnym, bez przyciemnienia i bez blokady kursora — element pozostaje w pełni klikalny | Akcje, których warunek nie jest jeszcze spełniony w bieżącym stanie procesu (np. `merge` przed zakończeniem wszystkich podagentów); kliknięcie wywołuje komunikat kontekstowy zamiast wykonania akcji lub wykonuje ją częściowo, z ostrzeżeniem |
-| Ładowanie | Spinner (`.dn-spinner`) lub pasek postępu w miejscu treści | Akcje silnika kolejek w toku, zapis profilu, wczytanie zespołu |
+| Ładowanie | Spinner (`.dn-spinner`) lub pasek postępu w miejscu treści | Akcje wykonawcy kolejek w toku, zapis profilu, wczytanie zespołu |
 | Ostrzeżenie | Obramowanie koloru ostrzegawczego, komunikat kontekstowy — sygnalizuje problem, nie blokuje zapisu ani wykonania | Pole z wartością nietypową, duplikat nazwy, reguła wewnętrznie sprzeczna |
 | Błąd | Obramowanie lub tło koloru błędu, komunikat kontekstowy | Niepowodzenie techniczne poza kontrolą formularza — nieudane połączenie z Automations, brak dostępu do mikrofonu, błąd pobrania danych |
 | Fokus | Pierścień złoty 2 px, wyzwalany przez nawigację klawiaturą | Wszystkie kontrolki interaktywne, obowiązkowo |
@@ -1413,7 +1413,7 @@ Encja „Rola w MultitaskingAI” definiowana jest atrybutami: identyfikator, pr
 
 ### 13.4. Stan wyjściowy — wykonanie jest domyślne
 
-Dopóki użytkownik nie utworzy profilu izolacji ani nie zmieni ustawienia dla żadnej roli, obowiązuje stan wyjściowy: odrębny kontekst (historia, pamięć, kontekst) per karta sesji, przy jednoczesnym braku aktywnej izolacji technicznej — żaden z ośmiu zakresów nie jest domyślnie włączony, więc procesy ról nie są technicznie ograniczane. Wszelka dalsza izolacja na poziomie roli — zarówno poluzowanie podziału kontekstu przez współdzielenie między rolami tego samego procesu, jak i włączenie zakresów izolacji technicznej — jest świadomą decyzją użytkownika, a nie ustawieniem narzuconym przez środowisko. Rozszerzenia podłączone do agenta (wtyczki, umiejętności, konektory, serwery MCP) działają w pełnym zakresie zarejestrowanym w Permissions Center, dopóki użytkownik świadomie go nie zawęzi.
+Dopóki użytkownik nie utworzy profilu izolacji ani nie zmieni ustawienia dla żadnej roli, obowiązuje stan wyjściowy: odrębny kontekst (historia, pamięć, kontekst) per karta sesji, przy jednoczesnym braku aktywnej izolacji technicznej — żaden z ośmiu zakresów nie jest domyślnie włączony, więc procesy ról nie są technicznie ograniczane. Wszelka dalsza izolacja na poziomie roli — zarówno poluzowanie podziału kontekstu przez współdzielenie między rolami tego samego procesu, jak i włączenie zakresów izolacji technicznej — jest świadomą decyzją użytkownika, a nie ustawieniem narzuconym przez środowisko. Rozszerzenia podłączone do agenta (rozszerzenia plugin, umiejętności, konektory, serwery MCP) działają w pełnym zakresie zarejestrowanym w Permissions Center, dopóki użytkownik świadomie go nie zawęzi.
 
 ### 13.5. Katalog elementów interfejsu okna izolacji
 
@@ -1526,9 +1526,9 @@ Scenariusz ilustruje maksymalne wykorzystanie dostępnego oprzyrządowania: od b
 
 | Zasada nadrzędna | Realizacja w środowisku MultitaskingAI |
 |---|---|
-| 1. Pełna kompozycyjność | Role, tryby współpracy, akcje silnika kolejek i zależności orkiestracji są komponentami swobodnie składanymi w dowolną konfigurację zespołu — szablony w rozdziale 14 są przykładami takich kompozycji, nie zamkniętym katalogiem |
+| 1. Pełna kompozycyjność | Role, tryby współpracy, akcje wykonawcy kolejek i zależności orkiestracji są komponentami swobodnie składanymi w dowolną konfigurację zespołu — szablony w rozdziale 14 są przykładami takich kompozycji, nie zamkniętym katalogiem |
 | 2. Pełna konfigurowalność (zasada centralna) | Przypisanie ról, tryb współpracy wykonawców, zasięg i akcje kolejek, zależności orkiestracji, integracja z Automations oraz punkty izolacji na poziomie roli konfiguruje się w całości z okna konfiguracji i z panelu orkiestracji; brak ustawienia oznacza wartość domyślną |
-| 3. Jawność i konfigurowalność zależności | Powiązanie silnika kolejek MultitaskingAI z silnikiem kolejek Automations oraz zależności zdefiniowane w orkiestracji są jawnymi, odwracalnymi decyzjami użytkownika, nie regułami wbudowanymi na stałe |
+| 3. Jawność i konfigurowalność zależności | Powiązanie wykonawcy kolejek MultitaskingAI z wykonawcą kolejek Automations oraz zależności zdefiniowane w orkiestracji są jawnymi, odwracalnymi decyzjami użytkownika, nie regułami wbudowanymi na stałe |
 | 4. Rozszerzenie orkiestracji (cel) | MultitaskingAI jest obecnym, najpełniejszym wcieleniem tego kierunku rozwoju — do dwóch równoległych wykonawców, każdy z możliwością uruchomienia do 15 podagentów, co daje potencjalnie do 30 jednostek wykonawczych działających jednocześnie w ramach jednego procesu |
 | Klucze jawne | Pasek widoczności kontekstu (rozdz. 20), dziennik zdarzeń środowiska (rozdz. 21) i objaśnienia kontekstowe czynią jawnym, co która rola widzi i co dzieje się w procesie — środowisko nie zawiera ukrytej maszynerii |
 | Stopniowe ujawnianie funkcjonalności | Warstwy widoczności (rozdz. 1.6) utrzymują wizualną prostotę interfejsu przy wielu równoległych wątkach: widoczna jest warstwa 1, pozostałe warstwy pozostają zwinięte i osiągalne jednym kliknięciem, skrótem albo poleceniem w Chat Window |
@@ -1550,7 +1550,7 @@ Nawigację środowiska tworzą: panel orkiestracji jako kolumna boczna (rozdz. 6
 | Plakietki liczbowe sekcji panelu | Na pozycjach nawigacyjnych sześciu sekcji panelu orkiestracji wyświetlane są żywe liczniki: zadań w kolejce, aktywnych ról, naruszonych zależności, oczekujących decyzji | Orientacja o stanie procesu bez wchodzenia w sekcję | Pozycja nawigacyjna sekcji (rozdz. 6.4); kanał WebSocket | 1 | Widoczne bez interakcji |
 | Zwijanie panelu do ikon | Panel orkiestracji zwęża się do samych ikon sekcji, powiększając kolumny okien ról; stan zapamiętywany per proces | Więcej szerokości dla kolumn okien ról przy szerokich procesach | Przycisk zwinięcia panelu (rozdz. 6.4) | 1 | Ikona `☰` w nagłówku panelu |
 | Kolejność i widoczność sekcji | Przeciąganie pozycji oraz przełączniki widoczności sekcji; „Przywróć domyślne" pozostaje dostępne zawsze | Dopasowanie panelu do charakteru procesu bez utraty funkcji | Uchwyt przeciągania, przełącznik widoczności (rozdz. 6.4, 6.5) | 4 | Okno konfiguracji panelu orkiestracji |
-| Szybki skok między procesami | Nakładka z miniaturami wszystkich otwartych kart sesji, wybór klawiaturą lub myszą | Nawigacja między wieloma równoległymi zespołami bez sięgania do paska kart | Karta sesji (rozdz. 10.1); rozdz. 19.2 | 3 | Skrót klawiszowy `Ctrl+Tab` |
+| Szybki skok między procesami | Warstwa modalna z miniaturami wszystkich otwartych kart sesji, wybór klawiaturą lub myszą | Nawigacja między wieloma równoległymi zespołami bez sięgania do paska kart | Karta sesji (rozdz. 10.1); rozdz. 19.2 | 3 | Skrót klawiszowy `Ctrl+Tab` |
 | Ścieżka nawigacyjna | Ciąg znaczników kontekstowych: Środowisko ▸ Proces ▸ Sekcja ▸ Rola / okno; każdy segment klikalny | Świadomość położenia w gęstym środowisku orkiestracji | Pasek kontekstu procesu (rozdz. 10.1) | 1 | Widoczna bez interakcji |
 | Przełącznik środowisk | Wyjście z MultitaskingAI do TalkIn, WorkSpace, CodeStudio lub strony głównej; procesy MultitaskingAI działają dalej w tle | Płynne przechodzenie między środowiskami bez utraty stanu procesów | interfejs-uzytkownika/strona-glowna-i-nawigacja.md (rozdz. 8.2–8.3); trwałość sesji | 2 | Znacznik kontekstowy `[MultitaskingAI]` w pasku kontekstu |
 | Nawigacja klawiaturą po sekcjach | Klawisze 1–6 przełączają wprost do sekcji panelu; strzałki poruszają się po pozycjach list | Praca bez myszy przy sterowaniu procesem | Rozdz. 19.2 | 4 | Skrót klawiszowy |
@@ -1586,7 +1586,7 @@ Karta sesji reprezentuje jeden proces orkiestracji z własnym zespołem ról, ko
 | Nazywanie i kolorowanie kart sesji | Karcie procesu nadawana jest nazwa zespołu, kolor i ikona; kolor przenosi się na panel stanu procesu | Rozróżnienie wielu równoległych procesów na pierwszy rzut oka | Karta sesji (rozdz. 10.1) | 3 | Menu kebab (⋮) karty |
 | Przypinanie kart | Istotny proces przypinany jest na początku paska kart; karta przypięta nie zamyka się przypadkowo | Ochrona długotrwałych procesów ciągłych przed zamknięciem | Karta sesji (rozdz. 10.1) | 3 | Menu kebab (⋮) karty |
 | Grupowanie kart sesji | Powiązane procesy łączone są w nazwaną grupę (na przykład „Projekt X — backend, frontend, QA") ze wspólnym zwijaniem | Porządek przy dziesiątkach równoległych zespołów | Pasek kontekstu procesu (rozdz. 10.1) | 3 | Menu kebab (⋮) karty, przeciągnięcie karty na kartę |
-| Migawka procesu | Pełny stan procesu — role, kolejki, zależności, historia — zapisywany jest jako punkt przywracania; powrót następuje jednym kliknięciem | Bezpieczne eksperymentowanie z konfiguracją zespołu i powrót do znanego stanu | Trwałość stanu po stronie serwera (rozdz. 9.1); architektura/model-danych.md | 3 | Menu kebab (⋮) karty, paleta poleceń |
+| Migawka procesu | Pełny stan procesu — role, kolejki, zależności, historia — zapisywany jest jako punkt rollback; powrót następuje jednym kliknięciem | Bezpieczne eksperymentowanie z konfiguracją zespołu i powrót do znanego stanu | Trwałość stanu po stronie serwera (rozdz. 9.1); architektura/model-danych.md | 3 | Menu kebab (⋮) karty, paleta poleceń |
 | Wznawianie procesu po rozłączeniu | Karta sesji odtwarza pełny stan po zamknięciu klienta lub utracie połączenia, ponieważ stan procesu żyje po stronie serwera | Praca ciągła 24/7/365 bez zależności od otwartego okna | Trwałość sesji (rozdz. 9.1); integracja z Automations (rozdz. 7) | 1 | Automatyczne przy otwarciu karty |
 | Duplikowanie procesu | Karta sesji klonowana jest z konfiguracją zespołu, bez historii przebiegów — jako punkt startu wariantu | Szybki start kolejnego procesu z tego samego wzorca | Sekcja Zespoły (rozdz. 14) | 3 | Menu kebab (⋮) karty |
 | Porównywanie dwóch przebiegów | Dwa przebiegi tego samego procesu zestawiane są w dwóch kolumnach: czas, koszt, wynik, log decyzji | Ocena, która konfiguracja zespołu działa lepiej | Tabela przebiegów, Monitor procesu (rozdz. 10.9) | 3 | Zaznaczenie dwóch wierszy tabeli przebiegów, akcja „Porównaj" |
@@ -1623,7 +1623,7 @@ Panel stanu procesu jest wąską kolumną boczną po prawej stronie obszaru robo
 
 | Segment | Zawartość | Wartość dla użytkownika | Powiązania | Warstwa | Sposób wywołania |
 |---|---|---|---|---|---|
-| Segment kolejek | Liczba zadań w kolejce, w tym wstrzymanych; kliknięcie otwiera sekcję Kolejki | Stały wgląd w obciążenie kolejki bez przełączania sekcji | Tabela kolejek (rozdz. 4.5); silnik kolejek (rozdz. 4) | 1 | Widoczny bez interakcji |
+| Segment kolejek | Liczba zadań w kolejce, w tym wstrzymanych; kliknięcie otwiera sekcję Kolejki | Stały wgląd w obciążenie kolejki bez przełączania sekcji | Tabela kolejek (rozdz. 4.5); wykonawca kolejek (rozdz. 4) | 1 | Widoczny bez interakcji |
 | Segment integracji Automations | Plakietka „spięte / niespięte / błąd" oraz czas najbliższego cyklu; kliknięcie otwiera sekcję Harmonogram i automatyki | Natychmiastowa wiedza, czy proces działa w trybie ciągłym | Plakietka statusu połączenia (rozdz. 7.6) | 1 | Widoczny bez interakcji |
 | Segment stanu przebiegu | Plakietka stanu pętli: nieuruchomiony, uruchomiony, wstrzymany, oczekuje na decyzję, błąd — wraz z kropką stanu | Jeden punkt prawdy o stanie procesu | Stany przebiegu procesu (rozdz. 12.1) | 1 | Widoczny bez interakcji |
 | Sterowanie skrócone | Zestaw Start, Pauza, Wznów, Stop dostępny bez przechodzenia do Coordinator Chat i Execution Loop Window | Sterowanie procesem z każdego miejsca środowiska | Zestaw przycisków sterowania procesem (rozdz. 10.6, 3.3) | 3 | Element zbiorczy `Sterowanie ▼` |
@@ -1639,13 +1639,13 @@ Panel stanu procesu jest wąską kolumną boczną po prawej stronie obszaru robo
 
 | Funkcja | Działanie | Wartość dla użytkownika | Powiązania | Warstwa | Sposób wywołania |
 |---|---|---|---|---|---|
-| Paleta poleceń środowiska | Nakładka z wyszukiwaniem wszystkich poleceń powłoki: przełączenie sekcji, uruchomienie i wstrzymanie procesu, dodanie kolejki, przypisanie agenta do roli, zmiana układu kolumn, wczytanie zespołu, otwarcie Execution Loop Window | Dostęp do każdej funkcji powłoki bez szukania po menu | Wszystkie sekcje panelu orkiestracji | 4 | Skrót `Ctrl/Cmd + K`, polecenie w Chat Window |
-| Skróty sterowania procesem | Klawisze do operacji Start, Pauza, Wznów, Stop, Waliduj oraz `retry` ostatniego zadania | Szybkie sterowanie pętlą bez myszy | Akcje silnika kolejek (rozdz. 4.2); rozdz. 19.1 | 4 | Skrót klawiszowy |
-| Skróty akcji kolejek | Przypisania klawiszowe do jedenastu akcji silnika kolejek na zaznaczonym zadaniu | Sprawna praca w gęstej sekcji Kolejki | Zestaw przycisków akcji (rozdz. 4.5) | 4 | Skrót klawiszowy |
+| Paleta poleceń środowiska | Warstwa modalna z wyszukiwaniem wszystkich poleceń powłoki: przełączenie sekcji, uruchomienie i wstrzymanie procesu, dodanie kolejki, przypisanie agenta do roli, zmiana układu kolumn, wczytanie zespołu, otwarcie Execution Loop Window | Dostęp do każdej funkcji powłoki bez szukania po menu | Wszystkie sekcje panelu orkiestracji | 4 | Skrót `Ctrl/Cmd + K`, polecenie w Chat Window |
+| Skróty sterowania procesem | Klawisze do operacji Start, Pauza, Wznów, Stop, Waliduj oraz `retry` ostatniego zadania | Szybkie sterowanie pętlą bez myszy | Akcje wykonawcy kolejek (rozdz. 4.2); rozdz. 19.1 | 4 | Skrót klawiszowy |
+| Skróty akcji kolejek | Przypisania klawiszowe do jedenastu akcji wykonawcy kolejek na zaznaczonym zadaniu | Sprawna praca w gęstej sekcji Kolejki | Zestaw przycisków akcji (rozdz. 4.5) | 4 | Skrót klawiszowy |
 | Skróty przełączania okien | Klawisze do skoku między Chat Window, Execution Loop Window, Executor 1, Executor 2, Coordinator i Validatorem oraz do trybu skupienia | Płynne przechodzenie między torami pracy | Karty ról (rozdz. 10.4); rozdz. 17.2 | 4 | Skrót klawiszowy |
 | Skróty warstwy centralnej | Wywołanie dymka Always On Display, mikrofonu i przełącznika trybu AOD | Natychmiastowy dostęp do nadzoru i komunikacji głosowej | Elementy AOD (rozdz. 2.6) | 4 | Skrót klawiszowy |
 | Edytor skrótów | Okno konfiguracji, w którym każdy skrót powłoki jest podglądalny i przypisywalny na nowo; „Przywróć domyślne" pozostaje dostępne | Dopasowanie skrótów do nawyków Operatora | Rozdz. 22; architektura/model-konfiguracji.md | 4 | Okno konfiguracji |
-| Ściągawka skrótów | Nakładka z listą wszystkich aktywnych skrótów, pogrupowaną tematycznie | Przypomnienie skrótów bez opuszczania środowiska | Edytor skrótów | 4 | Skrót klawiszowy |
+| Ściągawka skrótów | Warstwa modalna z listą wszystkich aktywnych skrótów, pogrupowaną tematycznie | Przypomnienie skrótów bez opuszczania środowiska | Edytor skrótów | 4 | Skrót klawiszowy |
 
 ---
 
@@ -1656,7 +1656,7 @@ Mostki kontekstu są jawne i sterowane ustawieniami konfiguracyjnymi, spójnymi 
 | Funkcja | Działanie | Wartość dla użytkownika | Powiązania | Warstwa | Sposób wywołania |
 |---|---|---|---|---|---|
 | Współdzielenie kontekstu między rolami procesu | Historia, pamięć lub kontekst udostępniane są jawnie wybranym rolom tego samego procesu, na przykład Executorowi 1 i Executorowi 2 w trybie iteracyjnym | Wspólna baza wiedzy wykonawców bez ręcznego kopiowania | Okno konfiguracji izolacji, poziom „Rola" (rozdz. 13); tryby współpracy (rozdz. 3.4) | 4 | Okno konfiguracji punktów izolacji |
-| Most kontekstu między procesami | Jednorazowe przekazanie wyniku lub pamięci z jednego procesu orkiestracji do drugiego, na przykład wyniku badania do procesu redakcji | Łańcuchowanie procesów bez eksportu ręcznego | Poziom zasięgu „karta sesji" (rozdz. 13.1); architektura/model-danych.md | 3 | Menu kebab (⋮) karty sesji, polecenie w Chat Window |
+| Przekazanie kontekstu między procesami | Jednorazowe przekazanie wyniku lub pamięci z jednego procesu orkiestracji do drugiego, na przykład wyniku badania do procesu redakcji | Łańcuchowanie procesów bez eksportu ręcznego | Poziom zasięgu „karta sesji" (rozdz. 13.1); architektura/model-danych.md | 3 | Menu kebab (⋮) karty sesji, polecenie w Chat Window |
 | Wciągnięcie kontekstu projektu z modułu Workspace | Pamięć kontekstowa i pliki projektu z modułu Workspace podpinane są jako wejście dla ról procesu | Role pracują na wiedzy projektu bez powielania materiałów | Moduł Workspace; pamięć poziomu „projekt" (rozdz. 3.1) | 3 | Rozwinięcie `Kontekst ▼` w nagłówku okna roli |
 | Przekazanie wyniku do modułu docelowego | Rezultat procesu kierowany jest do modułu tematycznego (Apps, Studio, Library) jako artefakt, jednym poleceniem z okna roli lub z Chat Window | Domknięcie drogi „proces → produkt" bez wychodzenia ze środowiska | Powiązania modułów (architektura/koncepcja-platformy.md); akcja `route` (rozdz. 4.2) | 3 | Menu kebab (⋮) wyniku, polecenie w Chat Window |
 | Pasek widoczności kontekstu | Przy każdej roli pokazywane są źródła kontekstu, z których rola korzysta: pamięć projektu, historia współdzielona, wynik innej roli — jawnie i klikalnie | Pełna przejrzystość tego, co widzi dana rola | Wskaźnik dostępu do pamięci (rozdz. 10.4); zasada kluczy jawnych | 1 | Widoczny bez interakcji |
@@ -1671,7 +1671,7 @@ Mostki kontekstu są jawne i sterowane ustawieniami konfiguracyjnymi, spójnymi 
 |---|---|---|---|---|---|
 | Wyszukiwanie globalne środowiska | Jedno pole odnajduje role, zadania, kolejki, zależności, przebiegi i procesy w bieżącym oraz w pozostałych procesach; wyniki pogrupowane | Szybkie dotarcie do dowolnego elementu w gęstym środowisku | Pole wyszukiwania (rozdz. 10.1); indeks po stronie rdzenia | 2 | Ikona `szukaj`, skrót klawiszowy |
 | Centrum powiadomień | Mechanizm w postaci jednolitej dla całej platformy — `interfejs-uzytkownika/katalog-komponentow.md`, rozdz. 11.6. Specyfika MultitaskingAI: zakres źródeł obejmuje wszystkie procesy orkiestracji równocześnie, a filtr źródła zawęża listę do wskazanego procesu, roli albo kolejki | Nic istotnego nie umyka przy wielu równoległych procesach | Plakietka powiadomień AOD (rozdz. 2.6); powiadomienia wypychane Mobile (rozdz. 7.6); encja `powiadomienie` — `architektura/model-danych.md`, rozdz. 18.4 | 3 | Plakietka powiadomień z licznikiem w pasku kontekstu |
-| Dziennik zdarzeń środowiska | Pełny, chronologiczny, nieograniczony log każdej akcji powłoki i silnika kolejek per przebieg, z eksportem | Rozliczalność i diagnoza procesu wieloagentowego | Przycisk „Szczegóły przebiegu" (rozdz. 10.9); zasada pełnej widoczności | 4 | Paleta poleceń, sekcja Monitor procesu |
+| Dziennik zdarzeń środowiska | Pełny, chronologiczny, nieograniczony log każdej akcji powłoki i wykonawcy kolejek per przebieg, z eksportem | Rozliczalność i diagnoza procesu wieloagentowego | Przycisk „Szczegóły przebiegu" (rozdz. 10.9); zasada pełnej widoczności | 4 | Paleta poleceń, sekcja Monitor procesu |
 | Motyw i gęstość interfejsu | Motyw jasny lub ciemny oraz gęstość interfejsu: komfortowa albo kompaktowa — dla widoku wielokolumnowego | Czytelność przy wielu kolumnach naraz i oszczędność szerokości | Przełącznik motywu (rozdz. 10.1); interfejs-uzytkownika/system-wizualny.md | 3 | Menu kebab (⋮) paska kontekstu, okno konfiguracji |
 | Tryb skupienia środowiska | Wycisza powiadomienia i zwija kolumny pomocnicze, pozostawiając Chat Window, Execution Loop Window, kolumny ról i panel stanu procesu | Głęboka praca nad procesem bez rozproszeń | Centrum powiadomień; tryb skupienia na roli (rozdz. 17.2) | 2 | Znacznik `Skupienie ▼`, skrót klawiszowy |
 | Eksport i import konfiguracji środowiska | Cała konfiguracja powłoki — układy kolumn, skróty, segmenty panelu stanu, sekcje — zapisywana jest i wczytywana jako plik przenośny | Przeniesienie ustawień między stanowiskami i kopia zapasowa | architektura/model-konfiguracji.md; rozdz. 17.2, 19, 22 | 4 | Okno konfiguracji |
@@ -1703,7 +1703,7 @@ Wszystkie poniższe zakresy konfiguruje się z okna konfiguracji platformy; brak
 | Motyw i gęstość | Motyw jasny lub ciemny, gęstość komfortowa lub kompaktowa (rozdz. 21) | globalny | motyw platformy, gęstość komfortowa |
 | Potwierdzenia akcji nieodwracalnych | Modal przed usunięciem zespołu, kolejki albo procesu | globalny / środowisko | wyłączone (akcja od razu + „Cofnij") |
 | Profil izolacji roli | Osiem zakresów izolacji technicznej oraz izolacja kontekstu (rozdz. 13.2) | rola (pierwszeństwo najwyższe) | wyłączone / pełny dostęp |
-| Powiązanie z modułem Automations | Spięcie silnika kolejek ze Scheduler i Queue Manager (rozdz. 7) | proces | niespięte |
+| Powiązanie z modułem Automations | Spięcie wykonawcy kolejek ze Scheduler i Queue Manager (rozdz. 7) | proces | niespięte |
 | Widoczność źródeł kontekstu roli | Czy pasek widoczności kontekstu jest pokazywany (rozdz. 20) | środowisko | widoczny |
 | Warstwy widoczności elementów | Które elementy warstw 2–4 są ujawniane w interfejsie danej roli użytkownika (rozdz. 1.6) | rola / środowisko | warstwa 1 widoczna, warstwy 2–4 zwinięte |
 
@@ -1748,7 +1748,7 @@ srodowisko_multitaskingai:
 
 **Validator** — jedno z przykładowych wcieleń roli Executor 3, odpowiedzialne za kontrolę jakości pracy pozostałych modeli (rozdz. 3.5).
 
-**Silnik kolejek** — mechanizm pozwalający definiować kolejki na pięciu poziomach zasięgu i obsługujący jedenaście akcji (rozdz. 4).
+**Wykonawca kolejek** — mechanizm pozwalający definiować kolejki na pięciu poziomach zasięgu i obsługujący jedenaście akcji (rozdz. 4).
 
 **Orkiestracja** — mechanizm definiujący zależności pomiędzy modelami, agentami, zadaniami, kolejkami, automatyzacjami i projektami oraz zapewniający ich respektowanie w toku wykonania (rozdz. 5).
 
@@ -1808,7 +1808,7 @@ Pełna galeria wszystkich 47 ikon z podglądem SVG: `ikony/indeks.html`.
 | Komponent | Klasa bazowa | Zastosowanie w środowisku |
 |---|---|---|
 | Przycisk | `.dn-btn` (`--glowny`, `--zloty`, `--zarys`, `--duch`, `--blad`) | Sterowanie procesem, akcje kolejki, decyzje Results Analyzer |
-| Przycisk ikonowy | `.dn-btn-ikona` | Jedenaście akcji silnika kolejek, sterowanie Coordinatora |
+| Przycisk ikonowy | `.dn-btn-ikona` | Jedenaście akcji wykonawcy kolejek, sterowanie Coordinatora |
 | Pole formularza | `.dn-pole`, `.dn-input`, `.dn-select`, `.dn-textarea` | Selektory przypisania, kanału, priorytetu, pola poleceń |
 | Przełącznik | `.dn-suwak` | Macierz izolacji, widoczność sekcji panelu, powiązanie z Automations |
 | Karta | `.dn-karta` (`--interaktywna`, `--akcent`, `--pozycja`) | Karty ról, karty podagentów, pozycje list |
@@ -1820,7 +1820,7 @@ Pełna galeria wszystkich 47 ikon z podglądem SVG: `ikony/indeks.html`.
 | Modal | `.dn-modal` | Potwierdzenie akcji nieodwracalnej (usunięcie zespołu, kolejki) — ustawienie konfiguracyjne włączane przez Operatora, domyślnie wyłączone, akcja wykonuje się od razu |
 | Toast | `.dn-toast` | Powiadomienia interwencji (Mobile), potwierdzenia zapisu, opcja „Cofnij” po akcjach nieodwracalnych |
 | Pusty stan | `.dn-pusty-stan` | Sekcja Kolejki, Zespoły lub Orkiestracja przed pierwszą konfiguracją |
-| Spinner | `.dn-spinner` | Stan ładowania akcji silnika kolejek |
+| Spinner | `.dn-spinner` | Stan ładowania akcji wykonawcy kolejek |
 
 ---
 
@@ -1831,7 +1831,7 @@ Pełna galeria wszystkich 47 ikon z podglądem SVG: `ikony/indeks.html`.
 | 1. Miejsce w platformie, warstwy widoczności i dwa kanały komunikacji | rozdz. 3.4, 5, 6, 7.4, 8, 9.8, 9.14, 11.1, 11.3–11.5, 12 | rozdz. 7, 8 | rozdz. 7.2, 7.4 | rozdz. 9.1, 9.2 | rozdz. 2.4 | rozdz. 2 | — | — |
 | 2. Warstwa centralna | rozdz. 10.1, 10.2, 11.2 | — | — | — | — | — | rozdz. 8 | — |
 | 3. Role | rozdz. 9.15, 11.3, Zał. B, D.2 | rozdz. 8 | rozdz. 8.2, 8.3 | rozdz. 5.8 | rozdz. 7.2 | rozdz. 6, 8 | — | — |
-| 4. Silnik kolejek | rozdz. 9.3, 11.3, 11.4, 13.4 | — | rozdz. 10.3 | rozdz. 11.3 | — | — | — | — |
+| 4. Wykonawca kolejek | rozdz. 9.3, 11.3, 11.4, 13.4 | — | rozdz. 10.3 | rozdz. 11.3 | — | — | — | — |
 | 5. Orkiestracja | rozdz. 11.5, 13.5 | — | rozdz. 10.7 | rozdz. 11.4 | — | — | — | — |
 | 6. Panel orkiestracji | rozdz. 6, 8, 11.8, 13 pkt 2 | — | — | — | — | — | rozdz. 13 | — |
 | 7. Integracja z Automations | rozdz. 9.3, 10.1, 11.6 | — | — | — | rozdz. 6.3 | — | — | — |

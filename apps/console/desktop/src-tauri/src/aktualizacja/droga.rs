@@ -27,7 +27,7 @@ pub enum Droga {
     },
 }
 
-/// Nazwa zmiennej, którą uruchamiacz AppImage wskazuje sam siebie — jedyne
+/// Nazwa zmiennej, którą launcher AppImage wskazuje sam siebie — jedyne
 /// wiarygodne rozpoznanie, bo `current_exe()` wskazuje wtedy ścieżkę wewnątrz
 /// chwilowo podmontowanego obrazu, a nie plik na dysku operatora.
 #[cfg(not(windows))]

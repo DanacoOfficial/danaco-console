@@ -939,8 +939,8 @@ func TestKondycjaMierzyProduktIZapisujeSprawdzenie(t *testing.T) {
 
 // ── Wdrożenie, artefakt, dziennik ───────────────────────────────────────────
 
-// przeprowadzWdrozenieSprawdzianu uruchamia wdrożenie i czeka, aż silnik
-// wykonania dobiegnie, odpytując bazę zamiast zegara, żeby nie mierzyć
+// przeprowadzWdrozenieSprawdzianu uruchamia wdrożenie i czeka, aż wykonawca
+// wdrożenia dobiegnie, odpytując bazę zamiast zegara, żeby nie mierzyć
 // szybkości maszyny.
 func przeprowadzWdrozenieSprawdzianu(t *testing.T, zmontowany *Zmontowany, zycie context.Context,
 	baza *sql.DB, okno string) string {
@@ -1171,7 +1171,7 @@ func TestPakowaniePodpisIPublikacjaDajaPlikPodpisIPozycje(t *testing.T) {
 		t.Fatal("suma kontrolna liczona niezależnie różni się od oddanej przez rdzeń")
 	}
 
-	// Klucz wydawcy leży w sejfie, a nie w bazie modułu.
+	// Klucz wydawcy leży w magazynie poświadczeń, a nie w bazie modułu.
 	magazynPoswiadczen, err := os.ReadFile(filepath.Join(katalog, "poswiadczenia.json"))
 	if err == nil && !strings.Contains(string(magazynPoswiadczen), "wydawca/danaco") {
 		t.Fatal("klucz wydawcy nie trafił do sejfu poświadczeń")

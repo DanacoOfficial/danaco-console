@@ -1,4 +1,4 @@
-// Skrypt wnoszący pozycje kontraktu: wyłączenia pamięci, wyciszenie nakładki
+// Skrypt wnoszący pozycje kontraktu: wyłączenia pamięci, wyciszenie warstwy overlay
 // Always On Display wraz z nośnikiem sygnału klas zdarzeń oraz cztery brakujące
 // pozycje modułu Studio.
 //

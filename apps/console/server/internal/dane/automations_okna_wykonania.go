@@ -140,7 +140,7 @@ func (r *repozytoriumAutomatyk) UstawNadzorHarmonogramu(ctx context.Context, har
 }
 
 // UstawPodpisHarmonogramu zapisuje ODWOŁANIE klucza podpisu webhooka. Wartość
-// klucza leży w sejfie poza bazą i tu nie dociera.
+// klucza leży w magazynie poświadczeń poza bazą i tu nie dociera.
 func (r *repozytoriumAutomatyk) UstawPodpisHarmonogramu(ctx context.Context, harmonogramID int64,
 	odwolanie string) error {
 

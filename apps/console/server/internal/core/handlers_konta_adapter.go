@@ -16,28 +16,28 @@ import (
 var _ Konta = (*adapterKont)(nil)
 
 // adapterKont wypełnia port Konta, opierając się na tabeli konto
-// repozytorium oraz na sejfie poświadczeń.
+// repozytorium oraz na magazynie poświadczeń.
 type adapterKont struct {
 	repozytorium       dane.RepozytoriumKont
 	magazynPoswiadczen MagazynPoswiadczen
 }
 
-// nowyAdapterKont wiąże port z rejestrem kont i wpina domyślny sejf
+// nowyAdapterKont wiąże port z rejestrem kont i wpina domyślny magazyn
 // poświadczeń oparty na katalogu danych, żeby konstruktor nigdy nie oddał
-// adaptera bez sejfu.
+// adaptera bez magazynu poświadczeń.
 func nowyAdapterKont(repozytorium dane.RepozytoriumKont) *adapterKont {
 	adapter := &adapterKont{repozytorium: repozytorium}
 	return adapter.ZMagazynemPoswiadczen(dane.NowyMagazynPoswiadczenPlikowy(konfiguracja.KatalogDanychDomyslny()))
 }
 
-// ZMagazynemPoswiadczen wpina magazyn sekretów do adaptera, zastępując sejf domyślny
+// ZMagazynemPoswiadczen wpina magazyn sekretów do adaptera, zastępując magazyn domyślny
 // ustanowiony przy budowie konstruktora.
 func (a *adapterKont) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterKont {
 	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 
-// Dodaj zakłada konto, zapisuje odwołanie do poświadczenia w sejfie i — na
+// Dodaj zakłada konto, zapisuje odwołanie do poświadczenia w magazynie poświadczeń i — na
 // żądanie — czyni konto domyślnym swojego rodzaju.
 func (a *adapterKont) Dodaj(ctx context.Context, z shared.AccountAddRequest) (shared.AccountAddResponse, error) {
 	if a == nil || a.repozytorium == nil {

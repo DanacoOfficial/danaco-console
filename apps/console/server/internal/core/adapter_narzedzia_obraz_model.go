@@ -36,7 +36,7 @@ const (
 	katalogWagWycinaniaLinux       = "/usr/local/share/rembg-modele"
 )
 
-// katalogModeliPowiekszenia oddaje miejsce wag sieci powiększającej: silnik ncnn szuka ich
+// katalogModeliPowiekszenia oddaje miejsce wag sieci powiększającej: program ncnn szuka ich
 // domyślnie względem katalogu bieżącego wołania, który jest za każdym razem inny, więc
 // ścieżkę rdzeń podaje jawnie i zależnie od systemu.
 func katalogModeliPowiekszenia() string {
@@ -47,7 +47,7 @@ func katalogModeliPowiekszenia() string {
 }
 
 // katalogWagWycinania oddaje miejsce wag sieci wycinającej tło tą samą zasadą co wagi
-// powiększania; opakowanie silnika ustawia zmienną środowiskową na ten sam katalog, który
+// powiększania; opakowanie programu ustawia zmienną środowiskową na ten sam katalog, który
 // zwraca ta funkcja.
 func katalogWagWycinania() string {
 	if zewnetrzne.TorAktywny() {
@@ -69,21 +69,21 @@ func katalogWagWindows() string {
 }
 
 // adapterNarzedziObrazuModelu wypełnia port narzędzi modelu obrazu; źródło, zasięg izolacji
-// i magazyn wyniku bierze z adaptera rodziny `image.*`, dokładając dwa silniki neuronowe,
+// i magazyn wyniku bierze z adaptera rodziny `image.*`, dokładając dwa programy neuronowe,
 // ich wagi i granice czasu.
 type adapterNarzedziObrazuModelu struct {
 	wspolne *adapterNarzedziObrazu
 }
 
 // nowyAdapterNarzedziObrazuModelu składa adapter na zapleczu przychodzącym z zewnątrz, tym
-// samym, na którym stoi rodzina `image.*`, żeby uchwyt magazynu i uruchamiacz procesów nie
+// samym, na którym stoi rodzina `image.*`, żeby uchwyt magazynu i launcher procesów nie
 // miały drugiej prawdy.
 func nowyAdapterNarzedziObrazuModelu(wspolne *adapterNarzedziObrazu) *adapterNarzedziObrazuModelu {
 	return &adapterNarzedziObrazuModelu{wspolne: wspolne}
 }
 
-// pracowniaObrazu jest katalogiem jednego przebiegu silnika, niosącym dowiązanie do źródła
-// i plik wyniku; oba silniki żądają ścieżek na dysku i nie umieją pisać obrazu na wyjście
+// pracowniaObrazu jest katalogiem jednego przebiegu programu, niosącym dowiązanie do źródła
+// i plik wyniku; oba programy żądają ścieżek na dysku i nie umieją pisać obrazu na wyjście
 // standardowe.
 type pracowniaObrazu struct {
 	katalog string
@@ -92,7 +92,7 @@ type pracowniaObrazu struct {
 }
 
 // przygotujPracownie zakłada katalog przebiegu i wystawia w nim źródło dowiązaniem pod
-// nazwą, którą silnik przyjmie, a przy braku dowiązań kopią zapasową, gdy magazyn leży na
+// nazwą, którą program przyjmie, a przy braku dowiązań kopią zapasową, gdy magazyn leży na
 // innym nośniku.
 func przygotujPracownie(zrodlo string) (pracowniaObrazu, error) {
 	katalog, err := os.MkdirTemp("", "danaco-obraz-model-")
@@ -130,8 +130,8 @@ func (p pracowniaObrazu) sprzatnij() {
 	}
 }
 
-// odczytajWynikProgramu bierze bajty pliku, który silnik miał wytworzyć; plik nieobecny albo
-// pusty jest odmową mimo zerowego kodu wyjścia, bo oba silniki potrafią zakończyć się
+// odczytajWynikProgramu bierze bajty pliku, który program miał wytworzyć; plik nieobecny albo
+// pusty jest odmową mimo zerowego kodu wyjścia, bo oba programy potrafią zakończyć się
 // powodzeniem bez wyniku.
 func odczytajWynikProgramu(sciezka, program string) ([]byte, error) {
 	bajty, err := os.ReadFile(sciezka)
@@ -146,8 +146,8 @@ func odczytajWynikProgramu(sciezka, program string) ([]byte, error) {
 	return bajty, nil
 }
 
-// wolajProgram przeprowadza jedno uruchomienie silnika neuronowego wspólną drogą wołania
-// binarium, przez port uruchamiacza, bramę izolacji okna i objęcie drzewa procesów; zasięg
+// wolajProgram przeprowadza jedno uruchomienie programu neuronowego wspólną drogą wołania
+// binarium, przez port mechanizmu launcher, bramę izolacji okna i objęcie drzewa procesów; zasięg
 // bierze z rodziny `image.*`.
 func (a *adapterNarzedziObrazuModelu) wolajProgram(ctx context.Context,
 	narzedzie zewnetrzne.Narzedzie, argumenty []string, limit time.Duration) error {
@@ -166,7 +166,7 @@ func (a *adapterNarzedziObrazuModelu) wolajProgram(ctx context.Context,
 	return nil
 }
 
-// sprawdzWagi upewnia się, że plik wag leży na dysku, zanim ruszy silnik.
+// sprawdzWagi upewnia się, że plik wag leży na dysku, zanim ruszy program.
 // Odmowa niesie ścieżkę i wagę pliku, żeby wiadomo było, co dociągnąć i ile to
 // zajmie.
 func sprawdzWagi(sciezka, nazwaModelu, waga, skad string) error {
@@ -224,7 +224,7 @@ func wymiaryWyniku(zasob shared.DesignAsset) (int, int, error) {
 }
 
 // bladArsenaluModeluObrazu przekłada odmowę pakietu zewnętrznego na kod kontraktu: brak
-// silnika dostaje inny kod niż niepowodzenie silnika, bo są to dwa różne zakończenia
+// programu dostaje inny kod niż niepowodzenie programu, bo są to dwa różne zakończenia
 // żądania.
 func bladArsenaluModeluObrazu(err error) error {
 	var brak *zewnetrzne.BrakNarzedzia
@@ -236,7 +236,7 @@ func bladArsenaluModeluObrazu(err error) error {
 
 // bladZapleczaNiedostepnegoModeluObrazu znakuje zaplecze niedostępne: żądanie
 // było poprawne, brakuje czegoś w instalacji i komunikat mówi czego. Ten sam
-// kod, co przy braku ImageMagicka i braku silnika mowy.
+// kod, co przy braku ImageMagicka i braku programu mowy.
 func bladZapleczaNiedostepnegoModeluObrazu(powod string) error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 		"silniki obrazu: "+powod))
@@ -249,7 +249,7 @@ func bladWskazaniaModeluObrazu(powod string) error {
 		"silniki obrazu: "+powod))
 }
 
-// bladPrzetwarzaniaModeluObrazu znakuje przebieg silnika, który ruszył, ale się nie udał —
+// bladPrzetwarzaniaModeluObrazu znakuje przebieg programu, który ruszył, ale się nie udał —
 // usterka w trakcie pracy, nie w żądaniu ani w instalacji.
 func bladPrzetwarzaniaModeluObrazu(powod string) error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,

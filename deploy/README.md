@@ -1,12 +1,12 @@
 # deploy — przepis wydania projektu dla danaco-managed-deploy --project
 
 ## Cel
-Przepis, z którego silnik wydań (`danaco-managed-deploy --project /danaco-server/danaco-projects/<projekt>`) buduje
+Przepis, z którego wykonawca wydań (`danaco-managed-deploy --project /danaco-server/danaco-projects/<projekt>`) buduje
 wydanie `releases/<data>-<skrót commita>` (tylko do odczytu), przełącza `environments/<etap>/current` i sprawdza etap.
 Układ i zasady: standard katalogów rozdz. 7 (`danaco-config`, gałąź `p11-monorepo`), wzorzec `template-monorepo`.
 
 ## Kto korzysta
-Silnik wydań (sudo z konta wywołującego; kod z commita działa z tego konta, root tylko przełącza `current` i restartuje
+Wykonawca wydań (sudo z konta wywołującego; kod z commita działa z tego konta, root tylko przełącza `current` i restartuje
 jednostki), Danaco Official (podgląd staging w `previews/<projekt>`).
 
 ## Wykaz
@@ -27,5 +27,5 @@ jednostki), Danaco Official (podgląd staging w `previews/<projekt>`).
 - Sekrety wyłącznie w `/etc/danaco/secrets/<projekt>/` (jednostka: `EnvironmentFile=`), nigdy w wydaniu.
 
 ## Sprzątanie
-Silnik zostawia `KEEP_RELEASES` ostatnich wydań oraz wydania wskazywane przez `current` i cel cofnięcia; resztę przenosi
-do kosza nakładką `rm`.
+Wykonawca zostawia `KEEP_RELEASES` ostatnich wydań oraz wydania wskazywane przez `current` i cel cofnięcia; resztę przenosi
+do kosza skryptem opakowującym `rm`.

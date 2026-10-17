@@ -247,7 +247,7 @@ func (a *adapterDevelopera) Formatuj(ctx context.Context,
 				"formatowane są pliki Go (gofmt, goimports) oraz obsługiwane przez Prettier")
 	}
 
-	// Treść idzie do formatera plikiem tymczasowym — port uruchamiacza nie
+	// Treść idzie do formatera plikiem tymczasowym — port Launcher nie
 	// podaje wejścia procesowi.
 	roboczy, sprzataj, err := plikRoboczyFormatowania(sciezka, przed)
 	if err != nil {

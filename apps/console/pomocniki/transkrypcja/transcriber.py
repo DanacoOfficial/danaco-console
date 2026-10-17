@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Silnik transkrypcji jest warstwą styku z biblioteką faster-whisper i nie wypisuje
+# Moduł transkrypcji jest warstwą styku z biblioteką faster-whisper i nie wypisuje
 # niczego na standardowe wyjście.
-"""Silnik transkrypcji Danaco Console — warstwa styku z faster-whisper.
+"""Moduł transkrypcji Danaco Console — warstwa styku z faster-whisper.
 
 Moduł nie ma CLI i nie drukuje na stdout. Rozdzielenie jest celowe: stdout
 pomocnika jest kanałem danych dla rdzenia i musi zawierać wyłącznie jeden
-dokument JSON. Gdyby wykrywanie silnika albo ładowanie modelu miało prawo
+dokument JSON. Gdyby wykrywanie programu albo ładowanie modelu miało prawo
 cokolwiek dopisać do stdout, rdzeń dostałby śmieci zamiast odpowiedzi. Dlatego
 tutaj są wyłącznie funkcje zwracające wartości — o tym, co i gdzie wypisać,
 rozstrzyga transkrypcja.py.
@@ -96,7 +96,7 @@ def powod_braku_programu() -> str:
 
 
 def powod_braku_modelu(model: str, katalog_modeli: str = "") -> str:
-    """Odmowa trójczęściowa dla przypadku: silnik jest, modelu nie ma."""
+    """Odmowa trójczęściowa dla przypadku: program jest, modelu nie ma."""
     przeszukane = ", ".join(str(k) for k in katalogi_cache(katalog_modeli))
     return (
         f"Model „{model}” nie jest pobrany na tę maszynę. "

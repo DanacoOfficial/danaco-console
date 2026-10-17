@@ -207,7 +207,7 @@ function ekranStartowyStoi(): boolean {
     (HTMLElement & { ekranStartowy?: unknown }) | null;
   return pole?.ekranStartowy !== undefined;
 }
-/* Okno nigdy niepokazane nie jest składane, a silnik widoku nie wywołuje wtedy
+/* Okno nigdy niepokazane nie jest składane, a mechanizm renderowania przeglądarki nie wywołuje wtedy
    `requestAnimationFrame` — samo czekanie na klatkę zamyka więc okno w zapętleniu:
    klatka czeka na pokazanie, pokazanie na klatkę. Klatka zostaje drogą pierwszą,
    a zegar drogą zapasową; pierwsza z nich pokazuje okno, druga nie robi nic. */

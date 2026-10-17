@@ -320,7 +320,7 @@ func odmowaBrakuMagazynuDebaty() error {
 }
 
 // odmowaBrakuLauncher odmawia czynności wymagającej programu serwerowego,
-// gdy rdzeń nie ma uruchamiacza procesów, i wskazuje warstwę kanału jako
+// gdy rdzeń nie ma mechanizmu launcher procesów, i wskazuje warstwę kanału jako
 // brakującą zależność.
 func odmowaBrakuLauncher() error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
@@ -337,9 +337,9 @@ func odmowaZamianyFormatu(err error) error {
 			err.Error())))
 }
 
-// odmowaSyntezyMowy znakuje niepowodzenie silnika syntezy mowy przy odczycie
-// transkryptu debaty na głos, niosąc dalej usterkę zgłoszoną przez ten
-// silnik.
+// odmowaSyntezyMowy znakuje niepowodzenie usługi syntezy mowy przy odczycie
+// transkryptu debaty na głos, niosąc dalej usterkę zgłoszoną przez tę
+// usługę.
 func odmowaSyntezyMowy(err error) error {
 	return protocol.JakoError(protocol.BladZeZrodla(shared.ErrorCodeInternalError,
 		errors.New("moduł Roundtable: synteza mowy nie powiodła się: "+err.Error())))

@@ -248,7 +248,7 @@ func (a *adapterCentrumPowiadomien) Zglos(ctx context.Context, z ZgloszenieCentr
 	}
 
 	if naTelefon {
-		// Jedyne wywołanie silnika kolejki doręczeń; niepowodzenie nie cofa zapisu.
+		// Jedyne wywołanie wykonawcy kolejki doręczeń; niepowodzenie nie cofa zapisu.
 		_, _ = remote.Zglos(ctx, remote.Zgloszenie{
 			Tytul:     tytulZgloszenia(z),
 			Tresc:     z.Tresc,

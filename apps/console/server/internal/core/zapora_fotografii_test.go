@@ -105,7 +105,7 @@ func TestWarsztatFotografiiNieWolaProcesu(t *testing.T) {
 	}
 }
 
-// TestObszarDesignNieWymieniaProgramowObrazuSpozaInstalki pilnuje, żeby nazwy silników obrazu i konturów nie pojawiły się w plikach obszaru Design żadną drogą, także przez komentarz.
+// TestObszarDesignNieWymieniaProgramowObrazuSpozaInstalki pilnuje, żeby nazwy programów obrazu i konturów nie pojawiły się w plikach obszaru Design żadną drogą, także przez komentarz.
 func TestObszarDesignNieWymieniaProgramowObrazuSpozaInstalki(t *testing.T) {
 	if len(programySpozaInstalki) == 0 {
 		t.Fatal("wykaz silnikiSpozaInstalki jest pusty; zapora bez wykazu silników nie sprawdza niczego")

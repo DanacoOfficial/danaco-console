@@ -24,7 +24,7 @@ const przedrostekPropozycjiStudio = "studio-prop-"
 // plik, bo tutaj ona powstaje.
 const przedrostekZmianyModeluStudia = "studio-zm-"
 
-// OperacjaKontekstowa wykonuje operację kontekstową silnikiem modelu, odkłada
+// OperacjaKontekstowa wykonuje operację kontekstową przez kanał modelu, odkłada
 // jej wynik jako propozycję zmiany oraz wpisuje go do treści dokumentu jako
 // zmianę śledzoną autora `model`.
 func (a *adapterStudia) OperacjaKontekstowa(ctx context.Context,

@@ -9,7 +9,7 @@
 # Procedura push (klucz deploy czyta tylko konto danaco-agent): `sudo danaco-git-push <katalog-klonu> [origin main]`
 # z sesji Code CLI — push jako danaco-agent w zakresie danaco-agent-danaco-official-git-push-<id>, którego znacznik
 # dziedziczy stan odblokowania wywołującego; repozytorium na drugim serwerze: `danaco-git-push --zdalnie <serwer> …`.
-# Ten hook rozstrzyga dalej sam według znacznika; zwykły `git push` z ssh bez uruchamiacza (bez zakresu) nie przejdzie do main.
+# Ten hook rozstrzyga dalej sam według znacznika; zwykły `git push` z ssh bez skryptu launcher (bez zakresu) nie przejdzie do main.
 set -euo pipefail
 ZDALNE=$1
 ZERO=0000000000000000000000000000000000000000

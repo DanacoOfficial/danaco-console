@@ -97,9 +97,9 @@ func (a *adapterAutomatyk) UstawBudzetyPrzebiegu(ctx context.Context,
 	return shared.AutomationExecutionBudgetSetResponse{Workflow: automatyka}, nil
 }
 
-// ZapiszPoswiadczenie umieszcza wartość w sejfie i zapisuje jej referencję.
-// Kolejność jest rozmyślna: najpierw sejf, potem baza. Referencja wskazująca
-// wpis, którego w sejfie nie ma, byłaby obietnicą bez pokrycia.
+// ZapiszPoswiadczenie umieszcza wartość w magazynie poświadczeń i zapisuje jej referencję.
+// Kolejność jest rozmyślna: najpierw magazyn poświadczeń, potem baza. Referencja wskazująca
+// wpis, którego w magazynie poświadczeń nie ma, byłaby obietnicą bez pokrycia.
 func (a *adapterAutomatyk) ZapiszPoswiadczenie(ctx context.Context,
 	z shared.AutomationSecretSetRequest) (shared.AutomationSecretSetResponse, error) {
 
@@ -123,7 +123,7 @@ func (a *adapterAutomatyk) ZapiszPoswiadczenie(ctx context.Context,
 		poswiadczenie.Zasieg = &zasieg
 	}
 	if err := a.repozytorium.ZapiszPoswiadczenieAutomatyki(ctx, poswiadczenie); err != nil {
-		// Baza odmówiła, więc osierocony wpis sejfu zostaje zdjęty od razu.
+		// Baza odmówiła, więc osierocony wpis magazynu poświadczeń zostaje zdjęty od razu.
 		_ = a.magazynPoswiadczen.Usun(ctx, byt)
 		return shared.AutomationSecretSetResponse{}, bladAutomatyki(err)
 	}
@@ -175,7 +175,7 @@ func (a *adapterAutomatyk) UsunPoswiadczenie(ctx context.Context,
 		return shared.AutomationSecretRemoveResponse{}, bladAutomatyki(err)
 	}
 	if usuniete && a.magazynPoswiadczen != nil {
-		// Sejf kluczuje bytem, a referencja niesie przedrostek `sejf:`, który
+		// Magazyn poświadczeń kluczuje bytem, a referencja niesie przedrostek `sejf:`, który
 		// rozbiera wołający.
 		_ = a.magazynPoswiadczen.Usun(ctx, bytMagazynuPoswiadczenZOdwolania(z.SecretRef))
 	}
@@ -305,7 +305,7 @@ func poswiadczenieKontraktu(wiersz dane.PoswiadczenieAutomatyki) shared.Automati
 	return referencja
 }
 
-// bytMagazynuPoswiadczenZOdwolania zdejmuje przedrostek `sejf:` z referencji. Sejf kluczuje
+// bytMagazynuPoswiadczenZOdwolania zdejmuje przedrostek `sejf:` z referencji. Magazyn poświadczeń kluczuje
 // bytem, a referencja jest bytem opatrzonym znakiem pochodzenia.
 func bytMagazynuPoswiadczenZOdwolania(odwolanie string) string {
 	const przedrostek = "sejf:"
@@ -316,7 +316,7 @@ func bytMagazynuPoswiadczenZOdwolania(odwolanie string) string {
 }
 
 // errBrakSkarbca nazywa brak magazynu wartości poświadczeń. Kod `channel_unavailable`
-// jak przy braku silnika kolejek: nie ma przez co wykonać, a wpięcie sejfu czyni
+// jak przy braku wykonawcy kolejek: nie ma przez co wykonać, a wpięcie magazynu poświadczeń czyni
 // żądanie wykonalnym bez zmiany treści.
 var errBrakSkarbca = bladNiedostepnegoWykonawcy(
 	"skarbiec poświadczeń nie jest wpięty — wartość nie ma gdzie spocząć poza bazą")

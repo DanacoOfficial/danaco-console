@@ -1,6 +1,6 @@
 // Obszar warsztatu i wdrozen modulu Apps: apps.workspace.update i
 // apps.deployment.run. Architektura lezy w osobnym pliku tego samego adaptera,
-// a silnik wykonania przebiegu wdrozenia w kolejnym.
+// a wykonawca przebiegu wdrozenia w kolejnym.
 package core
 
 import (
@@ -63,7 +63,7 @@ func (a *adapterAplikacji) ZaktualizujPrzestrzen(ctx context.Context,
 }
 
 // UruchomWdrozenie obsluguje apps.deployment.run: zaklada przebieg wdrozenia
-// albo cofniecia w stanie pending i oddaje go silnikowi wykonania, ktory
+// albo cofniecia w stanie pending i oddaje go wykonawcy przebiegu, ktory
 // dokonczy przejscie stanu poza wykonaniem komendy.
 func (a *adapterAplikacji) UruchomWdrozenie(ctx context.Context,
 	z shared.AppsDeploymentRunRequest) (shared.AppsDeploymentRunResponse, error) {
@@ -108,7 +108,7 @@ func (a *adapterAplikacji) UruchomWdrozenie(ctx context.Context,
 			return shared.AppsDeploymentRunResponse{}, bladNieznanegoWdrozeniaApp(*z.RollbackToDeploymentId, err)
 		}
 		if cel.Stan == shared.AppDeployStatusPending || cel.Stan == shared.AppDeployStatusRunning {
-			// Cel cofniecia jeszcze nie ma werdyktu, wiec zadanie odrzuca sie od razu, a nie po wyscigu silnika.
+			// Cel cofniecia jeszcze nie ma werdyktu, wiec zadanie odrzuca sie od razu, a nie po wyscigu wykonawcy.
 			return shared.AppsDeploymentRunResponse{}, bladWskazaniaAplikacji(
 				"wdrożenie docelowe cofnięcia " + *z.RollbackToDeploymentId +
 					" jeszcze trwa (stan: " + string(cel.Stan) + ") — poczekaj na jego koniec")
@@ -136,7 +136,7 @@ func (a *adapterAplikacji) UruchomWdrozenie(ctx context.Context,
 	if err != nil {
 		return shared.AppsDeploymentRunResponse{}, bladAplikacji(err)
 	}
-	// Przebieg powstal w pending — rozglos jego zalozenie i oddaj silnikowi wykonania.
+	// Przebieg powstal w pending — rozglos jego zalozenie i oddaj wykonawcy przebiegu.
 	a.rozglosWdrozenie(ctx, shared.ChangeKindCreated, zapisane)
 	a.uruchomWdrozenie(ctx, zapisane)
 	return shared.AppsDeploymentRunResponse{Deployment: wdrozenieKontraktu(zapisane)}, nil

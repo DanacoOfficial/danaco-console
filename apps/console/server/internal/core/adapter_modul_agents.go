@@ -23,7 +23,7 @@ type adapterAgentow struct {
 	// kanaly jest rejestrem kanałów modelu rdzenia, do sprawdzenia wskazania
 	// kanału.
 	kanaly *models.Rejestr
-	// punkty są katalogiem punktów dostępu; konektor `mcp` wskazuje most
+	// punkty są katalogiem punktów dostępu; konektor `mcp` wskazuje serwer MCP
 	// z tego katalogu.
 	punkty dane.RepozytoriumPunktowDostepu
 	// warstwy jest repozytorium tożsamości własnej eksperta, wpinanym metodą
@@ -44,7 +44,7 @@ func (a *adapterAgentow) ZKanalami(kanaly *models.Rejestr) *adapterAgentow {
 	return a
 }
 
-// ZPunktamiDostepu wpina katalog mostów obsługujący konektory rodzaju
+// ZPunktamiDostepu wpina katalog serwerów MCP obsługujący konektory rodzaju
 // `mcp` w bibliotece ekspertów rdzenia.
 func (a *adapterAgentow) ZPunktamiDostepu(punkty dane.RepozytoriumPunktowDostepu) *adapterAgentow {
 	a.punkty = punkty
@@ -109,7 +109,7 @@ func (a *adapterAgentow) Utworz(ctx context.Context,
 }
 
 // Zmien zapisuje zmienione pola tożsamości eksperta, poziomy pamięci i tryb
-// nakładki, podnosząc licznik wersji.
+// warstwy overlay, podnosząc licznik wersji.
 func (a *adapterAgentow) Zmien(ctx context.Context,
 	z shared.AgentUpdateRequest) (shared.AgentUpdateResponse, error) {
 
@@ -196,7 +196,7 @@ func (a *adapterAgentow) Wykaz(ctx context.Context,
 	if err != nil {
 		return shared.AgentListResponse{}, err
 	}
-	// Warstwy i wtyczki dochodzą dwoma zapytaniami na cały wykaz, nie dwoma
+	// Warstwy i rozszerzenia plugin dochodzą dwoma zapytaniami na cały wykaz, nie dwoma
 	// na eksperta.
 	warstwy, plugins := a.tozsamosciWykazu(ctx)
 	eksperci := make([]shared.Agent, 0, len(wiersze))

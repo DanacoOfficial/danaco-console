@@ -1,4 +1,4 @@
-// Sprawdziany toru programów na atrapie serwera MCP: wejścia i wyjścia przechodzą przez katalog pośredni,
+// Sprawdziany toru programów na serwerze MCP typu mock: wejścia i wyjścia przechodzą przez katalog pośredni,
 // kod i diagnostyka wracają jak przy wołaniu lokalnym, a niedostępność nexusa kończy się czytelną odmową.
 package zewnetrzne
 

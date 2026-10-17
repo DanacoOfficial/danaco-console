@@ -1,5 +1,5 @@
 // Adapter obsługuje browser.accessibility.audit: potwierdza dostępność strony,
-// uruchamia program audytu na przeglądarce silnika i zwraca naruszenia z liczbami
+// uruchamia program audytu na przeglądarce sterownika i zwraca naruszenia z liczbami
 // wag oraz wersją programu.
 package core
 

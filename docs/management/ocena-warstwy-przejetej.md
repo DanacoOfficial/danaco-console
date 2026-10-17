@@ -139,7 +139,7 @@ implementacją WebSocket Node 22 (undici) wywołanie `close()` na gnieździe
 w stanie nawiązywania wyzwala kolejne zdarzenie `error`, a to kolejne
 `close()` — pomiar kończy się `RangeError: Maximum call stack size exceeded`.
 W Chromium ta sama ścieżka przebiega poprawnie, co wykazuje próba wyżej.
-Sprawdziany warstwy tego nie łapią, bo stoją na atrapie gniazda. Skutek dotyczy
+Sprawdziany warstwy tego nie łapią, bo stoją na obiekcie mock gniazda. Skutek dotyczy
 wyłącznie uruchomień poza przeglądarką; produkt stoi na WebView, więc nie jest
 to przeszkoda w przejęciu, lecz zapora do postawienia, zanim warstwa zostanie
 użyta w narzędziach.
@@ -554,7 +554,7 @@ zapisu jest odróżniony od zapisu o wartości pełnej.
 
 ### 4.9 `dostepy` — wymaga pracy
 
-Sekcja dostępów: punkty dostępu (most MCP albo katalog lokalny), nadania okna,
+Sekcja dostępów: punkty dostępu (serwer MCP albo katalog lokalny), nadania okna,
 tryb nadania, wybór korzeni, obszar katalogu roboczego.
 
 **Pomiar.** Sprawdzenie typów warstwy osobno: 0 błędów. Sprawdzianów brak.

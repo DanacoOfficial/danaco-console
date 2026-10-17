@@ -1,4 +1,4 @@
-// Wyrys strony dokumentu Studia — silnik `studio.preview.render`
+// Wyrys strony dokumentu Studia — mechanizm renderowania `studio.preview.render`
 // i `studio.diff.visual`. Rysuje bibliotekami wkompilowanymi, nigdy
 // przeglądarką bezgłową ani krojem systemowym, bo obie zależności
 // wykraczają poza instalkę.
@@ -466,7 +466,7 @@ func jasnoscStudia(obraz image.Image, x, y int) uint8 {
 }
 
 // overlayRoznicyStudia rysuje stronę docelową z obszarami różnicy zaznaczonymi
-// na czerwono. Nakładka jest osobnym obrazem, a nie zmianą strony: strona
+// na czerwono. Warstwa overlay jest osobnym obrazem, a nie zmianą strony: strona
 // wyrysu ma zostać stroną wyrysu.
 func overlayRoznicyStudia(docelowa image.Image,
 	obszary []shared.StudioVisualDiffRegion) *image.RGBA {

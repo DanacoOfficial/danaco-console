@@ -78,7 +78,7 @@ type Powiadomienie struct {
 	PowodOdwolania *string
 }
 
-// PlanTaktu jest tym, co silnik podaje repozytorium na jeden takt jednego
+// PlanTaktu jest tym, co wykonawca kolejki powiadomień podaje repozytorium na jeden takt jednego
 // powiadomienia. Wysyłka jest domknięciem, a nie wynikiem, żeby sprawdzenie
 // stanu wiersza i sama wysyłka zmieściły się w jednej transakcji zapisu.
 type PlanTaktu struct {
@@ -155,8 +155,8 @@ type repozytoriumPowiadomien struct {
 var _ RepozytoriumPowiadomien = (*repozytoriumPowiadomien)(nil)
 
 // NowePowiadomienia zakłada repozytorium powiadomień nad otwartą pulą połączeń.
-// Konstruktor bierze uchwyt puli, a nie zestaw repozytoriów, żeby silnik
-// powiadomień mógł złożyć repozytorium z uchwytu, który jego pakiet już ma.
+// Konstruktor bierze uchwyt puli, a nie zestaw repozytoriów, żeby wykonawca
+// kolejki powiadomień mógł złożyć repozytorium z uchwytu, który jego pakiet już ma.
 func NowePowiadomienia(db *sql.DB) RepozytoriumPowiadomien {
 	if db == nil {
 		return nil

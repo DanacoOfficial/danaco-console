@@ -1,6 +1,6 @@
 /**
- * Wymiana okna Translate: dokumenty, XLIFF, pakiet dla wykonawcy, most do
- * modułu Studio, artefakt biblioteki, wydanie panelu, synteza mowy, zlecenie
+ * Wymiana okna Translate: dokumenty, XLIFF, pakiet dla wykonawcy, powiązanie z
+ * modułem Studio, artefakt biblioteki, wydanie panelu, synteza mowy, zlecenie
  * wsadowe, profile przekładu i polityka języka pośredniego.
  */
 

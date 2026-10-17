@@ -1,4 +1,4 @@
-// Plik mierzy uprząż drogi wejścia: rejestrację, potwierdzenie adresu listem,
+// Plik prowadzi test runner drogi wejścia: rejestrację, potwierdzenie adresu listem,
 // odzyskanie konta i wykaz urządzeń — jedyną drogę rdzenia, której skutek
 // wychodzi poza proces, do bazy i do prawdziwej skrzynki SMTP.
 package core
@@ -43,7 +43,7 @@ type testRunnerWejscia struct {
 	zycie  context.Context
 	baza   *store.Baza
 	poczta *odbiornikSMTP
-	// katalog jest katalogiem danych rdzenia, gdzie leży sejf ze znacznikiem bramki bez poczty.
+	// katalog jest katalogiem danych rdzenia, gdzie leży magazyn poświadczeń ze znacznikiem bramki bez poczty.
 	katalog string
 }
 
@@ -409,7 +409,7 @@ func zarejestrujWlasciciela(t *testing.T, u testRunnerWejscia) string {
 }
 
 // znacznikWMagazyniePoswiadczen odpowiada, czy bramka pamięta, że powstała bez poczty, i jaki
-// adres wtedy zapamiętała, czytając sejf poświadczeń, gdzie ten stan leży.
+// adres wtedy zapamiętała, czytając magazyn poświadczeń, gdzie ten stan leży.
 // Wskazaniem jest konto najstarsze — jedyne, jakie te sprawdziany zakładają.
 func znacznikWMagazyniePoswiadczen(t *testing.T, u testRunnerWejscia) (string, bool) {
 	t.Helper()

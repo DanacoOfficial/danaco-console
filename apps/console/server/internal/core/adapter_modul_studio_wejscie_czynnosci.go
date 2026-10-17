@@ -687,7 +687,7 @@ func wejscieNazwaObrazuZAdresu(adres string) string {
 }
 
 // wejscieObrazZeSieci pobiera obraz z adresu. Idzie tą samą drogą, którą
-// kolejka wczytywania pobiera strony (`net/http`, bez silnika przeglądarki).
+// kolejka wczytywania pobiera strony (`net/http`, bez sterownika przeglądarki).
 func (a *adapterStudia) wejscieObrazZeSieci(ctx context.Context, adres string) ([]byte, error) {
 	rozbity, err := url.Parse(strings.TrimSpace(adres))
 	if err != nil || rozbity.Host == "" {

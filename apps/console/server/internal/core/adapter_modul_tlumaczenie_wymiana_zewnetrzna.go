@@ -1,5 +1,5 @@
 // Wymiana modułu Translate ze światem: budowa i przyjęcie pakietu przekazania,
-// most z dokumentem zewnętrznym i wydanie wytworu do biblioteki. Pakiet
+// powiązanie tłumaczenia z dokumentem zewnętrznym i wydanie wytworu do biblioteki. Pakiet
 // przekazania jest archiwum ZIP złożonym biblioteką archive/zip Go, bez
 // programu pakującego.
 package core
@@ -391,7 +391,7 @@ func (a *adapterTlumaczenia) PrzyjmijZrodloSerweraMcp(ctx context.Context,
 
 // OdesljWynikSerweraMcp obsługuje translate.bridge.result.send. Składa treść
 // wskazanych paneli w postaci żądanej przez tryb i odkłada ją jako wytwór
-// mostu obok dokumentu źródłowego, bo dokument należy do innego modułu.
+// powiązania tłumaczenia obok dokumentu źródłowego, bo dokument należy do innego modułu.
 func (a *adapterTlumaczenia) OdesljWynikSerweraMcp(ctx context.Context,
 	z shared.TranslateBridgeResultSendRequest) (shared.TranslateBridgeResultSendResponse, error) {
 

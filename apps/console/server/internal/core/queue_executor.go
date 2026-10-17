@@ -7,16 +7,16 @@ import (
 	"danacoconsole/shared"
 )
 
-// Wykonawca wykonania kolejki: zlecenie powstaje, przechodzi stany i kończy się wynikiem. Jeden silnik obsługuje pętlę sesyjną i MultitaskingAI; drugiego przebiegu stanów nie ma nigdzie indziej.
+// Wykonawca wykonania kolejki: zlecenie powstaje, przechodzi stany i kończy się wynikiem. Jeden wykonawca kolejki obsługuje pętlę sesyjną i MultitaskingAI; drugiego przebiegu stanów nie ma nigdzie indziej.
 type wykonawcaKolejki struct {
 	repozytorium dane.RepozytoriumKolejek
-	// wykonawca uruchamia pracę pozycji wchodzącej w stan wykonywana; pusty zostawia silnik przy stanach.
+	// wykonawca uruchamia pracę pozycji wchodzącej w stan wykonywana; pusty zostawia wykonawcę kolejki przy stanach.
 	wykonawca wykonawcaKroku
 	// ujscieWyniku odbiera zebraną treść odpowiedzi tury; puste znaczy, że płynie wyłącznie strumieniem.
 	ujscieWyniku func(ctx context.Context, pozycjaID int64, tresc string)
 }
 
-// ZWykonawca wpina most do realnego wykonania pozycji. Zwraca silnik przez
+// ZWykonawca wpina wykonawcę kroku do realnego wykonania pozycji. Zwraca wykonawcę kolejki przez
 // wartość, bo `wykonawcaKolejki` trzymany jest w adapterze kolejek jako pole
 // wartościowe, a nie wskaźnik — montaż podmienia je w miejscu.
 func (s wykonawcaKolejki) ZWykonawca(w wykonawcaKroku) wykonawcaKolejki {
@@ -26,7 +26,7 @@ func (s wykonawcaKolejki) ZWykonawca(w wykonawcaKroku) wykonawcaKolejki {
 
 // ZUjsciemWyniku wpina odbiorcę zebranej treści tury. Wykonawca nie wie, kto
 // odbiera — dziś jest to wiersz podagenta (`adapter_modul_orkiestracja.go`),
-// ale silnik zna wyłącznie pozycję; pozycja bez odbiorcy przechodzi bez śladu
+// ale wykonawca kolejki zna wyłącznie pozycję; pozycja bez odbiorcy przechodzi bez śladu
 // treści.
 func (s wykonawcaKolejki) ZUjsciemWyniku(ujscie func(ctx context.Context, pozycjaID int64, tresc string)) wykonawcaKolejki {
 	s.ujscieWyniku = ujscie
@@ -144,7 +144,7 @@ func (s wykonawcaKolejki) biegNaprawczy(ctx context.Context, pozycja *dane.Pozyc
 	return s.wykonaj(ctx, *pozycja)
 }
 
-// wykonaj uruchamia realną pracę pozycji, która właśnie weszła w stan wykonywana, i przesuwa jej stan według wyniku; silnik bez wpiętego wykonawcy zostawia pozycję w wykonywana.
+// wykonaj uruchamia realną pracę pozycji, która właśnie weszła w stan wykonywana, i przesuwa jej stan według wyniku; wykonawca kolejki bez wpiętego wykonawcy kroku zostawia pozycję w wykonywana.
 func (s wykonawcaKolejki) wykonaj(ctx context.Context, pozycja dane.Pozycja) error {
 	if s.wykonawca == nil {
 		return nil

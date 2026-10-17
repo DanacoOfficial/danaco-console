@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: moduł Terminal — wypełnienie portu Terminal czterema komendami obszaru terminal.*, przy każdym procesie sprawdzanymi uprawnieniami, izolacją i uruchamiaczem kanału.
+// Odpowiedzialność pliku: moduł Terminal — wypełnienie portu Terminal czterema komendami obszaru terminal.*, przy każdym procesie sprawdzanymi uprawnieniami, izolacją i portem Launcher kanału.
 package core
 
 import (
@@ -32,7 +32,7 @@ type adapterTerminala struct {
 	obserwacje *rejestrObserwacji
 	// okna daje tryb uprawnień okna i jego sesję; bez tego moduł nie uruchamia żadnego procesu.
 	okna *session.Rejestr
-	// uruchamiacz jest portem warstwy kanału — jedyną drogą startu procesu.
+	// launcher jest portem warstwy kanału — jedyną drogą startu procesu.
 	launcher session.Launcher
 	// rozstrzygacz i katalog składają zasady izolacji obowiązujące w oknie.
 	rozstrzygacz *konfig.Rozstrzygacz
@@ -45,7 +45,7 @@ type adapterTerminala struct {
 	zmiana func(context.Context, shared.ChangeKind, shared.TerminalProcess)
 }
 
-// nowyAdapterTerminala wiąże port z rejestrem okien i uruchamiaczem procesów, zakładając rejestry tuneli i obserwacji.
+// nowyAdapterTerminala wiąże port z rejestrem okien i portem Launcher procesów, zakładając rejestry tuneli i obserwacji.
 func nowyAdapterTerminala(okna *session.Rejestr, launcher session.Launcher) *adapterTerminala {
 	return &adapterTerminala{
 		rejestr:    nowyRejestrTerminala(),

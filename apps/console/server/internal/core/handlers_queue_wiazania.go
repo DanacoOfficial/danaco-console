@@ -1,5 +1,5 @@
 // Plik wpina dwie komendy rodziny queue.* — wykaz i wiązanie kolejek — jako rozszerzenie portu
-// Kolejki, bo silnik kolejek pętli sesyjnej i MultitaskingAI jest jeden.
+// Kolejki, bo wykonawca kolejek pętli sesyjnej i MultitaskingAI jest jeden.
 package core
 
 import (

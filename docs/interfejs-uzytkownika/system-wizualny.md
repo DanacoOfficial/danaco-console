@@ -75,7 +75,7 @@ System wizualny jest opisany w niniejszym dokumencie wraz z towarzyszącymi mu p
 | Plik | Rola |
 |---|---|
 | `tokens.css` | Zmienne CSS (`--dn-*`) dla motywu jasnego i ciemnego. Źródło prawdy dla warstwy webowej. |
-| `tokens.json` | Te same wartości w formacie maszynowym — dla warstwy JavaScript oraz aplikacji mobilnej (rozdz. 4 Architektury: interfejs TypeScript, silniki webview per platforma). |
+| `tokens.json` | Te same wartości w formacie maszynowym — dla warstwy JavaScript oraz aplikacji mobilnej (rozdz. 4 Architektury: interfejs TypeScript, mechanizmy renderowania webview per platforma). |
 | `components.css` | Biblioteka komponentów gotowych do użycia, prefiks klas `.dn-`. Wymaga wczytanego `tokens.css`. |
 | `manifest.json` | Snapshot systemu wizualnego — identyfikator wersji, suma kontrolna plików, zasada jawnej synchronizacji. |
 | `ikony/` | Zestaw 47 ikon SVG w jednolitej siatce, wraz z galerią `indeks.html`. |
@@ -122,7 +122,7 @@ Szarość 0…900             ──┘      --dn-tekst · --dn-akcent · …   
 | `--dn-powierzchnia-2` | `#EEF1F6` | Powierzchnia drugorzędna (nagłówki tabel, stopki kart, tło hover) |
 | `--dn-panel` | `#FFFFFF` | Tło modali i paneli bocznych |
 | `--dn-hover` | `#EEF1F6` | Tło stanu najechania |
-| `--dn-nakladka` | `rgba(11,17,32,0.42)` | Nakładka pod modalem |
+| `--dn-nakladka` | `rgba(11,17,32,0.42)` | Warstwa modalna pod modalem |
 | `--dn-obrys` / `-subtelny` / `-mocny` | `#E2E6EE` / `#EEF1F6` / `#CBD2DF` | Trzy poziomy intensywności obrysu |
 | `--dn-tekst` | `#12161F` | Tekst podstawowy |
 | `--dn-tekst-2` | `#4C566B` | Tekst drugorzędny |
@@ -141,7 +141,7 @@ Szarość 0…900             ──┘      --dn-tekst · --dn-akcent · …   
 | `--dn-powierzchnia-2` | `#10192E` | Powierzchnia drugorzędna |
 | `--dn-panel` | `#16223C` | Tło modali i paneli bocznych |
 | `--dn-hover` | `rgba(255,255,255,0.06)` | Tło stanu najechania |
-| `--dn-nakladka` | `rgba(3,6,14,0.62)` | Nakładka pod modalem |
+| `--dn-nakladka` | `rgba(3,6,14,0.62)` | Warstwa modalna pod modalem |
 | `--dn-obrys` / `-subtelny` / `-mocny` | `#26395C` / `#1E2E4E` / `#3A4E78` | Trzy poziomy intensywności obrysu |
 | `--dn-tekst` | `#E8EDF7` | Tekst podstawowy |
 | `--dn-tekst-2` | `#9AA6BF` | Tekst drugorzędny |
@@ -278,7 +278,7 @@ Złoto (`--dn-akcent`) występuje wyłącznie na elemencie aktywnym oraz na jedn
 | Panel wysuwany | 3 | Niewidoczny; wyzwalany ikoną w pasku kontekstu | Kolumna boczna wysuwana od prawej krawędzi obszaru roboczego, promień `0`, obrys lewy `--dn-obrys`, cień `--dn-cien-lg` | `--dn-panel`, `--dn-cien-lg` |
 | Znacznik kontekstowy (tag) | 2 | `.dn-plakietka` w promieniu `pill`, stopień `xs` 11 px, tekst `--dn-tekst-2`, tło `--dn-powierzchnia-2` | Kliknięcie otwiera selektor w panelu popover | `--dn-powierzchnia-2`, `--dn-obrys-subtelny` |
 | Pasek kontekstu | 1 | Wiersz znaczników w nagłówku kolumny Chat Window: `[Danaco Console] [Ubuntu] [Worktree] [Fable 5] [Ultra]` | Znaczniki pozostają widoczne; rozwija się wyłącznie wybrany selektor | `--dn-powierzchnia-2`, `--dn-tekst-2` |
-| Wyszukiwarka funkcji | 4 | Niewidoczna; wyzwalana skrótem klawiszowym | Pole `.dn-input` z ikoną `szukaj` w panelu nakładkowym wyśrodkowanym nad obszarem roboczym, lista wyników `.dn-karta--pozycja` | `--dn-panel`, `--dn-nakladka`, `--dn-cien-lg` |
+| Wyszukiwarka funkcji | 4 | Niewidoczna; wyzwalana skrótem klawiszowym | Pole `.dn-input` z ikoną `szukaj` w panelu modalnym wyśrodkowanym nad obszarem roboczym, lista wyników `.dn-karta--pozycja` | `--dn-panel`, `--dn-nakladka`, `--dn-cien-lg` |
 
 Stany wyzwalaczy warstw 2–3 są wspólne i zgodne z rozdz. 6: spoczynek — tekst `--dn-tekst-2` bez tła; najechanie — tło `--dn-hover`; fokus klawiaturowy — pierścień złoty 2 px z odsunięciem 2 px; rozwinięcie aktywne — tło `--dn-akcent-tlo`, tekst `--dn-akcent-txt`, znak `▼` obrócony o 180°; wyłączenie — `opacity: 0.5`.
 
@@ -291,7 +291,7 @@ Stany wyzwalaczy warstw 2–3 są wspólne i zgodne z rozdz. 6: spoczynek — te
 | Wysunięcie panelu bocznego | `--dn-czas-3` 0,24 s | `--dn-ease` | zmiana szerokości kolumny od 0 do szerokości docelowej |
 | Schowanie panelu bocznego | `--dn-czas-2` 0,18 s | `--dn-ease` | zmiana szerokości kolumny do 0; po zakończeniu panel znika z przestrzeni roboczej całkowicie |
 | Obrót znaku `▼` wyzwalacza | `--dn-czas-1` 0,12 s | `--dn-ease` | `rotate(0) → rotate(180deg)` |
-| Pojawienie wyszukiwarki funkcji | `--dn-czas-2` 0,18 s | `--dn-ease` | `opacity 0 → 1`, `scale(0.98) → 1`; nakładka `--dn-nakladka` narasta równolegle |
+| Pojawienie wyszukiwarki funkcji | `--dn-czas-2` 0,18 s | `--dn-ease` | `opacity 0 → 1`, `scale(0.98) → 1`; warstwa modalna `--dn-nakladka` narasta równolegle |
 
 Wszystkie powyższe przejścia respektują `prefers-reduced-motion: reduce` i skracają się wtedy do 0,01 ms (rozdz. 5.2). Zniknięcie elementu warstw 2–3 zwalnia zajmowaną powierzchnię w całości — po zamknięciu panel nie pozostawia rezerwy miejsca ani śladu obrysu w kolumnie.
 
@@ -560,7 +560,7 @@ Zastosowanie: identyfikacja modeli i ról w oknach wielomodelowych (Model Panels
 
 | Element | Rola |
 |---|---|
-| `.dn-nakladka` | Nakładka pod modalem |
+| `.dn-nakladka` | Warstwa modalna pod modalem |
 | `.dn-modal` | Okno modalne |
 | Nagłówek modala | Tytuł w kroju nagłówkowym |
 | Treść modala | Przewijana |

@@ -78,7 +78,7 @@
    - [8.2 Dziewięć kontrolek](#82-dziewięć-kontrolek)
    - [8.3 Zestawienie skuteczności ustawień okna](#83-zestawienie-skuteczności-ustawień-okna)
 9. [Praca z modułami](#9-praca-z-modułami)
-10. [Obsługa narzędzi — mosty MCP, katalogi, nadania](#10-obsługa-narzędzi--mosty-mcp-katalogi-nadania)
+10. [Obsługa narzędzi — serwery MCP, katalogi, nadania](#10-obsługa-narzędzi--serwery-mcp-katalogi-nadania)
    - [10.1 Okno „Dostępy i katalog roboczy”](#101-okno-dostępy-i-katalog-roboczy)
    - [10.2 Punkty dostępu](#102-punkty-dostępu)
    - [10.3 Nadania dostępu per okno](#103-nadania-dostępu-per-okno)
@@ -173,7 +173,7 @@ Wersja v2.0 ma status **Deweloperski** i tak należy ją traktować w praktyce e
 2. **Świeża instalacja nie wykona ani jednej tury modelu bez ręcznego doprowadzenia.** Rejestr kanałów modelu startuje pusty, katalog kont startuje pusty, a interfejs nie zawiera ekranu do założenia kanału. Procedurę doprowadzenia opisuje rozdział [2.7](#27-doprowadzenie-świeżej-instalacji-do-stanu-zdolnego-do-rozmowy).
 3. **Model nie pamięta poprzednich tur okna.** Każda wypowiedź jest osobnym wywołaniem bez historii. Jest to najważniejsze ograniczenie tej wersji i opisuje je rozdział [5.8](#58-brak-pamięci-między-turami--ograniczenie-krytyczne).
 
-Poza tymi trzema punktami działa jednak pełna, sprawna droga wykonawcza: wypowiedź Operatora trafia do procesu modelu, odpowiedź wraca strumieniem, rozmowa zapisuje się w bazie, a tożsamość modelu, tryb uprawnień, katalogi robocze i mosty MCP realnie zmieniają sposób uruchomienia procesu.
+Poza tymi trzema punktami działa jednak pełna, sprawna droga wykonawcza: wypowiedź Operatora trafia do procesu modelu, odpowiedź wraca strumieniem, rozmowa zapisuje się w bazie, a tożsamość modelu, tryb uprawnień, katalogi robocze i serwery MCP realnie zmieniają sposób uruchomienia procesu.
 
 ### 1.4 Terminologia obowiązująca
 
@@ -253,7 +253,7 @@ Zmiany istotne dla treści dokumentu, wprowadzone pracami naprawczymi względem 
 | Dokumentacja repozytorium | `shared/README.md` doprowadzony do 53 komend; `model-danych.md` dostał sekcję pokrycia; [README.md](README.md) i rozdziały 1–3 `kontrakt.md` wyrównane do kontraktu wykonawczego — te cztery pliki ([README.md](README.md), `apps/console/docs/kontrakt.md`, `apps/console/docs/model-danych.md`, `apps/console/shared/README.md`) są jedynymi zmienionymi w bieżącym stanie repozytorium (zweryfikowano zestawieniem zmian w drzewie roboczym); ścieżki `apps/console/docs/kontrakt.md`, `apps/console/docs/model-danych.md` i `apps/console/shared/README.md` opisują drzewo repozytorium budowy sprzed reorganizacji dokumentacji — nie istnieją w bieżącym drzewie, a ich rolę informacyjną przejęły [Kontrakty komunikacji](architektura/kontrakty-komunikacji.md) i [Model danych](architektura/model-danych.md) w katalogu `docs/architektura/` korzenia repozytorium. Komunikat tego zapisu deklaruje ponadto aktualizację zapisu decyzji architektonicznych i znanych luk — dopisanie decyzji o moście MCP oraz zamknięcie trzech luk i aktualizację czwartej — lecz materiały te nie są obecne w tym repozytorium. Operator czytający wyłącznie kod repozytorium nie ma jak zweryfikować tej części zmiany z samego drzewa źródłowego — musi albo zaufać komunikatowi zapisu, albo sięgnąć po katalog `opracowania/` osobno, poza tym pobraniem drzewa roboczego | rozdz. 6, 10, 18 (w miejscach cytujących te rejestry) |
 | Sprawdziany | doszły sprawdziany widoków w jsdom (stos dymków, motyw, pulpit, strefa sesji, podsumowanie ustawień) oraz testy logiki startu powłoki w Ruście; kontrole żywotności obecne w bramie w bieżącym stanie repozytorium — osiągalność drzewa interfejsu (`apps/console/scripts/osiagalnosc.mjs`: 435/435 osiągalnych, 0 naruszeń), wywołania komend kontraktu i eksporty Go bez odbiorcy (`apps/console/scripts/wywolania-kontraktu.mjs`, `apps/console/scripts/eksporty-go.mjs`) — kończą się bez naruszeń niezastrzeżonych długiem jawnym, zweryfikowane ponownym uruchomieniem na czystej kopii tego zapisu; kontrola pokrycia klas CSS (`apps/console/scripts/klasy-css.mjs`) do bramy na tym zapisie jeszcze nie należy — jej dopisanie jest osobnym, nieukończonym zadaniem — i przy zastosowaniu do kodu z tego zapisu wykazuje jedną klasę bez definicji — zob. wiersz „Warstwa wizualna” wyżej; zdanie „brama jest pełna: 0 naruszeń” obejmuje więc kontrole, które na tym zapisie faktycznie istnieją, nie całość kontroli dopisanych później | rozdz. 18 (tabela zbiorcza) |
 
-**Co prace naprawcze NIE zmieniły** — pozostaje w mocy wszystko, co ten dokument opisuje jako ATRAPĘ, NIEZINTEGROWANE albo BRAK: zaczyn kanału głównego i konta na świeżej instalacji, ciągłość rozmowy między turami (`--resume` nadal nigdy nie podawane), dotarcie modelu/modelu zapasowego/nakładu rozumowania/hosta wykonania do wywołania, egzekutory izolacji, 64 z 79 wierszy katalogu okien operacyjnych w bazie (rozdz. 7), silnik kolejek, 39 narzędzi platformy dla modelu bez konsumenta, większość nawigacji platformy (wyjątek opisany niżej), historia rozmowy po odświeżeniu (`message.list` nadal bez wywołania), zasięg wykonania jako etykieta, kanał SSH. Jedyny wyjątek w nawigacji platformy: `session.list`/`session.bind`/`session.focus` są dziś wywoływane — przez nową strefę „Sesje w tle” na stronie głównej.
+**Co prace naprawcze NIE zmieniły** — pozostaje w mocy wszystko, co ten dokument opisuje jako ATRAPĘ, NIEZINTEGROWANE albo BRAK: zaczyn kanału głównego i konta na świeżej instalacji, ciągłość rozmowy między turami (`--resume` nadal nigdy nie podawane), dotarcie modelu/modelu zapasowego/nakładu rozumowania/hosta wykonania do wywołania, egzekutory izolacji, 64 z 79 wierszy katalogu okien operacyjnych w bazie (rozdz. 7), wykonawca kolejek, 39 narzędzi platformy dla modelu bez konsumenta, większość nawigacji platformy (wyjątek opisany niżej), historia rozmowy po odświeżeniu (`message.list` nadal bez wywołania), zasięg wykonania jako etykieta, kanał SSH. Jedyny wyjątek w nawigacji platformy: `session.list`/`session.bind`/`session.focus` są dziś wywoływane — przez nową strefę „Sesje w tle” na stronie głównej.
 
 **Powód, dla którego sama adnotacja o zapisie nie wystarcza.** Instrukcja jest dostarczana **wewnątrz** pakietu produktu, obok plików wykonywalnych zbudowanych z tego samego drzewa roboczego. Gdyby dokument opisywał stan starszy niż zbudowany produkt, Operator czytałby opis funkcji innych niż te, które ma przed sobą — a dokument, którego zadaniem jest umożliwienie samodzielnej obsługi, stałby się źródłem błędu. Dlatego wszystkie twierdzenia o zachowaniu klienta, powłoki i skryptów zostały zweryfikowane ponownie względem zapisu bieżącego stanu repozytorium, a nie względem zapisu stanu sprzed prac naprawczych, na którym praca się zaczęła.
 
@@ -578,7 +578,7 @@ Cztery kafle prowadzące do zbudowania rzeczy, która potem pracuje w środowisk
 
 **Powrót do sesji.** Wiersz sesji ma przycisk „Wróć do sesji”, wykonujący dwie komendy kontraktu po kolei: **powiązanie połączenia z sesją**, a następnie **przeniesienie ogniska** na okno, które w tej sesji było ogniskowane. Powiązanie odtwarza okna sesji i kieruje ich strumienie na bieżące połączenie; od tej chwili koperty wychodzące niosą identyfikator sesji powiązanej. Odmowa przeniesienia ogniska **nie cofa powiązania** — sesja jest już związana, więc przerwanie powrotu byłoby stratą. Po udanym powrocie widok przechodzi do środowiska wskazanego przez odpis obecności, o ile kod tego środowiska należy do wykazu znanego interfejsowi.
 
-Przycisk powrotu pojawia się **wyłącznie wtedy**, gdy połączenie ma tożsamość klienta nadaną w powitaniu. Bez niej wykaz pozostaje czysto informacyjny — przycisk, którego naciśnięcie nie miałoby skutku, byłby atrapą, a tych produkt nie dopuszcza.
+Przycisk powrotu pojawia się **wyłącznie wtedy**, gdy połączenie ma tożsamość klienta nadaną w powitaniu. Bez niej wykaz pozostaje czysto informacyjny — przycisk, którego naciśnięcie nie miałoby skutku, byłby wypełniaczem, a tych produkt nie dopuszcza.
 
 **Znaczenie tej strefy.** Rozłączenie klienta nie kończy sesji ani jej procesów — rdzeń pracuje dalej. Bez tej strefy Operator, który zamknął przeglądarkę albo stracił łączność, nie miałby żadnego sposobu dowiedzenia się, że praca trwa, ani drogi powrotu do niej. Strefa sesji w tle jest tą drogą i jedyną w produkcie.
 
@@ -711,14 +711,14 @@ Kontrakt **nie zawiera odczytu wykazu kolejek**. Wykaz kolejek na pulpicie buduj
 
 Ograniczenie to jest **właściwością kontraktu**, nie usterką interfejsu — pulpit nie ma czego odpytać.
 
-Osobno pozostaje w mocy ograniczenie opisane w rozdziale [9](#9-praca-z-modułami): **silnika wykonania kolejek nie ma**, więc pozycje kolejki nigdy nie powstają. Nawet komplet odczytów nie pokazałby zatem pracy kolejek, ponieważ takiej pracy się dziś nie prowadzi.
+Osobno pozostaje w mocy ograniczenie opisane w rozdziale [9](#9-praca-z-modułami): **wykonawcy kolejek nie ma**, więc pozycje kolejki nigdy nie powstają. Nawet komplet odczytów nie pokazałby zatem pracy kolejek, ponieważ takiej pracy się dziś nie prowadzi.
 
 #### 3.4.4 Zamiary zgłaszane z pulpitu
 
 Zamiary zgłaszane z pulpitu zachowują się różnie i jest to zachowanie zamierzone:
 
 - **wejście do sesji** wysyła realną komendę otwarcia sesji i przenosi do środowiska;
-- **działanie na kolejce** wysyła realną komendę działania kolejki — która jednak, po stronie rdzenia, wyłącznie przestawia kolumnę stanu kolejki; **silnika wykonania kolejek nie ma**, pozycje kolejki nigdy nie powstają;
+- **działanie na kolejce** wysyła realną komendę działania kolejki — która jednak, po stronie rdzenia, wyłącznie przestawia kolumnę stanu kolejki; **wykonawcy kolejek nie ma**, pozycje kolejki nigdy nie powstają;
 - **podniesienie priorytetu** zwraca komunikat mówiący wprost, że czynność nie ma dziś odpowiednika w kontrakcie — ani w `QueueAction`, ani wśród komend (rozbieżność zgłoszona do rozstrzygnięcia);
 - **przekazanie kontekstu** różni się od powyższego tym, że komenda **istnieje w kontrakcie** (`context.transfer`) — lecz pas kolejek pulpitu nie niesie kompletu `ContextBundle`, którego ta komenda wymaga. Pulpit zwraca więc komunikat, że przekazanie idzie z okna koordynatora, nie z pulpitu, i nie wysyła wywołania. Żadna z dwóch czynności nie jest udawana.
 
@@ -993,7 +993,7 @@ Adapter `echo` odsyła treść zapytania porcjami, zachowując pełną kolejnoś
 
 > **Skutek dla wiersza rejestru bez adaptera.** Wiersz rodzaju, dla którego nie ma ani wskazanego adaptera, ani adaptera wbudowanego o kluczu równym rodzajowi, zostaje w rejestrze **pominięty wraz z podaniem powodu** — pozostałe kanały pracują dalej. Rejestr nie gaśnie z powodu jednego wiersza nie do zbudowania.
 
-Kanał zdalny po SSH **nie istnieje**. Program `ssh` występuje w produkcie wyłącznie jako polecenie zestawiające most MCP, a nie jako kanał wykonawczy modelu.
+Kanał zdalny po SSH **nie istnieje**. Program `ssh` występuje w produkcie wyłącznie jako polecenie zestawiające serwer MCP, a nie jako kanał wykonawczy modelu.
 
 ### 6.2 Rejestr kanałów i brak interfejsu do ich zakładania
 
@@ -1059,7 +1059,7 @@ To zestawienie jest kluczowe dla zrozumienia, dlaczego część ustawień daje e
 | **tryb uprawnień okna** | wartość okna → przełącznik trybu uprawnień w wierszu wywołania |
 | **katalogi robocze okna** | lista okna → wielokrotny przełącznik dodania katalogu |
 | **katalog roboczy sesji** | ustawienia `katalog.roboczy.*` → katalog startowy procesu |
-| **mosty MCP z nadań okna** | punkty dostępu i nadania → wygenerowana konfiguracja MCP → przełącznik konfiguracji MCP |
+| **serwery MCP z nadań okna** | punkty dostępu i nadania → wygenerowana konfiguracja MCP → przełącznik konfiguracji MCP |
 | **konto rodzaju `cli`** | katalog konfiguracji konta → zmienna środowiska procesu modelu |
 
 **Parametry, które są ZAPISYWANE BEZ SKUTKU:**
@@ -1211,7 +1211,7 @@ Praktyczny wniosek dla Operatora: **całość pracy w bieżącej wersji odbywa s
 
 1. **nakładkę tożsamości** — profil roli i ekspertyza zapisane dla wskazanego modelu albo konta;
 2. **katalogi robocze okna** — zakres plików, w które model ma wgląd;
-3. **nadania dostępu okna** — maszyny osiągalne mostem MCP;
+3. **nadania dostępu okna** — maszyny osiągalne serwerem MCP;
 4. **tryb uprawnień okna** — swoboda modelu w dokonywaniu zmian.
 
 Moduł **Automations** nie występuje w żadnym wykazie nawigacji — zgodnie z koncepcją jego wejście miało prowadzić ze strony głównej. Kafel Automations na stronie głównej prowadzi dziś do środowiska WorkSpace i pozycji Workspace, więc **modułu Automations nie da się osiągnąć poprawnym wejściem**.
@@ -1220,7 +1220,7 @@ Moduł **Automations** nie występuje w żadnym wykazie nawigacji — zgodnie z 
 
 ---
 
-## 10. Obsługa narzędzi — mosty MCP, katalogi, nadania
+## 10. Obsługa narzędzi — serwery MCP, katalogi, nadania
 
 ### 10.1 Okno „Dostępy i katalog roboczy”
 
@@ -1242,7 +1242,7 @@ Punkt dostępu jest bytem platformy — opisuje maszynę albo katalog raz, dla w
 
 | Rodzaj | Nazwa w interfejsie | Stan |
 |---|---|---|
-| **most MCP** | „Maszyna (most MCP)” | DZIAŁA |
+| **serwer MCP** | „Maszyna (most MCP)” | DZIAŁA |
 | **katalog lokalny** | „Katalog lokalny” | **NIEZAPISYWALNY** — schemat wymaga wskazania urządzenia, a tabela urządzeń nie ma żadnej drogi zapisu |
 
 Karta punktu w wykazie zawiera: ikonę rodzaju, nazwę, plakietkę rodzaju, plakietkę stanu ostatniego sprawdzenia, oznaczenie „nadany temu oknu” (o ile nadanie istnieje), adres, chwilę ostatniego sprawdzenia, przycisk **Sprawdź**, przycisk usunięcia oraz formularz nadania.
@@ -1263,16 +1263,16 @@ Formularz nadania na karcie punktu zawiera:
 - **wybór korzeni** — katalogi, poza które nadanie nie wychodzi;
 - **przycisk „Nadaj oknu dostęp”**.
 
-**Jak nadanie dociera do modelu.** Rdzeń składa z nadań okna konfigurację serwerów MCP i przekazuje ją procesowi modelu przełącznikiem konfiguracji MCP. Wpis mostu ma postać połączenia w trybie standardowego wejścia i wyjścia, zestawianego programem `ssh` do skryptu uruchomieniowego mostu po stronie maszyny. Tryb nadania wchodzi argumentem pozycyjnym, a korzenie — zmienną środowiska rozdzieloną dwukropkiem.
+**Jak nadanie dociera do modelu.** Rdzeń składa z nadań okna konfigurację serwerów MCP i przekazuje ją procesowi modelu przełącznikiem konfiguracji MCP. Wpis serwera MCP ma postać połączenia w trybie standardowego wejścia i wyjścia, zestawianego programem `ssh` do skryptu uruchomieniowego serwera MCP po stronie maszyny. Tryb nadania wchodzi argumentem pozycyjnym, a korzenie — zmienną środowiska rozdzieloną dwukropkiem.
 
 Cechy istotne w eksploatacji:
 
 - **tryb bierze się z nadania, nie z ustawienia globalnego** — nadanie żyje per okno rozmowy;
-- **słownictwo trybu należy do konkretnego mostu** i pochodzi z wiersza w bazie, nie z kodu; tryb pusty uruchamia sam skrypt, co po stronie mostu oznacza wariant bezpieczniejszy, czyli odczyt;
+- **słownictwo trybu należy do konkretnego serwera MCP** i pochodzi z wiersza w bazie, nie z kodu; tryb pusty uruchamia sam skrypt, co po stronie serwera MCP oznacza wariant bezpieczniejszy, czyli odczyt;
 - **nadania i punkty wygaszone są pomijane**, tak samo jak punkty rodzaju innego niż maszyna;
 - **brak nadań nie jest błędem** — daje pustą, lecz poprawną konfigurację.
 
-Wymagania po stronie maszyny: dostępny program `ssh` po stronie rdzenia oraz skrypt uruchomieniowy mostu w ustalonej ścieżce po stronie maszyny. Wartości domyślne połączenia (nazwa konta, port) obowiązują, gdy adres punktu ich nie niesie.
+Wymagania po stronie maszyny: dostępny program `ssh` po stronie rdzenia oraz skrypt uruchomieniowy serwera MCP w ustalonej ścieżce po stronie maszyny. Wartości domyślne połączenia (nazwa konta, port) obowiązują, gdy adres punktu ich nie niesie.
 
 ### 10.4 Katalog roboczy modelu
 
@@ -1297,7 +1297,7 @@ Koncepcja produktu przewiduje sterowanie platformą przez model: komendy kontrak
 
 **Stan faktyczny: BRAK.** Generator wytwarza dziś trzydzieści dziewięć deklaracji narzędzi po obu stronach kontraktu. **Żaden plik poza wygenerowanym kontraktem ich nie odczytuje** — ani adapter kanału modelu, ani warstwa uruchamiania procesu, ani klient. Nie ma również ścieżki zwrotnej przyjmującej wywołanie narzędzia od modelu.
 
-Praktyczny wniosek: **model nie może dziś sterować platformą**. Nie założy okna, nie zmieni ustawienia, nie otworzy sesji i nie odczyta wykazu kanałów. Narzędzia, które model realnie ma do dyspozycji, pochodzą wyłącznie z programu `claude` oraz z mostów MCP nadanych oknu.
+Praktyczny wniosek: **model nie może dziś sterować platformą**. Nie założy okna, nie zmieni ustawienia, nie otworzy sesji i nie odczyta wykazu kanałów. Narzędzia, które model realnie ma do dyspozycji, pochodzą wyłącznie z programu `claude` oraz z serwerów MCP nadanych oknu.
 
 Powiązany brak: **panel czynności** (rejestr akcji sterowany danymi) istnieje po stronie rdzenia wraz z zaczynem katalogu i komendą odczytu, lecz interfejs nie wywołuje go ani razu i nie ma panelu czynności w oknie komunikacji.
 
@@ -1317,7 +1317,7 @@ Kolejność czynności:
 
 Katalog usuwa się przyciskiem przy jego pozycji. Każda operacja wysyła pełną listę po zmianie.
 
-Drugą drogą — działającą, lecz dotyczącą maszyn zdalnych, nie plików lokalnych — są **mosty MCP nadane oknu** (rozdział 10.3). Trzecia, katalog lokalny jako punkt dostępu, **nie jest dziś zapisywalna** (rozdział 10.2).
+Drugą drogą — działającą, lecz dotyczącą maszyn zdalnych, nie plików lokalnych — są **serwery MCP nadane oknu** (rozdział 10.3). Trzecia, katalog lokalny jako punkt dostępu, **nie jest dziś zapisywalna** (rozdział 10.2).
 
 ### 11.2 Gdzie powstają pliki modelu
 
@@ -1487,11 +1487,11 @@ Bez tego podglądu konfiguracja tożsamości byłaby ślepa: Operator zapisuje t
 
 ### 13.3 Okno dostępów
 
-Opisane w rozdziale [10](#10-obsługa-narzędzi--mosty-mcp-katalogi-nadania). Okno to jest równocześnie miejscem, w którym ustawia się katalog roboczy modelu.
+Opisane w rozdziale [10](#10-obsługa-narzędzi--serwery-mcp-katalogi-nadania). Okno to jest równocześnie miejscem, w którym ustawia się katalog roboczy modelu.
 
 ### 13.4 Pozycje listwy bez własnego ekranu
 
-Pozycje **Mobile** i **Always On Display** listwy ustawień nie mają widoków. Naciśnięcie zwraca dymek z wyjaśnieniem pozycji i informacją, że widok czeka na własny ekran. Jest to zachowanie zamierzone: reguła zera blokad zakazuje wyszarzania, a zakaz atrap zabrania otwierania pustego ekranu udającego funkcję.
+Pozycje **Mobile** i **Always On Display** listwy ustawień nie mają widoków. Naciśnięcie zwraca dymek z wyjaśnieniem pozycji i informacją, że widok czeka na własny ekran. Jest to zachowanie zamierzone: reguła zera blokad zakazuje wyszarzania, a zakaz treści zastępczej zabrania otwierania pustego ekranu udającego funkcję.
 
 Poza tymi dwiema pozycjami, koncepcja przewiduje w oknie ustawień sześć sekcji; zrealizowane są trzy (konfiguracja, dostępy, modele/konta/tożsamość).
 
@@ -1590,8 +1590,8 @@ Nakładka tożsamości jest **najskuteczniejszym narzędziem sterowania zachowan
 **Zasady praktyczne:**
 
 - **Tryb należy do nadania, nie do punktu.** Ta sama maszyna może być nadana jednemu oknu w trybie odczytu, a drugiemu w trybie zapisu.
-- **Korzenie są ograniczeniem zasięgu.** Most nie wyjdzie poza wskazane katalogi.
-- **Brak nadań nie jest błędem** — okno pracuje wtedy bez mostów.
+- **Korzenie są ograniczeniem zasięgu.** Serwer MCP nie wyjdzie poza wskazane katalogi.
+- **Brak nadań nie jest błędem** — okno pracuje wtedy bez serwerów MCP.
 - **Punkt rodzaju „Katalog lokalny” nie jest dziś zapisywalny.** Do udostępnienia katalogów lokalnych służą katalogi robocze okna (rozdział 11.1).
 
 ---
@@ -1637,7 +1637,7 @@ Prowenancja odpowiada na większość pytań diagnostycznych bez sięgania do dz
 | Czy prompt tożsamości dojechał? | prompt systemowy, tryb nakładki, nazwy warstw, skrót nakładki |
 | Czy model dostał wskazane katalogi? | katalogi udostępnione |
 | Gdzie model pracuje? | katalog roboczy |
-| Czy mosty MCP zostały przekazane? | wskazane konfiguracje MCP |
+| Czy serwery MCP zostały przekazane? | wskazane konfiguracje MCP |
 | Którego konta użyto? | kod konta, katalog konfiguracji konta |
 | Czy nastąpiła rotacja konta? | numer próby (druga i dalsze), powód próby |
 | Czy ustawienia okna dojechały? | pola modelu, modelu zapasowego, nakładu — **puste oznacza, że parametr nie dotarł** |
@@ -1694,7 +1694,7 @@ Rozłączenie klienta **nie kończy sesji ani jej procesów**. Sesja, którą Op
 
 **Czego powrót nie przywraca:** treści rozmowy prowadzonej w tej sesji wcześniej. Historia widoczna po powrocie zaczyna się od chwili powiązania. Powrót odzyskuje **dostęp do pracy**, nie jej **zapis**.
 
-**Kiedy przycisk powrotu się nie pojawi:** gdy połączenie nie ma tożsamości klienta nadanej w powitaniu. Wykaz pozostaje wtedy czysto informacyjny — pokazuje, że sesja trwa, lecz nie oferuje drogi do niej. Jest to zachowanie zamierzone: przycisk bez skutku byłby atrapą.
+**Kiedy przycisk powrotu się nie pojawi:** gdy połączenie nie ma tożsamości klienta nadanej w powitaniu. Wykaz pozostaje wtedy czysto informacyjny — pokazuje, że sesja trwa, lecz nie oferuje drogi do niej. Jest to zachowanie zamierzone: przycisk bez skutku byłby wypełniaczem.
 
 **Gdy odmowa przyjdzie w połowie:** odmowa przeniesienia ogniska **nie cofa powiązania**. Sesja pozostaje wtedy powiązana i pracuje, a nieustawione ognisko oznacza wyłącznie, że karta czynna nie została przełączona. Powtórne naciśnięcie przycisku jest bezpieczne.
 
@@ -1791,7 +1791,7 @@ Zestawienie służy szybkiej orientacji przed rozpoczęciem pracy. Kolumna „St
 | Konfiguracja | katalog kategorii i pól z rdzenia, zapis poziom + oś | DZIAŁA |
 | Konfiguracja | wpływ zapisanych kluczy na wykonanie | DZIAŁA CZĘŚCIOWO (patrz 6.4) |
 | Konfiguracja | punkty izolacji | NIEZINTEGROWANE (brak egzekutorów, brak UI) |
-| Dostępy | punkty rodzaju most MCP, nadania per okno | DZIAŁA |
+| Dostępy | punkty rodzaju serwer MCP, nadania per okno | DZIAŁA |
 | Dostępy | punkty rodzaju katalog lokalny | BRAK (niezapisywalne) |
 | Pliki | katalogi robocze okna | DZIAŁA |
 | Pliki | treści obszerne jako pliki, artefakty | BRAK |
@@ -1800,7 +1800,7 @@ Zestawienie służy szybkiej orientacji przed rozpoczęciem pracy. Kolumna „St
 | Dane | przypisanie sesji do środowiska | DZIAŁA CZĘŚCIOWO — sesja trafia zawsze do pierwszego środowiska, niezależnie od wyboru Operatora |
 | Orkiestracja | pętla koordynator–wykonawca w rdzeniu | DZIAŁA |
 | Orkiestracja | telemetria postępu w interfejsie | DZIAŁA CZĘŚCIOWO — odbiorca istnieje na pulpicie Mission Control (wykaz procesów w tle); w oknie komunikacji odbiorcy brak |
-| Orkiestracja | silnik kolejek | ATRAPA (pozycje kolejki nigdy nie powstają) |
+| Orkiestracja | wykonawca kolejek | ATRAPA (pozycje kolejki nigdy nie powstają) |
 | Orkiestracja | Mission Control — dane z rdzenia | DZIAŁA CZĘŚCIOWO — odczyty wykazu sesji, okien i kanałów oraz cztery subskrypcje zdarzeń; uczciwe stany pusty / oczekiwanie / błąd |
 | Orkiestracja | Mission Control — wykaz kolejek i procesów | DZIAŁA CZĘŚCIOWO — kontrakt nie ma odczytu wykazu kolejek ani bieżących procesów; wykazy budują się wyłącznie ze zdarzeń |
 | Narzędzia | narzędzia platformy dla modelu (39 deklaracji) | NIEZINTEGROWANE (zero konsumentów) |

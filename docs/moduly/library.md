@@ -829,7 +829,7 @@ Kierownik projektu w module Workspace korzysta z Project Library do przechowywan
 
 ## 7. Katalog funkcji i narzędzi
 
-Legenda pozycji: **Nazwa** — co robi — **zależności** (biblioteki Go, formaty, integracje). Biblioteki wskazane poniżej to realne składniki ekosystemu Go albo silniki wywoływane jako proces zewnętrzny, dobrane pod backend platformy.
+Legenda pozycji: **Nazwa** — co robi — **zależności** (biblioteki Go, formaty, integracje). Biblioteki wskazane poniżej to realne składniki ekosystemu Go albo programy wywoływane jako proces zewnętrzny, dobrane pod backend platformy.
 
 ### 7.1. Napływ, import i akwizycja zasobów
 
@@ -850,7 +850,7 @@ Legenda pozycji: **Nazwa** — co robi — **zależności** (biblioteki Go, form
 | Funkcja | Co robi | Zależności |
 |---|---|---|
 | **Ekstrakcja metadanych technicznych** | Odczyt EXIF/IPTC/XMP z obrazów, właściwości dokumentów, ID3 z audio | `barasher/go-exiftool`, `dsoprea/go-exif`, `rwcarlsen/goexif`; formaty EXIF/IPTC/XMP/ID3 |
-| **Ekstrakcja tekstu z dokumentów** | Wydobycie treści z PDF/DOCX/XLSX/PPTX/ODT do indeksu i podglądu | PDF: `ledongthuc/pdf`, `pdfcpu/pdfcpu`; DOCX/XLSX/PPTX: `unidoc/unioffice`; XLSX: `qax-os/excelize`; serwer Apache Tika jako silnik zamienny |
+| **Ekstrakcja tekstu z dokumentów** | Wydobycie treści z PDF/DOCX/XLSX/PPTX/ODT do indeksu i podglądu | PDF: `ledongthuc/pdf`, `pdfcpu/pdfcpu`; DOCX/XLSX/PPTX: `unidoc/unioffice`; XLSX: `qax-os/excelize`; serwer Apache Tika jako program zamienny |
 | **Schemat metadanych Dublin Core** | Standaryzowany zestaw pól opisowych: tytuł, twórca, temat, data, prawa | Profil pól Dublin Core; encja `artefakt` (pola rozszerzone) |
 | **Pola niestandardowe** | Operator definiuje własne pola metadanych per kolekcja i typ | Definicja schematu w konfiguracji; walidacja typów pól bez blokad |
 | **Automatyczne streszczenie i opis AI** | Model generuje opis, słowa kluczowe i streszczenie na podstawie treści pliku | Kanał modelu; treść z ekstraktora; zapis jako notatka pliku |
@@ -864,7 +864,7 @@ Legenda pozycji: **Nazwa** — co robi — **zależności** (biblioteki Go, form
 | Funkcja | Co robi | Zależności |
 |---|---|---|
 | **Kolekcje swobodne** | Foldery tematyczne niezależne od fizycznej struktury plików | `kolekcja`, `kolekcja_artefakt` (relacja wiele-do-wielu) |
-| **Kolekcje inteligentne (regułowe)** | Automatyczne przypisanie plików spełniających regułę: moduł, etykieta, data | Silnik reguł; zapis reguły w `kolekcja`; przeliczanie na żywo |
+| **Kolekcje inteligentne (regułowe)** | Automatyczne przypisanie plików spełniających regułę: moduł, etykieta, data | Mechanizm reguł; zapis reguły w `kolekcja`; przeliczanie na żywo |
 | **Hierarchia kolekcji** | Kolekcje nadrzędne i podkolekcje o dowolnej głębokości | Struktura zagnieżdżona; pole rodzica |
 | **Słownik etykiet (kontrolowany)** | Zarządzanie zbiorem etykiet: dodawanie, łączenie duplikatów, kolor, usuwanie nieużywanej | `etykieta_artefaktu`; licznik użycia |
 | **Taksonomia hierarchiczna i tezaurus** | Etykiety powiązane relacjami nadrzędny/podrzędny oraz synonimami | Model SKOS-lite; eksport SKOS/RDF |
@@ -923,7 +923,7 @@ Legenda pozycji: **Nazwa** — co robi — **zależności** (biblioteki Go, form
 | **Wykrywanie duplikatów dokładnych** | Identyczne pliki rozpoznane po sumie kontrolnej | `crypto/sha256`; indeks skrótów |
 | **Wykrywanie niemal-duplikatów** | Podobna treść, różne nazwy — tekst i obraz | Tekst: shingling/MinHash; obraz: `corona10/goimagehash` |
 | **Scalanie duplikatów** | Połączenie duplikatów w jeden zasób z zachowaniem etykiet i wersji | Operacja scalająca metadane |
-| **Normalizacja nazw plików** | Reguły ujednolicania nazw: schemat, transliteracja, znaki | Silnik reguł nazewnictwa; `golang.org/x/text` |
+| **Normalizacja nazw plików** | Reguły ujednolicania nazw: schemat, transliteracja, znaki | Mechanizm reguł nazewnictwa; `golang.org/x/text` |
 | **Wykrywanie plików osieroconych** | Pliki bez etykiety, kolekcji lub powiązania | Reguła audytu |
 | **Weryfikacja integralności (fixity check)** | Okresowe sprawdzenie sum kontrolnych i wykrycie uszkodzenia | Harmonogram (integracja Automations); log audytu |
 | **Kompresja i optymalizacja** | Zmniejszenie obrazów i PDF bez utraty jakości katalogowej | `govips`, Ghostscript (`gs`) dla PDF |
@@ -991,7 +991,7 @@ Legenda pozycji: **Nazwa** — co robi — **zależności** (biblioteki Go, form
 
 | Funkcja | Co robi | Zależności |
 |---|---|---|
-| **Reguły napływu** | „Pliki z modułu Research z etykietą X → kolekcja Y” | Silnik reguł; integracja Automations |
+| **Reguły napływu** | „Pliki z modułu Research z etykietą X → kolekcja Y” | Mechanizm reguł; integracja Automations |
 | **Wyzwalacze zdarzeń** | Akcja przy dodaniu, zmianie lub archiwizacji pliku | Zdarzenia repozytorium; integracja Automations |
 | **Powiązania modułów** | Jawne spięcie Studio/Research/Browser → Library | `powiazanie_komponentu`; zakres Integracje |
 | **Project Library** | Odpowiednik Library ograniczony do jednego projektu Workspace | Ten sam wzorzec; poziom zasięgu „projekt” |
@@ -1016,7 +1016,7 @@ Legenda pozycji: **Nazwa** — co robi — **zależności** (biblioteki Go, form
 - **Bleve** pokrywa wyszukiwanie bez usługi zewnętrznej. Przełączenie na Meilisearch, Typesense albo OpenSearch jest ustawieniem konfiguracyjnym i nie zmienia interfejsu.
 - **Magazyn wektorów**: `sqlite-vec` obsługuje wdrożenie jednordzeniowe, `pgvector` wdrożenie oparte o PostgreSQL, Qdrant i Milvus wdrożenia dużej skali.
 - **Renderowanie DOCX z pełnym układem** przebiega przez konwersję LibreOffice headless do PDF i dalej przez `go-fitz`; `unioffice` dostarcza treść i uproszczony układ w czystym Go.
-- Wybór silnika wyszukiwania, magazynu wektorów, formatu archiwalnego oraz kluczy integracji jest jawny i sterowany z okna konfiguracji; domyślne zachowanie modułu = wykonanie.
+- Wybór backendu wyszukiwania, magazynu wektorów, formatu archiwalnego oraz kluczy integracji jest jawny i sterowany z okna konfiguracji; domyślne zachowanie modułu = wykonanie.
 
 ---
 
@@ -1028,7 +1028,7 @@ Zgodnie z zasadą pełnej konfigurowalności każda zdolność modułu jest ster
 |---|---|---|---|
 | **Odbiór z modułów źródłowych** | Włączenie i wyłączenie automatycznego napływu ze Studio/Research/Browser/Design osobno | 5.8 Integracje (`powiazanie_komponentu`) | Zgodnie z ustanowionym powiązaniem |
 | **Reguły napływu** | Definicje „moduł + etykieta → kolekcja”, foldery obserwowane | 5.7 Rozszerzenia / Automations | Brak reguł |
-| **Silnik wyszukiwania** | Wybór backendu indeksu (Bleve natywny, Meilisearch, OpenSearch) i zakresu indeksacji | 5.2 Procesy | Bleve natywny |
+| **Backend wyszukiwania** | Wybór backendu indeksu (Bleve natywny, Meilisearch, OpenSearch) i zakresu indeksacji | 5.2 Procesy | Bleve natywny |
 | **Wyszukiwanie semantyczne** | Włączenie embeddingów, wybór magazynu wektorów (pgvector, Qdrant, sqlite-vec), model embeddingów | 5.4 Zachowanie modeli / 5.8 Integracje | Wyłączone |
 | **Klucze integracji zewnętrznych** | Klucze API do CrossRef, OpenLibrary i OCR — jawnie w konfiguracji | 5.8 Integracje | Brak (pole jawne) |
 | **Automatyczne metadane AI** | Czy nowe pliki otrzymują auto-opis, tagi i klasyfikację; który kanał modelu | 5.4 Zachowanie modeli | Sugestie, akceptacja ręczna |

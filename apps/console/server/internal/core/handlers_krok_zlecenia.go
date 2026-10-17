@@ -110,7 +110,7 @@ type odpowiedzWykazuKrokow struct {
 }
 
 // sterowanieKrokiem jest rozszerzeniem portu kolejek o sterowanie pojedynczym
-// krokiem, a nie drugim portem: silnik zleceń jest jeden.
+// krokiem, a nie drugim portem: wykonawca zleceń jest jeden.
 type sterowanieKrokiem interface {
 	Kolejki
 

@@ -29,7 +29,7 @@ const (
 	// wykazu, bo konfiguracja nie importuje transportu.
 	zmiennaZniesienieBramki = "DANACO_GATE_DISABLED"
 	zmiennaSekretNawiazania = "DANACO_HANDSHAKE_SECRET"
-	// Plik klucza sejfu poświadczeń; czyta go pakiet dane. Puste = klucz
+	// Klucz szyfrowania magazynu poświadczeń (`encryption.key`); czyta go pakiet dane. Puste = klucz
 	// własny rdzenia w katalogu danych.
 	zmiennaKluczaSzyfrowania = "DANACO_ENCRYPTION_KEY"
 

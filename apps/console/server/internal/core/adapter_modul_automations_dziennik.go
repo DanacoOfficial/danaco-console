@@ -291,7 +291,7 @@ func (a *adapterAutomatyk) przeniesLadunki(ctx context.Context, zrodlowy, odtwor
 	}
 }
 
-// ruszKolejkePrzebiegu wykonuje działanie silnika kolejek na kolejce
+// ruszKolejkePrzebiegu wykonuje działanie wykonawcy kolejek na kolejce
 // przebiegu i odnotowuje wynikowy stan przebiegu.
 func (a *adapterAutomatyk) ruszKolejkePrzebiegu(ctx context.Context, przebieg dane.Przebieg,
 	dzialanie shared.QueueAction) (shared.Queue, error) {

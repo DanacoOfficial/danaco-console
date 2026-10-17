@@ -16,7 +16,7 @@ const (
 
 // Werdykt weryfikacji. Schemat zna jeszcze wartość 'odrzucone'; rdzeń jej nie
 // wystawia, bo żadne działanie kontraktu jej nie wywołuje, a werdykt bez
-// czynności Operatora byłby oceną wymyśloną przez silnik.
+// czynności Operatora byłby oceną wymyśloną przez wykonawcę kolejki.
 const (
 	werdyktPrzyjete  = "przyjete"
 	werdyktDoPoprawy = "do_poprawy"
@@ -49,7 +49,7 @@ func werdyktKroku(stan string) *string {
 	return &werdykt
 }
 
-// czyStanKoncowyPozycji mówi, czy pozycja w tym stanie nie wróci już do pracy silnika kolejki rdzenia.
+// czyStanKoncowyPozycji mówi, czy pozycja w tym stanie nie wróci już do pracy wykonawcy kolejki rdzenia.
 func czyStanKoncowyPozycji(stan string) bool {
 	_, koncowy := stanyKoncowePozycji[stan]
 	return koncowy

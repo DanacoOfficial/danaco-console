@@ -117,7 +117,7 @@ type Porty struct {
 	// Urzadzenia obsługuje rodzinę `device.*`: wykaz maszyn konta i unieważnienie
 	// ich tokenów.
 	Urzadzenia Urzadzenia
-	// OverlayAod obsługuje rodzinę `aod.*`: nakładkę zawsze-na-wierzchu nad
+	// OverlayAod obsługuje rodzinę `aod.*`: warstwę overlay AOD zawsze na wierzchu nad
 	// stanem biegnącej pracy.
 	OverlayAod OverlayAod
 	// Rozszerzenia obsługuje rodzinę `extension.*`: katalog rozszerzeń.
@@ -151,7 +151,7 @@ type Porty struct {
 	// Zespoly obsługuje rodzinę `team.*`: zapisane składy ekspertów, byt
 	// Operatora nad biblioteką.
 	Zespoly Zespoly
-	// Mowa obsługuje rodzinę `speech.*`: gotowość silnika rozpoznawania
+	// Mowa obsługuje rodzinę `speech.*`: gotowość usługi rozpoznawania
 	// i zamianę nagrania na tekst.
 	Mowa Mowa
 	// Wiedza obsługuje rodzinę `knowledge.*`: wskaźnik znaczenia i wyszukiwanie

@@ -68,33 +68,33 @@ func (k *KanalAPI) zbudujCialo(z Zapytanie) ([]byte, error) {
 	return surowe, nil
 }
 
-// przedrostekMagazynuPoswiadczen znakuje odwołanie, które wskazuje wpis sejfu poświadczeń,
-// a nie zmienną środowiskową; wartość jest tym samym napisem, którym sejf
+// przedrostekMagazynuPoswiadczen znakuje odwołanie, które wskazuje wpis magazynu poświadczeń,
+// a nie zmienną środowiskową; wartość jest tym samym napisem, którym magazyn poświadczeń
 // znakuje własny zapis w pakiecie dane.
 const przedrostekMagazynuPoswiadczen = "sejf:"
 
-// czytnikMagazynuPoswiadczen jest wąskim portem odczytu sejfu poświadczeń, którym kanał API
-// rozwiązuje odwołanie sejf:<byt>; typ sejfu mieszka w pakiecie dane, więc
+// czytnikMagazynuPoswiadczen jest wąskim portem odczytu magazynu poświadczeń, którym kanał API
+// rozwiązuje odwołanie sejf:<byt>; typ magazynu poświadczeń mieszka w pakiecie dane, więc
 // pakiet models bierze go strukturalnie, przez tę jedną metodę.
 type czytnikMagazynuPoswiadczen interface {
 	// Odczytaj zwraca poświadczenie bytu i znacznik, czy wpis istnieje.
 	Odczytaj(ctx context.Context, byt string) (string, bool)
 }
 
-// magazynPoswiadczen trzyma sejf wpięty przez montaż, jeden na cały proces,
+// magazynPoswiadczen trzyma magazyn poświadczeń wpięty przez montaż, jeden na cały proces,
 // ponieważ kanały API budowane fabryką nie mają innej wspólnej drogi do jego
 // uchwytu. Do wpięcia jest nil, a odwołanie sejf: wtedy odmawia jawnie.
 var magazynPoswiadczen czytnikMagazynuPoswiadczen
 
-// UstawMagazynPoswiadczen wpina sejf poświadczeń do kanału API. Woła go montaż raz,
-// przy składaniu portów, tym samym sejfem, którym jadą adaptery kont i punktów
+// UstawMagazynPoswiadczen wpina magazyn poświadczeń do kanału API. Woła go montaż raz,
+// przy składaniu portów, tym samym magazynem poświadczeń, którym jadą adaptery kont i punktów
 // dostępu.
 func UstawMagazynPoswiadczen(c czytnikMagazynuPoswiadczen) {
 	magazynPoswiadczen = c
 }
 
 // dolozKlucz wstawia dane dostępowe do nagłówka żądania. Odwołanie w wierszu
-// rejestru jest referencją sejfu albo nazwą zmiennej środowiskowej; brak
+// rejestru jest referencją magazynu poświadczeń albo nazwą zmiennej środowiskowej; brak
 // odwołania oznacza punkt końcowy bez uwierzytelnienia.
 func dolozKlucz(d Definicja, zadanie *http.Request) error {
 	odwolanie := strings.TrimSpace(d.PoswiadczenieOdwolanie)
@@ -115,7 +115,7 @@ func dolozKlucz(d Definicja, zadanie *http.Request) error {
 }
 
 // poswiadczenieZOdwolania rozbiera odwołanie na źródło i pobiera z niego sekret.
-// Referencja sejfu prowadzi do sejfu wpiętego przy montażu, każda inna postać
+// Referencja magazynu poświadczeń prowadzi do magazynu poświadczeń wpiętego przy montażu, każda inna postać
 // jest nazwą zmiennej środowiskowej.
 func poswiadczenieZOdwolania(ctx context.Context, d Definicja, odwolanie string) (string, error) {
 	if byt, jestReferencja := strings.CutPrefix(odwolanie, przedrostekMagazynuPoswiadczen); jestReferencja {

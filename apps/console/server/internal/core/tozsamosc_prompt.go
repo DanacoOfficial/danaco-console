@@ -1,4 +1,4 @@
-// Plik składa prompt systemowy z wybranych treści i rozstrzyga tryb podania nakładki. Składanie jest deterministyczne: ta sama konfiguracja daje bajtowo ten sam prompt. Tryb ZASTAP wygrywa z DOLACZ, jeżeli choć jedna kategoria żąda zastąpienia.
+// Plik składa prompt systemowy z wybranych treści i rozstrzyga tryb podania warstwy overlay. Składanie jest deterministyczne: ta sama konfiguracja daje bajtowo ten sam prompt. Tryb ZASTAP wygrywa z DOLACZ, jeżeli choć jedna kategoria żąda zastąpienia.
 package core
 
 import (
@@ -10,12 +10,12 @@ import (
 	"danacoconsole/shared"
 )
 
-// spoinaWarstw łączy warstwy nakładki. Ta sama spoina co w silniku nakładki —
+// spoinaWarstw łączy warstwy overlay. Ta sama spoina co w mechanizmie składania promptu —
 // prompt złożony tutaj i prompt złożony przez injection.Overlay.Prompt() mają
 // być tym samym ciągiem bajtów, co potwierdza test składania.
 const spoinaWarstw = "\n\n"
 
-// porzadekWarstwy zwraca krytyczność warstwy: konstytucja, profil, ekspertyza — kolejność wyliczenia kontraktu IdentityLayer wiążącego swoje wartości ze stałymi silnika nakładki. Warstwa spoza wyliczenia ląduje na końcu.
+// porzadekWarstwy zwraca krytyczność warstwy: konstytucja, profil, ekspertyza — kolejność wyliczenia kontraktu IdentityLayer wiążącego swoje wartości ze stałymi mechanizmu składania promptu. Warstwa spoza wyliczenia ląduje na końcu.
 func porzadekWarstwy(warstwa shared.IdentityLayer) int {
 	switch warstwa {
 	case shared.IdentityLayerConstitution:
@@ -29,7 +29,7 @@ func porzadekWarstwy(warstwa shared.IdentityLayer) int {
 	}
 }
 
-// warstwaInjection przekłada warstwę kontraktu na nazwę warstwy silnika nakładki.
+// warstwaInjection przekłada warstwę kontraktu na nazwę warstwy mechanizmu składania promptu.
 // Przekład jest jedynym miejscem styku obu nazewnictw.
 func warstwaInjection(warstwa shared.IdentityLayer) string {
 	switch warstwa {
@@ -85,7 +85,7 @@ func zlozOverlay(kategorie []shared.IdentityCategory, dokumenty []shared.Identit
 	}
 }
 
-// trybObowiazujacy rozstrzyga tryb podania całej nakładki. Bez treści
+// trybObowiazujacy rozstrzyga tryb podania całej warstwy overlay. Bez treści
 // obowiązuje tryb domyślny konfiguracji — Operator ma widzieć, co obowiązywałoby
 // po wpisaniu treści.
 func trybObowiazujacy(dokumenty []shared.IdentityDocument, trybDomyslny shared.IdentityMode) shared.IdentityMode {
@@ -113,7 +113,7 @@ func trybLubDomyslny(tryb, domyslny shared.IdentityMode) shared.IdentityMode {
 }
 
 // odciskPromptu liczy skrót SHA-256 złożonego promptu. Służy wyłącznie
-// diagnostyce prowenancji i rozpoznaniu zmiany nakładki: niczego nie dopuszcza
+// diagnostyce prowenancji i rozpoznaniu zmiany warstwy overlay: niczego nie dopuszcza
 // i niczego nie blokuje.
 func odciskPromptu(prompt string) string {
 	if prompt == "" {
@@ -123,7 +123,7 @@ func odciskPromptu(prompt string) string {
 	return hex.EncodeToString(suma[:])
 }
 
-// OverlayInjection przekłada nakładkę obowiązującą na nakładkę silnika wraz
+// OverlayInjection przekłada obowiązującą warstwę overlay na warstwę overlay mechanizmu składania promptu wraz
 // z trybem. Program zostaje nietknięty, a rozstrzygnięcie „zastąpić czy dopisać"
 // przychodzi z danych katalogu, nie z kodu kanału.
 func OverlayInjection(wynik shared.IdentityEffectiveGetResponse) injection.Overlay {
@@ -137,7 +137,7 @@ func OverlayInjection(wynik shared.IdentityEffectiveGetResponse) injection.Overl
 	return injection.NowyOverlay(trybInjection(wynik.Mode), warstwy...)
 }
 
-// trybInjection przekłada tryb kontraktu na tryb silnika nakładki: ZASTAP na
+// trybInjection przekłada tryb kontraktu na tryb mechanizmu składania promptu: ZASTAP na
 // TrybZastap (`--system-prompt`), DOLACZ na TrybDopisz
 // (`--append-system-prompt`).
 func trybInjection(tryb shared.IdentityMode) string {

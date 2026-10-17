@@ -1,9 +1,9 @@
-// Odpowiedzialność pliku: cztery ustawienia silnika mowy — klucze katalogu,
+// Odpowiedzialność pliku: cztery ustawienia usługi mowy — klucze katalogu,
 // wartości domyślne i nanoszenie odczytanej konfiguracji na komplet. Ten plik
 // niczego nie czyta z bazy — gotowe pary klucz-wartość przychodzą z warstwy wyżej.
 package mowa
 
-// Klucze katalogu ustawień sterujące silnikiem mowy. Źródło:
+// Klucze katalogu ustawień sterujące usługą mowy. Źródło:
 // `server/internal/store/migracja_075_mowa.sql` (kolumna
 // `definicja_ustawienia.klucz`).
 const (
@@ -39,11 +39,11 @@ const (
 )
 
 // rozmiaryModelu wylicza dopuszczalne rozmiary modelu w kolejności rosnącej
-// wierności. Wartości pustej w wykazie nie ma — silnik musi dostać nazwę
+// wierności. Wartości pustej w wykazie nie ma — usługa musi dostać nazwę
 // modelu, bo nie ma warstwy niżej, która by rozmiar rozstrzygnęła.
 var rozmiaryModelu = []string{"tiny", "base", "small", "medium", "large-v3"}
 
-// Ustawienia to komplet czterech nastaw silnika mowy. Jest to struktura,
+// Ustawienia to komplet czterech nastaw usługi mowy. Jest to struktura,
 // a nie mapa: pola nazwane rozstrzygają się przy kompilacji.
 type Ustawienia struct {
 	// Program — ścieżka interpretera; pusta znaczy wyszukanie w systemie.
@@ -58,7 +58,7 @@ type Ustawienia struct {
 
 // UstawieniaDomyslne oddaje komplet, który obowiązuje, gdy Operator nie
 // ustawił niczego. Brak ustawienia nigdy nie jest powodem odmowy uruchomienia
-// silnika — jest wskazaniem na te właśnie wartości.
+// usługi — jest wskazaniem na te właśnie wartości.
 func UstawieniaDomyslne() Ustawienia {
 	return Ustawienia{
 		Program:       programDomyslny,

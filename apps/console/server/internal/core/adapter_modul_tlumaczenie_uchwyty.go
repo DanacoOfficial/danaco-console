@@ -81,7 +81,7 @@ type Tlumaczenie interface {
 	SprawdzTaktowanieNapisow(ctx context.Context, z shared.TranslateSubtitleTimingCheckRequest) (shared.TranslateSubtitleTimingCheckResponse, error)
 	ZlozScenariuszDubbingu(ctx context.Context, z shared.TranslateDubbingScriptBuildRequest) (shared.TranslateDubbingScriptBuildResponse, error)
 
-	// --- silniki, pivot i przebieg pakietowy (`*_silniki.go`) ---
+	// --- dostawcy, pivot i przebieg pakietowy (`*_silniki.go`) ---
 	WykazProfiliDostawcow(ctx context.Context, z shared.TranslateEngineProfileListRequest) (shared.TranslateEngineProfileListResponse, error)
 	UstawProfilDostawcy(ctx context.Context, z shared.TranslateEngineProfileSetRequest) (shared.TranslateEngineProfileSetResponse, error)
 	PorownajDostawcow(ctx context.Context, z shared.TranslateEngineCompareRequest) (shared.TranslateEngineCompareResponse, error)
@@ -185,7 +185,7 @@ func zarejestrujTlumaczenie(r *Rejestr, m Tlumaczenie, e *emiter) {
 	r.Zarejestruj(shared.CommandTranslateSubtitleTimingCheck, obsluz(m.SprawdzTaktowanieNapisow))
 	r.Zarejestruj(shared.CommandTranslateDubbingScriptBuild, obsluz(m.ZlozScenariuszDubbingu))
 
-	// silniki, pivot i przebieg pakietowy
+	// dostawcy, pivot i przebieg pakietowy
 	r.Zarejestruj(shared.CommandTranslateEngineProfileList, obsluz(m.WykazProfiliDostawcow))
 	r.Zarejestruj(shared.CommandTranslateEngineProfileSet, obsluz(m.UstawProfilDostawcy))
 	r.Zarejestruj(shared.CommandTranslateEngineCompare, obsluz(m.PorownajDostawcow))

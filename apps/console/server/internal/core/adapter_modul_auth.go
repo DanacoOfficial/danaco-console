@@ -24,13 +24,13 @@ const trwanieSesjiBramki = 12 * time.Hour
 // nadal obowiązuje, tylko z dłuższym oknem odnawianym każdym wejściem.
 const trwanieSesjiBramkiDlugie = 365 * 24 * time.Hour
 
-// przedrostekBytuMagazynuPoswiadczen znakuje wpisy bramki w sejfie poświadczeń, żeby nie
+// przedrostekBytuMagazynuPoswiadczen znakuje wpisy bramki w magazynie poświadczeń, żeby nie
 // mieszały się z poświadczeniami kont i punktów dostępu w tym samym pliku.
 const przedrostekBytuMagazynuPoswiadczen = "auth:"
 
 // adapterUwierzytelnienia wypełnia port Uwierzytelnianie.
 //
-// `sejf` bywa zerowy, gdy montaż go nie wpiął. Nie jest to cichy brak skutku:
+// `magazynPoswiadczen` bywa zerowy, gdy montaż go nie wpiął. Nie jest to cichy brak skutku:
 // każda czynność dotykająca sekretu odmawia wtedy wprost, bo hasła nie ma gdzie
 // odłożyć ani z czym porównać.
 type adapterUwierzytelnienia struct {
@@ -71,7 +71,7 @@ func nowyAdapterUwierzytelnienia(repozytorium dane.RepozytoriumUwierzytelnienia)
 	return &adapterUwierzytelnienia{repozytorium: repozytorium, dlawik: nowyDlawikDrog()}
 }
 
-// ZMagazynemPoswiadczen wpina magazyn sekretów do adaptera; bez wpiętego sejfu żadna
+// ZMagazynemPoswiadczen wpina magazyn sekretów do adaptera; bez wpiętego magazynu poświadczeń żadna
 // czynność dotykająca hasła bramki się nie wykona.
 func (a *adapterUwierzytelnienia) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterUwierzytelnienia {
 	a.magazynPoswiadczen = magazynPoswiadczen
@@ -219,14 +219,14 @@ func odmowaRejestracjiBezPoczty() error {
 }
 
 // cofnijRejestracje zdejmuje to, co rejestracja zdążyła zapisać: metodę,
-// poświadczenie w sejfie, konto i znacznik bramki bez poczty; niepowodzenie
+// poświadczenie w magazynie poświadczeń, konto i znacznik bramki bez poczty; niepowodzenie
 // cofnięcia trafia do dziennika, nie do odpowiedzi.
 func (a *adapterUwierzytelnienia) cofnijRejestracje(ctx context.Context, kodKotwicy string, kontoId int64) {
 	if kodKotwicy != "" {
 		_, _ = a.repozytorium.UsunMetode(ctx, kodKotwicy)
 		usunPoswiadczenie(ctx, a.magazynPoswiadczen, przedrostekBytuMagazynuPoswiadczen+kodKotwicy)
 	}
-	// Znacznik bramki bez poczty odchodzi z kontem, żeby nie przeżył w sejfie
+	// Znacznik bramki bez poczty odchodzi z kontem, żeby nie przeżył w magazynie poświadczeń
 	// usuniętej rejestracji.
 	a.zdejmijZnacznikBezPoczty(ctx, kontoId)
 	if a.konto != nil && kontoId != 0 {
@@ -411,7 +411,7 @@ func (a *adapterUwierzytelnienia) MetodyWejscia(ctx context.Context) ([]shared.A
 }
 
 // gotowa odmawia pracy bramce bez podłoża. Repozytorium zerowe znaczy montaż
-// bez bazy, sejf zerowy — montaż bez magazynu sekretów; w obu razach hasła nie
+// bez bazy, magazyn poświadczeń zerowy — montaż bez magazynu sekretów; w obu razach hasła nie
 // ma gdzie odłożyć, więc czynność kończy się odmową, a nie pozorem.
 func (a *adapterUwierzytelnienia) gotowa() error {
 	if a == nil || a.repozytorium == nil {
@@ -463,7 +463,7 @@ const (
 	czynnoscDrogi   = "droga"
 )
 
-// zalozMetode kładzie sekret w sejfie i dopiero potem wstawia wiersz metody,
+// zalozMetode kładzie sekret w magazynie poświadczeń i dopiero potem wstawia wiersz metody,
 // żeby wiersz nie wskazywał na nieistniejący sekret; nieudane wstawienie
 // usuwa zapisany sekret.
 func (a *adapterUwierzytelnienia) zalozMetode(ctx context.Context,
@@ -509,8 +509,8 @@ func kolizjaMetody(metoda dane.MetodaUwierzytelnienia, err error) error {
 			"; zdejmij ją komendą auth.method.remove, zanim założysz nową")
 }
 
-// sekretZgadzaSieZWpisem porównuje przedstawiony sekret z zapisem w sejfie.
-// Brak wpisu w sejfie nie jest odmową wejścia, lecz awarią rdzenia, bo wiersz
+// sekretZgadzaSieZWpisem porównuje przedstawiony sekret z zapisem w magazynie poświadczeń.
+// Brak wpisu w magazynie poświadczeń nie jest odmową wejścia, lecz awarią rdzenia, bo wiersz
 // metody istnieje, więc sekret powinien tam być.
 func (a *adapterUwierzytelnienia) sekretZgadzaSieZWpisem(ctx context.Context,
 	metoda dane.MetodaUwierzytelnienia, sekret string) (bool, error) {

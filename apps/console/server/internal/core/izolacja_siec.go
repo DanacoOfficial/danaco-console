@@ -25,7 +25,7 @@ func nowyGuardSieci(zasady session.Zasady, nadania []NadanieSerweraMcp) *guardSi
 
 // hostyNadan wylicza maszyny jawnie nadane oknu. Odsiew nadań nieczynnych
 // i punktów niebędących maszyną robi uporzadkowaneNadania, a nazwę maszyny
-// wyprowadza AdresSerweraMcp — ten sam kod, który składa wpis mostu w konfiguracji
+// wyprowadza AdresSerweraMcp — ten sam kod, który składa wpis serwera MCP w konfiguracji
 // MCP.
 func hostyNadan(nadania []NadanieSerweraMcp) map[string]struct{} {
 	hosty := make(map[string]struct{}, len(nadania))
@@ -56,7 +56,7 @@ func (s *guardSieci) sprawdzAdres(adres string) error {
 	return nil
 }
 
-// mosty przepuszcza wykaz punktów mostowych podawany procesowi modelu. Most
+// serweryMcp przepuszcza wykaz serwerów MCP podawany procesowi modelu. Serwer MCP
 // spoza nadań okna zatrzymuje złożenie konfiguracji — wykaz obcięty po cichu
 // dawałby Operatorowi obraz niezgodny z tym, co dostał proces.
 func (s *guardSieci) serweryMcp(punkty []shared.AccessPoint) ([]shared.AccessPoint, error) {

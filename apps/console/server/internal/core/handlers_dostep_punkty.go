@@ -18,7 +18,7 @@ const przedrostekPunktuDostepu = "pd-"
 var _ PunktyDostepu = (*adapterPunktowDostepu)(nil)
 
 // adapterPunktowDostepu wypełnia port PunktyDostepu tabelą `punkt_dostepu`,
-// wraz z sejfem poświadczeń i próbą osiągalności.
+// wraz z magazynem poświadczeń i próbą osiągalności.
 type adapterPunktowDostepu struct {
 	repozytorium       dane.RepozytoriumPunktowDostepu
 	magazynPoswiadczen MagazynPoswiadczen
@@ -69,7 +69,7 @@ func (a *adapterPunktowDostepu) Dodaj(ctx context.Context,
 	}
 	rozlozAdresPunktu(&punkt, z.Host, z.Endpoint)
 	if _, err := a.repozytorium.Dodaj(ctx, punkt); err != nil {
-		// Punkt nie powstał, więc nikt już nie sięgnie po jego sekret; w sejfie
+		// Punkt nie powstał, więc nikt już nie sięgnie po jego sekret; w magazynie poświadczeń
 		// zostałby wpisem bez wiersza, którego nie zdejmie żadna komenda.
 		if odwolanie != nil {
 			usunPoswiadczenie(ctx, a.magazynPoswiadczen, kod)

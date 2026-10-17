@@ -92,7 +92,7 @@ func noweStanowiskoTuryKoordynatora(t *testing.T, bladZamkniecia bool) *stanowis
 		t.Fatalf("okno wykonawcze nie powstało: %v", err)
 	}
 
-	// Obieg rusza atrapą uruchomienia: mierzone jest zamknięcie tury koordynatora.
+	// Obieg rusza podstawionym uruchomieniem (mock): mierzone jest zamknięcie tury koordynatora.
 	petla := session.NowaPetla(nadzorca, session.UruchomienieFunkcja(
 		func(session.Obieg) error { return nil }), session.UstawieniaPetli{})
 

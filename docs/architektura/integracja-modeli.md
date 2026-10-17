@@ -202,12 +202,12 @@ Sekwencja pojedynczego wywołania (dowolny kanał):
 
 ### 4.3. Uwaga terminologiczna — adapter kanału a rozszerzenie
 
-Adapter kanału jest pojęciem odrębnym od rozszerzenia (wtyczki, umiejętności, konektora lub serwera MCP) opisanego w rozdziale 12 dokumentu Architektury. Poniższa tabela zestawia oba mechanizmy.
+Adapter kanału jest pojęciem odrębnym od rozszerzenia (rozszerzenia plugin, umiejętności, konektora lub serwera MCP) opisanego w rozdziale 12 dokumentu Architektury. Poniższa tabela zestawia oba mechanizmy.
 
 | Cecha | Adapter kanału (niniejszy rozdział) | Rozszerzenie (Danaco Plugin lub Personal) |
 |---|---|---|
 | Kategoria | Komponent techniczny warstwy dostawcy modelu | Element funkcjonalny dodawany do agenta lub sesji |
-| Przykładowe postacie | Adapter API, Adapter CLI, Adapter SSH, Adapter HTTP | Wtyczka, umiejętność, konektor lub serwer MCP |
+| Przykładowe postacie | Adapter API, Adapter CLI, Adapter SSH, Adapter HTTP | Rozszerzenie plugin, umiejętność, konektor lub serwer MCP |
 | Sposób dostarczenia | Wraz z pakietem aplikacyjnym platformy | Dodawane i konfigurowane przez użytkownika |
 | Widoczność dla użytkownika | Niewidoczny jako osobny element do zainstalowania | Wybieralne i konfigurowalne w module Agents (rozdz. 12) oraz w innych modułach platformy |
 | Realizowany kontrakt | Jednolity kontrakt warstwy dostawcy modelu | Jednolity kontrakt w obrębie własnej kategorii |

@@ -22,7 +22,7 @@ const (
 )
 
 // Nazwy warstw prowizjonowania. Warstwa mówi, CZYM postawić program — a przy
-// silniku kontenerów: że nie stawiać go bez wyraźnego żądania.
+// środowisku kontenerów: że nie stawiać go bez wyraźnego żądania.
 const (
 	// WarstwaObowiazkowa — pakiety dystrybucji podawane programowi apt wprost oraz polecenia
 	// `pip install`, dla których prowizjonowanie ma osobną gałąź.
@@ -37,10 +37,10 @@ const (
 	WarstwaWarsztatNpm = "warsztat-npm"
 	// WarstwaSnap — programy, których dystrybucja nie ma w apt, dokładane przez menedżera snap tego systemu.
 	WarstwaSnap = "snap"
-	// WarstwaModelRecznie — silniki i wagi z wydań spoza repozytoriów
+	// WarstwaModelRecznie — programy i wagi z wydań spoza repozytoriów
 	// dystrybucji; kroki ręczne, bo automat na nich zawodzi.
 	WarstwaModelRecznie = "model-recznie"
-	// WarstwaDecyzyjna — silnik kontenerów, wstrzymany, więc prowizjonowanie go pomija, dopóki nie zażąda się go wprost.
+	// WarstwaDecyzyjna — środowisko kontenerów, wstrzymane, więc prowizjonowanie je pomija, dopóki nie zażąda się go wprost.
 	WarstwaDecyzyjna = "decyzyjna"
 )
 
@@ -64,7 +64,7 @@ func zadanoZnacznik(argumenty []string, znacznik string) bool {
 	return false
 }
 
-// WarstwaZaleznosci rozstrzyga warstwę pozycji wykazu: silnik kontenerów po programie, warsztaty
+// WarstwaZaleznosci rozstrzyga warstwę pozycji wykazu: środowisko kontenerów po programie, warsztaty
 // po przedrostku polecenia, a pozycje obowiązkowe po kształcie pola. Dopasowanie warsztatu Go
 // bierze przedrostek, nie podnapis: „cargo install typos-cli" niesie „go install" wewnątrz
 // „[car]go install", a mimo to nie jest poleceniem Go.

@@ -22,7 +22,7 @@ const limitRozmowy = 60 * time.Second
 
 // Nastawy opisują konto nadawcze platformy.
 //
-// `Sekret` przychodzi z sejfu poświadczeń i pakiet traktuje go jak nieprzezroczysty
+// `Sekret` przychodzi z magazynu poświadczeń i pakiet traktuje go jak nieprzezroczysty
 // napis: nie zapisuje go, nie loguje i nie umieszcza w treści listu.
 type Nastawy struct {
 	Host             string

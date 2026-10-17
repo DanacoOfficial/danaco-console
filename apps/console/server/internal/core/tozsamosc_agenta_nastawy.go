@@ -6,7 +6,7 @@ import (
 	"danacoconsole/server/internal/models"
 )
 
-// Nastawy procesu nakładane przez eksperta poza promptem: model, kanał, ustawienia i mosty MCP.
+// Nastawy procesu nakładane przez eksperta poza promptem: model, kanał, ustawienia i serwery MCP.
 
 // nastawyAgenta nakłada na zapytanie kanału to, co ekspert wnosi poza promptem. Wywoływane po uzupelnijKonfiguracje, więc ekspert ma ostatnie słowo. Zapytanie jest zmieniane w miejscu, bo to ten sam obiekt, który pojedzie do kanału.
 func nastawyAgenta(zapytanie *models.Zapytanie, tozsamosc TozsamoscAgenta) {
@@ -36,7 +36,7 @@ func nalozUstawienia(zapytanie *models.Zapytanie, tozsamosc TozsamoscAgenta) {
 	zapytanie.PlikUstawien = tozsamosc.UstawieniaJSON
 }
 
-// nalozSerweryMcp dokłada konfiguracje MCP konektorów eksperta. Dokłada, nie podmienia: droga --mcp-config jest wieloelementowa z założenia, więc mosty eksperta dopisują się na końcu, a nadania okna nie znikają przez wybór eksperta.
+// nalozSerweryMcp dokłada konfiguracje MCP konektorów eksperta. Dokłada, nie podmienia: droga --mcp-config jest wieloelementowa z założenia, więc serwery MCP eksperta dopisują się na końcu, a nadania okna nie znikają przez wybór eksperta.
 func nalozSerweryMcp(zapytanie *models.Zapytanie, tozsamosc TozsamoscAgenta) {
 	for _, konfiguracja := range tozsamosc.KonfiguracjeMCP {
 		if strings.TrimSpace(konfiguracja) == "" {

@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: złożenie silnika mowy w jeden byt i jego
+// Odpowiedzialność pliku: złożenie usługi mowy w jeden byt i jego
 // zależności; jest jedno miejsce, w którym wiadomo, czy mowa działa i jak ją
 // rozpoznać.
 package mowa
@@ -18,11 +18,11 @@ import (
 const przedrostekTranskrypcji = "mowa-"
 
 // Usluga rozpoznaje mowę pomocnikiem lokalnym; ustawienia trzymane są
-// w silniku, a nie odczytywane przy każdym zleceniu z bazy.
+// w usłudze, a nie odczytywane przy każdym zleceniu z bazy.
 type Usluga struct {
-	// uruchamiacz — jedyna droga startu procesu w drzewie.
+	// launcher — jedyna droga startu procesu w drzewie.
 	launcher session.Launcher
-	// ustawienia — komplet nastaw obowiązujący dla zleceń tego silnika.
+	// ustawienia — komplet nastaw obowiązujący dla zleceń tej usługi.
 	ustawienia Ustawienia
 	// dziennik — trwały ślad transkrypcji; nil znaczy pracę bez śladu.
 	dziennik Dziennik
@@ -31,7 +31,7 @@ type Usluga struct {
 	teraz func() int64
 }
 
-// NowaUsluga zakłada silnik na uruchamiaczu procesów; uruchamiacz jest
+// NowaUsluga zakłada usługę na mechanizmie launcher procesów; launcher jest
 // jedyną zależnością obowiązkową, bez niego nie ma czym wywołać pomocnika.
 func NowaUsluga(launcher session.Launcher) *Usluga {
 	return &Usluga{
@@ -41,21 +41,21 @@ func NowaUsluga(launcher session.Launcher) *Usluga {
 	}
 }
 
-// ZUstawieniami oddaje silnikowi komplet nastaw złożony z konfiguracji
+// ZUstawieniami oddaje usłudze komplet nastaw złożony z konfiguracji
 // zasięgu, gotowy do użycia bez dalszego odczytu.
 func (s *Usluga) ZUstawieniami(u Ustawienia) *Usluga {
 	s.ustawienia = u
 	return s
 }
 
-// ZDziennikiem oddaje silnikowi trwałość; zależność opcjonalna, bo silnik
+// ZDziennikiem oddaje usłudze trwałość; zależność opcjonalna, bo usługa
 // bez dziennika rozpoznaje mowę tak samo, traci wyłącznie ślad.
 func (s *Usluga) ZDziennikiem(d Dziennik) *Usluga {
 	s.dziennik = d
 	return s
 }
 
-// Ustawienia oddaje nastawy, którymi silnik dziś pracuje, w kształcie
+// Ustawienia oddaje nastawy, którymi usługa dziś pracuje, w kształcie
 // złożonym przy zakładaniu albo późniejszej podmianie.
 func (s *Usluga) Ustawienia() Ustawienia {
 	return s.ustawienia

@@ -118,7 +118,7 @@ def ksztaltWag(katalog):
 
 
 def osadzarkaNaWagachStojacych(model, katalog, ukladWag):
-    """Składa silnik na wagach, które już leżą w katalogu, bez pobierania.
+    """Składa usługę osadzeń na wagach, które już leżą w katalogu, bez pobierania.
 
     Nazwa modelu zostaje ta z nastawy, bo pod nią rdzeń zapisuje każdą pozycję
     wskaźnika i pod nią zawęża odczyt przy szukaniu. Gdy biblioteka zna tę nazwę
@@ -146,7 +146,7 @@ def osadzarkaNaWagachStojacych(model, katalog, ukladWag):
 
 
 def zbudujOsadzarke(model, katalog):
-    """Oddaje silnik osadzeń: na wagach stojących albo pobierający własne."""
+    """Oddaje usługę osadzeń: na wagach stojących albo pobierającą własne."""
     try:
         from fastembed import TextEmbedding
     except Exception as blad:
@@ -189,7 +189,7 @@ def main():
     except Brak as nazwany:
         brak(nazwany.rodzaj, nazwany.powod, wagaMb)
 
-    # Wykaz tekstów pusty znaczy pytanie o gotowość silnika, nie żądanie osadzenia.
+    # Wykaz tekstów pusty znaczy pytanie o gotowość usługi osadzeń, nie żądanie osadzenia.
     if not teksty:
         odpowiedz({"ok": True, "model": model, "wymiar": 0, "wektory": []})
 

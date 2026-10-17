@@ -410,7 +410,7 @@ Moduł budowania i wykonywania procesów automatycznych; konfigurowany ze strony
 |---|---|---|---|---|---|---|
 | Workflow Builder | 1 | Widoczne bez interakcji — kolumna dominująca | Projektowanie procesu automatycznego | Kroki procesu, warunki, kolejność wykonania | Zmiany zapisywane jako definicja automatyki — komponentu własnego | Dodanie kroku, ustalenie warunku, zapis workflow |
 | Execution Monitor | 2 | Wskaźnik przebiegu — rozszerzenie boczne | Obserwacja kolejnych uruchomień automatyki | Status każdego przebiegu, błędy wymagające interwencji | Aktualizuje się na żywo w miarę przebiegu wykonania | Przegląd statusu, interwencja przy błędzie, ponowne uruchomienie |
-| Queue Manager | 2 | Znacznik kolejki — rozszerzenie boczne | Zarządzanie kolejką zadań automatyki | Lista zadań oczekujących i przetwarzanych | Kolejka przetwarzana zgodnie z regułami silnika kolejek | Dodanie zadania do kolejki, zmiana priorytetu |
+| Queue Manager | 2 | Znacznik kolejki — rozszerzenie boczne | Zarządzanie kolejką zadań automatyki | Lista zadań oczekujących i przetwarzanych | Kolejka przetwarzana zgodnie z regułami wykonawcy kolejek | Dodanie zadania do kolejki, zmiana priorytetu |
 | Scheduler | 2 | Przycisk harmonogramu — rozszerzenie boczne | Ustalanie cykliczności uruchomień | Harmonogram: częstotliwość, godziny, zdarzenia wyzwalające | Harmonogram obowiązuje po powiązaniu z workflow | Ustalenie cykliczności, edycja harmonogramu |
 | Orchestrator | 3 | Menu kebab (⋮) — rozszerzenie boczne | Definiowanie zależności między krokami procesu | Zależności i kolejność wykonania kroków workflow | Zależności respektowane w toku wykonania procesu | Ustalenie zależności, zmiana kolejności kroków |
 
@@ -833,7 +833,7 @@ Poniższe sekcje panelu orkiestracji nie posiadają odrębnych okien roboczych p
 | Sekcja | Warstwa | Sposób wywołania | Zawartość | Wykorzystywane okna |
 |---|---|---|---|---|
 | Zespoły | 2 | Pozycja panelu orkiestracji | Zapisane konfiguracje zespołu — presety ról, powiązań i kolejek; zapis, wczytanie, duplikowanie | Konfiguracje ról z okien opisanych w rozdziale 7.2 |
-| Kolejki | 2 | Pozycja panelu orkiestracji | Definicje kolejek globalnych, lokalnych, dla modeli, agentów i projektów oraz ich akcje (silnik kolejek, rozdział 13.4 Koncepcji platformy) | Queue Manager (moduł Automations, rozdział 6.3), po skonfigurowaniu powiązania |
+| Kolejki | 2 | Pozycja panelu orkiestracji | Definicje kolejek globalnych, lokalnych, dla modeli, agentów i projektów oraz ich akcje (wykonawca kolejek, rozdział 13.4 Koncepcji platformy) | Queue Manager (moduł Automations, rozdział 6.3), po skonfigurowaniu powiązania |
 | Orkiestracja | 3 | Pozycja panelu orkiestracji, menu kebab (⋮) | Zależności między modelami, agentami, zadaniami, kolejkami, automatyzacjami i projektami (rozdział 13.5 Koncepcji platformy) | Orchestrator (moduł Automations, rozdział 6.3), po skonfigurowaniu powiązania |
 | Harmonogram i automatyki | 2 | Pozycja panelu orkiestracji | Harmonogram pracy ciągłej oraz wpięte automatyki z modułu Automations (rozdział 13.6 Koncepcji platformy) | Scheduler, Execution Monitor (moduł Automations, rozdział 6.3) |
 | Monitor procesu | 2 | Pozycja panelu orkiestracji, wskaźnik stanu wykonania | Podgląd przebiegu pętli, statusy przebiegów, hierarchia decyzji; miejsce nadzoru Always On Display (rozdział 13.2 Koncepcji platformy) | Results Analyzer oraz Execution Monitor, uzupełnione widokiem Always On Display |

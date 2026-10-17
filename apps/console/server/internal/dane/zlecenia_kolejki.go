@@ -1,5 +1,5 @@
 // Zlecenia kolejki widziane przez Queue Managera (tabela `zlecenie_kolejki`)
-// oraz polityka kolejki (kolumny tabeli `kolejka`). To nie jest drugi silnik
+// oraz polityka kolejki (kolumny tabeli `kolejka`). To nie jest drugi wykonawca
 // kolejek ani druga tabela pozycji obok `pozycja_kolejki`.
 package dane
 

@@ -1,6 +1,6 @@
 //go:build windows
 
-// Odpowiedzialność pliku: postać klucza własnego sejfu na Windows — zapieczętowana DPAPI w zakresie użytkownika, żeby kopia katalogu danych na inne konto nie otwierała sejfu (rozstrzygnięcie 30).
+// Odpowiedzialność pliku: postać klucza własnego magazynu poświadczeń na Windows — zapieczętowana DPAPI w zakresie użytkownika, żeby kopia katalogu danych na inne konto nie otwierała magazynu poświadczeń (rozstrzygnięcie 30).
 package dane
 
 import (

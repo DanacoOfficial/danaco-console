@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | projektant · deweloper · redaktor treści interfejsu |
 | **Przeznaczenie** | Pełny materiał źródłowy dla czterech pasów ramy obecnych w każdym oknie platformy: co zawierają, jak się zachowują, jakie niosą czynności i co dokładnie kryje każde menu rozwijane |
-| **Zakres** | Belka tytułowa · szyna nawigacji środowisk i modułów · pasek edycji · pasek stanu · okno „Dostosuj wstążkę” · menu aplikacji z podmenu i pozostałe menu rozwijane · etykiety kontrolek · przypisywanie skrótów klawiszowych · zachowanie na progach szerokości · okna nakładkowe jako okna |
+| **Zakres** | Belka tytułowa · szyna nawigacji środowisk i modułów · pasek edycji · pasek stanu · okno „Dostosuj wstążkę” · menu aplikacji z podmenu i pozostałe menu rozwijane · etykiety kontrolek · przypisywanie skrótów klawiszowych · zachowanie na progach szerokości · okna modalne jako okna |
 | **Poza zakresem** | Pas kart sesji, szyna sesji, panel orkiestracji, okna operacyjne — [Elementy okien](elementy-okien.md) |
 | **Dokument nadrzędny** | [Elementy okien](elementy-okien.md) |
 | **Dokumenty powiązane** | [Elementy okien](elementy-okien.md) · [Przepływ okien](przeplyw-okien.md) · [Katalog komponentów](katalog-komponentow.md) · [System wizualny](system-wizualny.md) · [Strona główna i nawigacja](strona-glowna-i-nawigacja.md) |
@@ -72,7 +72,7 @@
 18. [Warstwy widoczności i dostępność](#18-warstwy-widoczności-i-dostępność)
 19. [Pole wyszukiwania i filtr zakresu](#19-pole-wyszukiwania-i-filtr-zakresu)
 20. [Personalizacja pasów](#20-personalizacja-pasów)
-21. [Okna nakładkowe jako okna](#21-okna-nakładkowe-jako-okna)
+21. [Okna modalne jako okna](#21-okna-modalne-jako-okna)
 22. [Wykazy zamykające i kryteria odbioru](#22-wykazy-zamykające-i-kryteria-odbioru)
    - [22.1 Wykaz komend kontraktu](#221-wykaz-komend-kontraktu)
    - [22.2 Wykaz żetonów](#222-wykaz-żetonów)
@@ -379,20 +379,20 @@ dopiero ten wybór otwiera przestrzeń roboczą. Pytanie o moduł w tym miejscu
 dublowałoby wybór, który przedsionek prowadzi lepiej: kaflem, z opisem i liczbą
 sesji przy każdym module.
 
-#### Historia sesji — sekcja ustawień otwierana jako nakładka
+#### Historia sesji — sekcja ustawień otwierana jako warstwa modalna
 
 Historia sesji **nie jest osobnym oknem pełnoekranowym**. Jest sekcją okna
-ustawień i konfiguracji, otwieraną jako **nakładka nad bieżącym widokiem**:
+ustawień i konfiguracji, otwieraną jako **warstwa modalna nad bieżącym widokiem**:
 Operator zagląda do rejestru bez opuszczania miejsca pracy i wraca jednym
-zamknięciem. Nakładka otwiera się z sekcją „Historia sesji” już wybraną, a lewa
+zamknięciem. Warstwa modalna otwiera się z sekcją „Historia sesji” już wybraną, a lewa
 kolumna pozostaje pełną nawigacją ustawień — z rejestru przechodzi się wprost do
 konta, uwierzytelniania czy izolacji kontekstu.
 
-Trzy drogi prowadzą do tej samej nakładki: pozycja **Historia sesji** w strefie
+Trzy drogi prowadzą do tej samej warstwy modalnej: pozycja **Historia sesji** w strefie
 pracy szyny, przycisk **Pełna historia sesji** w szynie sesji przedsionka oraz
 sekcja **Historia sesji** w oknie ustawień i konfiguracji.
 
-Poniższy przebieg pokazuje, że niezależnie od drogi wejścia nakładka jest
+Poniższy przebieg pokazuje, że niezależnie od drogi wejścia warstwa modalna jest
 tym samym oknem, zasilanym tymi samymi dwiema komendami kontraktu (rozdz.
 22.1).
 
@@ -857,7 +857,7 @@ stoi wyłącznie na `:hover` i `:focus-within` (klasy `.sta-podmenu`,
 | Przejdź | Następna karta sesji | czynność | `Ctrl+Tab` |
 | Przejdź | Poprzednia karta sesji | czynność | `Ctrl+Shift+Tab` |
 | Przejdź | Paleta poleceń | czynność | `Ctrl+K` |
-| Przejdź | Historia sesji | czynność (nakładka ustawień) | — |
+| Przejdź | Historia sesji | czynność (warstwa modalna ustawień) | — |
 | Narzędzia | Menedżer sesji | czynność | — |
 | Narzędzia | Magistrala kontekstu | czynność | — |
 | Narzędzia | Kolejka zadań | czynność | — |
@@ -893,7 +893,7 @@ dostępności aktualizacji.
 **Sekcja „Pomoc”** prowadzi do trzech okien: **Instrukcji użytkowania**
 (`platformowe/instrukcja-uzytkowania.html`), **Instrukcji instalacji**
 (`platformowe/instalator.html`) oraz **Wersji i licencji**. Instrukcja
-użytkowania jest oknem nakładkowym ze spisem rozdziałów i makietami układu ramy
+użytkowania jest oknem modalnym ze spisem rozdziałów i makietami układu ramy
 oraz przestrzeni roboczej.
 
 **Reguła doboru.** Do menu aplikacji trafia czynność spełniająca dwa warunki:
@@ -1183,9 +1183,9 @@ składników (rozdz. 7.1).
 
 ---
 
-## 21. Okna nakładkowe jako okna
+## 21. Okna modalne jako okna
 
-Wszystkie okna nakładkowe platformy (`<dialog class="dn-modal">` — Dostosuj,
+Wszystkie okna modalne platformy (`<dialog class="dn-modal">` — Dostosuj,
 Ustawienia i konfiguracja, Historia sesji, Instrukcja użytkowania i inne) niosą
 **ramę okna**: przeciąganie, zmianę rozmiaru oraz minimalizację
 i maksymalizację. Zachowanie dokłada `design/zasoby/okna-modalne.js` (przyciski
@@ -1217,8 +1217,8 @@ kontrolek i punkty łamania — a kończy go zbiór kryteriów odbioru.
 ### 22.1. Wykaz komend kontraktu
 
 Rama okna sama nie przenosi danych — komendy poniżej obsługują okna
-nakładkowe otwierane z ramy: menu „Ustawienia i konfiguracja” (rozdz. 13)
-oraz nakładkę „Historia sesji” wywoływaną ze strefy pracy szyny (rozdz. 3.5).
+modalne otwierane z ramy: menu „Ustawienia i konfiguracja” (rozdz. 13)
+oraz warstwę modalną „Historia sesji” wywoływaną ze strefy pracy szyny (rozdz. 3.5).
 Źródło: `apps/console/shared/contract.json`, obszary `session` i `config`.
 
 | Komenda | Obszar | Pola żądania | Pola wyniku | Zdarzenia | Kody błędów |
@@ -1237,7 +1237,7 @@ oraz nakładkę „Historia sesji” wywoływaną ze strefy pracy szyny (rozdz. 
 **Uwaga o zdarzeniach.** `contract.json` nie wiąże jawnie zdarzenia
 z komendą, która je wywołuje — kolumna „Zdarzenia” wskazuje zdarzenie
 `session.changed` (obszar `session`, zmiana sesji) jako jedyne zdarzenie
-zwrotne obszaru, którego nasłuchuje szyna sesji i nakładka „Historia sesji”
+zwrotne obszaru, którego nasłuchuje szyna sesji i warstwa modalna „Historia sesji”
 przy każdej z ośmiu komend mutujących listę. `session.resume` dokłada
 `session.focus.changed`, ponieważ wznowienie przenosi ognisko na wznowioną
 kartę.
@@ -1309,10 +1309,10 @@ użytych w tym dokumencie, bez braków.
 | `.dn-nrz-btn` | kontrolka ikonowa paska edycji | — | spoczynek · wskazanie kursorem · naciśnięcie · fokus · menu otwarte (`aria-expanded`) · dwustanowa (`aria-pressed`) |
 | `.dn-stan` | pas paska stanu | — | — |
 | `.dn-szukaj-filtr` | filtr zakresu pola wyszukiwania | — | spoczynek · rozwinięty |
-| `.dn-modal` | okno nakładkowe niosące ramę | `--szeroki` | normalny · zminimalizowane · zmaksymalizowane (`data-okno-stan`) |
-| `.dn-btn` w `.dn-modal-stopka` | przycisk sterowania oknem nakładkowym | `--min` · `--max` | spoczynek · wskazanie kursorem |
-| `.dn-modal-naglowek` | uchwyt przeciągania okna nakładkowego | — | fokus (klawiaturowe przesuwanie) |
-| bez odrębnej klasy w arkuszu | uchwyt zmiany rozmiaru przy krawędziach i narożnikach okna nakładkowego (osiem sztuk) | `--n` `--s` `--e` `--w` `--ne` `--nw` `--se` `--sw` | spoczynek · przeciąganie |
+| `.dn-modal` | okno modalne niosące ramę | `--szeroki` | normalny · zminimalizowane · zmaksymalizowane (`data-okno-stan`) |
+| `.dn-btn` w `.dn-modal-stopka` | przycisk sterowania oknem modalnym | `--min` · `--max` | spoczynek · wskazanie kursorem |
+| `.dn-modal-naglowek` | uchwyt przeciągania okna modalnego | — | fokus (klawiaturowe przesuwanie) |
+| bez odrębnej klasy w arkuszu | uchwyt zmiany rozmiaru przy krawędziach i narożnikach okna modalnego (osiem sztuk) | `--n` `--s` `--e` `--w` `--ne` `--nw` `--se` `--sw` | spoczynek · przeciąganie |
 | `.sta-podmenu` | kontener podmenu menu aplikacji | — | zwinięte · rozwinięte (`:hover`, `:focus-within`) |
 | `.sta-podmenu-tresc` | treść rozwiniętego podmenu | — | ukryta · widoczna |
 
@@ -1417,12 +1417,12 @@ progów ramy nie przelicza się na żetony ani nie dopisuje do tej rodziny.
 | Szerokość szyny nawigacji równa się wysokości belki tytułowej w każdym motywie | pomiar w narzędziu deweloperskim na `--dn-wym-belka` obu elementów |
 | Rozwinięte jest najwyżej jedno środowisko naraz | rozwinięcie drugiego środowiska przy pierwszym już rozwiniętym — pierwsze zwija się automatycznie |
 | Każda kontrolka usunięta z paska edycji przy zwężeniu okna pozostaje wywoływalna z menu aplikacji albo skrótem klawiszowym | zwężenie okna poniżej 960 px, sprawdzenie każdej ukrytej rodziny w menu aplikacji |
-| Trzy okna nakładkowe (Dostosuj, Ustawienia i konfiguracja, Historia sesji) przeciągają się, zmieniają rozmiar, minimalizują i maksymalizują | test manualny trzech okien wraz z klawiaturą (`Tab`, strzałki, `Shift`+strzałki, `Escape`) |
+| Trzy okna modalne (Dostosuj, Ustawienia i konfiguracja, Historia sesji) przeciągają się, zmieniają rozmiar, minimalizują i maksymalizują | test manualny trzech okien wraz z klawiaturą (`Tab`, strzałki, `Shift`+strzałki, `Escape`) |
 | Pole przypisania skrótu odmawia zapisania kombinacji zajętej i wskazuje czynność, która ją zajmuje | próba przypisania `Ctrl+F` w polu skrótu zrzutu ekranu |
 | Etykieta kontrolki i etykieta pozycji szyny ustępują, gdy menu tej kontrolki jest otwarte | otwarcie menu „Zrzut ekranu” przy kursorze wskazującym kontrolkę |
 | Przy `prefers-reduced-motion` uniesienie kontrolki i przejście etykiety ustają, a informacja pozostaje dostępna | test z włączonym ograniczeniem ruchu systemu operacyjnego |
 | Każdy żeton i każda klasa przywołane w dokumencie istnieją w `zetony.css`, `rama.css`, `komponenty.css`, `prototyp.css` albo `okna-modalne.css` | zestawienie automatyczne nazw przywołanych w dokumencie z plikami źródłowymi (wykonane przy redakcji niniejszego wydania — wynik rozdz. 22.2–22.3) |
-| Trzy drogi do nakładki „Historia sesji” (strefa pracy szyny, przycisk przedsionka, sekcja ustawień) otwierają dokładnie tę samą nakładkę z tym samym stanem początkowym | otwarcie z każdej z trzech dróg, porównanie zaznaczonej sekcji i zawartości |
+| Trzy drogi do warstwy modalnej „Historia sesji” (strefa pracy szyny, przycisk przedsionka, sekcja ustawień) otwierają dokładnie tę samą warstwę modalną z tym samym stanem początkowym | otwarcie z każdej z trzech dróg, porównanie zaznaczonej sekcji i zawartości |
 | Status obecności w menu „Profil użytkownika” jest widoczny pozostałym uczestnikom pracy zespołowej | test dwuklientowy — zmiana statusu na jednym kliencie, odczyt na drugim |
 
 ---

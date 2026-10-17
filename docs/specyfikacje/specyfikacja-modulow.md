@@ -56,7 +56,7 @@ Dokument doprecyzowuje operacyjnie piętnaście modułów platformy opisanych w 
 | Element | Status w specyfikacji | Miejsce pełnego opisu |
 |---|---|---|
 | Piętnaście modułów: Studio, Workspace, Automations, Browser, Research, Library, Translate, Roundtable, Design, Assistant, Terminal, Developer, Diagnostics, Apps, Agents | W zakresie — pełny opis operacyjny | Rozdział 4 tego dokumentu |
-| Środowisko MultitaskingAI jako całość: warstwa centralna, role, silnik kolejek, orkiestracja, integracja z modułem Automations, panel orkiestracji zastępujący boczną nawigację modułów | Poza zakresem specyfikacji modułowej | Rozdział 13 Koncepcji platformy |
+| Środowisko MultitaskingAI jako całość: warstwa centralna, role, wykonawca kolejek, orkiestracja, integracja z modułem Automations, panel orkiestracji zastępujący boczną nawigację modułów | Poza zakresem specyfikacji modułowej | Rozdział 13 Koncepcji platformy |
 | Zastosowanie modułów w środowisku MultitaskingAI: Agents jako dostawca wykonawców do ról, Automations jako dostawca harmonogramów i kolejek | Odnotowane w podpunkcie „Powiązania konfigurowalne" właściwego modułu | Rozdział 4 tego dokumentu, z odesłaniem do rozdziału 13 Koncepcji |
 
 Poniższy schemat przedstawia granicę zakresu wraz z punktami styku między modułami a środowiskiem MultitaskingAI.
@@ -431,7 +431,7 @@ Okna komunikacji operacyjnej modułu — Chat Window oraz Execution Loop Window 
 
 | Moduł lub funkcja docelowa | Charakter powiązania | Typ |
 |---|---|---|
-| MultitaskingAI | Po skonfigurowaniu integracji (rozdz. 13.6 Koncepcji) Automations może stanowić operacyjne zaplecze harmonogramów i kolejek dla środowiska MultitaskingAI; silnik kolejek modułu Automations może zostać powiązany z silnikiem kolejek środowiska MultitaskingAI. Połączenie nie jest domyślne i wymaga decyzji użytkownika w oknie konfiguracji oraz w ustawieniach okna modułu Automations | Konfiguracyjne |
+| MultitaskingAI | Po skonfigurowaniu integracji (rozdz. 13.6 Koncepcji) Automations może stanowić operacyjne zaplecze harmonogramów i kolejek dla środowiska MultitaskingAI; wykonawca kolejek modułu Automations może zostać powiązany z wykonawcą kolejek środowiska MultitaskingAI. Połączenie nie jest domyślne i wymaga decyzji użytkownika w oknie konfiguracji oraz w ustawieniach okna modułu Automations | Konfiguracyjne |
 | Dowolny moduł platformy | Procesy zdefiniowane w Automations mogą obejmować zadania z dowolnego innego modułu, zgodnie z zakresem powiązań ustanowionym przez użytkownika | Konfiguracyjne |
 
 ### 4.4. Browser

@@ -55,7 +55,7 @@ const (
 	                    WHERE id = ? AND ` + WarunekKonta
 )
 
-// Dodaj wpisuje punkt dostępu do katalogu wraz z jego korzeniami i słownictwem trybu używanym przez most.
+// Dodaj wpisuje punkt dostępu do katalogu wraz z jego korzeniami i słownictwem trybu używanym przez serwer MCP.
 func (r *repozytoriumPunktowDostepu) Dodaj(ctx context.Context, punkt PunktDostepu) (int64, error) {
 	wartosci, err := wartosciPunktu(punkt)
 	if err != nil {
@@ -226,5 +226,5 @@ func portPunktu(punkt PunktDostepu) int {
 	return domyslnyPortSerweraMcp
 }
 
-// domyslnyPortSerweraMcp odpowiada wartości domyślnej kolumny portu mostu ustawionej w schemacie bazy danych.
+// domyslnyPortSerweraMcp odpowiada wartości domyślnej kolumny portu serwera MCP ustawionej w schemacie bazy danych.
 const domyslnyPortSerweraMcp = 22

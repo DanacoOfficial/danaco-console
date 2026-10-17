@@ -89,7 +89,7 @@ func (a *adapterStudia) WyrenderujPodglad(ctx context.Context,
 }
 
 // PorownajWizualnie obsługuje `studio.diff.visual`: porównuje wyrys obu
-// wersji tym samym silnikiem i tymi samymi nastawami, nie ich tekst.
+// wersji tym samym mechanizmem renderowania i tymi samymi nastawami, nie ich tekst.
 func (a *adapterStudia) PorownajWizualnie(ctx context.Context,
 	z shared.StudioDiffVisualRequest) (shared.StudioDiffVisualResponse, error) {
 

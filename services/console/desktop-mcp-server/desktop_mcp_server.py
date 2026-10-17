@@ -2,7 +2,7 @@
 # =============================================================================
 # desktop_mcp_server.py — serwer MCP „mcp-danaco-pulpit-console"
 #
-# Wspólny most dla aplikacji pulpitowych Danaco Console i Danaco Pilot.
+# Wspólny serwer MCP dla aplikacji pulpitowych Danaco Console i Danaco Pilot.
 # Transport: stdio (klient uruchamia proces przez SSH i rozmawia stdin/stdout).
 #
 # Zakres uprawnień ustala KLIENT przy uruchomieniu, zmienną DANACO_MCP_SERVER_MODE:
@@ -31,7 +31,7 @@ NAZWA = "mcp-danaco-pulpit-console"
 TRYB = os.environ.get("DANACO_MCP_SERVER_MODE", "odczyt").strip().lower()
 ZAPIS = TRYB == "zapis"
 
-# Katalogi, poza które most nie wychodzi. Pusta lista = cały system plików.
+# Katalogi, poza które serwer MCP nie wychodzi. Pusta lista = cały system plików.
 KORZENIE = [k for k in os.environ.get("DANACO_MCP_SERVER_ROOTS", "").split(":") if k]
 LIMIT_BAJTOW = int(os.environ.get("DANACO_MCP_SERVER_LIMIT", "200000"))
 
@@ -245,7 +245,7 @@ def _obsluz(kom):
             if len(tekst) > LIMIT_BAJTOW:
                 tekst = tekst[:LIMIT_BAJTOW] + f"\n… (skrócono do {LIMIT_BAJTOW} znaków)"
             _odpowiedz(ident, {"content": [{"type": "text", "text": tekst}], "isError": False})
-        except Exception as e:  # błąd narzędzia wraca do modelu, nie wywraca mostu
+        except Exception as e:  # błąd narzędzia wraca do modelu, nie wywraca serwera MCP
             _odpowiedz(ident, {"content": [{"type": "text", "text": f"Błąd narzędzia {nazwa}: {e}"}], "isError": True})
         return
 

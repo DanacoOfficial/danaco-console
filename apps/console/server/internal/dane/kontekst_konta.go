@@ -66,7 +66,7 @@ const WskazanieKonta = `NULLIF(?, 0)`
 /*
 sprawdzTrafienieZapisu odróżnia zapis wykonany od zapisu zatrzymanego przez
 WarunekKonta przy ON CONFLICT DO UPDATE. Zero zmienionych wierszy znaczy wtedy,
-że wiersz stoi i należy do innego konta; silnik nie zgłasza tego błędem, więc
+że wiersz stoi i należy do innego konta; system bazy danych nie zgłasza tego błędem, więc
 odmowa musi powstać tutaj, zamiast cichego powodzenia albo błędu odczytu
 po zapisie.
 */

@@ -22,7 +22,7 @@ const przedrostekArtefaktuApp = "art-"
 var errBrakMagazynuArtefaktuApp = errors.New(
 	"moduł Apps: serwer zmontowano bez katalogu danych, więc artefakt nie ma gdzie powstać")
 
-// uruchomWdrozenie oddaje przebieg silnikowi wykonania. Bieg idzie osobną
+// uruchomWdrozenie oddaje przebieg wykonawcy wdrożenia. Bieg idzie osobną
 // gorutyną: przejście przez stany dzieje się po odesłaniu odpowiedzi komendy.
 func (a *adapterAplikacji) uruchomWdrozenie(zadanie context.Context, wdrozenie dane.WdrozenieApp) {
 	go a.wykonajWdrozenie(zadanie, wdrozenie)

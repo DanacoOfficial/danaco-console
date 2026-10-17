@@ -9,17 +9,17 @@ import (
 )
 
 // WarstwyEksperta jest portem tożsamości własnej eksperta: warstw jego promptu
-// i jego wtyczek. Wtopiony jest w port Agenci — wypełnia go
+// i jego rozszerzeń plugin. Wtopiony jest w port Agenci — wypełnia go
 // ten sam adapter, który obsługuje bibliotekę ekspertów.
 type WarstwyEksperta interface {
 	UstawWarstwe(ctx context.Context, z shared.AgentLayerSetRequest) (shared.AgentLayerSetResponse, error)
 	UsunWarstwe(ctx context.Context, z shared.AgentLayerRemoveRequest) (shared.AgentLayerRemoveResponse, error)
 	DodajPlugin(ctx context.Context, z shared.AgentPluginAddRequest) (shared.AgentPluginAddResponse, error)
 	UsunPlugin(ctx context.Context, z shared.AgentPluginRemoveRequest) (shared.AgentPluginRemoveResponse, error)
-	// WykazPlugin oddaje wtyczki eksperta wraz z ich definicją, nie tylko identyfikatorami.
+	// WykazPlugin oddaje rozszerzenia plugin eksperta wraz z ich definicją, nie tylko identyfikatorami.
 	WykazPlugin(ctx context.Context, z shared.AgentPluginListRequest) (shared.AgentPluginListResponse, error)
-	// EkspertPelny oddaje eksperta wraz z warstwami i wtyczkami, dla rozgłoszenia po dodaniu
-	// wtyczki.
+	// EkspertPelny oddaje eksperta wraz z warstwami i rozszerzeniami plugin, dla rozgłoszenia po dodaniu
+	// rozszerzenia plugin.
 	EkspertPelny(ctx context.Context, idEksperta string) (shared.Agent, error)
 }
 

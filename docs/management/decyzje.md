@@ -689,7 +689,7 @@ z `aarch64-w64-mingw32-gcc`.
 
 **Podstawa — pomiar.** Zaplecze pracy zważone na maszynie budowlanej: modele AI
 15,6 GB, arsenał mediów i dokumentów 2,7 GB, n8n 2,5 GB, whisper z wagami
-1,7 GB, przeglądarki Playwright 0,93 GB, silnik rembg 0,72 GB, reszta programów
+1,7 GB, przeglądarki Playwright 0,93 GB, program rembg 0,72 GB, reszta programów
 i bibliotek 3,7 GB — **razem ~28 GB**. Wariant natywny musiałby to powtórzyć na
 każdym urządzeniu; z miejscem roboczym na obróbkę mediów daje to **30 GB
 minimum, 50 GB zalecane**. Hybryda potrzebuje **~250 MB** — sto dwadzieścia razy
@@ -937,7 +937,7 @@ biorąc zawodzący sprawdzian za usterkę.
 
 **Co rdzeń robi.** Rejestracja idzie dwiema drogami. Z pocztą nadaje list
 z drogą potwierdzenia i zostawia konto niepotwierdzone. Bez poczty zakłada
-konto i zapamiętuje w sejfie znacznik `auth:bramka-bez-poczty` niosący adres,
+konto i zapamiętuje w magazynie poświadczeń znacznik `auth:bramka-bez-poczty` niosący adres,
 którego nikt nie potwierdził. Bramka czyta ten znacznik i wpuszcza hasłem.
 
 **Co zmierzono.** Świeża instalacja bez nadajnika: rejestracja udana
@@ -1199,7 +1199,7 @@ dokończeniem, nie nowym kierunkiem. Oś obrazu jest kierunkiem nowym i to
 przyznaję wprost: dziś `knowledge` indeksuje wyłącznie tekst.
 
 **Model twarzy nie wymaga zmiany kontraktu.** `image.upscale` **ma już pole
-`faces`**; brakuje wyłącznie silnika. Wagi stoją jako `.pth`, a wydanie `ncnn`,
+`faces`**; brakuje wyłącznie programu. Wagi stoją jako `.pth`, a wydanie `ncnn`,
 którego rdzeń dziś szuka, sieci twarzowej nie niesie. To praca inżynierska,
 nie rozstrzygnięcie zakresu.
 
@@ -1550,35 +1550,35 @@ wyłącznie przebiegów, które by je nadały — zakres opisuje
 Rozstrzygnięcie jest zgodne z zakresem etapu 2: poza Studiem moduły są
 zapowiedziane, a nie działające.
 
-## 26. Klucz sejfu poświadczeń: ze zmiennej, a bez niej własny klucz rdzenia
+## 26. Klucz szyfrowania magazynu poświadczeń: ze zmiennej, a bez niej własny klucz rdzenia
 
 **Rozstrzygnięcie Prowadzącego, 1 września 2026. Stan: obowiązuje do czasu
 rozstrzygnięcia Właściciela (audyt, rozdział 5, pozycja 10).**
 
-Sejf poświadczeń jest pieczętowany AES-256-GCM kluczem spoza bazy. Klucz
+Magazyn poświadczeń jest pieczętowany AES-256-GCM kluczem spoza bazy. Klucz
 pochodzi z dwóch źródeł, w tej kolejności:
 
 1. plik wskazany zmienną `DANACO_ENCRYPTION_KEY` (prawa 0400, 32 bajty albo
    64 znaki szesnastkowe) — droga serwera wdrożenia, plik poza katalogiem
    danych, np. `/etc/danaco-console/sejf.klucz`;
 2. bez zmiennej — plik `sejf.klucz` w katalogu danych, założony przez rdzeń
-   przy pierwszym użyciu sejfu z prawami 0400 i nigdy nie nadpisywany.
+   przy pierwszym użyciu magazynu poświadczeń z prawami 0400 i nigdy nie nadpisywany.
 
-Dziennik startu mówi, z którego źródła sejf bierze klucz.
+Dziennik startu mówi, z którego źródła magazyn poświadczeń bierze klucz.
 
 **Dlaczego nie odmowa startu bez zmiennej.** Rdzeń na urządzeniu Operatora
-uruchamia powłoka Tauri bez zmiennych wdrożenia; sejf niesie skróty PBKDF2
+uruchamia powłoka Tauri bez zmiennych wdrożenia; magazyn poświadczeń niesie skróty PBKDF2
 haseł kont i znacznik bramki bez poczty, więc bez klucza nie da się założyć
 pierwszego konta. Zmierzone sprawdzianem `TestKontoDrugieNieSiegaKontaPierwszego`:
 przed zmianą `auth.register` odmawiał kodem `internal_error`, po zmianie
 przechodzi.
 
-**Dlaczego nie wyjęcie haseł z sejfu.** Odwołania do sekretów siedzą
+**Dlaczego nie wyjęcie haseł z magazynu poświadczeń.** Odwołania do sekretów siedzą
 w tabelach metod wejścia; przeniesienie skrótów do bazy to nowy krok migracji
 i zmiana kontraktu repozytorium bez zysku dla bezpieczeństwa.
 
 **Co zostaje Właścicielowi.** Na urządzeniu Operatora klucz własny leży obok
-sejfu, więc kopia katalogu danych wystarcza do odczytu haseł IMAP/SMTP
+magazynu poświadczeń, więc kopia katalogu danych wystarcza do odczytu haseł IMAP/SMTP
 i kluczy API. Zamknięcie tej drogi na Windows to DPAPI powłoki — pozycja 10
 audytu pozostaje otwarta w tym zakresie.
 
@@ -1627,7 +1627,7 @@ pozycję „nazwa i certyfikat TLS dla rdzenia" — nazwa i certyfikat już stoj
 Wpis `console2.danaco-group.pl` jest przejściowy: po wdrożeniu rdzenia po
 scaleniu oba wpisy niosą ten sam rdzeń i `console2` idzie do zdjęcia.
 
-## 30. Klucz własny sejfu na Windows chroni DPAPI
+## 30. Klucz własny magazynu poświadczeń na Windows chroni DPAPI
 
 **Rozstrzygnięcie Prowadzącego z upoważnienia Właściciela, 1 września 2026.**
 Domyka rozstrzygnięcie 26.
@@ -1635,7 +1635,7 @@ Domyka rozstrzygnięcie 26.
 Na Windows plik klucza własnego `sejf.klucz` niesie klucz zapieczętowany DPAPI
 w zakresie użytkownika (`CryptProtectData`, bez okna dialogowego), ze
 znacznikiem postaci `danaco-klucz-dpapi-v1`. Kopia katalogu danych na inne konto
-albo inną maszynę nie otwiera sejfu. Poza Windows zostaje plik 0400 z 26.
+albo inną maszynę nie otwiera magazynu poświadczeń. Poza Windows zostaje plik 0400 z 26.
 Klucz ze zmiennej `DANACO_ENCRYPTION_KEY` (serwer) pozostaje jawnym zapisem
 szesnastkowym — tam chroni go system plików i brak dostępu do maszyny.
 
@@ -1715,7 +1715,7 @@ pozycje katalogu rozszerzeń.
 
 **Decyzja.** Wariant 3, z zawężeniem po parze `kod` i `host`: punkt, któremu
 Operator zmienił adres, nie jest zaczynem i krok go nie dotyka. Zerowaniu
-podlegają host, użytkownik, ścieżka klucza, polecenie startu i nazwa mostu.
+podlegają host, użytkownik, ścieżka klucza, polecenie startu i nazwa serwera MCP.
 
 **Konsekwencje.** Połączenie migracji stawia `PRAGMA secure_delete = ON`, bo
 skasowany wiersz zostawia treść na zwolnionych stronach pliku bazy, czytelną
@@ -1750,7 +1750,7 @@ kanałów oddaje wyłącznie kanały konta. Rozstrzygacz ustawień dostaje konto
 w `konfig.Kontekst` i podaje je źródłu odczytu; wywołanie bez żądania zostaje przy
 zerze, czyli przy koncie najstarszym, i jest to nazwane przy polu.
 
-**Konsekwencje.** Port `session.Uruchamiacz` i tor zdalny (`zdalne.Przeloz`) biorą
+**Konsekwencje.** Port `session.Launcher` i tor zdalny (`zdalne.Przeloz`) biorą
 kontekst żądania, bo wybór hosta wykonania i wiersz hosta należą do konta. Tabela
 `sesja` nie ma kolumny konta i sięga go przez `karta_sesji`. Każdy zapis do tabeli
 korzenia niesie `WskazanieKonta`; zawężony odczyt przy zapisie bez konta chowa kontu
@@ -1835,7 +1835,7 @@ kroki 490–494 przebudowują tabelę i zakładają wskaźnik jednoznaczny po wy
 `(… , COALESCE(konto_id, 0))`, wzorem kroku 485.
 
 **Konsekwencje.** Każde polecenie `ON CONFLICT` celujące w przebudowany więz
-wymienia teraz `COALESCE(konto_id, 0)` w wykazie kolumn — inaczej silnik nie
+wymienia teraz `COALESCE(konto_id, 0)` w wykazie kolumn — inaczej system bazy danych nie
 dopasuje więzu i zapytania nie da się przygotować. Rodzaj znacznika Studia
 zostaje przy więzie globalnym: jego `nazwa` jest celem klucza obcego, a SQLite
 wymaga dla takiego celu wskaźnika dokładnie po tej kolumnie.
@@ -2166,7 +2166,7 @@ pokazał moduł Diagnostics, gdy zaczął czytać prawdziwy rejestr błędów in
 **Stan wobec planu etapu 2.** Plan zna dwa stany okna: działające albo
 zapowiedziane. Modułów zapowiedzianych nie ma już żadnego. Pełny przekrój od
 kliknięcia do zapisu i z powrotem mają Studio, Library i Research; pozostałe
-wystawiają wykazy i odmowy rdzenia — nic wymyślonego. Zakaz atrapy z planu jest
+wystawiają wykazy i odmowy rdzenia — nic wymyślonego. Zakaz treści zastępczej z planu jest
 utrzymany: żadne okno nie przedstawia danych, których nie ma.
 
 **Konsekwencje.** Komend z wołającym własnym jest 503 z 1086; reszta zostaje

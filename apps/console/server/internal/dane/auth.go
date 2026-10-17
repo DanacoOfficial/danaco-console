@@ -1,5 +1,5 @@
 // Plik prowadzi katalog metod wejścia przez bramkę: hasło, PIN urządzenia albo klucz Windows Hello, wraz z miarą tempa
-// zgadywania dróg potwierdzenia; sesje bramki leżą obok, w auth_sesje_bramki.go, a odwołanie do sejfu poświadczeń
+// zgadywania dróg potwierdzenia; sesje bramki leżą obok, w auth_sesje_bramki.go, a odwołanie do magazynu poświadczeń
 // repozytorium traktuje jak nieprzezroczysty napis.
 package dane
 
@@ -49,7 +49,7 @@ type RepozytoriumUwierzytelnienia interface {
 	MetodaUrzadzenia(ctx context.Context, rodzaj, urzadzenieKod string) (MetodaUwierzytelnienia, error)
 	// ZalozMetode wstawia wiersz metody i oddaje go w postaci zapisanej.
 	ZalozMetode(ctx context.Context, metoda MetodaUwierzytelnienia) (MetodaUwierzytelnienia, error)
-	// ZapiszOdwolanieSekretu podmienia odwołanie do sejfu przy zmianie hasła, bez zakładania kotwicy.
+	// ZapiszOdwolanieSekretu podmienia odwołanie do magazynu poświadczeń przy zmianie hasła, bez zakładania kotwicy.
 	ZapiszOdwolanieSekretu(ctx context.Context, kod, odwolanie string) error
 	// OdnotujUzycie zapisuje czas ostatniego wejścia tą metodą.
 	OdnotujUzycie(ctx context.Context, kod string, teraz int64) error
@@ -245,7 +245,7 @@ func (r *repozytoriumUwierzytelnienia) ZalozMetode(ctx context.Context,
 	return r.MetodaPoKodzie(ZKontemOperatora(ctx, metoda.KontoId), metoda.Kod)
 }
 
-// ZapiszOdwolanieSekretu podmienia odwołanie do sejfu przy istniejącej metodzie.
+// ZapiszOdwolanieSekretu podmienia odwołanie do magazynu poświadczeń przy istniejącej metodzie.
 // Brak wiersza jest błędem wołającego, nie ciszą: zmiana hasła bez kotwicy
 // znaczyłaby, że rdzeń zgubił bramkę między odczytem a zapisem.
 func (r *repozytoriumUwierzytelnienia) ZapiszOdwolanieSekretu(ctx context.Context,

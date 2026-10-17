@@ -1,4 +1,4 @@
-// Atrapa serwera MCP danaco-programy dla sprawdzianów toru: test uruchamia samego siebie jako proces serwera
+// Mock serwera MCP danaco-programy dla sprawdzianów toru: test uruchamia samego siebie jako proces serwera
 // i naprawdę wykonuje polecenie powłoką w katalogu tymczasowym ze zmiennymi WE i WY, tak jak robi to nexus.
 package zewnetrzne
 
@@ -184,7 +184,7 @@ type srodowiskoMock struct {
 	dziennik string
 }
 
-// Włącza tor na atrapie serwera; polecenia „nexusa" są skryptami w katalogu bin.
+// Włącza tor na serwerze mock; polecenia „nexusa" są skryptami w katalogu bin.
 func uruchomTorPrzyMock(t *testing.T, programy string, opcje map[string]string) srodowiskoMock {
 	t.Helper()
 	katalog := t.TempDir()

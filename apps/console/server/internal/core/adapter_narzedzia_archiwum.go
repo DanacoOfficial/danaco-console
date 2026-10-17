@@ -41,7 +41,7 @@ func narzedzie7z() zewnetrzne.Narzedzie {
 	}
 }
 
-// adapterNarzedziArchiwum wypełnia port NarzedziaArchiwum. Zależności są trzy: repozytorium Designu, magazyn bajtów oraz uruchamiacz wraz z dwoma źródłami izolacji. Adapter nie pamięta niczego między wywołaniami.
+// adapterNarzedziArchiwum wypełnia port NarzedziaArchiwum. Zależności są trzy: repozytorium Designu, magazyn bajtów oraz launcher wraz z dwoma źródłami izolacji. Adapter nie pamięta niczego między wywołaniami.
 type adapterNarzedziArchiwum struct {
 	repozytorium  dane.RepozytoriumDesignu
 	magazyn       *magazynTresciBiblioteki
@@ -64,7 +64,7 @@ func nowyAdapterNarzedziArchiwum(repozytorium dane.RepozytoriumDesignu,
 	}
 }
 
-// ZArsenalem wpina drogę do binarium: uruchamiacz procesów i te same dwa źródła izolacji, którymi pracują Terminal, Developer, silniki mowy oraz arsenały obrazu i mediów.
+// ZArsenalem wpina drogę do binarium: launcher procesów i te same dwa źródła izolacji, którymi pracują Terminal, Developer, usługi mowy oraz arsenały obrazu i mediów.
 func (a *adapterNarzedziArchiwum) ZArsenalem(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterNarzedziArchiwum {
 

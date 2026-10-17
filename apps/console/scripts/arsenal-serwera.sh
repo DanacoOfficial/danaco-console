@@ -321,7 +321,7 @@ planMowy() {
 	printf '            pomiń pobranie: DANACO_NO_SPEECH_WEIGHTS=1 (pierwsze użycie mikrofonu czeka wtedy na sieć)\n'
 }
 
-# Zaplecze wiedzy stawia środowisko pythonowe silnika wiedzy, przesiewu
+# Zaplecze wiedzy stawia środowisko pythonowe usługi wiedzy, przesiewu
 # wyszukiwania oraz osi obrazu, którego wykaz zależności rdzenia nie wypisuje.
 planWiedzy() {
 	printf '  środowisko pythonowe: %s\n' "$SRODOWISKO_WIEDZY"

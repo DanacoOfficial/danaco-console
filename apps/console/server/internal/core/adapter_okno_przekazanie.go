@@ -27,7 +27,7 @@ const (
 )
 
 // adapterPrzekazaniaOkna wypełnia port PrzekazanieOkna. Zależności poza
-// repozytorium własnego obszaru — silnik kolejek, repozytoria okien i sesji,
+// repozytorium własnego obszaru — wykonawca kolejek, repozytoria okien i sesji,
 // słowniki modułów i kanałów — są bytami montażu.
 type adapterPrzekazaniaOkna struct {
 	repozytorium dane.RepozytoriumPrzekazan
@@ -47,7 +47,7 @@ func nowyAdapterPrzekazaniaOkna(repozytorium dane.RepozytoriumPrzekazan) *adapte
 	return &adapterPrzekazaniaOkna{repozytorium: repozytorium}
 }
 
-// ZKolejkami podpina jedyny silnik kolejek. Bez niego `Przekaz` odmawia wprost —
+// ZKolejkami podpina jedynego wykonawcę kolejek. Bez niego `Przekaz` odmawia wprost —
 // wzór: komentarz przy `adapterAutomatyk.ZKolejkami` w
 // `adapter_modul_automations.go`.
 func (a *adapterPrzekazaniaOkna) ZKolejkami(kolejki *adapterKolejek) *adapterPrzekazaniaOkna {
@@ -128,7 +128,7 @@ func (a *adapterPrzekazaniaOkna) rozwiazBytyZadania(ctx context.Context,
 }
 
 // zalozPozycjeKolejki zakłada kolejkę przekazania i jej jedyną pozycję przez
-// silnik kolejek. Kolejka jest nowa dla każdego przekazania, bo handoff nie
+// wykonawcę kolejek. Kolejka jest nowa dla każdego przekazania, bo handoff nie
 // ma pojęcia kolejki tej pary okien do ponownego użycia.
 func (a *adapterPrzekazaniaOkna) zalozPozycjeKolejki(ctx context.Context, sesja dane.Sesja,
 	zrodlowe, docelowe dane.Okno, z shared.WindowHandoffRequest) (int64, error) {
@@ -261,7 +261,7 @@ func bladNieznanejSesjiPrzekazania(idSesji string, err error) error {
 
 // errBrakWykonawcyKolejekPrzekazania nazywa brak wykonawcy pozycji kolejki.
 // Kontrakt nie ma kodu domena niewpięta, więc odmowa idzie kodem
-// `channel_unavailable`, ponawialnym po wpięciu silnika.
+// `channel_unavailable`, ponawialnym po wpięciu wykonawcy.
 var errBrakWykonawcyKolejekPrzekazania = protocol.JakoError(protocol.NowyBlad(
 	shared.ErrorCodeChannelUnavailable,
 	"window.handoff: silnik kolejek nie jest wpięty — przekazania nie ma kto wykonać"))

@@ -867,7 +867,7 @@ Struktura porządkująca wykonanie zadań.
 | zrodlo_zadan | TEXT | Opis źródła zadań (rola, moduł, automatyka). | — |
 | priorytet | INTEGER | Kolejność obsługi. | — |
 | obsluga_bledow | TEXT | `retry` \| `route` \| `pause`. | CHECK enum |
-| powiazanie_automations | INTEGER | Czy kolejka jest spięta z silnikiem kolejek modułu Automations (ustawienie konfiguracyjne). | CHECK (0,1) |
+| powiazanie_automations | INTEGER | Czy kolejka jest spięta z wykonawcą kolejek modułu Automations (ustawienie konfiguracyjne). | CHECK (0,1) |
 | zespol_id | INTEGER | Zespół MultitaskingAI, jeśli kolejka jest częścią zapisanego presetu (rozdział 13.1). | FK → zespol_multitasking.id, NULL dopuszczalny |
 | zlecenie_id | INTEGER | Zlecenie, któremu kolejka jest dedykowana (rozdział 19.3). | FK → zlecenie.id, ON DELETE SET NULL, NULL dopuszczalny |
 
@@ -883,7 +883,7 @@ Struktura porządkująca wykonanie zadań.
 
 ### 10.5. Log akcji kolejki (`log_akcji_kolejki`)
 
-Rejestr akcji silnika kolejek.
+Rejestr akcji wykonawcy kolejek.
 
 | Pole | Typ | Opis | Klucz |
 |---|---|---|---|
@@ -894,7 +894,7 @@ Rejestr akcji silnika kolejek.
 | parametry | TEXT | Parametry akcji. | JSON |
 | znacznik_czasu | TEXT | — | NOT NULL |
 
-Jedenaście akcji silnika kolejek (`rodzaj_akcji`):
+Jedenaście akcji wykonawcy kolejek (`rodzaj_akcji`):
 
 | Akcja | Znaczenie |
 |---|---|
@@ -1226,7 +1226,7 @@ rozszerzenie ──1:N──> agent_rozszerzenie ──N:1──> agent
 
 ### 14.1. Rozszerzenie (`rozszerzenie`)
 
-Wtyczka, umiejętność, konektor lub serwer MCP (architektura, rozdział 14).
+Plugin, umiejętność, konektor lub serwer MCP (architektura, rozdział 14).
 
 | Pole | Typ | Opis | Klucz |
 |---|---|---|---|
@@ -1243,7 +1243,7 @@ Rodzaje rozszerzeń i ich źródła (kolumny `rodzaj` i `zrodlo`, architektura r
 
 | Kolumna | Wartość | Znaczenie |
 |---|---|---|
-| `rodzaj` | wtyczka | Wtyczka rozszerzająca funkcje platformy. |
+| `rodzaj` | wtyczka | Plugin rozszerzający funkcje platformy. |
 | `rodzaj` | umiejetnosc | Umiejętność (skill) możliwa do przypisania agentowi. |
 | `rodzaj` | konektor | Konektor do usługi zewnętrznej. |
 | `rodzaj` | serwer_mcp | Serwer Model Context Protocol. |
@@ -1705,7 +1705,7 @@ Dekompozycja zlecenia na jednostki wykonawcze korzysta z encji `zadanie` (rozdzi
 | zadanie_nadrzedne_id | Zadanie nadrzędne w dekompozycji (samoreferencja). | FK → zadanie.id, NULL dopuszczalny |
 | liczba_ponowien | Licznik wykonanych ponowień zadania. | NOT NULL, domyślnie `0` |
 
-Kolejka zadań (`kolejka`, rozdział 10.3) porządkuje wykonanie zadań jednego lub wielu zleceń; pozycja zadania w kolejce jest wierszem `pozycja_kolejki` (rozdział 10.4), a każda operacja silnika kolejek — wierszem `log_akcji_kolejki` (rozdział 10.5). Kolumna `kolejka.zlecenie_id` wiąże kolejkę dedykowaną jednemu zleceniu:
+Kolejka zadań (`kolejka`, rozdział 10.3) porządkuje wykonanie zadań jednego lub wielu zleceń; pozycja zadania w kolejce jest wierszem `pozycja_kolejki` (rozdział 10.4), a każda operacja wykonawcy kolejek — wierszem `log_akcji_kolejki` (rozdział 10.5). Kolumna `kolejka.zlecenie_id` wiąże kolejkę dedykowaną jednemu zleceniu:
 
 | Kolumna encji `kolejka` | Opis | Klucz |
 |---|---|---|
@@ -2086,7 +2086,7 @@ Kolumny oznaczone typem „JSON” są kolumnami `TEXT` przechowującymi tekst z
 | `profil_asystenta.zakres_polecen` | Dozwolony zakres poleceń głosowych. |
 | `profil_asystenta.obslugiwane_akcje` | Lista obsługiwanych akcji wieloetapowych. |
 | `komponent_kompozycji.definicja` | Definicja skomponowanego układu pracy. |
-| `log_akcji_kolejki.parametry` | Parametry akcji silnika kolejek. |
+| `log_akcji_kolejki.parametry` | Parametry akcji wykonawcy kolejek. |
 | `zaleznosc_orkiestracji.warunek` | Warunek dla `typ_zaleznosci = 'warunkuje'`. |
 | `agent.konfiguracja_pamieci` | Konfiguracja pamięci agenta. |
 | `agent.konfiguracja_uprawnien` | Uprawnienia agenta w formie skróconej. |
@@ -2248,7 +2248,7 @@ Zestawienie porządkuje wszystkie pola typu wyliczeniowego (`TEXT` z ograniczeni
 | `komponent_kompozycji` | 10.2 | Element kompozycji układów pracy Operatora. |
 | `kolejka` | 10.3 | Struktura porządkująca wykonanie zadań. |
 | `pozycja_kolejki` | 10.4 | Zadanie w obrębie kolejki. |
-| `log_akcji_kolejki` | 10.5 | Rejestr akcji silnika kolejek. |
+| `log_akcji_kolejki` | 10.5 | Rejestr akcji wykonawcy kolejek. |
 | `harmonogram` | 10.6 | Definicja wykonania zadań w czasie. |
 | `zaleznosc_orkiestracji` | 10.7 | Zależność między elementami pracy. |
 | `kanal_modelu` | 11.1 | Sposób połączenia z modelem AI. |
@@ -2262,7 +2262,7 @@ Zestawienie porządkuje wszystkie pola typu wyliczeniowego (`TEXT` z ograniczeni
 | `sekcja_panelu_orkiestracji` | 13.4 | Sekcja bocznej nawigacji środowiska MultitaskingAI. |
 | `przebieg_multitasking` | 13.5 | Pojedynczy przebieg pętli autonomicznej. |
 | `decyzja_procesu` | 13.6 | Decyzja w hierarchii decyzji przebiegu. |
-| `rozszerzenie` | 14.1 | Wtyczka, umiejętność, konektor lub serwer MCP. |
+| `rozszerzenie` | 14.1 | Plugin, umiejętność, konektor lub serwer MCP. |
 | `poziom_zasiegu` | 15.1 | Siedem poziomów zasięgu reguł izolacji i konfiguracji. |
 | `profil_izolacji` | 15.2 | Nazwany zestaw ustawień izolacji. |
 | `regula_izolacji_kontekstu` | 15.3 | Reguła współdzielenia historii, pamięci lub kontekstu. |

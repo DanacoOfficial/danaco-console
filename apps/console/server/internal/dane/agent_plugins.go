@@ -1,4 +1,4 @@
-// Plik prowadzi wtyczki eksperta — katalog rozszerzeń powłoki, osobny od konektorów wskazujących usługi przez most
+// Plik prowadzi rozszerzenia plugin eksperta — katalog rozszerzeń powłoki, osobny od konektorów wskazujących usługi przez serwer MCP
 // punktów dostępu; warstwy promptu i tożsamość własna eksperta leżą w agent_warstwy.go jako ta sama implementacja repozytorium.
 package dane
 
@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 )
 
-// przedrostekPlugin znakuje kod wtyczki eksperta. Konektor ma „ak-”
-// (`core/adapter_modul_agents_przeklad.go`); wtyczka jest bytem odrębnym, więc
-// dostaje własny przedrostek, po którym widać ją w dzienniku bez zaglądania
+// przedrostekPlugin znakuje kod rozszerzenia plugin eksperta. Konektor ma „ak-”
+// (`core/adapter_modul_agents_przeklad.go`); plugin jest bytem odrębnym, więc
+// dostaje własny przedrostek, po którym widać go w dzienniku bez zaglądania
 // do tabeli.
 const przedrostekPlugin = "aw-"
 
@@ -35,7 +35,7 @@ const (
 	                  ORDER BY w.nazwa, w.kod`
 )
 
-// Wtyczka nie ma wskazania konta; granicę niesie korzeń `agent` po stronie złączenia.
+// Plugin nie ma wskazania konta; granicę niesie korzeń `agent` po stronie złączenia.
 var (
 	pluginPoKodzie = `SELECT w.id, w.kod, a.kod, w.nazwa, w.zrodlo, w.wersja, w.aktywna, w.utworzono
 	                     FROM agent_wtyczka w JOIN agent a ON a.id = w.agent_id
@@ -47,7 +47,7 @@ var (
 	                      ORDER BY a.kod, w.nazwa, w.kod`
 )
 
-// DodajPlugin przypisuje ekspertowi wtyczkę i oddaje zapisany wiersz. Wstawienie
+// DodajPlugin przypisuje ekspertowi rozszerzenie plugin i oddaje zapisany wiersz. Wstawienie
 // i odczyt zwracanego wiersza idą w jednej transakcji, żeby oddany wpis był
 // dokładnie tym, który właśnie powstał, a nie stanem zastanym chwilę później.
 func (r *repozytoriumWarstwAgenta) DodajPlugin(ctx context.Context, kodAgenta, nazwa string,
@@ -90,8 +90,8 @@ func (r *repozytoriumWarstwAgenta) DodajPlugin(ctx context.Context, kodAgenta, n
 	return zapisana, nil
 }
 
-// UsunPlugin odłącza wtyczkę od eksperta i zwraca informację, czy wiersz istniał; warunek na numer eksperta
-// pilnuje, żeby kod wtyczki cudzej nie skasował wiersza innego eksperta.
+// UsunPlugin odłącza rozszerzenie plugin od eksperta i zwraca informację, czy wiersz istniał; warunek na numer eksperta
+// pilnuje, żeby kod cudzego rozszerzenia plugin nie skasował wiersza innego eksperta.
 func (r *repozytoriumWarstwAgenta) UsunPlugin(ctx context.Context,
 	kodAgenta, kodPlugin string) (bool, error) {
 
@@ -115,8 +115,8 @@ func (r *repozytoriumWarstwAgenta) UsunPlugin(ctx context.Context,
 	return zdjete > 0, nil
 }
 
-// Plugins zwraca wtyczki eksperta w porządku nazw — tak samo jak wykaz
-// konektorów. Ekspert bez wtyczek oddaje wykaz pusty, nie błąd.
+// Plugins zwraca rozszerzenia plugin eksperta w porządku nazw — tak samo jak wykaz
+// konektorów. Ekspert bez rozszerzeń plugin oddaje wykaz pusty, nie błąd.
 func (r *repozytoriumWarstwAgenta) Plugins(ctx context.Context, kodAgenta string) ([]PluginAgenta, error) {
 	numer, err := r.numerAgenta(ctx, kodAgenta)
 	if err != nil {
@@ -146,7 +146,7 @@ func (r *repozytoriumWarstwAgenta) Plugins(ctx context.Context, kodAgenta string
 	return zebrane, nil
 }
 
-// odczytajPlugin składa strukturę wtyczki eksperta wprost z jednego wiersza wyniku zapytania do bazy.
+// odczytajPlugin składa strukturę rozszerzenia plugin eksperta wprost z jednego wiersza wyniku zapytania do bazy.
 func odczytajPlugin(wiersz skaner) (PluginAgenta, error) {
 	var wpis PluginAgenta
 	var zrodlo, wersja sql.NullString
@@ -162,7 +162,7 @@ func odczytajPlugin(wiersz skaner) (PluginAgenta, error) {
 	return wpis, nil
 }
 
-// nowyKodPlugin składa kod trwały wtyczki z licznika i części losowej. Gdy
+// nowyKodPlugin składa kod trwały rozszerzenia plugin z licznika i części losowej. Gdy
 // źródło losowe zawiedzie, wystarcza część licznikowa — brak losowości nie ma
 // prawa wstrzymać zapisu. Kształt jest ten sam co w
 // `core/identyfikator.go:nowyIdentyfikator`.
@@ -175,7 +175,7 @@ func nowyKodPlugin() string {
 	return przedrostekPlugin + strconv.FormatUint(kolejny, 36) + "-" + hex.EncodeToString(losowe)
 }
 
-// PluginsWszystkich oddaje wtyczki wszystkich ekspertów jednym zapytaniem, tą samą drogą co WarstwyWszystkich; ekspert bez wtyczek nie dostaje wpisu.
+// PluginsWszystkich oddaje rozszerzenia plugin wszystkich ekspertów jednym zapytaniem, tą samą drogą co WarstwyWszystkich; ekspert bez rozszerzeń plugin nie dostaje wpisu.
 func (r *repozytoriumWarstwAgenta) PluginsWszystkich(
 	ctx context.Context,
 ) (map[string][]PluginAgenta, error) {

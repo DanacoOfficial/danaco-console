@@ -1,4 +1,4 @@
-// Brak silnika osadzeń kończy się odmową nazywającą brak, a nie cichym zejściem
+// Brak usługi osadzeń kończy się odmową nazywającą brak, a nie cichym zejściem
 // na wyszukiwanie po słowach (`library.file.search`). Treść odmowy niesie trzy
 // człony: czego nie ma, ile to waży, i co zrobić, żeby było.
 package wiedza
@@ -16,14 +16,14 @@ const (
 	// nie da się w niej przygotować.
 	brakModelu = "model"
 	// brakWagStojacych — w katalogu wskazanym nastawą model leży, ale nie da
-	// się na nim postawić silnika osadzeń.
+	// się na nim postawić usługi osadzeń.
 	brakWagStojacych = "wagi"
 	// BrakInterpretera — nie udało się w ogóle uruchomić samego interpretera
 	// Pythona na tej maszynie roboczej.
 	BrakInterpretera = "interpreter"
 )
 
-// Uslugi pakietu. Wartość pusta znaczy silnik osadzeń — pierwszy i jedyny
+// Uslugi pakietu. Wartość pusta znaczy usługę osadzeń — pierwszą i jedyną
 // przez cały czas, gdy pakiet miał jeden model, więc odmowy składane bez tego
 // pola mówią dalej to samo, co mówiły.
 const (
@@ -39,7 +39,7 @@ const (
 // Osobny typ, tak samo jak `zewnetrzne.BrakNarzedzia`: adapter rozpoznaje go
 // i znakuje jako niedostępność zaplecza, a nie jako usterkę wewnętrzną.
 type BrakUslugi struct {
-	// Usluga — który z trzech silników pakietu odmówił. Puste znaczy silnik
+	// Usluga — która z trzech usług pakietu odmówiła. Puste znaczy usługę
 	// osadzeń.
 	Usluga string
 	// Rodzaj — jedna ze stałych wyżej.
@@ -123,7 +123,7 @@ func (b *BrakUslugi) opisWagi() string {
 	return "około " + liczba(b.WagaMb) + " MB"
 }
 
-// opisBrakuDolozonego nazywa brak dwóch silników dołożonych do osadzarki.
+// opisBrakuDolozonego nazywa brak dwóch usług dołożonych do osadzarki.
 // Jedna droga dla obu, bo różnią się wyłącznie nazwą zdolności i wykazem
 // bibliotek — a te podaje `opisZdolnosci` i `opisPakietow`.
 func (b *BrakUslugi) opisBrakuDolozonego() string {
@@ -165,8 +165,8 @@ func (b *BrakUslugi) opisPakietow() string {
 	return "`torch` i `transformers`"
 }
 
-// kluczKatalogu oddaje nazwę ustawienia wskazującego katalog wag tego
-// silnika, w którym leżą pliki modeli.
+// kluczKatalogu oddaje nazwę ustawienia wskazującego katalog wag tej
+// usługi, w którym leżą pliki modeli.
 func (b *BrakUslugi) kluczKatalogu() string {
 	switch b.Usluga {
 	case UslugaDlaPrzesiewu:
@@ -178,7 +178,7 @@ func (b *BrakUslugi) kluczKatalogu() string {
 	}
 }
 
-// kluczModelu oddaje nazwę ustawienia wskazującego model tego silnika,
+// kluczModelu oddaje nazwę ustawienia wskazującego model tej usługi,
 // którego dotyczy zgłoszony brak wag.
 func (b *BrakUslugi) kluczModelu() string {
 	switch b.Usluga {
@@ -215,7 +215,7 @@ func (b *BrakUslugi) opisNaprawy() string {
 	}
 }
 
-// opisNaprawyDolozonej mówi, co zrobić, żeby dołożony silnik ruszył. Trzy
+// opisNaprawyDolozonej mówi, co zrobić, żeby dołożona usługa ruszyła. Trzy
 // drogi, bo trzy różne przyczyny: brak wag, wagi nieczytelne, brak bibliotek.
 func (b *BrakUslugi) opisNaprawyDolozonej() string {
 	switch b.Rodzaj {

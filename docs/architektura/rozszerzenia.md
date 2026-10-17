@@ -17,7 +17,7 @@
 |---|---|
 | **Źródło** | Koncepcja platformy i architektura |
 
-Dokument opisuje warstwę rozszerzeń platformy Danaco Console: wtyczki, umiejętności, konektory oraz serwery MCP. Ustala jednolity kontrakt rozszerzenia obowiązujący niezależnie od jego rodzaju i pochodzenia, opisuje dwa źródła rozszerzeń — Danaco Plugin oraz Personal — cykl życia rozszerzenia od instalacji, przez włączenie, po konfigurację, udział rozszerzeń w warstwie komunikacji operacyjnej oraz warstwy widoczności elementów interfejsu wnoszonych przez rozszerzenie. Warstwa rozszerzeń jest elementem architektury platformy, spójnym z rozdziałem 14 Architektury, rozdziałem 12 Modelu danych, rozdziałem 17 Kontraktów komunikacji oraz rozdziałem 11.15 (moduł Agents) Koncepcji platformy.
+Dokument opisuje warstwę rozszerzeń platformy Danaco Console: rozszerzenia plugin, umiejętności, konektory oraz serwery MCP. Ustala jednolity kontrakt rozszerzenia obowiązujący niezależnie od jego rodzaju i pochodzenia, opisuje dwa źródła rozszerzeń — Danaco Plugin oraz Personal — cykl życia rozszerzenia od instalacji, przez włączenie, po konfigurację, udział rozszerzeń w warstwie komunikacji operacyjnej oraz warstwy widoczności elementów interfejsu wnoszonych przez rozszerzenie. Warstwa rozszerzeń jest elementem architektury platformy, spójnym z rozdziałem 14 Architektury, rozdziałem 12 Modelu danych, rozdziałem 17 Kontraktów komunikacji oraz rozdziałem 11.15 (moduł Agents) Koncepcji platformy.
 
 ---
 
@@ -45,7 +45,7 @@ Dokument opisuje warstwę rozszerzeń platformy Danaco Console: wtyczki, umieję
 
 ## Wprowadzenie
 
-Warstwa rozszerzeń obejmuje wtyczki, umiejętności, konektory i serwery MCP. Wszystkie realizują jednolity kontrakt integracji i dzielą się na dwa źródła — Danaco Plugin oraz Personal. Rdzeń serwera nie rozróżnia źródła rozszerzenia; obowiązuje wspólny kontrakt integracji (Architektura, rozdz. 14).
+Warstwa rozszerzeń obejmuje rozszerzenia plugin, umiejętności, konektory i serwery MCP. Wszystkie realizują jednolity kontrakt integracji i dzielą się na dwa źródła — Danaco Plugin oraz Personal. Rdzeń serwera nie rozróżnia źródła rozszerzenia; obowiązuje wspólny kontrakt integracji (Architektura, rozdz. 14).
 
 | Zagadnienie | Rozdział |
 |---|---|
@@ -86,7 +86,7 @@ Platforma udostępnia cztery rodzaje rozszerzeń, zgodnie z rozdziałem 12 dokum
 
 | Rodzaj rozszerzenia | Definicja | Zastosowanie |
 |---|---|---|
-| Wtyczka | Rozszerzenie dostarczające platformie lub modułowi funkcję, narzędzie lub akcję spoza zestawu bazowego. | Wnosi narzędzie dostępne agentowi i modułowi, w tym funkcje przetwarzania dokumentu. |
+| Plugin | Rozszerzenie dostarczające platformie lub modułowi funkcję, narzędzie lub akcję spoza zestawu bazowego. | Wnosi narzędzie dostępne agentowi i modułowi, w tym funkcje przetwarzania dokumentu. |
 | Umiejętność (skill) | Zdefiniowany sposób wykonania określonego rodzaju zadania — zestaw instrukcji, wzorców postępowania i wiedzy proceduralnej przypisywany agentowi. | Prowadzi określony rodzaj analizy; agent stosuje ją przy realizacji zadań tego rodzaju. |
 | Konektor | Integracja z zewnętrznym systemem lub usługą, umożliwiająca agentowi i modułowi odczyt i zapis danych poza platformą. | Łączy platformę z zewnętrznym systemem biznesowym, repozytorium i usługą sieciową. |
 | Serwer MCP | Zewnętrzny serwer zgodny ze standardem Model Context Protocol, udostępniający platformie zestaw narzędzi zdefiniowanych po stronie tego serwera. | Udostępnia agentowi narzędzia zewnętrznego dostawcy realizującego protokół MCP. |
@@ -221,7 +221,7 @@ Atrybut Konfiguracja przechowuje wartości specyficzne dla danego egzemplarza ro
 
 | Rodzaj rozszerzenia | Parametry przechowywane w atrybucie Konfiguracja |
 |---|---|
-| Wtyczka | Parametry działania wtyczki. |
+| Plugin | Parametry działania rozszerzenia plugin. |
 | Umiejętność (skill) | Zakres zastosowania umiejętności. |
 | Konektor | Dane dostępowe do zewnętrznego systemu lub usługi. |
 | Serwer MCP | Adres serwera oraz dane dostępowe. |
@@ -322,7 +322,7 @@ Cztery rodzaje rozszerzeń z rozdziału 1 przypisują się do dwóch okien modu�
 
 | Okno modułu Agents | Rodzaje rozszerzeń | Charakter podłączenia |
 |---|---|---|
-| Skills Manager | Umiejętność (skill), wtyczka | Rozszerzenie działania agenta o zdefiniowany sposób wykonania zadania lub o nową funkcję dostępną w toku pracy agenta. |
+| Skills Manager | Umiejętność (skill), plugin | Rozszerzenie działania agenta o zdefiniowany sposób wykonania zadania lub o nową funkcję dostępną w toku pracy agenta. |
 | Connectors Manager | Konektor, serwer MCP | Podłączenie agenta do zewnętrznego systemu, usługi lub serwera zgodnego z protokołem Model Context Protocol. |
 
 Poniższy schemat przedstawia rozmieszczenie okien modułu Agents istotnych dla rozszerzeń. Pełny zestaw okien modułu obejmuje ponadto Chat Window i Model Configuration (Koncepcja platformy, rozdz. 11.15), niezwiązane bezpośrednio z rozszerzeniami.
@@ -357,7 +357,7 @@ Okno konfiguracji (Architektura, rozdz. 13) udostępnia pełny zakres ustawień 
 | Sekcja okna konfiguracji | Encja | Zakres |
 |---|---|---|
 | „integracje" | Kanał modelu (Model danych, rozdz. 8.1) | Sposób połączenia z samym modelem językowym: API, CLI, SSH, HTTP (Architektura, rozdz. 9). |
-| „rozszerzenia" | Rozszerzenie (Model danych, rozdz. 9) | Wtyczki, umiejętności, konektory i serwery MCP opisane w niniejszym dokumencie. |
+| „rozszerzenia" | Rozszerzenie (Model danych, rozdz. 9) | Rozszerzenia plugin, umiejętności, konektory i serwery MCP opisane w niniejszym dokumencie. |
 
 ```
 OKNO KONFIGURACJI (Architektura, rozdz. 13)
@@ -473,7 +473,7 @@ Włączone rozszerzenie podłączone do agenta rejestruje w rdzeniu zestaw narz�
 
 | Rodzaj rozszerzenia | Narzędzia rejestrowane Wykonawcy |
 |---|---|
-| Wtyczka | Funkcje, narzędzia i akcje wnoszone przez wtyczkę do zestawu operacyjnego Wykonawcy. |
+| Plugin | Funkcje, narzędzia i akcje wnoszone przez rozszerzenie plugin do zestawu operacyjnego Wykonawcy. |
 | Umiejętność (skill) | Procedury wykonania zadania określonego rodzaju, stosowane przez Wykonawcę jako wzorzec postępowania. |
 | Konektor | Operacje odczytu i zapisu danych w zewnętrznym systemie lub usłudze. |
 | Serwer MCP | Narzędzia odkrywane po stronie serwera zgodnie z protokołem Model Context Protocol. |
@@ -555,8 +555,8 @@ Reguły wiążące dla elementów interfejsu wnoszonych przez rozszerzenia:
 
 | Pojęcie | Znaczenie |
 |---|---|
-| Rozszerzenie | Wtyczka, umiejętność, konektor lub serwer MCP, rejestrowany w oknie konfiguracji platformy i wykorzystywany operacyjnie, w szczególności przez agentów w module Agents; realizuje jednolity kontrakt integracji niezależny od rodzaju i źródła (rozdz. 3). |
-| Wtyczka | Rozszerzenie dostarczające nową funkcję, narzędzie lub akcję, niedostępną w zestawie bazowym platformy lub modułu (rozdz. 1). |
+| Rozszerzenie | Plugin, umiejętność, konektor lub serwer MCP, rejestrowany w oknie konfiguracji platformy i wykorzystywany operacyjnie, w szczególności przez agentów w module Agents; realizuje jednolity kontrakt integracji niezależny od rodzaju i źródła (rozdz. 3). |
+| Plugin | Rozszerzenie dostarczające nową funkcję, narzędzie lub akcję, niedostępną w zestawie bazowym platformy lub modułu (rozdz. 1). |
 | Umiejętność (skill) | Rozszerzenie definiujące sposób wykonania określonego rodzaju zadania przez agenta — zestaw instrukcji i wzorców postępowania (rozdz. 1). |
 | Konektor | Rozszerzenie realizujące integrację z zewnętrznym systemem lub usługą (rozdz. 1). |
 | Serwer MCP | Rozszerzenie będące zewnętrznym serwerem zgodnym ze standardem Model Context Protocol, udostępniającym zestaw narzędzi zdefiniowany po stronie tego serwera (rozdz. 1). |
@@ -576,7 +576,7 @@ Zestawienie krzyżowe czterech rodzajów rozszerzeń (rozdz. 1) i dwóch źróde
 
 | Rodzaj | Źródło Danaco Plugin | Źródło Personal | Okno podłączenia w module Agents | Warstwa wnoszonych elementów |
 |---|---|---|---|---|
-| Wtyczka | Wbudowane funkcje przetwarzania dokumentu, dostarczone z pakietem serwera. | Funkcje przesłane przez Operatora, właściwe jego potrzebom. | Skills Manager | 2–3 |
+| Plugin | Wbudowane funkcje przetwarzania dokumentu, dostarczone z pakietem serwera. | Funkcje przesłane przez Operatora, właściwe jego potrzebom. | Skills Manager | 2–3 |
 | Umiejętność (skill) | Wbudowane sposoby prowadzenia analiz określonego rodzaju. | Umiejętności zdefiniowane przez Operatora dla własnych rodzajów zadań. | Skills Manager | 3–4 |
 | Konektor | Wbudowane integracje z usługami dostarczanymi razem z platformą. | Integracje z zewnętrznymi systemami Operatora, przesłane z urządzenia. | Connectors Manager | 2–3 |
 | Serwer MCP | Wbudowane serwery MCP dostarczone z pakietem serwera. | Serwery MCP wskazane i przesłane przez Operatora. | Connectors Manager | 2–4 |
@@ -657,13 +657,13 @@ Scenariusze ilustrują cykl życia i wykorzystanie rozszerzeń opisane w rozdzia
 | 4 | W module Agents, w oknie Connectors Manager, podłącza serwer MCP do wybranego agenta. | rozdz. 6 |
 | 5 | W oknie Permissions Center ustala zakres dostępu sieciowego agenta do tego serwera. | rozdz. 8 |
 
-### C.2. Czasowe wyłączenie wbudowanej wtyczki
+### C.2. Czasowe wyłączenie wbudowanego rozszerzenia plugin
 
 | Krok | Działanie i skutek | Odniesienie |
 |---|---|---|
-| 1 | Operator wyłącza w rejestrze rozszerzeń wybraną wtyczkę źródła Danaco Plugin, bez usuwania jej z rejestru. | rozdz. 5.2 |
-| 2 | Agenci, do których wtyczka była podłączona, tracą do niej dostęp na czas wyłączenia. | rozdz. 6 |
-| 3 | Ponowne włączenie przywraca dostęp bez potrzeby ponownego podłączania wtyczki w Skills Manager. | rozdz. 5.2, rozdz. 6 |
+| 1 | Operator wyłącza w rejestrze rozszerzeń wybrane rozszerzenie plugin źródła Danaco Plugin, bez usuwania go z rejestru. | rozdz. 5.2 |
+| 2 | Agenci, do których rozszerzenie plugin było podłączone, tracą do niego dostęp na czas wyłączenia. | rozdz. 6 |
+| 3 | Ponowne włączenie przywraca dostęp bez potrzeby ponownego podłączania rozszerzenia plugin w Skills Manager. | rozdz. 5.2, rozdz. 6 |
 
 ### C.3. Konektor wykorzystywany przez rolę w środowisku MultitaskingAI
 

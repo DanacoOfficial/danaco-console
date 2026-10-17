@@ -126,7 +126,7 @@ func (a *adapterDevelopera) SprawdzWarsztat(_ context.Context,
 	return shared.DeveloperToolchainCheckResponse{Programs: wykaz}, nil
 }
 
-// Jedyne wywołanie modułu poza portem uruchamiacza: pytanie o wersję nie należy do żadnego okna.
+// Jedyne wywołanie modułu poza portem launcher: pytanie o wersję nie należy do żadnego okna.
 func wersjaProgramuWarsztatu(sciezka string) string {
 	ctx, przerwij := context.WithTimeout(context.Background(), 3*time.Second)
 	defer przerwij()

@@ -26,7 +26,7 @@ const (
 )
 
 // wolajNarzedzie uruchamia jeden program arsenału i oddaje jego wyjście,
-// dobierając uruchamiacz, zasady izolacji i obszar roboczy okna.
+// dobierając launcher, zasady izolacji i obszar roboczy okna.
 func (a *adapterStudia) wolajNarzedzie(ctx context.Context, n zewnetrzne.Narzedzie,
 	argumenty []string) ([]byte, error) {
 

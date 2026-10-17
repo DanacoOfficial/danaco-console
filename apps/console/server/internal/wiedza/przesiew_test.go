@@ -105,7 +105,7 @@ func TestObrazBezOcenyDodatniejNieWracaJakoTrafienie(t *testing.T) {
 	}
 }
 
-// TestOdmowaPrzesiewuNazywaBrakINaprawe pilnuje, że odmowa dołożonego silnika
+// TestOdmowaPrzesiewuNazywaBrakINaprawe pilnuje, że odmowa dołożonej usługi
 // nie odsyła Operatora po bibliotekę osadzeń — brakuje czego innego i naprawia
 // się to czym innym.
 func TestOdmowaPrzesiewuNazywaBrakINaprawe(t *testing.T) {
@@ -148,7 +148,7 @@ func TestOdmowaOsiObrazuNazywaSwojeUstawienie(t *testing.T) {
 }
 
 // TestOdmowaOsadzarkiMowiToSamoCoMowila pilnuje, że dołożenie pola nie zmieniło
-// odmowy silnika, który stał tu pierwszy.
+// odmowy usługi, która stała tu pierwsza.
 func TestOdmowaOsadzarkiMowiToSamoCoMowila(t *testing.T) {
 	zdanie := (&BrakUslugi{Rodzaj: brakBiblioteki, Model: ModelDomyslny,
 		WagaMb: WagaModeluMb}).Error()

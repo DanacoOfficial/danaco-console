@@ -28,7 +28,7 @@ import (
 )
 
 const (
-	// czasSrodowiskaKontenerow jest granicą jednej rozmowy z silnikiem kontenerów,
+	// czasSrodowiskaKontenerow jest granicą jednej rozmowy ze środowiskiem kontenerów,
 	// wspólną wszystkim czynnościom poza budowaniem obrazu.
 	czasSrodowiskaKontenerow = 60 * time.Second
 	// czasBudowaniaObrazu jest granicą budowania obrazu. Budowanie bywa długie,
@@ -39,7 +39,7 @@ const (
 	najwiecejWierszyLoguKontenera = 500
 )
 
-// srodowiskoKontenerow otwiera rozmowę z silnikiem kontenerów.
+// srodowiskoKontenerow otwiera rozmowę ze środowiskiem kontenerów.
 //
 // Wskazanie gniazda bierze się ze środowiska serwera (`DOCKER_HOST`), a przy
 // jego braku — z miejsca domyślnego. Dzięki temu Podman podpina się nastawą
@@ -52,10 +52,10 @@ func srodowiskoKontenerow() (*client.Client, error) {
 	return srodowisko, nil
 }
 
-// brakSrodowiskaKontenerow rozpoznaje odmowę „silnika nie ma”.
+// brakSrodowiskaKontenerow rozpoznaje odmowę „środowiska kontenerów nie ma”.
 //
-// Odróżnienie jest istotne, bo naprawa jest inna: brak silnika usuwa się
-// instalacją po stronie serwera, a odmowa silnika — poprawką żądania.
+// Odróżnienie jest istotne, bo naprawa jest inna: brak środowiska kontenerów usuwa się
+// instalacją po stronie serwera, a odmowa środowiska — poprawką żądania.
 func brakSrodowiskaKontenerow(err error) bool {
 	if err == nil {
 		return false
@@ -70,8 +70,8 @@ func brakSrodowiskaKontenerow(err error) bool {
 		strings.Contains(tresc, "permission denied")
 }
 
-// bladSrodowiskaKontenerow składa zdanie odmowy dla braku silnika kontenerów,
-// z nazwą czynności, której silnik zabrakło.
+// bladSrodowiskaKontenerow składa zdanie odmowy dla braku środowiska kontenerów,
+// z nazwą czynności, której zabrakło środowiska.
 func bladSrodowiskaKontenerow(czynnosc string) error {
 	return bladZasobuDevelopera("na serwerze nie odpowiada żaden silnik kontenerów " +
 		"(Docker ani Podman), więc " + czynnosc + " nie ma czym się wykonać; " +
@@ -79,7 +79,7 @@ func bladSrodowiskaKontenerow(czynnosc string) error {
 }
 
 // WykazKontenerow obsługuje `developer.container.list`: wykaz kontenerów
-// widzianych przez silnik wraz ze stanem dostępności silnika samego.
+// widzianych przez środowisko kontenerów wraz ze stanem dostępności samego środowiska.
 func (a *adapterDevelopera) WykazKontenerow(ctx context.Context,
 	z shared.DeveloperContainerListRequest) (shared.DeveloperContainerListResponse, error) {
 
@@ -140,7 +140,7 @@ func (a *adapterDevelopera) WykazKontenerow(ctx context.Context,
 	return odpowiedz, nil
 }
 
-// kontenerKontraktu przekłada opis kontenera zwrócony silnikiem na kształt
+// kontenerKontraktu przekłada opis kontenera zwrócony przez środowisko kontenerów na kształt
 // kontenera zwracany kontraktem komunikacji.
 func kontenerKontraktu(pozycja container.Summary) shared.ContainerInfo {
 	opis := shared.ContainerInfo{
@@ -170,7 +170,7 @@ func kontenerKontraktu(pozycja container.Summary) shared.ContainerInfo {
 	return opis
 }
 
-// nazwaKontenera bierze pierwszą nazwę silnika bez wiodącego ukośnika.
+// nazwaKontenera bierze pierwszą nazwę zwróconą przez środowisko bez wiodącego ukośnika.
 // Kontener bez nazwy zostaje przy skróconym identyfikatorze — pusta nazwa
 // w oknie byłaby wierszem, którego nie da się wskazać.
 func nazwaKontenera(nazwy []string, identyfikator string) string {
@@ -185,7 +185,7 @@ func nazwaKontenera(nazwy []string, identyfikator string) string {
 	return identyfikator
 }
 
-// stanKontenera przekłada stan kontenera zwrócony silnikiem na stan kontenera
+// stanKontenera przekłada stan kontenera zwrócony przez środowisko kontenerów na stan kontenera
 // wymieniony w kontrakcie komunikacji.
 func stanKontenera(stan string) shared.ContainerStatus {
 	switch strings.ToLower(strings.TrimSpace(stan)) {
@@ -285,7 +285,7 @@ func opisKontenera(ctx context.Context, srodowisko *client.Client,
 }
 
 // logKontenera czyta ogon logu kontenera o żądanej głębokości wierszy,
-// oczyszczony z nagłówków multipleksowania strumieni silnika.
+// oczyszczony z nagłówków multipleksowania strumieni środowiska kontenerów.
 func logKontenera(ctx context.Context, srodowisko *client.Client, identyfikator string,
 	ogon *int) (string, error) {
 
@@ -311,7 +311,7 @@ func logKontenera(ctx context.Context, srodowisko *client.Client, identyfikator 
 }
 
 // oczyscLogKontenera zdejmuje ośmiobajtowe nagłówki multipleksowania, którymi
-// silnik znakuje porcje strumienia przeplatającego wyjście i diagnostykę.
+// środowisko kontenerów znakuje porcje strumienia przeplatającego wyjście i diagnostykę.
 func oczyscLogKontenera(bajty []byte) string {
 	zapis := strings.Builder{}
 	for i := 0; i+8 <= len(bajty); {
@@ -334,7 +334,7 @@ func oczyscLogKontenera(bajty []byte) string {
 }
 
 // BudujObraz obsługuje `developer.image.build`: pakuje kontekst budowania
-// i prowadzi budowanie obrazu silnikiem, czytając dziennik postępu.
+// i prowadzi budowanie obrazu w środowisku kontenerów, czytając dziennik postępu.
 func (a *adapterDevelopera) BudujObraz(ctx context.Context,
 	z shared.DeveloperImageBuildRequest) (shared.DeveloperImageBuildResponse, error) {
 
@@ -428,7 +428,7 @@ func odczytajPrzebiegBudowaniaObrazu(zrodlo io.Reader) (string, error) {
 }
 
 // KompozycjaKontenerow obsługuje `developer.compose.up`: czyta plik stosu
-// i podnosi jego usługi kontenerami przez silnik.
+// i podnosi jego usługi kontenerami przez środowisko kontenerów.
 func (a *adapterDevelopera) KompozycjaKontenerow(ctx context.Context,
 	z shared.DeveloperComposeUpRequest) (shared.DeveloperComposeUpResponse, error) {
 
@@ -628,7 +628,7 @@ func (a *adapterDevelopera) zatrzymajStos(ctx context.Context, srodowisko *clien
 }
 
 // zmienneUslugi sprowadza obie postacie zapisu zmiennych (wykaz i mapa) do
-// jednego kształtu `KLUCZ=wartość`, którego wymaga silnik.
+// jednego kształtu `KLUCZ=wartość`, którego wymaga środowisko kontenerów.
 func zmienneUslugi(zapis any) []string {
 	switch wartosc := zapis.(type) {
 	case []any:
@@ -685,7 +685,7 @@ func tekstWartosciYaml(wartosc any) string {
 }
 
 // nastawyGospodarza składa przypisania portów i nastawę wznowienia kontenera
-// usługi, do przekazania silnikowi przy jego założeniu.
+// usługi, do przekazania środowisku kontenerów przy jego założeniu.
 func nastawyGospodarza(porty []string, wznowienie string) (*container.HostConfig, error) {
 	nastawy := &container.HostConfig{PortBindings: map[nat.Port][]nat.PortBinding{}}
 	nastawy.PublishAllPorts = false
@@ -727,7 +727,7 @@ func rozbierzPrzypisaniePortu(zapis string) (nat.Port, string, error) {
 	}
 }
 
-// dockerBuildOptions składa nastawy budowania obrazu przekazywane silnikowi:
+// dockerBuildOptions składa nastawy budowania obrazu przekazywane środowisku kontenerów:
 // znacznik obrazu, ścieżkę pliku Dockerfile i argumenty budowania.
 func dockerBuildOptions(dockerfile, znacznik string,
 	parametry json.RawMessage) build.ImageBuildOptions {

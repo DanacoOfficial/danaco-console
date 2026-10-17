@@ -1,6 +1,6 @@
 // Plik obsługuje dwie czynności na sieciach neuronowych: `image.upscale`
 // (Real-ESRGAN) i `image.background.remove` (rembg), wraz z opisem obu
-// silników i składaniem ich wiersza poleceń, licząc wyłącznie na procesorze.
+// programów i składaniem ich wiersza poleceń, licząc wyłącznie na procesorze.
 package core
 
 import (
@@ -29,7 +29,7 @@ func narzedziePowiekszenia() zewnetrzne.Narzedzie {
 
 // narzedzieWycinaniaTla opisuje binarium wycinania tła: wołane jest
 // opakowanie `/usr/local/bin/rembg`, które samo ustawia katalog wag, więc
-// silnik jest samowystarczalny niezależnie od tego, kto go woła.
+// program jest samowystarczalny niezależnie od tego, kto go woła.
 func narzedzieWycinaniaTla() zewnetrzne.Narzedzie {
 	return zewnetrzne.Narzedzie{
 		Nazwa:   "rembg (U²-Net / ONNX Runtime)",
@@ -46,7 +46,7 @@ func narzedzieWycinaniaTla() zewnetrzne.Narzedzie {
 // zostawiają płaskie płaszczyzny.
 const modelPowiekszeniaZdjec = "realesrgan-x4plus"
 
-// dopuszczalneKrotnosci to krotności, które silnik ncnn przyjmuje. Krotność
+// dopuszczalneKrotnosci to krotności, które program ncnn przyjmuje. Krotność
 // spoza tego zbioru kończy się odmową wymieniającą dopuszczalne, a nie cichym
 // zaokrągleniem do najbliższej.
 var dopuszczalneKrotnosci = map[int]struct{}{2: {}, 3: {}, 4: {}}
@@ -74,13 +74,13 @@ var modeleWycinaniaTla = map[string]wagiModelu{
 }
 
 // domyslnyModelWycinania jest brany, gdy żądanie nie wskazuje modelu,
-// kontrakt obiecuje brak bierze domyślny silnika, a domyślnym silnika rembg
+// kontrakt obiecuje brak bierze domyślny programu, a domyślnym programu rembg
 // jest właśnie u2net.
 const domyslnyModelWycinania = "u2net"
 
 // Powieksz obsługuje `image.upscale`, powiększenie z odtworzeniem szczegółu.
 // Kolejność kroków jest zamierzona: najpierw żądanie, potem źródło, potem
-// wagi, a dopiero na końcu rusza silnik, bo przebieg silnika kosztuje minuty.
+// wagi, a dopiero na końcu rusza program, bo przebieg programu kosztuje minuty.
 func (a *adapterNarzedziObrazuModelu) Powieksz(ctx context.Context,
 	z shared.ImageUpscaleRequest) (shared.ImageUpscaleResponse, error) {
 
@@ -156,7 +156,7 @@ func (a *adapterNarzedziObrazuModelu) Powieksz(ctx context.Context,
 	return shared.ImageUpscaleResponse{Asset: zasob, Width: szerokosc, Height: wysokosc}, nil
 }
 
-// rozstrzygnijKrotnosc przekłada nieobowiązkowe `scale` na krotność silnika.
+// rozstrzygnijKrotnosc przekłada nieobowiązkowe `scale` na krotność programu.
 // Brak wskazania bierze krotność dwukrotną, tak jak obiecuje kontrakt.
 func rozstrzygnijKrotnosc(zadana *int) (int, error) {
 	if zadana == nil {

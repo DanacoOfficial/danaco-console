@@ -65,7 +65,7 @@ Praca prowadzona jest w trybie wielozadaniowym: jeden tekst źródłowy tłumacz
 | Niespójna terminologia między tłumaczeniami | Glossary & Termbase Manager wymusza jeden, zdefiniowany odpowiednik pojęcia we wszystkich językach |
 | Utrata śledzenia, co dokładnie jest tekstem źródłowym | Source Panel pozostaje stale widoczny, niezależny od liczby aktywnych języków docelowych |
 | Ręczne odtwarzanie kontekstu przy każdej zmianie tekstu | Zmiana w Source Panel uruchamia aktualizację wszystkich paneli tłumaczeń |
-| Rozproszenie pracy między osobne narzędzia formatów, terminologii i kontroli jakości | Jedna przestrzeń łączy silniki tłumaczenia, pamięć tłumaczeń, terminologię, formaty i kontrolę jakości |
+| Rozproszenie pracy między osobne narzędzia formatów, terminologii i kontroli jakości | Jedna przestrzeń łączy dostawców tłumaczenia, pamięć tłumaczeń, terminologię, formaty i kontrolę jakości |
 
 ### 1.4. Granica wewnętrzna — obszary pokrywane przez moduł
 
@@ -127,17 +127,17 @@ KARTA SESJI — tekst źródłowy i zestaw języków docelowych
 
 ## 2. Katalog funkcji i narzędzi
 
-Każda pozycja: **nazwa · co robi · zależności (biblioteki / formaty / integracje)**. Wszystkie funkcje działają domyślnie (zero blokad); klucze dostępowe silników zewnętrznych są jawne i wprowadzane w oknie konfiguracji (zakres 5.4 „Zachowanie modeli”, 5.7 „Rozszerzenia”).
+Każda pozycja: **nazwa · co robi · zależności (biblioteki / formaty / integracje)**. Wszystkie funkcje działają domyślnie (zero blokad); klucze dostępowe dostawców zewnętrznych są jawne i wprowadzane w oknie konfiguracji (zakres 5.4 „Zachowanie modeli”, 5.7 „Rozszerzenia”).
 
-### 2.1. Silniki tłumaczenia i tryby pracy
+### 2.1. Dostawcy tłumaczenia i tryby pracy
 
 | # | Funkcja | Co robi | Zależności |
 |---|---|---|---|
-| 2.1.1 | **Multi-Engine Translation** | Tłumaczenie jednego segmentu przez wiele silników równolegle (model platformy + zewnętrzne API) z porównaniem wariantów | Kanał modelu (Architektura rozdz. 9); adaptery API silników tłumaczenia; klucze z okna konfiguracji |
+| 2.1.1 | **Multi-Engine Translation** | Tłumaczenie jednego segmentu przez wielu dostawców równolegle (model platformy + zewnętrzne API) z porównaniem wariantów | Kanał modelu (Architektura rozdz. 9); adaptery API dostawców tłumaczenia; klucze z okna konfiguracji |
 | 2.1.2 | **Parallel Panels (N języków)** | Ten sam tekst źródłowy tłumaczony jednocześnie na wiele języków w siatce paneli | Mechanizm bazowy modułu (rozdz. 4.4) |
-| 2.1.3 | **Post-Editing Mode (MTPE)** | Tryb korekty tłumaczenia maszynowego z rejestrem różnic MT→wersja finalna i klasyfikacją zmian (light/full PE) | Silnik diff (`sergi/go-diff`); metryka edit-distance |
+| 2.1.3 | **Post-Editing Mode (MTPE)** | Tryb korekty tłumaczenia maszynowego z rejestrem różnic MT→wersja finalna i klasyfikacją zmian (light/full PE) | Biblioteka diff (`sergi/go-diff`); metryka edit-distance |
 | 2.1.4 | **Pivot Translation** | Tłumaczenie przez język pośredni, gdy brak bezpośredniej pary (np. PL→EN→JA), z oznaczeniem trasy | Graf par językowych; polityka wyboru pivota w konfiguracji |
-| 2.1.5 | **Back-Translation** | Tłumaczenie zwrotne wyniku na język źródłowy jako kontrola sensu, prezentowane obok oryginału | Silnik MT; widok trójkolumnowy (źródło · tłumaczenie · zwrotne) |
+| 2.1.5 | **Back-Translation** | Tłumaczenie zwrotne wyniku na język źródłowy jako kontrola sensu, prezentowane obok oryginału | Dostawca MT; widok trójkolumnowy (źródło · tłumaczenie · zwrotne) |
 | 2.1.6 | **Register/Tone per Panel** | Niezależny rejestr każdego panelu: formalny, nieformalny, techniczny, marketingowy, prawniczy, dziecięcy | Model bazowy; presety tonu w konfiguracji |
 | 2.1.7 | **Bulk/Batch Translate** | Tłumaczenie zbioru plików lub segmentów jednym zleceniem, z kolejką postępu | Kolejka zadań (Automations); tryb w tle |
 | 2.1.8 | **Adaptive/Domain MT** | Dostrojenie tłumaczenia do dziedziny i do zatwierdzonej pamięci tłumaczeń (styl klienta) | TM (2.3); glosariusz (2.4); kontekst modelu |
@@ -178,7 +178,7 @@ Każda pozycja: **nazwa · co robi · zależności (biblioteki / formaty / integ
 
 | # | Funkcja | Co robi | Zależności |
 |---|---|---|---|
-| 2.5.1 | **Grammar & Spelling Check** | Sprawdzanie gramatyki, ortografii i interpunkcji dla każdego języka docelowego osobno | Silnik LanguageTool (HTTP API) jako rozszerzenie lub kontrola modelem; słowniki per język |
+| 2.5.1 | **Grammar & Spelling Check** | Sprawdzanie gramatyki, ortografii i interpunkcji dla każdego języka docelowego osobno | Dostawca LanguageTool (HTTP API) jako rozszerzenie lub kontrola modelem; słowniki per język |
 | 2.5.2 | **Style & Register Check** | Ocena zgodności rejestru z zamierzonym tonem panelu (formalność, długość zdań, strona bierna) | Reguły stylu + model; presety tonu (2.1.6) |
 | 2.5.3 | **Readability Scoring** | Wskaźniki czytelności per język (Flesch, LIX, Gunning Fog, Jasnopis dla PL) | Metryki czytelności; parametry językowe |
 | 2.5.4 | **False-Friends & Interference** | Wykrywa kalki, fałszywych przyjaciół i interferencję z języka źródłowego | Baza par ryzykownych; analiza modelem |
@@ -285,7 +285,7 @@ W stanie spoczynku widoczne są wyłącznie elementy warstwy 1 oraz zwinięte wy
 | Warstwa | Co należy do warstwy w module Translate | Sposób dostępu |
 |---|---|---|
 | 1 — zawsze widoczna | Chat Window, Execution Loop Window ze wskaźnikiem przebiegu pętli, Source Panel z segmentami, siatka Translation Panels, statusy segmentów, pasek kontekstu ze znacznikami języków | Bez interakcji |
-| 2 — widoczna na żądanie | Wybór kanału modelu i silnika tłumaczenia, dobór języków i wariantów, selektor tonu panelu, próg dopasowania pamięci tłumaczeń, wybór profilu QA, Format Studio | Znacznik kontekstowy, przycisk `+ Język ▼`, selektor tonu `▼`; element zwija się po użyciu |
+| 2 — widoczna na żądanie | Wybór kanału modelu i dostawcy tłumaczenia, dobór języków i wariantów, selektor tonu panelu, próg dopasowania pamięci tłumaczeń, wybór profilu QA, Format Studio | Znacznik kontekstowy, przycisk `+ Język ▼`, selektor tonu `▼`; element zwija się po użyciu |
 | 3 — rozwinięcia kontekstowe | Glossary & Termbase Manager, Translation Memory Panel, QA & Review Center, operacje eksportu i importu, akcje segmentu, konkordancja, ujednolicenie terminu, pakiet dla wykonawcy zewnętrznego | Menu `⋮` przy segmencie i przy panelu, menu `☰` obszaru roboczego, panel popover podpowiedzi pamięci tłumaczeń |
 | 4 — funkcje eksperckie | Reguły segmentacji SRX, mapowanie stylów placeholderów, konfiguracja pivota, konserwacja pamięci tłumaczeń, karta oceny LQA (MQM/DQF), pseudolokalizacja, wystawienie operacji jako API/webhook, macierz izolacji technicznej | Polecenie języka naturalnego w Chat Window, skrót klawiszowy, wyszukiwarka funkcji, okno konfiguracji |
 
@@ -371,7 +371,7 @@ Okno prowadzi pętlę wykonawczą zadań tłumaczeniowych modułu. Koordynator d
 - Kolejka i stan zadań per język docelowy oraz per zakres segmentów, z licznikiem ukończonych zadań.
 - Wymiana komunikatów sterujących między Koordynatorem a Wykonawcą: przydział zadania, raport wykonania, zgłoszenie niezgodności terminologicznej, żądanie ponowienia.
 - Wyniki kontroli jakości zadania (liczby, placeholdery, długość, pominięcia) i decyzje o ponowieniu tłumaczenia segmentu.
-- Wskaźniki przebiegu pętli: liczba zadań ukończonych, w toku i ponowionych, czas przebiegu, wykorzystanie silników tłumaczenia.
+- Wskaźniki przebiegu pętli: liczba zadań ukończonych, w toku i ponowionych, czas przebiegu, wykorzystanie dostawców tłumaczenia.
 - Sterowanie przebiegiem: wstrzymanie, wznowienie, przerwanie, korekta zlecenia bez utraty wykonanych zadań.
 - Ślad realizacji zadania powiązany z segmentem — przejście z pozycji kolejki do odpowiadającego segmentu w Translation Panel.
 
@@ -407,7 +407,7 @@ Okno prowadzi pętlę wykonawczą zadań tłumaczeniowych modułu. Koordynator d
 | Komunikat sterujący | Dymek wymiany Koordynator ↔ Wykonawca | Prezentacja przydziału, raportu i decyzji o ponowieniu | Mały dymek w kolejce | 1 | Widoczny przy zadaniu | przydział · raport · niezgodność · ponowienie | Rozwija szczegóły kontroli jakości zadania |
 | Przycisk „Wstrzymaj” | Przycisk `--zarys` | Wstrzymanie pętli wykonawczej bez utraty wyników | Mały przycisk w stopce kolumny | 1 | Widoczny bez interakcji | domyślny · wstrzymana (etykieta „Wznów”) | Zatrzymuje przydział kolejnych zadań |
 | Przycisk „Przerwij” | Przycisk `--zarys` | Zakończenie bieżącego zlecenia | Mały przycisk w stopce kolumny | 1 | Widoczny bez interakcji | domyślny | Kończy pętlę, zachowuje segmenty przetłumaczone |
-| Menu sterowania przebiegiem | Menu `⋮` | Warianty sterowania: korekta zlecenia, zmiana kolejności zadań, wymuszenie ponowienia, zmiana silnika dla zadania | Jeden element zbiorczy | 3 | Kliknięcie `⋮` | zwinięte · rozwinięte | Rozwija listę operacji na pętli |
+| Menu sterowania przebiegiem | Menu `⋮` | Warianty sterowania: korekta zlecenia, zmiana kolejności zadań, wymuszenie ponowienia, zmiana dostawcy dla zadania | Jeden element zbiorczy | 3 | Kliknięcie `⋮` | zwinięte · rozwinięte | Rozwija listę operacji na pętli |
 | Rejestr przebiegu pętli | Pełny zapis komunikatów sterujących i decyzji | Analiza przebiegu i przyczyn ponowień | Panel wysuwany | 4 | Polecenie języka naturalnego w Chat Window lub skrót klawiszowy | zwinięty · rozwinięty | Otwiera pełny rejestr przebiegu bieżącego zlecenia |
 
 ---
@@ -475,7 +475,7 @@ Okno prowadzi pętlę wykonawczą zadań tłumaczeniowych modułu. Koordynator d
 **Zawartość i pełny arsenał funkcji.**
 
 - Dodanie i usunięcie języka docelowego oraz wariantu (EN-US/EN-GB, PT-BR/PT-PT) — nowa kolumna pojawia się w siatce natychmiast po wyborze.
-- Tłumaczenie wielosilnikowe generowane po każdej zmianie tekstu źródłowego, z porównaniem wariantów i ręczną korektą każdego segmentu.
+- Tłumaczenie od wielu dostawców generowane po każdej zmianie tekstu źródłowego, z porównaniem wariantów i ręczną korektą każdego segmentu.
 - Widok segmentowy odpowiadający 1:1 segmentom Source Panel, z synchronicznym przewijaniem wszystkich kolumn.
 - Podpowiedzi z pamięci tłumaczeń (dopasowanie rozmyte z procentem) oraz z terminologii (podświetlenie wymuszonych odpowiedników).
 - Tryb post-edycji z rejestrem różnic między wynikiem maszynowym a wersją finalną.
@@ -513,9 +513,9 @@ Okno prowadzi pętlę wykonawczą zadań tłumaczeniowych modułu. Koordynator d
 | Przełącznik synchronizacji przewijania | `.dn-suwak` | Zsynchronizowane przewijanie wszystkich kolumn razem z Source Panel | Mały przełącznik w nagłówku okna | 1 | Widoczny bez interakcji | włączony (domyślny) · wyłączony | Włącza i wyłącza wspólne przewijanie |
 | Wyzwalacz „+ Język” | Element zwinięty `+ Język ▼` z listą języków | Dodanie kolumny tłumaczenia równoległego | Mały wyzwalacz CTA | 2 | Kliknięcie `▼`; zwija się po wyborze | zwinięty · rozwinięty | Otwiera nową kolumnę w siatce i uruchamia pierwsze tłumaczenie |
 | Selektor tonu panelu | Element zwinięty `ton ▼` | Niezależny wybór rejestru językowego dla kolumny | Znacznik w nagłówku kolumny | 2 | Kliknięcie znacznika; zwija się po wyborze | zwinięty · rozwinięty | Generuje ponownie tłumaczenie segmentów w wybranym tonie |
-| Selektor silnika tłumaczenia | Znacznik kontekstowy silnika | Wybór silnika lub zestawu silników dla kolumny | Znacznik w pasku kontekstu | 2 | Kliknięcie znacznika | zwinięty · rozwinięty | Przełącza silnik dla kolejnych tłumaczeń kolumny |
+| Selektor dostawcy tłumaczenia | Znacznik kontekstowy dostawcy | Wybór dostawcy lub zestawu dostawców dla kolumny | Znacznik w pasku kontekstu | 2 | Kliknięcie znacznika | zwinięty · rozwinięty | Przełącza dostawcę dla kolejnych tłumaczeń kolumny |
 | Podpowiedź pamięci tłumaczeń | Panel popover nad segmentem | Podpowiedź z wcześniej przetłumaczonego, zbliżonego segmentu | Mały popover z procentem dopasowania | 3 | Fokus segmentu; dopasowanie powyżej progu | ukryty · widoczny | Kliknięcie wstawia podpowiedź do segmentu |
-| Menu segmentu | Menu `⋮` przy segmencie | Warianty operacji: tłumaczenie zwrotne, porównanie wariantów silników, odsłuch TTS, konkordancja, historia post-edycji | Jeden element zbiorczy | 3 | Kliknięcie `⋮` | zwinięte · rozwinięte | Rozwija listę operacji segmentu |
+| Menu segmentu | Menu `⋮` przy segmencie | Warianty operacji: tłumaczenie zwrotne, porównanie wariantów dostawców, odsłuch TTS, konkordancja, historia post-edycji | Jeden element zbiorczy | 3 | Kliknięcie `⋮` | zwinięte · rozwinięte | Rozwija listę operacji segmentu |
 | Menu operacji panelu | Menu `⋮` okna | Kontrola jakości, eksport panelu, widok porównawczy dwóch paneli, usunięcie kolumny | Jeden element zbiorczy | 3 | Kliknięcie `⋮` | zwinięte · rozwinięte | Podświetla segmenty z wykrytymi niezgodnościami; generuje plik XLIFF/DOCX/TXT |
 | Mapowanie stylów placeholderów | Reguły konwersji zmiennych | Przekład stylu zmiennych między platformami | Formularz reguł | 4 | Polecenie języka naturalnego lub okno konfiguracji | domyślne · własne | Konwertuje zmienne w całym materiale |
 
@@ -572,7 +572,7 @@ Okno prowadzi pętlę wykonawczą zadań tłumaczeniowych modułu. Koordynator d
 | Przycisk „+ Termin” | Przycisk `--zarys` | Ręczne dodanie wpisu do bazy | Mały przycisk w stopce kolumny | 2 | Widoczny po otwarciu okna | domyślny | Otwiera formularz terminu źródłowego i odpowiedników per język |
 | Menu akcji terminu | Menu `⋮` przy pozycji | Ujednolicenie, podgląd wystąpień, edycja, historia wpisu, oznaczenie zabronionego | Jeden element zbiorczy | 3 | Kliknięcie `⋮` | zwinięte · rozwinięte | Podmienia niespójne wystąpienia w Translation Panels; podświetla wystąpienia |
 | Menu bazy | Menu `☰` | Import i eksport TBX/CSV, ekstrakcja terminów, listy preferowane i zabronione | Jeden element zbiorczy | 3 | Kliknięcie `☰` | zwinięte · rozwinięte | Import wczytuje plik TBX/CSV; eksport generuje plik do pobrania |
-| Reguły wymuszania terminologii | Zestaw reguł wstrzykiwania odpowiedników | Sterowanie sposobem wymuszania terminu w silnikach tłumaczenia | Formularz reguł | 4 | Polecenie języka naturalnego lub okno konfiguracji | domyślne · własne | Zmienia sposób wstrzyknięcia terminu do zapytania silnika |
+| Reguły wymuszania terminologii | Zestaw reguł wstrzykiwania odpowiedników | Sterowanie sposobem wymuszania terminu u dostawców tłumaczenia | Formularz reguł | 4 | Polecenie języka naturalnego lub okno konfiguracji | domyślne · własne | Zmienia sposób wstrzyknięcia terminu do zapytania dostawcy |
 
 ---
 
@@ -879,7 +879,7 @@ Eksport docelowy w formacie natywnym oraz eksport dwujęzyczny
 | `wiadomosc` | Historia Chat Window oraz komunikaty sterujące Execution Loop Window |
 | `zadanie`, `kolejka_zadan` | Dekompozycja zlecenia tłumaczeniowego, stan zadań per język i ponowienia |
 | `artefakt`, `wersja_artefaktu` | Tekst źródłowy, dokumenty wynikowe, pliki dwujęzyczne, pamięć i bazy terminologiczne jako artefakty |
-| `kanal_modelu` | Silniki wykorzystywane do generowania tłumaczeń |
+| `kanal_modelu` | Dostawcy wykorzystywani do generowania tłumaczeń |
 | `ustawienie` | Parametry modułu: próg dopasowania pamięci tłumaczeń, profile QA, reguły segmentacji, siatka stawek |
 | `powiazanie_komponentu` | Jawne powiązania Studio ◄──► Translate oraz Translate ◄──► Library (Załącznik F.4 Modelu danych) |
 | `profil_izolacji`, `regula_izolacji_kontekstu` | Współdzielenie kontekstu na poziomie „para modułów” przy pracy dwujęzycznej |
@@ -920,8 +920,8 @@ Operator personalizuje moduł z okna konfiguracji (Model konfiguracji, rozdz. 5)
 
 | Zakres konfiguracji (Model konfiguracji) | Co personalizuje Operator w module Translate |
 |---|---|
-| 5.4 Zachowanie modeli | Silniki tłumaczenia i ich kolejność; **klucze API jawne**; domyślny silnik per para językowa; parametry MT (adaptacyjność, temperatura) |
-| 5.7 Rozszerzenia | Włączenie konektorów: korekta językowa, OCR, silniki TTS/STT, dostawcy MT; źródło Danaco Plugin lub Personal |
+| 5.4 Zachowanie modeli | Dostawcy tłumaczenia i ich kolejność; **klucze API jawne**; domyślny dostawca per para językowa; parametry MT (adaptacyjność, temperatura) |
+| 5.7 Rozszerzenia | Włączenie konektorów: korekta językowa, OCR, usługi TTS/STT, dostawcy MT; źródło Danaco Plugin lub Personal |
 | 5.8 Integracje | Powiązanie pary modułów **Studio ◄──► Translate**; **Translate ◄──► Library** (zapis artefaktów); udostępnienie operacji do **Automations**; webhooki i konektory zewnętrzne |
 | 5.10 Pamięć + własne | Zasięg **pamięci tłumaczeń**: karta / projekt / zespół; próg dopasowania rozmytego; polityka dopasowania kontekstowego (101%); włączenie pre-translate |
 | 5.12 Karty sesji | Współdzielenie **bazy terminologicznej** między kartami i projektami; migawka układu kolumn ośmiu okien; przypisanie projektu tłumaczeniowego do karty |
@@ -930,7 +930,7 @@ Operator personalizuje moduł z okna konfiguracji (Model konfiguracji, rozdz. 5)
 | Pętla wykonawcza (5.1/5.6) | Liczba zadań realizowanych równolegle w Execution Loop Window; polityka ponowienia zadania po niepowodzeniu kontroli jakości; próg jakości wymagany do zamknięcia zadania; zakres autonomii Wykonawcy przy korekcie segmentu; zakres zatwierdzeń wymaganych od Użytkownika |
 | Presety modułu (5.1/5.6) | Zestaw domyślnych języków docelowych; presety tonu i rejestru; profile QA (co sprawdzać, wagi ostrzeżeń); listy DNT i terminów zabronionych; reguły segmentacji SRX; reguły typografii locale; siatka stawek do wyceny; profile limitów długości (napisy CPS, interfejs) |
 
-Zasada kluczy jawnych: dane dostępowe silników zewnętrznych (tłumaczenie maszynowe, OCR, TTS, STT) są widoczne i edytowalne w zakresie 5.4 „Dane dostępowe kanału”, przechowywane poza bazą danych zgodnie z Modelem danych (rozdz. 8.1) — nigdy nie są ukryte ani zaszyte na stałe.
+Zasada kluczy jawnych: dane dostępowe dostawców zewnętrznych (tłumaczenie maszynowe, OCR, TTS, STT) są widoczne i edytowalne w zakresie 5.4 „Dane dostępowe kanału”, przechowywane poza bazą danych zgodnie z Modelem danych (rozdz. 8.1) — nigdy nie są ukryte ani zaszyte na stałe.
 
 ---
 

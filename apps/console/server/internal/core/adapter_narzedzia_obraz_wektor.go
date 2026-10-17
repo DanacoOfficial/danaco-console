@@ -77,7 +77,7 @@ func (a *adapterNarzedziObrazu) Zwektoryzuj(ctx context.Context,
 	}
 
 	if len(sciezki) == 0 {
-		// Pusty dokument SVG podany jako wynik byłby atrapą wektoryzacji.
+		// Pusty dokument SVG podany jako wynik byłby treścią zastępczą zamiast wektoryzacji.
 		return shared.ImageVectorizeResponse{}, bladPrzetwarzaniaObrazu(
 			"obrys nie znalazł ani jednej ścieżki — obraz jest jednolity albo " +
 				"kontrast między kształtem a tłem jest zbyt mały do rozdzielenia")

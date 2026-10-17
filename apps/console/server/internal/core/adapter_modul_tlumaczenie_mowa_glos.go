@@ -12,7 +12,7 @@ import (
 	"danacoconsole/server/internal/zewnetrzne"
 )
 
-// dobierzSyntezator rozstrzyga, którym silnikiem czytać: piper, gdy się da, espeak, gdy trzeba, odmowa dwuczłonowa, gdy nie da się żadnym. Piper ma dwa warunki: binarium stojące bez głosu dla języka panelu nie jest silnikiem gotowym do pracy.
+// dobierzSyntezator rozstrzyga, którym programem czytać: piper, gdy się da, espeak, gdy trzeba, odmowa dwuczłonowa, gdy nie da się żadnym. Piper ma dwa warunki: binarium stojące bez głosu dla języka panelu nie jest programem gotowym do pracy.
 func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 	piper := zewnetrzne.Narzedzie{
 		Nazwa:   "piper (synteza mowy)",

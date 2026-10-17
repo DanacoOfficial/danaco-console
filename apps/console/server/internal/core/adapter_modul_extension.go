@@ -1,4 +1,4 @@
-// Adapter rodziny extension.* obsługuje katalog rozszerzeń platformy. Rozszerzenie jest pozycją katalogu, którą ekspert dopiero bierze, a nie mostem MCP ani konektorem eksperta. Instalacja zakłada pozycję jako zainstalowaną i niczego nie uruchamia.
+// Adapter rodziny extension.* obsługuje katalog rozszerzeń platformy. Rozszerzenie jest pozycją katalogu, którą ekspert dopiero bierze, a nie serwerem MCP ani konektorem eksperta. Instalacja zakłada pozycję jako zainstalowaną i niczego nie uruchamia.
 package core
 
 import (

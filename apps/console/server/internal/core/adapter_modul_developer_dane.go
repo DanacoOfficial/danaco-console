@@ -1,5 +1,5 @@
 // Odpowiedzialność pliku: komendy Data Console (developer.data.*) na sterownikach PostgreSQL, MySQL
-// i SQLite wkompilowanych w rdzeń; wiersz połączenia niesie odwołanie do sejfu, nie hasło.
+// i SQLite wkompilowanych w rdzeń; wiersz połączenia niesie odwołanie do magazynu poświadczeń, nie hasło.
 package core
 
 import (
@@ -122,7 +122,7 @@ func (a *adapterDevelopera) WykazPolaczenDanych(ctx context.Context,
 	return shared.DeveloperDataConnectionListResponse{Connections: polaczenia}, nil
 }
 
-// Odpowiedź niesie odwołanie do sejfu, nigdy hasło.
+// Odpowiedź niesie odwołanie do magazynu poświadczeń, nigdy hasło.
 func polaczenieKontraktu(wiersz dane.PolaczenieDanych) shared.DataConnection {
 	opis := shared.DataConnection{
 		Id:            wiersz.Kod,
@@ -177,7 +177,7 @@ func (a *adapterDevelopera) SchematDanych(ctx context.Context,
 	return shared.DeveloperDataSchemaGetResponse{Nodes: wezly}, nil
 }
 
-// Katalog systemowy jest u każdego silnika inny; wspólny jest kształt odpowiedzi.
+// Katalog systemowy jest u każdego systemu bazy danych inny; wspólny jest kształt odpowiedzi.
 func wezlySchematu(ctx context.Context, baza *sql.DB, polaczenie dane.PolaczenieDanych,
 	wskazanie string, glebokosc int) ([]shared.DataSchemaNode, error) {
 
@@ -367,7 +367,7 @@ func wynikPolecenia(wynik sql.Result) shared.DataQueryResult {
 	return odpowiedz
 }
 
-// Wartości idą do JSON jako tekst; rzutowanie na liczby w rdzeniu gubiłoby precyzję typów silnika.
+// Wartości idą do JSON jako tekst; rzutowanie na liczby w rdzeniu gubiłoby precyzję typów systemu bazy danych.
 func wynikOdczytu(wiersze *sql.Rows, limit int) (shared.DataQueryResult, error) {
 	kolumny, err := wiersze.Columns()
 	if err != nil {
@@ -595,7 +595,7 @@ func zastosujMigracjeDocelowa(ctx context.Context, baza *sql.DB, nazwa, tresc st
 	return transakcja.Commit()
 }
 
-// PostgreSQL numeruje parametry (`$1`); pozostałe silniki używają znaku zapytania.
+// PostgreSQL numeruje parametry (`$1`); pozostałe systemy baz danych używają znaku zapytania.
 func znakParametru(baza *sql.DB) string {
 	if fmt.Sprintf("%T", baza.Driver()) == "*stdlib.Driver" {
 		return "$1"
@@ -645,7 +645,7 @@ func (a *adapterDevelopera) otworzPolaczenieDanych(ctx context.Context,
 	return polaczenie, baza, nil
 }
 
-// Połączenie bez odwołania do sejfu jedzie bez hasła (SQLite).
+// Połączenie bez odwołania do magazynu poświadczeń jedzie bez hasła (SQLite).
 func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, error) {
 	haslo := ""
 	if polaczenie.Poswiadczenie != nil && strings.TrimSpace(*polaczenie.Poswiadczenie) != "" {

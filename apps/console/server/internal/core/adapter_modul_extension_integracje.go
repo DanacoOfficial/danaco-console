@@ -1,5 +1,5 @@
 // Pakiet obsługuje rodzinę komend `extension.*`: transport, poświadczenie,
-// odkrywanie i wywołanie narzędzi MCP, dziennik protokołu, piaskownicę, import
+// odkrywanie i wywołanie narzędzi MCP, dziennik protokołu, środowisko sandbox, import
 // definicji API, webhooki, odwzorowania, metryki użycia, kondycję i audyt
 // rozszerzeń.
 package core
@@ -24,7 +24,7 @@ import (
 )
 
 // czasSandboxRozszerzenia ogranicza czas trwania pojedynczego przebiegu
-// próbnego umiejętności albo wtyczki uruchamianego komendą piaskownicy
+// próbnego umiejętności albo rozszerzenia plugin uruchamianego komendą środowiska sandbox
 // rozszerzeń.
 const czasSandboxRozszerzenia = 30 * time.Second
 
@@ -354,7 +354,7 @@ func (a *adapterRozszerzen) WypiszLogProtokolu(ctx context.Context,
 }
 
 // UruchomSandbox obsługuje `extension.sandbox.run`: przebieg próbny
-// umiejętności albo wtyczki na przykładowym wejściu, bez podłączania do
+// umiejętności albo rozszerzenia plugin na przykładowym wejściu, bez podłączania do
 // eksperta produkcyjnego, transportem procesu lokalnego albo protokołem MCP.
 func (a *adapterRozszerzen) UruchomSandbox(ctx context.Context,
 	z shared.ExtensionSandboxRunRequest) (shared.ExtensionSandboxRunResponse, error) {
@@ -456,7 +456,7 @@ func (a *adapterRozszerzen) UruchomSandbox(ctx context.Context,
 	return odpowiedz, nil
 }
 
-// wniesLogSandbox kładzie dziennik przebiegu piaskownicy w magazynie
+// wniesLogSandbox kładzie dziennik przebiegu w środowisku sandbox w magazynie
 // treści rdzenia i oddaje odwołanie do zapisanego pliku wraz z jego rozmiarem.
 func (a *adapterRozszerzen) wniesLogSandbox(dziennik string) (string, int64, error) {
 	bajty := []byte(dziennik)

@@ -113,7 +113,7 @@ type RepozytoriumTlumaczen interface {
 	ZapiszKwestieNapisow(ctx context.Context, oknoID, panelID int64, kwestie []KwestiaNapisow) error
 	KwestieNapisow(ctx context.Context, oknoID, panelID int64) ([]KwestiaNapisow, error)
 
-	// --- silniki i wymiana zewnętrzna (`tlumaczenie_wymiana_zewnetrzna.go`) ---
+	// --- dostawcy i wymiana zewnętrzna (`tlumaczenie_wymiana_zewnetrzna.go`) ---
 	ProfileDostawcow(ctx context.Context, zasieg, zasiegID string) ([]ProfilDostawcy, error)
 	ProfilDostawcyPoKodzie(ctx context.Context, kod string) (ProfilDostawcy, error)
 	ZapiszProfilDostawcy(ctx context.Context, profil ProfilDostawcy) (ProfilDostawcy, error)

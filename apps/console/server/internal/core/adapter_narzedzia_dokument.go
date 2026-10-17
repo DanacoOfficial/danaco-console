@@ -50,7 +50,7 @@ var (
 // adapterNarzedziDokumentu wypełnia port Dokumenty i składa zależności, przez
 // które przechodzą obie komendy rodziny narzędzi dokumentowych.
 type adapterNarzedziDokumentu struct {
-	// uruchamiacz jest jedyną portową drogą startu procesu w drzewie.
+	// launcher jest jedyną portową drogą startu procesu w drzewie.
 	launcher session.Launcher
 	// rozstrzygacz i katalog składają zasady izolacji i obszar zasięgu.
 	rozstrzygacz *konfig.Rozstrzygacz
@@ -64,7 +64,7 @@ type adapterNarzedziDokumentu struct {
 	biblioteka dane.RepozytoriumBiblioteki
 }
 
-// nowyAdapterNarzedziDokumentu wiąże port z uruchamiaczem procesów i wpina
+// nowyAdapterNarzedziDokumentu wiąże port z portem launcher procesów i wpina
 // magazyn wyników nad domyślnym katalogiem danych, zastępowanym montażem
 // `ZKatalogiemDanych`.
 func nowyAdapterNarzedziDokumentu(launcher session.Launcher) *adapterNarzedziDokumentu {
@@ -127,7 +127,7 @@ func (a *adapterNarzedziDokumentu) zasiegDokumentu(ctx context.Context) (session
 }
 
 // wolaj uruchamia jedno binarium arsenału i oddaje jego wyjście; brak
-// uruchamiacza kończy się nazwaną odmową zamiast paniką procesu.
+// portu launcher kończy się nazwaną odmową zamiast paniką procesu.
 func (a *adapterNarzedziDokumentu) wolaj(ctx context.Context, n zewnetrzne.Narzedzie,
 	argumenty []string, granica time.Duration) ([]byte, error) {
 

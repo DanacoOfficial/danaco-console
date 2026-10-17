@@ -1,4 +1,4 @@
-// Dostawcy przekladu i przebieg pakietowy modulu Translate: profile silnikow,
+// Dostawcy przekladu i przebieg pakietowy modulu Translate: profile dostawcow,
 // porownanie kanalow, polityka pivota oraz uruchomienie zlecenia pakietowego
 // translate.batch.run.
 package core
@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	// przedrostekProfiluDostawcy znakuje identyfikator profilu silnika nadany
+	// przedrostekProfiluDostawcy znakuje identyfikator profilu dostawcy nadany
 	// przez rdzen przy jego zapisie.
 	przedrostekProfiluDostawcy = "sil-"
 	// przedrostekZleceniaPakietu znakuje identyfikator przebiegu pakietowego
@@ -41,7 +41,7 @@ func (a *adapterTlumaczenia) WykazProfiliDostawcow(ctx context.Context,
 }
 
 // UstawProfilDostawcy obsluguje komende translate.engine.profile.set, zapisujaca
-// profil silnika w repozytorium.
+// profil dostawcy w repozytorium.
 func (a *adapterTlumaczenia) UstawProfilDostawcy(ctx context.Context,
 	z shared.TranslateEngineProfileSetRequest) (shared.TranslateEngineProfileSetResponse, error) {
 

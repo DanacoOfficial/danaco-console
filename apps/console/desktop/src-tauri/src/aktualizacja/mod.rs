@@ -1,6 +1,6 @@
 //! Aktualizacja zdalna powłoki: pobranie wydania, sprawdzenie sumy, założenie
 //! i ponowny start na urządzeniu operatora, drogą HTTPS i sumy SHA-256
-//! z wykazu wydań, a nie wtyczką aktualizacji Tauri.
+//! z wykazu wydań, a nie rozszerzeniem plugin aktualizacji Tauri.
 
 pub mod droga;
 pub mod pobranie;
@@ -115,7 +115,7 @@ pub fn wykonaj(aplikacja: &AppHandle, adres: &str, suma_sha256: &str) -> Result<
 }
 
 /// Właściwy przebieg aktualizacji, wykonywany pod zajętą wyłącznością; parametr
-/// straży, choć nieużywany, jest dowodem sprawdzanym przez kompilator, że nikt
+/// mechanizmu guard, choć nieużywany, jest dowodem sprawdzanym przez kompilator, że nikt
 /// nie wywoła tego przebiegu bez zajętej zapory.
 fn przebieg_pod_guard(
     _guard: &GuardWylacznosci,

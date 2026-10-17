@@ -17,7 +17,7 @@
 |---|---|
 | **Źródło** | Koncepcja platformy i architektura |
 
-Dokument definiuje pełne kontrakty komunikacji między klientem (oknem aplikacji na urządzeniu Operatora) a rdzeniem (serwerem wykonawczym) platformy Danaco Console. Kontrakty realizują w warstwie komunikacyjnej strukturę koncepcji platformy oraz zasady techniczne ustalone w dokumencie Architektury: model wdrożenia hybrydowego, pojedynczy kanał WebSocket, serwer jako jedyne źródło prawdy i warstwową konfigurację. Zakres obejmuje stronę główną i jej trzy strefy, wybór środowiska, karty sesji, komponenty własne, piętnaście modułów według macierzy dostępności, oba kanały komunikacji operacyjnej — Chat Window (Użytkownik ↔ Wykonawca) i Execution Loop Window (Koordynator ↔ Wykonawca) — warstwy widoczności interfejsu, środowisko MultitaskingAI wraz z panelem orkiestracji, silnik kolejek, orkiestrację zależności, agentów, pamięć, konfigurację, okno konfiguracji punktów izolacji oraz rozszerzenia. Opracowanie ujmuje kontrakt w tabelach zestawczych, tabelach schematów ładunku, diagramach sekwencji oraz diagramach przepływu.
+Dokument definiuje pełne kontrakty komunikacji między klientem (oknem aplikacji na urządzeniu Operatora) a rdzeniem (serwerem wykonawczym) platformy Danaco Console. Kontrakty realizują w warstwie komunikacyjnej strukturę koncepcji platformy oraz zasady techniczne ustalone w dokumencie Architektury: model wdrożenia hybrydowego, pojedynczy kanał WebSocket, serwer jako jedyne źródło prawdy i warstwową konfigurację. Zakres obejmuje stronę główną i jej trzy strefy, wybór środowiska, karty sesji, komponenty własne, piętnaście modułów według macierzy dostępności, oba kanały komunikacji operacyjnej — Chat Window (Użytkownik ↔ Wykonawca) i Execution Loop Window (Koordynator ↔ Wykonawca) — warstwy widoczności interfejsu, środowisko MultitaskingAI wraz z panelem orkiestracji, wykonawca kolejek, orkiestrację zależności, agentów, pamięć, konfigurację, okno konfiguracji punktów izolacji oraz rozszerzenia. Opracowanie ujmuje kontrakt w tabelach zestawczych, tabelach schematów ładunku, diagramach sekwencji oraz diagramach przepływu.
 
 ---
 
@@ -59,7 +59,7 @@ Dokument definiuje pełne kontrakty komunikacji między klientem (oknem aplikacj
 
 ## Wprowadzenie
 
-Koncepcja platformy opisuje Danaco Console jako system operacyjny do pracy z modelami sztucznej inteligencji, zbudowany na trójstopniowej hierarchii środowisko → moduł → okno operacyjne, ponad którą działają funkcje globalne i agenci. Dokument Architektury ustala, że cała ta struktura komunikuje się jednym, dwukierunkowym kanałem WebSocket, a serwer pozostaje jedynym źródłem prawdy o stanie systemu. Niniejszy dokument spina oba źródła w jeden kontrakt: dla każdego obszaru funkcjonalnego koncepcji — strony głównej, wyboru środowiska, kart sesji, komponentów własnych, piętnastu modułów, środowiska MultitaskingAI, silnika kolejek, orkiestracji, agentów, pamięci, konfiguracji, izolacji i rozszerzeń — definiuje odpowiadające mu polecenia, zdarzenia i strumienie.
+Koncepcja platformy opisuje Danaco Console jako system operacyjny do pracy z modelami sztucznej inteligencji, zbudowany na trójstopniowej hierarchii środowisko → moduł → okno operacyjne, ponad którą działają funkcje globalne i agenci. Dokument Architektury ustala, że cała ta struktura komunikuje się jednym, dwukierunkowym kanałem WebSocket, a serwer pozostaje jedynym źródłem prawdy o stanie systemu. Niniejszy dokument spina oba źródła w jeden kontrakt: dla każdego obszaru funkcjonalnego koncepcji — strony głównej, wyboru środowiska, kart sesji, komponentów własnych, piętnastu modułów, środowiska MultitaskingAI, wykonawcy kolejek, orkiestracji, agentów, pamięci, konfiguracji, izolacji i rozszerzeń — definiuje odpowiadające mu polecenia, zdarzenia i strumienie.
 
 Kontrakt jest zgodny z zasadą nadrzędną pełnej konfigurowalności (koncepcja, rozdz. 14, zasada 2): żadne polecenie opisane w tym dokumencie nie wymusza zachowania, które nie byłoby jednocześnie dostępne do zmiany z poziomu okna konfiguracji. Brak ustawienia oznacza wartość domyślną, a nie ograniczenie możliwości — zasada ta obowiązuje w warstwie komunikacji tak samo, jak w warstwie funkcjonalnej i w warstwie danych.
 
@@ -660,7 +660,7 @@ Moduł nie ma własnego okna w bocznej nawigacji żadnego środowiska (koncepcja
 | `automation.workflow.save` | polecenie | Workflow Builder | Zapis definicji procesu automatycznego. |
 | `automation.workflow.list` | polecenie | Workflow Builder | Wykaz zapisanych automatyk użytkownika. |
 | `automation.schedule.set` | polecenie | Scheduler | Ustalenie cykliczności uruchomienia automatyki. |
-| `automation.queue.action` | polecenie | Queue Manager | Akcja na kolejce automatyki — akcje wspólne z silnikiem kolejek, rozdz. 11.4. |
+| `automation.queue.action` | polecenie | Queue Manager | Akcja na kolejce automatyki — akcje wspólne z wykonawcą kolejek, rozdz. 11.4. |
 | `automation.orchestrator.define` | polecenie | Orchestrator | Definicja zależności między krokami automatyki — mechanizm wspólny z orkiestracją, rozdz. 11.5. |
 | `automation.execution.subscribe` | polecenie | Execution Monitor | Subskrypcja statusu kolejnych uruchomień automatyki. |
 | `automation.execution.status` | zdarzenie | Execution Monitor | Status przebiegu automatyki, w tym błędy wymagające interwencji. |
@@ -833,14 +833,14 @@ Realizuje cztery okna robocze ról ustalone w rozdziale 13.3 koncepcji: Executor
 
 ### 11.3. Kolejki
 
-Silnik kolejek jest mechanizmem wspólnym dla modułu Automations (rozdz. 10.3) i środowiska MultitaskingAI (koncepcja, rozdz. 13.4) — kontrakt poniżej obowiązuje w obu miejscach.
+Wykonawca kolejek jest mechanizmem wspólnym dla modułu Automations (rozdz. 10.3) i środowiska MultitaskingAI (koncepcja, rozdz. 13.4) — kontrakt poniżej obowiązuje w obu miejscach.
 
 | Typ komunikatu | Kierunek | Opis |
 |---|---|---|
 | `queue.create` | polecenie | Utworzenie kolejki w zakresie globalnym, lokalnym, dla modelu, dla agenta lub dla projektu. |
 | `queue.list` | polecenie | Wykaz kolejek wraz z zakresem i zawartością. |
 | `queue.action` | polecenie | Akcja na kolejce: `enqueue`, `dequeue`, `delay`, `retry`, `pause`, `resume`, `split`, `merge`, `route`, `branch`, `condition`. |
-| `queue.link` | polecenie | Powiązanie silnika kolejek MultitaskingAI z silnikiem kolejek modułu Automations — połączenie ustanawiane decyzją użytkownika (koncepcja, rozdz. 6.2, 13.6). |
+| `queue.link` | polecenie | Powiązanie wykonawcy kolejek MultitaskingAI z wykonawcą kolejek modułu Automations — połączenie ustanawiane decyzją użytkownika (koncepcja, rozdz. 6.2, 13.6). |
 | `queue.changed` | zdarzenie | Zmiana zawartości lub stanu kolejki. |
 
 ### 11.4. Orkiestracja
@@ -1060,7 +1060,7 @@ Dołączenie Always On Display jako obserwatora lub operatora procesu środowisk
 
 ## 17. Rozszerzenia
 
-Realizuje mechanizm rozszerzeń opisany w rozdziale 12 dokumentu Architektury: wtyczki, umiejętności, konektory i serwery MCP, dzielące się na dwa źródła — Danaco Plugin (zestaw wbudowany) i Personal (instalowane przez Operatora).
+Realizuje mechanizm rozszerzeń opisany w rozdziale 12 dokumentu Architektury: rozszerzenia plugin, umiejętności, konektory i serwery MCP, dzielące się na dwa źródła — Danaco Plugin (zestaw wbudowany) i Personal (instalowane przez Operatora).
 
 | Typ komunikatu | Kierunek | Opis |
 |---|---|---|

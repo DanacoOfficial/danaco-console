@@ -15,7 +15,7 @@ var ErrBrakWiersza = errors.New("dane: brak wiersza")
 
 // ErrKolizjaWiersza oznacza, że zapis rozbił się o jednoznaczność pilnowaną
 // przez bazę — indeks UNIQUE albo klucz główny. Warstwa wyżej składa z tego
-// odmowę kontraktu (`conflict`), zamiast przepuszczać komunikat silnika
+// odmowę kontraktu (`conflict`), zamiast przepuszczać komunikat systemu bazy danych
 // z nazwami tabel i kolumn.
 var ErrKolizjaWiersza = errors.New("dane: kolizja z istniejącym wierszem")
 

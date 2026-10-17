@@ -67,7 +67,7 @@ func TestBrakWagTwarzyOdmawiaNazywajacPlikIDrogeNaprawy(t *testing.T) {
 	}
 }
 
-// TestPomocnikTwarzyStoiWWykazieZaleznosci pilnuje, żeby silnik przebiegu twarzowego był widoczny w sondzie startowej, zanim jego brak ujawni się dopiero po wywołaniu.
+// TestPomocnikTwarzyStoiWWykazieZaleznosci pilnuje, żeby program przebiegu twarzowego był widoczny w sondzie startowej, zanim jego brak ujawni się dopiero po wywołaniu.
 func TestPomocnikTwarzyStoiWWykazieZaleznosci(t *testing.T) {
 	szukany := narzedzieOdtwarzaniaTwarzy().Program
 	if szukany == "" {
@@ -250,7 +250,7 @@ func TestRoznicaWObszarzeOdrzucaZmianeCalegoObrazu(t *testing.T) {
 
 // przyciemnijSkladowa odejmuje stałą wartość od jednej składowej koloru w skali
 // 0..255, przycinając do zera, żeby przeciwsprawdzian miał materiał zmieniony
-// jednolicie na całej powierzchni, bez sięgania po żaden silnik.
+// jednolicie na całej powierzchni, bez sięgania po żaden program.
 func przyciemnijSkladowa(wartosc uint32) uint8 {
 	w := int(wartosc>>8) - 60
 	if w < 0 {

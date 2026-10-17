@@ -15,7 +15,7 @@ Ograniczenia wpisane w konstrukcję pomocnika:
     wpisane na stałe w `transcriber.py`. Wolniej, ale jednakowo na każdej maszynie.
   * Tryb `--wersja` niczego nie pobiera, tylko patrzy na dysk — sprawdzenie
     gotowości nie może zająć maszyny na kilka minut ani ściągnąć wag bez pytania.
-  * Brak silnika i brak modelu to dwie osobne odpowiedzi z dwiema osobnymi
+  * Brak programu i brak modelu to dwie osobne odpowiedzi z dwiema osobnymi
     naprawami, nie jedno wspólne niepowodzenie.
 
 Umowa ze standardowym wyjściem: idzie tam wyłącznie JSON, bo rdzeń parsuje
@@ -141,7 +141,7 @@ def tryb_plik(plik: str, model: str, jezyk: str, katalog_modeli: str) -> int:
         _wypisz({"blad": odmowa})
         return 1
 
-    # Obecność silnika sprawdzana jest po walidacji ścieżki, bo plik jest
+    # Obecność programu sprawdzana jest po walidacji ścieżki, bo plik jest
     # widoczny, biblioteka nie.
     if not _transcriber.program_obecny():
         _wypisz({"blad": _transcriber.powod_braku_programu()})

@@ -67,7 +67,7 @@ func TestWydrukNiesiePolskiPakietTesseractu(t *testing.T) {
 	}
 }
 
-// TestSrodowiskoKontenerowStoiWWarstwieDecyzyjnej pilnuje, że wstrzymany silnik
+// TestSrodowiskoKontenerowStoiWWarstwieDecyzyjnej pilnuje, że wstrzymane środowisko
 // kontenerów nie wchodzi do warstwy, którą prowizjonowanie stawia bez pytania:
 // obie jego deklaracje muszą trafić do warstwy decyzyjnej.
 func TestSrodowiskoKontenerowStoiWWarstwieDecyzyjnej(t *testing.T) {
@@ -297,7 +297,7 @@ func TestZnacznikiWykazuRozpoznawaneWObuPostaciach(t *testing.T) {
 }
 
 // wierszProgramu odnajduje w wydruku wiersz danych opisujący wskazany program.
-// Program bywa w wykazie dwa razy (silnik kontenerów), brany jest pierwszy,
+// Program bywa w wykazie dwa razy (środowisko kontenerów), brany jest pierwszy,
 // bo sprawdziany pytają o warstwę i obecność, a te są dla obu takie same.
 func wierszProgramu(wydruk, program string) string {
 	for _, wiersz := range strings.Split(wydruk, "\n") {

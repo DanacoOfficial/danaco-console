@@ -643,7 +643,7 @@ siedzi w `rozpoznajPismo` (`:355-364`), wiec na drodze PDF Operator bez unpapera
 renderem wszystkich stron w 300 dpi, zanim zobaczy odmowe. Studio pyta o program PRZED praca.
 
 **7. Sprawdzian, ktory klamie o sobie.** `adapter_modul_badania_lektura_test.go:29-32`
-fabrykuje roznice wewnatrz atrapy (`if z.Preprocess != nil && *z.Preprocess { tekst =
+fabrykuje roznice wewnatrz obiektu mock (`if z.Preprocess != nil && *z.Preprocess { tekst =
 "tekst po obrobce wstepnej" }`), a komentarz w wierszach 62-65 oglasza, ze „mierzy skutek".
 Miare skutku na drodze produkcyjnej wnosi juz teren poprzedni. Ten sprawdzian albo znika,
 albo przestaje twierdzic o sobie rzecz nieprawdziwa.
@@ -740,7 +740,7 @@ Studia — nadaja sie do ponownego uzycia bez przenoszenia kodu.
 2. Sprawdzian mierzy ROZNICE WYNIKU rozpoznania na materiale przekrzywionym,
    wzorem `TestObrobkaWstepnaProstujeSkosPrzedRozpoznaniem`, ktory robi to samo dla
    drogi Studia. Sprawdzian ma isc DROGA PRODUKCYJNA przez `montaz_porty.go`,
-   nie przez atrape portu. Sprawdzian mierzacy samo wywolanie zamiast roznicy wyniku
+   nie przez mock portu. Sprawdzian mierzacy samo wywolanie zamiast roznicy wyniku
    jest brakiem sprawdzianu.
 3. Brak programu unpaper jest odmowa nazwana, nie cicha praca bez obrobki.
 4. `go build ./...` oraz sprawdziany pakietu `core` dotyczace tresci pisanej przechodza.
@@ -835,7 +835,7 @@ roboczego NIE nalezy do tego terenu.
 | **Poza terenem** | kontrakt, migracje, `internal/wiedza/`, `docs/management/` |
 
 **Przedmiot.** Pole `faces` komendy `image.upscale` istnieje w kontrakcie, wagi
-GFPGAN i CodeFormer stoja w `/opt/danaco-modele/twarze` (692 MB), a silnika nie ma:
+GFPGAN i CodeFormer stoja w `/opt/danaco-modele/twarze` (692 MB), a programu nie ma:
 wydanie ncnn nie niesie sieci twarzowej, wagi `.pth` zadaja stosu torch, ktorego
 rdzen nie wola. Odmowa mowi dzis o braku `gfpgan-ncnn-vulkan`.
 
@@ -884,7 +884,7 @@ trzech obrazow.
 **Kryteria odbioru.** Sprawdzalne uruchomieniem, nie odczytem:
 
 1. Drugie zapytanie o ten sam obraz NIE wola pomocnika zewnetrznego. Dowodzi tego
-   sprawdzian liczacy wolania atrapa pomocnika; sprawdzian ma padac przed naprawa.
+   sprawdzian liczacy wolania przez mock pomocnika; sprawdzian ma padac przed naprawa.
 2. Zmiana nastawy `wiedza_model_obrazu` uniewaznia zapisany wektor. Wektor
    policzony innym modelem opisuje znaczenie w innej przestrzeni, wiec jego ponowne
    uzycie jest usterka ciezsza niz liczenie od nowa.
@@ -1076,14 +1076,14 @@ zglosily to jako obejscie.
 | **Wykaz plikow** | `apps/console/server/internal/core/zgodnosc_kontraktu_test.go`, `apps/console/server/internal/core/blokady_skutek_test.go` |
 | **Poza terenem** | wszystko inne |
 
-**Zmierzone.** Granica uprzezy wynosi dzis 60 s (`granicaWykazuUrzadzen` + 15 s).
+**Zmierzone.** Granica narzedzia test runner wynosi dzis 60 s (`granicaWykazuUrzadzen` + 15 s).
 `image.upscale` potrzebuje **90 s bez twarzy i 190 s z twarzami**, przesiew
 wyszukiwania okolo **30 s** na wczytanie wag. Wartosc jednolita nie da sie
 dobrac: 190 s razy ponad tysiac komend to bieg liczony w godzinach.
 
 **Kryteria odbioru.**
 
-1. Komenda liczaca modelem daje sie zmierzyc uprzezа — wykazane sprawdzianem,
+1. Komenda liczaca modelem daje sie zmierzyc narzedziem test runner — wykazane sprawdzianem,
    ktory **przechodzi** dla takiej komendy, a **zawodzi** przy granicy sprzed
    zmiany.
 2. Bieg calego pakietu `internal/core` **nie wydluza sie** ponad to, co dzis —
@@ -1229,10 +1229,10 @@ i dlatego jej nie łapie.
 dopiero po jego zamknięciu. Dwa tereny na jednym pliku to ta sama szkoda,
 przed którą stoi ustrój.
 
-### Sprawdzian pola `preprocess` mierzy atrapę, nie skutek
+### Sprawdzian pola `preprocess` mierzy mock, nie skutek
 
 `adapter_modul_badania_lektura_test.go:29-32` (gałąź `teren/wpiecie-unpaper`)
-fabrykuje różnicę wyniku wewnątrz atrapy portu: `if z.Preprocess != nil &&
+fabrykuje różnicę wyniku wewnątrz obiektu mock portu: `if z.Preprocess != nil &&
 *z.Preprocess { tekst = "tekst po obróbce wstępnej" }`. Sprawdzian mierzy
 zatem dojście pola do granicy portu, a nie skutek obróbki wstępnej na obrazie.
 Komentarz w wierszach 62-65 ogłasza, że „mierzy skutek" — wobec złożonego
@@ -1303,7 +1303,7 @@ identyczny i bezsieciowy.
 wszystko lezy na dysku.
 
 **Domkniete 28.08.** `local_files_only=True` wchodzi takze do drogi transkrypcji.
-Powstal `test_transcriber.py` z atrapa biblioteki: pod `pytest` przechodzi, a po usunieciu
+Powstal `test_transcriber.py` z obiektem mock biblioteki: pod `pytest` przechodzi, a po usunieciu
 argumentu pada. Uwaga do drabiny weryfikacji: repozytorium nie ma skryptu drabiny, wiec
 `pytest` nie biegnie nigdzie z urzedu — sprawdzian trzeba do niej wpiac, gdy powstanie.
 
@@ -1446,16 +1446,16 @@ Podstawa: pozycja 12 rejestru decyzji — prototyp nie rozstrzyga, „ile jest c
 wykazu w dniu, w ktorym kontrakt dostanie dla nich komendy.
 
 
-### Granica uprzezy nie wystarcza komendom neuronowym
+### Granica narzedzia test runner nie wystarcza komendom neuronowym
 
-Teren `usterki-rdzenia` podniosl granice uprzezy zgodnosci kontraktu z 15 s do
+Teren `usterki-rdzenia` podniosl granice narzedzia test runner zgodnosci kontraktu z 15 s do
 60 s, wyprowadzajac ja z granicy warstwy skanera. Teren `odtwarzanie-twarzy`
 zmierzyl, ze **problem jest szerszy**: `image.upscale` na procesorze potrzebuje
 okolo **90 s bez twarzy i 190 s z twarzami**, a przesiew wyszukiwania wczytuje
 wagi przez okolo 30 s.
 
 **Skutek:** sprawdzianu skutku komendy neuronowej nie da sie napisac droga
-generycznej uprzezy — kazdy taki przebieg zostanie urwany i zamelduje usterke
+generycznego narzedzia test runner — kazdy taki przebieg zostanie urwany i zamelduje usterke
 rdzenia tam, gdzie po prostu liczyl model. Oba tereny obeszly to wlasna droga
 wykonania z osobna granica, i oba zglosily to jako obejscie, nie rozwiazanie.
 
@@ -1472,7 +1472,7 @@ dopowiedziany, a tego zapora przed dryfem zabrania.
 
 Skutek: prywatna stala `granicaKomendyZWagami` zniesiona, oba tereny moga zdjac
 swoje obejscia, a sprawdzian skutku komendy neuronowej pisze sie zwykla droga
-uprzezy.
+narzedzia test runner.
 
 
 ### Pakiet serwera nie stawia jeszcze pomocnika twarzy — nieaktualne
@@ -1589,7 +1589,7 @@ podawalo `/opt/danaco-modele/mowa`, a takiego katalogu na maszynie nie ma -
 sprawdzone przez wykonawce i potwierdzone przez Prowadzacego. **641 MB wag mowy**,
 w tym `models--Systran--faster-whisper-small`, stoi w `~/.cache/huggingface`.
 
-Nastawa wskazujaca katalog nieistniejacy sprowadzilaby silnik mowy do pobierania
+Nastawa wskazujaca katalog nieistniejacy sprowadzilaby usluge mowy do pobierania
 od nowa, czyli **pogorszyla stan**. Domkniecie wymaga terenu obejmujacego zarazem
 przeniesienie wag na dysku i `internal/mowa/settings.go`, ktory lezal poza
 wykazem tamtego terenu.
@@ -1704,9 +1704,9 @@ w chwili `ZakonczTure` mapa `biegnace` wciąż zawiera okno koordynatora
 jej nie woła i nikt inny też nie. Funkcja martwa, komentarz kieruje w nieistniejące
 miejsce. Zauważone przy terenie `warunek-ukonczenia-zadania`, poza jego zakresem.
 
-### Granica 15 s w uprzęży kontraktu jest ciasna dla warstwy skanera — nieaktualne
+### Granica 15 s w narzędziu test runner kontraktu jest ciasna dla warstwy skanera — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Stala `granicaKomendySprawdzianu` w apps/console/server/internal/core/zgodnosc_kontraktu_test.go:26 wynosi dzis `10 * time.Minute`, nie 15 s, i jest uzywana konsekwentnie: zgodnosc_kontraktu_test.go:192,231, skutek_zdolnosci_wyszukiwania_test.go:129 oraz blokady_skutek_test.go:103 (to sa dokladnie pliki wskazane w zgloszeniu). Komentarz przy stalej (linie 17-25) wprost tlumaczy podniesienie: granica obejmuje "najwolniejsza zmierzona komende liczaca modelem na procesorze ... okolo stu dziewiedziesieciu sekund". grep "15 \* time.Second" w internal/core/*.go trafia tylko w cztery NIEZWIAZANE stale (adapter_channels_check.go, adapter_modul_extension_protokol.go, przegladarka_pobieranie.go, skutek_terminala_test.go) — zadna nie jest generyczna uprzeza zgodnosci kontraktu. git log potwierdza commity 1a3c537a "Granica komendy w uprzezy wychodzi z granicy warstwy" i 9cdec8aa "Ujednolica granice czasu uprzezy i znosi obejscie komend z wagami". Nowa granica 10 min jest daleko powyzej ~14,8 s czynnosci skanera, wiec opisany konflikt nie wystepuje.
+**Zdjete 28.08 przegladem pomiarowym.** Stala `granicaKomendySprawdzianu` w apps/console/server/internal/core/zgodnosc_kontraktu_test.go:26 wynosi dzis `10 * time.Minute`, nie 15 s, i jest uzywana konsekwentnie: zgodnosc_kontraktu_test.go:192,231, skutek_zdolnosci_wyszukiwania_test.go:129 oraz blokady_skutek_test.go:103 (to sa dokladnie pliki wskazane w zgloszeniu). Komentarz przy stalej (linie 17-25) wprost tlumaczy podniesienie: granica obejmuje "najwolniejsza zmierzona komende liczaca modelem na procesorze ... okolo stu dziewiedziesieciu sekund". grep "15 \* time.Second" w internal/core/*.go trafia tylko w cztery NIEZWIAZANE stale (adapter_channels_check.go, adapter_modul_extension_protokol.go, przegladarka_pobieranie.go, skutek_terminala_test.go) — zadna nie nalezy do generycznego narzedzia test runner zgodnosci kontraktu. git log potwierdza commity 1a3c537a "Granica komendy w uprzezy wychodzi z granicy warstwy" i 9cdec8aa "Ujednolica granice czasu uprzezy i znosi obejscie komend z wagami". Nowa granica 10 min jest daleko powyzej ~14,8 s czynnosci skanera, wiec opisany konflikt nie wystepuje.
 
 Ustalenie zmierzone przez teren `odmowy-skanera` i potwierdzone przez kontrolę.
 Generyczna uprząż zgodności kontraktu woła każdą komendę rdzenia z twardym
@@ -1757,7 +1757,7 @@ kontrakt dokłada, podaje w rejestrze sumę zastaną i sumę po sobie.
 
 ### Wdrożenie musi założyć trzy nastawy, inaczej stojące wagi leżą odłogiem
 
-Ustalenie terenu `zaplecze-modeli`, zmierzone na żywym rdzeniu. Silnik wiedzy
+Ustalenie terenu `zaplecze-modeli`, zmierzone na żywym rdzeniu. Usługa wiedzy
 działa na wagach z `/opt/danaco-modele/embedder`, ale **dopiero po nastawach** —
 wartości domyślne rdzenia wskazują co innego i wdrożenie pobierze drugi model
 zamiast użyć stojących 4,3 GB.
@@ -1801,7 +1801,7 @@ ich dokładania, bo kontrakt należał w tej turze do innego terenu.
 |---|---|---|
 | reranker (bge-reranker-v2-m3) | 2,2 GB | `knowledge` — przełącznik `rerank` w `knowledge.search` albo osobna `knowledge.rerank` |
 | CLIP | 1,6 GB | `library` albo `knowledge` — wyszukiwanie obrazów po znaczeniu |
-| twarze (GFPGAN, codeformer) | 692 MB | pole `faces` w `image.upscale` **już istnieje**; brakuje silnika: wydanie ncnn nie niesie sieci twarzowej, a wagi `.pth` żądają stosu torch, którego rdzeń nie woła. Odmowa nazywa dziś brak `gfpgan-ncnn-vulkan` |
+| twarze (GFPGAN, codeformer) | 692 MB | pole `faces` w `image.upscale` **już istnieje**; brakuje programu: wydanie ncnn nie niesie sieci twarzowej, a wagi `.pth` żądają stosu torch, którego rdzeń nie woła. Odmowa nazywa dziś brak `gfpgan-ncnn-vulkan` |
 
 Osobno rozstrzygnięte i zamknięte: **Kokoro nie jest wart deklaracji** — 54 głosy,
 żadnego polskiego (`pf`/`pm` to portugalski), a piper z `pl_PL-darkman-medium`
@@ -2137,18 +2137,18 @@ Zapora fotografii pozostaje nietknieta i nadal broni tego, co miala bronic.
 | `usterki-rdzenia` | `teren/usterki-rdzenia` | trzy rewizje | weryfikacja Prowadzacego pomiarem: sprawdzian `TestTuraZamknietaBledemNieOglaszaUkonczenia` **padl na kodzie sprzed naprawy** z wlasciwym zdaniem i przeszedl po przywroceniu; zakres wylacznie `internal/core`; kontrakt nietkniety |
 | `nastawy-wdrozenia` | `teren/nastawy-wdrozenia` | `678ff3e` | weryfikacja Prowadzacego pomiarem: 4 pliki w zakresie, migracja 115 nietknieta, nowa migracja 401; sonda dodatnia wykonawcy pokazala **206 polaczen i 1,1 GB pobrania przed naprawa wobec zera po niej** |
 | `powloka-i-wydanie` | `teren/powloka-i-wydanie` | `13b947b`, `8d99ae4` | weryfikacja Prowadzacego pomiarem: wykaz wydan sprowadzony do dwoch postaci hybrydowych (0 trafien wzorca natywna/AppImage przy 10 kontrolnych); sprawdzian wiazacy adres padl po wprowadzonym rozjezdzie i przeszedl po cofnieciu; 25 sprawdzianow powloki zdanych |
-| `brama-i-droga-wejscia` | `teren/brama-i-droga-wejscia` | `23a6b84` wyjątek powitania · `e41dd78` straże drogi bez poczty · `9a8ec0c` brak skanera | weryfikacja Prowadzącego pomiarem: bieg wymuszony `-count=1` 537 s — 2029 sprawdzianów, 1 niezdany wobec 4 zastanych; powitanie niepełne odpowiada wersją protokołu na żywym rdzeniu, `channel.add` z brakiem pola dalej odmawia; kontrakt nietknięty |
+| `brama-i-droga-wejscia` | `teren/brama-i-droga-wejscia` | `23a6b84` wyjątek powitania · `e41dd78` mechanizmy guard drogi bez poczty · `9a8ec0c` brak skanera | weryfikacja Prowadzącego pomiarem: bieg wymuszony `-count=1` 537 s — 2029 sprawdzianów, 1 niezdany wobec 4 zastanych; powitanie niepełne odpowiada wersją protokołu na żywym rdzeniu, `channel.add` z brakiem pola dalej odmawia; kontrakt nietknięty |
 | `prototypy` | `teren/prototypy` | paczki instalatora i drogi wejścia | przyjęte przez Właściciela; weryfikacja Prowadzącego pomiarem: oba okna wczytują się bez błędu konsoli, zero łańcuchów widocznych poza katalogiem treści |
 | `fundament-klienta` | `teren/fundament-klienta` | `d19bfeb` warstwa połączenia i protokołu | weryfikacja Prowadzącego pomiarem: kompilacja bez błędu, 17 sprawdzianów zdanych, rozmowa z żywym rdzeniem, generat bajtowo powtarzalny, zero dotknięć DOM, kontrakt nietknięty |
 | `naprawy-rdzenia` | `teren/naprawy-rdzenia` | `060d5b7` naprawy i brama kontraktu | weryfikacja Prowadzącego pomiarem: 2022 zdane wobec 2003 zastanych, te same 4 niezdane, kontrakt nietknięty |
 | `proba-prototypow` | `teren/prototypy` | `66e5ee0` przepływ wejścia · `61a5867` moduł Studio · `53bc3d5` odsyłacze | kontrola sesji nadzorującej wykonanie, weryfikacja Prowadzącego pomiarem |
 | `pomiar-stron` | `teren/pomiar-stron` | `607a3d8` kontrakt · `4191c4b` trzy osie pomiaru · `6b189e7` sprawdziany | kontrola osobnej sesji: kontrakt porównany strukturalnie, nie liniowo — zero sekcji zmienionych, żaden istniejący element nietknięty bajtowo, dodane 3 komendy, 6 struktur, 3 wyliczenia; generator powtórzony dwa razy, sumy zgodne; oś obciążenia zmierzona niezależnie własnym klientem kanału — 102 666 żądań wobec 102 669 na liczniku serwera sprawdzianu; osiem sprawdzianów zdanych, żaden pominięty. Scalone `73e9aad` |
-| `zaplecze-modeli` | `teren/zaplecze-modeli` | `090acd6` silnik osadzeń na wagach stojących | kontrola osobnej sesji: teren zwrócony za niepełny wykaz postawionego, po uzupełnieniu przyjęty; kontroler powtórzył pomiar osadzeń niezależnie i przy odciętej sieci (`HF_HUB_OFFLINE=1`) — wymiar 1024, normy 1,000000, cos(kot,kot) 0,8348 wobec 0,2863–0,3353 dla par odległych; wagi `/opt` czytane, nie pobierane po raz drugi; kontrakt nietknięty. Scalone `ba82cb6` |
+| `zaplecze-modeli` | `teren/zaplecze-modeli` | `090acd6` usługa osadzeń na wagach stojących | kontrola osobnej sesji: teren zwrócony za niepełny wykaz postawionego, po uzupełnieniu przyjęty; kontroler powtórzył pomiar osadzeń niezależnie i przy odciętej sieci (`HF_HUB_OFFLINE=1`) — wymiar 1024, normy 1,000000, cos(kot,kot) 0,8348 wobec 0,2863–0,3353 dla par odległych; wagi `/opt` czytane, nie pobierane po raz drugi; kontrakt nietknięty. Scalone `ba82cb6` |
 | `obraz-i-diagramy` | `teren/obraz-i-diagramy` | `f7fab06` dogniecenie zapisu i metadane osadzone | kontrola osobnej sesji własnym biegiem: osiem zapór zdanych nietkniętych, 33 sprawdziany zdane w realnych czasach z przytoczonymi rozmiarami przed i po (PNG 3322→2456 B, JPEG 45399→39623 B, model barw paleta dowodzi wejścia pngquanta); sprawdziany maszyny bez programu wytwarzają ją naprawdę (`t.Setenv` na pusty katalog); kontrakt nietknięty; zero śladu mmdc w rdzeniu. Scalone `5b98585` |
 | `dokumenty-i-tekst` | `teren/dokumenty-i-tekst` | `ea05603` sześć programów treści pisanej · `aa695e6` poprawka nazwy po zwrocie | kontrola osobnej sesji: teren zwrócony za martwą nazwę `zasiegSyntezy` w komentarzu, po poprawce przyjęty; własny bieg kontrolera 14 zdanych, zero pominiętych; sprawdziany mierzą skutek — PDF czytany drugą komendą i innym programem, korekta aż po treść panelu w bazie, OCR dwoma przebiegami, brak programu wywołany `t.Setenv`; wybory hunspell i typst zweryfikowane uruchomieniem; kontrakt nietknięty. Scalone `43d05f6` |
-| `odmowy-skanera` | `teren/odmowy-skanera` | `1eaa58a` parytet odmów skanera Linux wobec Windows | kontrola osobnej sesji: `bladWarstwySane` wierne lustro `bladWarstwyWia` — ten sam kod `channel_unavailable`, ta sama droga obejścia `studio.ingest.queue.add`, pakiet czytany z braku nie zaszyty; sprawdzian parytetu woła obie warstwy i wymaga jednego kodu; brak wymuszony atrapą PATH z potwierdzeniem `zewnetrzne.Stoi=false`; bieg celowany 3 zdane; kontrakt nietknięty. Scalone `1dca877` |
+| `odmowy-skanera` | `teren/odmowy-skanera` | `1eaa58a` parytet odmów skanera Linux wobec Windows | kontrola osobnej sesji: `bladWarstwySane` wierne lustro `bladWarstwyWia` — ten sam kod `channel_unavailable`, ta sama droga obejścia `studio.ingest.queue.add`, pakiet czytany z braku nie zaszyty; sprawdzian parytetu woła obie warstwy i wymaga jednego kodu; brak wymuszony przez mock PATH z potwierdzeniem `zewnetrzne.Stoi=false`; bieg celowany 3 zdane; kontrakt nietknięty. Scalone `1dca877` |
 | `sprawdziany-drogi-wejscia` | `teren/sprawdziany-drogi-wejscia` | `1393e74` sprawdzian zdjęcia znacznika bramki | weryfikacja Prowadzącego mutacją rdzenia: wyłączenie `zdejmijZnacznikBezPoczty` daje sprawdzian niezdany („znacznik przeżył swój powód"), przywrócenie — zdany; trzy sprawdziany rozjazdu z rdzeniem były już przerobione przez `brama-i-droga-wejscia`, wykonawca to zmierzył i nie tknął; bieg celowany osiem zdanych; kontrakt nietknięty, jeden plik terenu. Scalone `4e70ef1` |
-| `odwolania-do-usunietych-skryptow` | `teren/odwolania-do-usunietych-skryptow` | `8451157` żywy skrypt pakietu w odmowie braku serwera narzędzi | **wykonawca urwał się na limicie sesji przed rewizją; pracę dokończył i zweryfikował Prowadzący sam, bez niezależnej kontroli — odstępstwo od rozdziału ról, wymuszone urwaniem, w trybie samodzielnym na polecenie Właściciela.** Weryfikacja: droga naprawy w odmowie istnieje — `scripts/pakiet-serwera.sh` żyje i buduje `danaco-narzedzia` z `server/cmd/danaco-narzedzia`, stawiając obok rdzenia (w. 72,83,101); zero odwołań do zniesionych skryptów w rdzeniu; próba mutacji: podmiana stałej na `wydanie.sh` daje obie straże niezdane, przywrócenie — zdane; kontrakt nietknięty. Scalone `8e504c3` |
+| `odwolania-do-usunietych-skryptow` | `teren/odwolania-do-usunietych-skryptow` | `8451157` żywy skrypt pakietu w odmowie braku serwera narzędzi | **wykonawca urwał się na limicie sesji przed rewizją; pracę dokończył i zweryfikował Prowadzący sam, bez niezależnej kontroli — odstępstwo od rozdziału ról, wymuszone urwaniem, w trybie samodzielnym na polecenie Właściciela.** Weryfikacja: droga naprawy w odmowie istnieje — `scripts/pakiet-serwera.sh` żyje i buduje `danaco-narzedzia` z `server/cmd/danaco-narzedzia`, stawiając obok rdzenia (w. 72,83,101); zero odwołań do zniesionych skryptów w rdzeniu; próba mutacji: podmiana stałej na `wydanie.sh` daje oba mechanizmy guard niezdane, przywrócenie — zdane; kontrakt nietknięty. Scalone `8e504c3` |
 | `warunek-ukonczenia-zadania` | `teren/warunek-ukonczenia-zadania` | `06c81a1` rdzeń odróżnia ukończenie od trzech zatrzymań | weryfikacja Prowadzącego (tryb samodzielny) dwiema mutacjami: usunięcie mapowania `completed` daje „rozróżnienia maszynowego nie ma", wyłączenie samopodjęcia daje „ukończenie zachowuje się jak bramka akceptacji" — obie przywrócone zdane; kontrakt tylko dodania (`334705…` → `b7d04368…`), generator bajtowo powtarzalny w dwóch przebiegach; wykonawca ustalił pomiarem, że koniec tury koordynatora dotąd ginął (Wybudzacz odrzucał okna niebędące wykonawcami); brak bramki akceptacji zrobiony mechanizmem samopodjęcia, nie deklaracją. Scalone `e677a65` |
 | `aktualizacja-powloki-i-skrypty` | `teren/aktualizacja-powloki-i-skrypty` | `d1b6207` probne.rs · `54cb287` kanał pobrań · `880b41f` skrypty natywne | kontrola osobnej sesji własnym biegiem: `cargo test` 23 zdane, zero niezdanych (stan zastany: nie kompilował się); sha256 sześciu kopii w materiale zamkniętym tożsame; `ADRES_KANALU` zgodny znak w znak z `kanal.adres` wykazu wydań; scalone `adb2a85`, drzewo scalone tożsame z kontrolowanym. Uwaga trwała: kompilacja powłoki wymaga `apps/console/klient/dist` (w `.gitignore`) i zmiennych CARGO/RUSTUP ze środowiska maszyny |
 

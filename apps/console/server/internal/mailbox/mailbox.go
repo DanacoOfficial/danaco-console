@@ -25,7 +25,7 @@ const (
 )
 
 // Nastawy opisują JEDNĄ skrzynkę Operatora — tyle, ile trzeba, żeby się do niej
-// zalogować. Sekret jest tu polem przelotnym: przychodzi z sejfu rdzenia tuż
+// zalogować. Sekret jest tu polem przelotnym: przychodzi z magazynu poświadczeń rdzenia tuż
 // przed połączeniem i ginie razem z tą strukturą.
 type Nastawy struct {
 	Adres            string

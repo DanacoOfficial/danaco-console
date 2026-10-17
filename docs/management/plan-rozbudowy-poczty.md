@@ -95,7 +95,7 @@ ustawień powstaje przy montażu portów, później niż moduły.
 
 Punkty zakończenia przebiegu **istnieją, dwa i niezależne**: wyprowadzenie
 stanu z kolejki (`adapter_modul_automations_przebiegi.go`) oraz zatrzymanie
-biegu po upływie terminu w silniku wybudzeń (`handlers_automatyka_petla.go`).
+biegu po upływie terminu w koordynatorze wybudzeń (`handlers_automatyka_petla.go`).
 
 Brakuje przede wszystkim **adresata**. Wiersz przebiegu nie niesie wskazania
 konta ani osoby; łańcuch przebieg → kolejka → sesja → karta → konto jest
@@ -110,7 +110,7 @@ Poza adresatem brakuje źródła dla siedmiu z ośmiu zmiennych listu:
 | `{{environment_name}}` | żaden byt przebiegu nie wskazuje środowiska; migracja 039 stanowi wprost, że automatyka nie jest bytem sesji ani okna |
 | `{{run_url}}` | w rdzeniu nie ma adresu bazowego konsoli ani schematu odsyłacza do okna przebiegu — ta sama dziura zostawia dziś pusty `{{activation_url}}` w liście 1 |
 | `{{run_status}}` | rdzeń ma trzy stany końcowe (`succeeded`, `failed`, `stopped`), dostawa dopuszcza dwa (`zakończony`, `zatrzymany`) |
-| `{{run_duration}}` | brak formatu w rdzeniu, a na drodze przez silnik wybudzeń czas zakończenia w ogóle nie jest zapisywany |
+| `{{run_duration}}` | brak formatu w rdzeniu, a na drodze przez koordynatora wybudzeń czas zakończenia w ogóle nie jest zapisywany |
 | `{{run_step}}` | postać `3 z 5` nie jest w dostawie opisana jako reguła składania; rdzeń ma same liczby |
 | `{{started_at}}` | rdzeń zapisuje czas w UTC i nie zna strefy Operatora, a przykład dostawy niesie skrót strefy |
 | `{{run_name}}` | nazwa stoi w tabeli automatyki, ale odczyt przebiegu pobiera sam identyfikator zewnętrzny |
@@ -129,6 +129,6 @@ dwa nie podaje żadne źródło.
 
 ## Usterka rdzenia znaleziona przy rozpoznaniu — naprawiona
 
-Droga przez silnik wybudzeń ustawiała stan przebiegu na zatrzymany, nie ustawiając
+Droga przez koordynatora wybudzeń ustawiała stan przebiegu na zatrzymany, nie ustawiając
 czasu zakończenia. `przerwij` w `handlers_automatyka_petla.go` stempluje go teraz
 tak samo jak droga przez kolejkę, więc czas trwania da się policzyć na obu.

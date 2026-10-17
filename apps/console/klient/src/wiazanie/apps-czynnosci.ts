@@ -706,7 +706,7 @@ async function sprawdzPakiet({ kanal, korzen, idOkna }: Otoczenie): Promise<void
   oglos(NAGLOWEK, `Pakiet ma ${uwagi.length} uwag.`, 'ostrzezenie');
 }
 
-/* Podpis idzie odwołaniem do klucza w sejfie rdzenia; materiał klucza nie
+/* Podpis idzie odwołaniem do klucza w magazynie poświadczeń rdzenia; materiał klucza nie
    przechodzi przez okno ani przez ogłoszenie. */
 async function podpiszPakiet({ kanal, korzen, idOkna }: Otoczenie, panel: string): Promise<void> {
   const cel = pakiet(idOkna());
@@ -892,7 +892,7 @@ async function dziennikUslugi({ kanal, korzen, idOkna }: Otoczenie): Promise<voi
   if (wynik.wynik.lines.length === 0) oglos(NAGLOWEK, 'Dziennik usługi jest pusty.');
 }
 
-/* Wartości tajne rdzeń oddaje odwołaniem do sejfu, nie treścią; wykaz nazywa
+/* Wartości tajne rdzeń oddaje odwołaniem do magazynu poświadczeń, nie treścią; wykaz nazywa
    odwołanie, żeby nie udawał, że zna wartość. */
 async function odczytajZmienne({ kanal, korzen, idOkna }: Otoczenie, panel: string):
 Promise<void> {

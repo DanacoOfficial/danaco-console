@@ -6,21 +6,21 @@ import (
 	"danacoconsole/server/internal/dane"
 )
 
-// Odczyt tożsamości eksperta z warstwy danych: agent, warstwy promptu i mosty MCP w jednym adapterze.
+// Odczyt tożsamości eksperta z warstwy danych: agent, warstwy promptu i serwery MCP w jednym adapterze.
 
 var _ ZrodloTozsamosciAgenta = (*adapterTozsamosciAgenta)(nil)
 
 type adapterTozsamosciAgenta struct {
 	agenci  dane.RepozytoriumAgentow
 	warstwy dane.RepozytoriumWarstwAgenta
-	// mosty podaje konfiguracje MCP konektorów eksperta. Port opcjonalny — bez niego brak mostów.
+	// serweryMcp podaje konfiguracje MCP konektorów eksperta. Port opcjonalny — bez niego brak serwerów MCP.
 	serweryMcp zrodloSerwerowMcpAgenta
 }
 
 // zrodloSerwerowMcpAgenta podaje konfiguracje MCP konektorów eksperta.
 //
 // Osobny port, bo konektory eksperta wiążą się z punktami dostępu, a te
-// prowadzi inne repozytorium. Wpięcie opcjonalne: brak mostów nie unieważnia
+// prowadzi inne repozytorium. Wpięcie opcjonalne: brak serwerów MCP nie unieważnia
 // reszty tożsamości.
 type zrodloSerwerowMcpAgenta interface {
 	SerweryMcpAgenta(ctx context.Context, kodAgenta string) ([]string, error)
@@ -57,7 +57,7 @@ func (a *adapterTozsamosciAgenta) TozsamoscAgenta(ctx context.Context,
 		UstawieniaJSON:      agent.UstawieniaJSON,
 		InstrukcjeSystemowe: agent.InstrukcjeSystemowe,
 	}
-	// Warstwy i mosty są dokładkami: ich brak zostawia tożsamość uboższą, nie unieważnia jej.
+	// Warstwy i serwery MCP są dokładkami: ich brak zostawia tożsamość uboższą, nie unieważnia jej.
 	if a.warstwy != nil {
 		if warstwy, err := a.warstwy.Warstwy(ctx, kod); err == nil {
 			tozsamosc.Warstwy = warstwy

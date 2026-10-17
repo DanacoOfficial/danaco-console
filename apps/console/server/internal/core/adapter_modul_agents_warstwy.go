@@ -1,5 +1,5 @@
 // Tożsamość własna eksperta: warstwy jego promptu (agent.layer.set,
-// agent.layer.remove) i jego wtyczki (agent.plugin.add, agent.plugin.remove)
+// agent.layer.remove) i jego rozszerzenia plugin (agent.plugin.add, agent.plugin.remove)
 // — cztery czynności portu WarstwyEksperta. Repozytorium warstw jest
 // opcjonalne.
 package core
@@ -22,7 +22,7 @@ var warstwyTozsamosci = map[shared.IdentityLayer]struct{}{
 }
 
 // ZWarstwami wpina repozytorium tożsamości własnej eksperta. Bez niego cztery
-// komendy warstw i wtyczek odmawiają, a reszta modułu Agents pracuje bez zmiany.
+// komendy warstw i rozszerzeń plugin odmawiają, a reszta modułu Agents pracuje bez zmiany.
 func (a *adapterAgentow) ZWarstwami(warstwy dane.RepozytoriumWarstwAgenta) *adapterAgentow {
 	a.warstwy = warstwy
 	return a
@@ -79,9 +79,9 @@ func (a *adapterAgentow) UsunWarstwe(ctx context.Context,
 	return shared.AgentLayerRemoveResponse{Agent: ekspert}, nil
 }
 
-// DodajPlugin przypisuje ekspertowi wtyczkę (`agent.plugin.add`). Wtyczka jest
+// DodajPlugin przypisuje ekspertowi rozszerzenie plugin (`agent.plugin.add`). Plugin jest
 // katalogiem rozszerzeń powłoki, nie drogą do usługi — dlatego nie ma tu ani
-// wskazania punktu dostępu, ani sprawdzenia mostu, które ma konektor.
+// wskazania punktu dostępu, ani sprawdzenia serwera MCP, które ma konektor.
 func (a *adapterAgentow) DodajPlugin(ctx context.Context,
 	z shared.AgentPluginAddRequest) (shared.AgentPluginAddResponse, error) {
 
@@ -99,7 +99,7 @@ func (a *adapterAgentow) DodajPlugin(ctx context.Context,
 	return shared.AgentPluginAddResponse{Plugin: pluginKontraktu(zapisana)}, nil
 }
 
-// UsunPlugin odłącza wtyczkę od eksperta (`agent.plugin.remove`). Wtyczka, której
+// UsunPlugin odłącza rozszerzenie plugin od eksperta (`agent.plugin.remove`). Plugin, którego
 // nie ma, kończy się tym samym stanem — wynik niesie eksperta, nie odmowę.
 func (a *adapterAgentow) UsunPlugin(ctx context.Context,
 	z shared.AgentPluginRemoveRequest) (shared.AgentPluginRemoveResponse, error) {
@@ -121,7 +121,7 @@ func (a *adapterAgentow) UsunPlugin(ctx context.Context,
 	return shared.AgentPluginRemoveResponse{Agent: ekspert}, nil
 }
 
-// WykazPlugin oddaje wtyczki eksperta wraz z definicją (agent.plugin.list).
+// WykazPlugin oddaje rozszerzenia plugin eksperta wraz z definicją (agent.plugin.list).
 // Osobna komenda, bo Agent.pluginIds niesie same identyfikatory, bez nazwy,
 // źródła i wersji.
 func (a *adapterAgentow) WykazPlugin(ctx context.Context,
@@ -145,9 +145,9 @@ func (a *adapterAgentow) WykazPlugin(ctx context.Context,
 	return shared.AgentPluginListResponse{Plugins: wykaz}, nil
 }
 
-// EkspertPelny oddaje eksperta wraz z warstwami i wtyczkami. Bez wpiętego
+// EkspertPelny oddaje eksperta wraz z warstwami i rozszerzeniami plugin. Bez wpiętego
 // repozytorium warstw oddaje to samo, co Pobierz — eksperta bez warstw i bez
-// wtyczek.
+// rozszerzeń plugin.
 func (a *adapterAgentow) EkspertPelny(ctx context.Context, idEksperta string) (shared.Agent, error) {
 	ekspert, err := a.Pobierz(ctx, idEksperta)
 	if err != nil {
@@ -218,7 +218,7 @@ func (a *adapterAgentow) zapiszTozsamosc(
 	return nil
 }
 
-// tozsamosciWykazu zbiera warstwy i wtyczki wszystkich ekspertów pod wykaz.
+// tozsamosciWykazu zbiera warstwy i rozszerzenia plugin wszystkich ekspertów pod wykaz.
 // Dwa zapytania na wywołanie, nie dwa na eksperta.
 func (a *adapterAgentow) tozsamosciWykazu(
 	ctx context.Context,

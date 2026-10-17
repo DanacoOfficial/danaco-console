@@ -410,7 +410,7 @@ węzłów, 15 357 znaków, 9 komend przyjętych (`terminal.session.list`,
 `terminal.tunnel.list`, `terminal.script.list`). Sprawdzenie typów: 0 błędów.
 
 **Droga dziedzinowa domknięta przeciw żywemu rdzeniowi** — powłoka na maszynie
-pomiaru, nie atrapa:
+pomiaru, nie mock:
 
 ```
 terminal.session.open  ok / session={id:"term-cu-76686dce10556a22", shell:"bash",

@@ -1,4 +1,4 @@
-// Plik obsługuje `image.layers.split`: rozkłada obraz na obiekty, z których każdy wychodzi osobnym zasobem PNG z przezroczystością, a bez silnika segmentacji odmawia zamiast zwracać atrapę rozkładu.
+// Plik obsługuje `image.layers.split`: rozkłada obraz na obiekty, z których każdy wychodzi osobnym zasobem PNG z przezroczystością, a bez programu segmentacji odmawia zamiast zwracać zastępczą treść rozkładu.
 package core
 
 import (

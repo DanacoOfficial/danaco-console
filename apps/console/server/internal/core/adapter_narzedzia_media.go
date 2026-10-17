@@ -45,11 +45,11 @@ const (
 	granicaPrzetworzeniaMediow = 30 * time.Minute
 )
 
-// adapterNarzedziMediow wypełnia port NarzedziaMedia i trzyma uruchamiacz
+// adapterNarzedziMediow wypełnia port NarzedziaMedia i trzyma launcher
 // procesów, repozytorium zasobów, magazyn treści oraz reguły izolacji
 // rodziny narzędzi mediów.
 type adapterNarzedziMediow struct {
-	// uruchamiacz jest jedyną drogą startu procesu; bez niego rodzina nie
+	// launcher jest jedyną drogą startu procesu; bez niego rodzina nie
 	// ruszy ani ffprobe, ani ffmpeg.
 	launcher session.Launcher
 	// repozytorium daje odczyt zasobu wskazanego assetId i zapis wiersza
@@ -64,7 +64,7 @@ type adapterNarzedziMediow struct {
 	katalog      *KatalogRoboczy
 }
 
-// nowyAdapterNarzedziMediow wiąże rodzinę z uruchamiaczem procesów,
+// nowyAdapterNarzedziMediow wiąże rodzinę z mechanizmem launcher procesów,
 // repozytorium zasobów i katalogiem danych rdzenia. Pusty katalog danych
 // spada na domyślny, żeby konstruktor nigdy nie oddał adaptera bez magazynu.
 func nowyAdapterNarzedziMediow(launcher session.Launcher,

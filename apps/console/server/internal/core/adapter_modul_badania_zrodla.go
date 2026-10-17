@@ -773,7 +773,7 @@ func adresArchiwalnyBadania(ctx context.Context, adres string) (string, error) {
 }
 
 // PrzepiszNagranie obsługuje `research.source.transcribe`. Transkrypcja idzie
-// silnikiem rozpoznania mowy rdzenia — tym samym, którym jedzie Assistant.
+// usługą mowy rdzenia — tą samą, którą jedzie Assistant.
 func (a *adapterBadan) PrzepiszNagranie(ctx context.Context,
 	z shared.ResearchSourceTranscribeRequest) (shared.ResearchSourceTranscribeResponse, error) {
 

@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: dostęp do kolejek (tabela `kolejka`). Jeden silnik
+// Odpowiedzialność pliku: dostęp do kolejek (tabela `kolejka`). Jeden wykonawca kolejki
 // obsługuje pętlę sesyjną i MultitaskingAI — bez drugiego kompletu tabel.
 package dane
 

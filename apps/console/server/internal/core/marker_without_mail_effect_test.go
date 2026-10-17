@@ -11,7 +11,7 @@ import (
 
 // Skutek zdjęcia znacznika bramki bez poczty: warunek wejścia znika, gdy adres zostaje potwierdzony.
 
-// TestPotwierdzenieAdresuZdejmujeZnacznikPostawionyBezPoczty prowadzi całą drogę bez poczty do końca: znacznik powstaje przy rejestracji, a potwierdzenie adresu go kasuje. Dowodem jest odczyt sejfu po potwierdzeniu, nie pole verified.
+// TestPotwierdzenieAdresuZdejmujeZnacznikPostawionyBezPoczty prowadzi całą drogę bez poczty do końca: znacznik powstaje przy rejestracji, a potwierdzenie adresu go kasuje. Dowodem jest odczyt magazynu poświadczeń po potwierdzeniu, nie pole verified.
 func TestPotwierdzenieAdresuZdejmujeZnacznikPostawionyBezPoczty(t *testing.T) {
 	u := zmontujDrogeWejscia(t, pocztaBrak)
 

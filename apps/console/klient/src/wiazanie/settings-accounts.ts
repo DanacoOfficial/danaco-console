@@ -147,7 +147,7 @@ async function wykonaj(
   oglos(NAGLOWEK, `Czynność „${czynnosc}" nie jest prowadzona przez to okno.`, 'ostrzezenie');
 }
 
-/* Poświadczenie idzie do sejfu rdzenia i nie wraca: okno nie pokazuje go
+/* Poświadczenie idzie do magazynu poświadczeń rdzenia i nie wraca: okno nie pokazuje go
    nigdy, a puste pole zostawia poświadczenie stojące nietknięte. */
 async function dolozKonto(kanal: Kanal, sekcja: Element): Promise<void> {
   const wartosci = await zapytajWOknieModalnym({

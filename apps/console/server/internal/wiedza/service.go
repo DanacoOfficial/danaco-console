@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: złożenie silnika osadzeń w jeden byt i przeprowadzenie
+// Odpowiedzialność pliku: złożenie usługi osadzeń w jeden byt i przeprowadzenie
 // jednego zlecenia — od tekstów do wektorów. Model jest jednym polem jednego
 // bytu, bo osadzenia wskaźnika i zapytania musi liczyć ten sam model.
 package wiedza
@@ -27,19 +27,19 @@ const (
 )
 
 // Usluga liczy osadzenia pomocnikiem lokalnym. Ustawienia trzymane są
-// w silniku, a nie odczytywane przy każdym zleceniu: wołający składa je
+// w usłudze, a nie odczytywane przy każdym zleceniu: wołający składa je
 // z konfiguracji zasięgu i podaje gotowe.
 type Usluga struct {
-	// uruchamiacz — jedyna droga startu procesu w drzewie.
+	// launcher — jedyna droga startu procesu w drzewie.
 	launcher session.Launcher
 	// katalogDanych — ten sam katalog, w którym leżą baza i magazyn biblioteki.
 	katalogDanych string
-	// ustawienia — komplet nastaw obowiązujący dla zleceń tego silnika.
+	// ustawienia — komplet nastaw obowiązujący dla zleceń tej usługi.
 	ustawienia Ustawienia
 }
 
-// NowaUsluga zakłada silnik na uruchamiaczu procesów i katalogu danych,
-// z domyślnym modelem i domyślnymi limitami czasu, gotowy do użycia.
+// NowaUsluga zakłada usługę na mechanizmie launcher procesów i katalogu danych,
+// z domyślnym modelem i domyślnymi limitami czasu, gotową do użycia.
 func NowaUsluga(launcher session.Launcher, katalogDanych string) *Usluga {
 	return &Usluga{
 		launcher:      launcher,
@@ -48,15 +48,15 @@ func NowaUsluga(launcher session.Launcher, katalogDanych string) *Usluga {
 	}
 }
 
-// ZUstawieniami oddaje silnikowi komplet nastaw złożony z konfiguracji,
+// ZUstawieniami oddaje usłudze komplet nastaw złożony z konfiguracji,
 // zastępując wartości domyślne modelu i limitów czasu.
 func (s *Usluga) ZUstawieniami(u Ustawienia) *Usluga {
 	s.ustawienia = u
 	return s
 }
 
-// Ustawienia oddaje nastawy, którymi silnik dziś pracuje: model i limity
-// czasu, tak jak zostały mu ustawione przy montażu albo domyślnie założone.
+// Ustawienia oddaje nastawy, którymi usługa dziś pracuje: model i limity
+// czasu, tak jak zostały jej ustawione przy montażu albo domyślnie założone.
 func (s *Usluga) Ustawienia() Ustawienia {
 	return s.ustawienia
 }
@@ -88,7 +88,7 @@ type odpowiedz struct {
 	WagaMb  int         `json:"wagaMb"`
 }
 
-// Gotowy sprawdza, czy silnik ma czym liczyć, nie licząc niczego naprawdę.
+// Gotowy sprawdza, czy usługa ma czym liczyć, nie licząc niczego naprawdę.
 // Kosztuje jedno uruchomienie pomocnika z pustym wykazem tekstów.
 func (s *Usluga) Gotowy(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar, limit time.Duration) error {

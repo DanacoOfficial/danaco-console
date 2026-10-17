@@ -50,7 +50,7 @@ func (a *adapterTlumaczenia) UstawTerminy(ctx context.Context,
 }
 
 // ZastosujSlownik ujednolica terminologię treści panelu wedle słownika —
-// podmiana tekstu, operacja mechaniczna, bez udziału silnika tłumaczenia.
+// podmiana tekstu, operacja mechaniczna, bez udziału dostawcy tłumaczenia.
 // Obsługuje `glossary.apply`. Bez wskazanego `PanelId` obejmuje komplet paneli.
 func (a *adapterTlumaczenia) ZastosujSlownik(ctx context.Context,
 	z shared.TranslateGlossaryApplyRequest) (shared.TranslateGlossaryApplyResponse, error) {

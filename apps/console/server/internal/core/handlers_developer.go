@@ -64,14 +64,14 @@ type Developer interface {
 	WykazKolekcjiApi(ctx context.Context, z shared.DeveloperApiCollectionListRequest) (shared.DeveloperApiCollectionListResponse, error)
 	ImportujOpenapi(ctx context.Context, z shared.DeveloperApiOpenapiImportRequest) (shared.DeveloperApiOpenapiImportResponse, error)
 
-	// Zakładka Data Console na `database/sql`; hasło nie leży w opisie połączenia, tylko w sejfie.
+	// Zakładka Data Console na `database/sql`; hasło nie leży w opisie połączenia, tylko w magazynie poświadczeń.
 	UstawPolaczenieDanych(ctx context.Context, z shared.DeveloperDataConnectionSetRequest) (shared.DeveloperDataConnectionSetResponse, error)
 	WykazPolaczenDanych(ctx context.Context, z shared.DeveloperDataConnectionListRequest) (shared.DeveloperDataConnectionListResponse, error)
 	SchematDanych(ctx context.Context, z shared.DeveloperDataSchemaGetRequest) (shared.DeveloperDataSchemaGetResponse, error)
 	WykonajZapytanieDanych(ctx context.Context, z shared.DeveloperDataQueryRunRequest) (shared.DeveloperDataQueryRunResponse, error)
 	UruchomMigracjeDanych(ctx context.Context, z shared.DeveloperDataMigrationRunRequest) (shared.DeveloperDataMigrationRunResponse, error)
 
-	// Zakładka Containers na Docker SDK Go; brak silnika wraca polem `engineAvailable`.
+	// Zakładka Containers na Docker SDK Go; brak środowiska kontenerów wraca polem `engineAvailable`.
 	WykazKontenerow(ctx context.Context, z shared.DeveloperContainerListRequest) (shared.DeveloperContainerListResponse, error)
 	CzynnoscKontenera(ctx context.Context, z shared.DeveloperContainerActionRequest) (shared.DeveloperContainerActionResponse, error)
 	BudujObraz(ctx context.Context, z shared.DeveloperImageBuildRequest) (shared.DeveloperImageBuildResponse, error)

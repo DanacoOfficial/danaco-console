@@ -21,7 +21,7 @@ type adapteryModulow struct {
 	kolejki     *adapterKolejek
 	automatyki  *adapterAutomatyk
 	diagnostyka *adapterDiagnostyki
-	// mowa uruchamia pomocnika transkrypcji z tego samego uruchamiacza procesów co pozostałe moduły.
+	// mowa uruchamia pomocnika transkrypcji z tego samego portu Launcher procesów co pozostałe moduły.
 	mowa *adapterMowy
 	// doradcy prowadzi konsultację silniejszym modelem; stoi na rejestrze kanałów i dzienniku bazy.
 	doradcy *adapterDoradcow
@@ -34,7 +34,7 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	katalogRoboczy *KatalogRoboczy, telemetria *telemetriaPostepu,
 	szynaZdarzen Nadajnik, kanaly *models.Rejestr) adapteryModulow {
 
-	// Terminal i Developer stoją na tym samym uruchamiaczu procesów i rozstrzygaczu zasad izolacji.
+	// Terminal i Developer stoją na tym samym porcie Launcher procesów i rozstrzygaczu zasad izolacji.
 	terminal := nowyAdapterTerminala(nadzorca.Rejestr(), injection.LauncherOkien()).
 		ZTrwaloscia(repozytoria.Terminal).
 		ZIzolacja(rozstrzygacz, katalogRoboczy).
@@ -48,7 +48,7 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 		ZKanalami(kanaly)
 	przygotujDevelopera(kontekst, developer, m.Dziennik)
 
-	// Jeden adapter kolejek służy domenie kolejek, MultitaskingAI i Automations — silnik jest jeden.
+	// Jeden adapter kolejek służy domenie kolejek, MultitaskingAI i Automations — wykonawca jest jeden.
 	kolejki := nowyAdapterKolejek(repozytoria.Kolejki).
 		ZSesjami(repozytoria.Sesje).
 		ZTelemetria(telemetria).
@@ -70,7 +70,7 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	diagnostyka := nowyAdapterDiagnostyki(kontekst, repozytoria.Diagnostyka)
 	diagnostyka.PodepnijDziennik(m.Dziennik)
 
-	// Program mowy stoi na uruchamiaczu i źródłach izolacji tych samych co Terminal i Developer.
+	// Program mowy stoi na porcie Launcher i źródłach izolacji tych samych co Terminal i Developer.
 	mowaModulu := nowyAdapterMowy(injection.LauncherOkien()).
 		ZIzolacja(rozstrzygacz, katalogRoboczy)
 	if m.Baza != nil {

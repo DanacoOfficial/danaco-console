@@ -9,14 +9,14 @@ import (
 	"strings"
 )
 
-// PrzedrostekMagazynuPoswiadczen znakuje odwołanie wskazujące wpis sejfu poświadczeń,
+// PrzedrostekMagazynuPoswiadczen znakuje odwołanie wskazujące wpis magazynu poświadczeń,
 // a nie zmienną środowiskową otoczenia procesu.
 const PrzedrostekMagazynuPoswiadczen = "sejf:"
 
 // Rodzaje źródła poświadczenia. Wartości są częścią zdania dla Operatora, więc
 // brzmią po polsku i w dopełniaczu — wchodzą w „poświadczeniem z ...".
 const (
-	// ZrodloMagazynPoswiadczen — odwołanie wskazuje wpis sejfu poświadczeń, a nie nazwę
+	// ZrodloMagazynPoswiadczen — odwołanie wskazuje wpis magazynu poświadczeń, a nie nazwę
 	// zmiennej środowiskowej otoczenia procesu.
 	ZrodloMagazynPoswiadczen = "sejf"
 	// ZrodloSrodowisko — odwołanie jest nazwą zmiennej środowiskowej,
@@ -37,7 +37,7 @@ type Poswiadczenie struct {
 	// Zrodlo mówi, jaką drogą odwołanie się rozwiązuje: ZrodloMagazynPoswiadczen,
 	// ZrodloSrodowisko albo ZrodloBrak.
 	Zrodlo string
-	// Byt jest nazwą samego wpisu, bez przedrostka sejfu.
+	// Byt jest nazwą samego wpisu, bez przedrostka magazynu poświadczeń.
 	Byt string
 }
 
@@ -59,7 +59,7 @@ func RozpoznajPoswiadczenie(odwolanie string) Poswiadczenie {
 	return Poswiadczenie{Odwolanie: oczyszczone, Zrodlo: ZrodloSrodowisko, Byt: oczyszczone}
 }
 
-// ZMagazynuPoswiadczen odpowiada, czy poświadczenie idzie z sejfu. Osobna metoda, bo pytanie
+// ZMagazynuPoswiadczen odpowiada, czy poświadczenie idzie z magazynu poświadczeń. Osobna metoda, bo pytanie
 // pada w kilku miejscach, a porównanie z napisem rozjeżdża się przy literówce.
 func (p Poswiadczenie) ZMagazynuPoswiadczen() bool { return p.Zrodlo == ZrodloMagazynPoswiadczen }
 

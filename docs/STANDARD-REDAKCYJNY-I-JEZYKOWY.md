@@ -422,13 +422,13 @@ nietknięte.
 | frontend | warstwa kliencka (powłoka) |
 | toast | dymek powiadomienia |
 | placeholder | tekst podpowiedzi |
-| sandbox | piaskownica izolacyjna |
+| sandbox | środowisko sandbox |
 | checkbox | pole wyboru |
 | tooltip | dymek podpowiedzi |
 | layout | układ |
 | toggle | przełącznik |
 | mockup | makieta |
-| modal | okno nakładkowe |
+| modal | warstwa modalna |
 | dashboard | wskaźniki; typologia okna zbierającego wskaźniki brzmi „Okno monitorów i wskaźników” |
 | klik | kliknięcie |
 | feature | funkcja |
@@ -530,7 +530,7 @@ Nazwa opisuje rzecz, a nie jej rolę w narracji autora.
 
 | Określenie ogólnikowe | Czego brakuje | Zapis wiążący |
 |---|---|---|
-| „mechanizm” | co to jest | „silnik kolejek zadań” |
+| „mechanizm” | co to jest | „wykonawca kolejek zadań” |
 | „warstwa pomocnicza” | czemu służy | „warstwa adapterów dostawcy modelu” |
 | „element” | który | „kafel modułu na stronie głównej” |
 | „odpowiedni komponent” | który | „`.dn-btn--sygnal`” |

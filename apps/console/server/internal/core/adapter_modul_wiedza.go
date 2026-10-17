@@ -298,8 +298,8 @@ func (a *adapterWiedzy) ustawienia(ctx context.Context) wiedza.Ustawienia {
 	return komplet
 }
 
-// silnik składa silnik osadzeń na nastawach danego wywołania, tworzony na
-// nowo za każdym razem, bo `ZUstawieniami` mutuje jego stan wewnętrzny.
+// usluga składa usługę osadzeń na nastawach danego wywołania, tworzony na
+// nowo za każdym razem, bo `ZUstawieniami` mutuje jej stan wewnętrzny.
 func (a *adapterWiedzy) usluga(ustawienia wiedza.Ustawienia) *wiedza.Usluga {
 	return wiedza.NowaUsluga(a.launcher, a.katalogDanych).ZUstawieniami(ustawienia)
 }
@@ -320,7 +320,7 @@ func (a *adapterWiedzy) zasiegPlatformy(ctx context.Context) (session.Okno, sess
 	return okno, zasady, obszar
 }
 
-// bladWiedzy znakuje odmowę pakietu kodem kontraktu: brak silnika daje
+// bladWiedzy znakuje odmowę pakietu kodem kontraktu: brak usługi daje
 // `channel_unavailable`, naruszenie izolacji `permission_denied`, a każda
 // inna odmowa najostrzejszy kod `internal_error`.
 func bladWiedzy(err error) error {

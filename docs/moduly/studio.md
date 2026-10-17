@@ -172,11 +172,11 @@ Moduł Studio realizuje regułę stopniowego ujawniania funkcjonalności: **jeż
 
 **Warstwa 1 — zawsze widoczna.** Chat Window w lewej kolumnie wraz z polem poleceń i strumieniem odpowiedzi, Studio Editor jako okno wiodące z obszarem treści dokumentu, pasek statusu dokumentu (status zapisu, liczba słów, numer wersji), pasek kontekstu ze znacznikami modelu, wykonawcy i formatu docelowego oraz wskaźniki stanu wykonania (wskaźnik pracy Wykonawcy, wskaźnik przebiegu pętli). Warstwa ta zajmuje ponad 80% powierzchni modułu.
 
-**Warstwa 2 — widoczna na żądanie.** Selektor kanału i modelu bieżącej karty, przełącznik trybu pracy edytora (WYSIWYG / Markdown / źródło / nakładka OCR), przełącznik zakresu operacji (zaznaczenie / cały dokument / wszystkie karty), selektor formatu podglądu i profilu eksportu, Execution Loop Window oraz Preview Window. Elementy te wywołuje pojedyncze kliknięcie ikony, przełącznika lub znacznika kontekstowego w pasku kontekstu (`[Fable 5] [Ultra] [Format: PDF] [⇄ pętla]`); po użyciu element zwija się samoczynnie.
+**Warstwa 2 — widoczna na żądanie.** Selektor kanału i modelu bieżącej karty, przełącznik trybu pracy edytora (WYSIWYG / Markdown / źródło / warstwa overlay OCR), przełącznik zakresu operacji (zaznaczenie / cały dokument / wszystkie karty), selektor formatu podglądu i profilu eksportu, Execution Loop Window oraz Preview Window. Elementy te wywołuje pojedyncze kliknięcie ikony, przełącznika lub znacznika kontekstowego w pasku kontekstu (`[Fable 5] [Ultra] [Format: PDF] [⇄ pętla]`); po użyciu element zwija się samoczynnie.
 
 **Warstwa 3 — rozwinięcia kontekstowe.** Tools Panel z pełnym katalogiem operacji kontekstowych AI, Diff/Grep Panel, Session Repository i Ingest/OCR Panel, pasek pływający zaznaczenia, menu „Warsztat PDF", menu „Zabezpiecz", menu wersji `⋯`, panel Znajdź/Zamień, filtry różnic i filtry historii. Wywołanie następuje przez elementy zbiorcze `Operacje ▼` i `Narzędzia ▼`, menu kebab (⋮), menu hamburger (☰), menu kontekstowe zaznaczenia, panel popover lub listę rozwijaną. Po zamknięciu panel znika całkowicie z przestrzeni roboczej.
 
-**Warstwa 4 — funkcje eksperckie.** Numeracja Bates i formularze AcroForm, szyfrowanie i uprawnienia PDF, podpis cyfrowy i jego weryfikacja, redakcja poufności i usuwanie metadanych, scalanie gałęzi dokumentu z rozwiązywaniem konfliktów per fragment, korekta rozpoznania OCR na warstwie tekstowej, wybór silnika OCR i progu pewności rozpoznania, operacje wsadowe i łańcuchy operacji na wielu kartach, definiowanie własnych promptów jako nazwanych narzędzi, eksport paczki redakcyjnej oraz diagnostyka przebiegu pętli wykonawczej. Dostęp prowadzi przez polecenie języka naturalnego w Chat Window, skrót klawiszowy, wyszukiwarkę funkcji, tryb administracyjny albo konfigurację roli. Użytkownik podstawowy nie widzi tych elementów.
+**Warstwa 4 — funkcje eksperckie.** Numeracja Bates i formularze AcroForm, szyfrowanie i uprawnienia PDF, podpis cyfrowy i jego weryfikacja, redakcja poufności i usuwanie metadanych, scalanie gałęzi dokumentu z rozwiązywaniem konfliktów per fragment, korekta rozpoznania OCR na warstwie tekstowej, wybór dostawcy OCR i progu pewności rozpoznania, operacje wsadowe i łańcuchy operacji na wielu kartach, definiowanie własnych promptów jako nazwanych narzędzi, eksport paczki redakcyjnej oraz diagnostyka przebiegu pętli wykonawczej. Dostęp prowadzi przez polecenie języka naturalnego w Chat Window, skrót klawiszowy, wyszukiwarkę funkcji, tryb administracyjny albo konfigurację roli. Użytkownik podstawowy nie widzi tych elementów.
 
 **Zasada jednego kliknięcia.** Każda funkcja modułu ukryta w warstwach 2–4 jest osiągalna jednym kliknięciem, jednym skrótem klawiszowym albo jednym poleceniem języka naturalnego wydanym w Chat Window. Zagnieżdżanie funkcji Studio głęboko w hierarchii menu jest zabronione — ukrycie zmniejsza chaos wizualny okna roboczego, nie utrudnia dostępu do funkcji.
 
@@ -329,7 +329,7 @@ Execution Loop Window prezentuje komunikację między Koordynatorem — komponen
 - Wczytanie dokumentu z Library, z urządzenia lokalnego (przeciągnij-upuść lub wybór pliku), z URL, ze schowka albo utworzenie dokumentu pustego.
 - Obsługa formatów: PDF, DOCX/DOC/ODT/RTF, TXT, Markdown/MDX, HTML, LaTeX, EPUB, XLSX/ODS/CSV, EML/MSG; renderowanie WYSIWYG dla Markdown i DOCX, widok tekstowy dla TXT.
 - Import ze schowka z automatycznym rozpoznaniem struktury (nagłówki, listy, tabele).
-- Przełącznik trybu pracy: WYSIWYG / Markdown / źródło / nakładka OCR dla skanów.
+- Przełącznik trybu pracy: WYSIWYG / Markdown / źródło / warstwa overlay OCR dla skanów.
 
 *Formatowanie.*
 - Pasek narzędzi formatowania: pogrubienie, kursywa, podkreślenie, przekreślenie, nagłówki H1–H6, cytat blokowy, lista punktowana i numerowana, lista zadań, tabela, blok kodu, link, obraz, separator poziomy.
@@ -394,7 +394,7 @@ Execution Loop Window prezentuje komunikację między Koordynatorem — komponen
 | Element | Co to jest | Do czego służy | Forma i waga | Stany | Zachowanie po interakcji | Występowanie | Warstwa | Sposób wywołania |
 |---|---|---|---|---|---|---|---|---|
 | Pasek narzędzi formatowania | Rząd przycisków ikonowych | Formatowanie zaznaczonego tekstu | Pasek poziomy, wysokość jednego wiersza, stały na początku kolumny | domyślny · aktywny (styl zastosowany do zaznaczenia podświetla ikonę) | Kliknięcie zmienia formatowanie zaznaczenia lub pozycji kursora; bez otwartego dokumentu kliknięcie sygnalizuje brak treści do sformatowania | Otwarcie kolumny Studio Editor | 3 | Element zbiorczy `Operacje ▼` w pasku Studio Editor |
-| Przełącznik trybu pracy | Rozwijana lista trybów | Wybór WYSIWYG / Markdown / źródło / nakładka OCR | Mały przycisk z etykietą | WYSIWYG (domyślny) · Markdown · źródło · nakładka OCR | Przerysowuje obszar treści w wybranym trybie, zachowując pozycję kursora | Pasek narzędzi | 2 | Kliknięcie znacznika trybu w pasku kontekstu; zwija się po wyborze |
+| Przełącznik trybu pracy | Rozwijana lista trybów | Wybór WYSIWYG / Markdown / źródło / warstwa overlay OCR | Mały przycisk z etykietą | WYSIWYG (domyślny) · Markdown · źródło · warstwa overlay OCR | Przerysowuje obszar treści w wybranym trybie, zachowując pozycję kursora | Pasek narzędzi | 2 | Kliknięcie znacznika trybu w pasku kontekstu; zwija się po wyborze |
 | Obszar treści | Edytowalny obszar dokumentu | Główna przestrzeń pisania i odczytu | Duży, dominujący blok, przewijany w pionie | pusty stan (`.dn-pusty-stan`, brak dokumentu) · edycja · tylko odczyt (podgląd) | Wpisywanie tekstu, zaznaczanie, wklejanie | Środek kolumny | 1 | Widoczny bez interakcji |
 | Pasek pływający zaznaczenia | Mały kontekstowy pasek narzędzi | Szybki dostęp do operacji AI na zaznaczeniu | Mały, unoszący się nad zaznaczonym tekstem | ukryty · widoczny (po zaznaczeniu ≥ 1 znaku) | Kliknięcie operacji otwiera Tools Panel z wypełnionym kontekstem lub wykonuje operację wprost | Nad zaznaczonym fragmentem | 3 | Zaznaczenie fragmentu treści (menu kontekstowe zaznaczenia) |
 | Znajdź/Zamień | Ikona lupy + panel rozwijany | Wyszukiwanie i zamiana wzorca w treści | Mała ikona w pasku narzędzi, rozwija pole `.dn-input` | zwinięty · rozwinięty · trafienia podświetlone | Enter przechodzi do kolejnego trafienia; „Zamień wszystko" prezentuje podgląd zmian przed zatwierdzeniem | Prawy róg paska narzędzi | 3 | Pozycja `Znajdź/Zamień` w menu `Narzędzia ▼` lub skrót klawiszowy |
@@ -478,7 +478,7 @@ Panel udostępnia także łańcuchy operacji — sekwencje wykonywane jednym pol
 
 - Widok różnicowy dwukolumnowy lub scalony, z kolorowym oznaczeniem dodania, usunięcia i zmiany, z granularnością znaku, słowa lub zdania.
 - Porównanie dowolnych dwóch wersji z Session Repository, nie tylko sąsiadujących.
-- Diff wizualny wyrenderowanego układu PDF — nakładka i podświetlenie zmian graficznych.
+- Diff wizualny wyrenderowanego układu PDF — warstwa overlay i podświetlenie zmian graficznych.
 - Grep — wyszukiwanie wzorca (w tym wyrażeń regularnych) w treści bieżącej lub w całej historii wersji dokumentu.
 - Wyszukiwanie semantyczne — fragmenty znaczeniowo bliskie zapytaniu, nie tylko dosłowne trafienia.
 - Porównanie ze źródłem: zestawienie dokumentu roboczego z materiałem wejściowym z Research lub Library ze wskazaniem rozbieżności.
@@ -668,7 +668,7 @@ Panel prowadzi cyfryzację materiału wejściowego. Otwiera się, gdy wejściem 
 **Zawartość i pełny arsenał funkcji.**
 
 - Kolejka wczytywania wsadowego: folder, archiwum ZIP, wiele plików naraz, jednakowy potok normalizacji.
-- Wybór silnika OCR i języków rozpoznawania oraz progu pewności rozpoznania.
+- Wybór dostawcy OCR i języków rozpoznawania oraz progu pewności rozpoznania.
 - Wstępne czyszczenie obrazu przed OCR: prostowanie skosu, usuwanie szumu, binaryzacja, przycięcie marginesów, podniesienie kontrastu.
 - Rozpoznanie układu: kolumny, tabele, nagłówki, stopki, przypisy — odtworzenie struktury logicznej dokumentu.
 - Podgląd warstwy tekstowej nałożonej na skan, z możliwością korekty rozpoznania przed przyjęciem do edytora.
@@ -704,7 +704,7 @@ Panel prowadzi cyfryzację materiału wejściowego. Otwiera się, gdy wejściem 
 |---|---|---|---|---|---|---|---|---|
 | Selektor źródła | Zestaw przycisków źródeł | Wybór drogi wczytania materiału | Mały segmentowany przełącznik | pliki (domyślny) · folder · URL · skaner · e-mail | Otwiera właściwy dialog wczytania lub pole adresu | Góra panelu | 3 | Widoczny po otwarciu Ingest/OCR Panel pozycją `Wczytaj i cyfryzuj` w menu `Operacje ▼` |
 | Pozycja kolejki | Wiersz `.dn-karta--pozycja` z nazwą pliku | Reprezentuje jeden materiał wejściowy | Średni wiersz z ikoną stanu i postępem | oczekuje · przetwarzanie (`.dn-spinner` z procentem) · gotowy · błąd odczytu | Kliknięcie otwiera podgląd warstwy tekstowej tej pozycji | Kolejka wczytywania | 3 | Widoczna po otwarciu Ingest/OCR Panel |
-| Selektor silnika OCR | Rozwijana lista | Wybór silnika rozpoznawania | Mały przycisk z etykietą | lokalny (domyślny) · usługa zewnętrzna | Zmienia silnik dla kolejnych pozycji kolejki | Ustawienia panelu | 4 | Rozwinięcie ustawień zaawansowanych panelu albo polecenie języka naturalnego w Chat Window |
+| Selektor dostawcy OCR | Rozwijana lista | Wybór dostawcy rozpoznawania | Mały przycisk z etykietą | lokalny (domyślny) · usługa zewnętrzna | Zmienia dostawcę dla kolejnych pozycji kolejki | Ustawienia panelu | 4 | Rozwinięcie ustawień zaawansowanych panelu albo polecenie języka naturalnego w Chat Window |
 | Selektor języków | Rozwijana lista wielokrotnego wyboru | Wybór języków rozpoznawania | Mały przycisk z listą znaczników | pol + eng (domyślny) · zestaw własny | Zmienia zestaw danych językowych dla rozpoznawania | Ustawienia panelu | 4 | Rozwinięcie ustawień zaawansowanych panelu albo polecenie języka naturalnego w Chat Window |
 | Przełączniki pre-OCR | Zestaw pól wyboru `.dn-check` | Sterowanie czyszczeniem obrazu przed rozpoznaniem | Małe pola wyboru w rzędach | włączone · wyłączone | Zmiana przelicza przetwarzanie pozycji oczekujących | Ustawienia panelu | 4 | Rozwinięcie ustawień zaawansowanych panelu |
 | Przełączniki rozpoznania układu | Zestaw pól wyboru `.dn-check` | Sterowanie wykrywaniem kolumn, tabel, przypisów | Małe pola wyboru w rzędach | włączone · wyłączone | Zmienia zakres odtwarzanej struktury dokumentu | Ustawienia panelu | 4 | Rozwinięcie ustawień zaawansowanych panelu |
@@ -954,7 +954,7 @@ Katalog obejmuje dwanaście rodzin funkcji. Każda pozycja opisuje nazwę, dzia�
 |---|---|---|---|
 | A1 | Uniwersalny importer formatów | Rozpoznaje typ pliku po sygnaturze i wczytuje PDF/DOCX/ODT/RTF/TXT/MD/HTML/EPUB/XLSX/CSV do wspólnego modelu dokumentu | `h2non/filetype` (detekcja MIME); parsery per format; model dokumentu wewnętrzny |
 | A2 | Ekstraktor tekstu z PDF | Wyciąga tekst, strukturę akapitów i pozycje z PDF tekstowego, zachowując kolejność czytania | `ledongthuc/pdf` lub `gen2brain/go-fitz` (MuPDF, wyższa jakość układu); format PDF |
-| A3 | Silnik OCR skanów i zdjęć | Rozpoznaje tekst z obrazów i PDF-skanów wielojęzycznie, zwraca warstwę tekstową z pozycjami słów | `otiai10/gosseract/v2` → Tesseract (`libtesseract`, `tessdata` — pol, eng, deu…); dla PDF-skanu render przez go-fitz; usługa chmurowa (Google Vision / Azure) sterowana jawnym kluczem w oknie konfiguracji |
+| A3 | Dostawca OCR skanów i zdjęć | Rozpoznaje tekst z obrazów i PDF-skanów wielojęzycznie, zwraca warstwę tekstową z pozycjami słów | `otiai10/gosseract/v2` → Tesseract (`libtesseract`, `tessdata` — pol, eng, deu…); dla PDF-skanu render przez go-fitz; usługa chmurowa (Google Vision / Azure) sterowana jawnym kluczem w oknie konfiguracji |
 | A4 | Wstępne czyszczenie obrazu | Prostuje skos, usuwa szum, binaryzuje, przycina marginesy, zwiększa kontrast przed rozpoznaniem | `disintegration/imaging` lub `anthonynsimon/bild`; formaty PNG/JPG/TIFF |
 | A5 | Rozpoznanie układu | Wykrywa kolumny, tabele, nagłówki, stopki, przypisy — odtwarza strukturę logiczną, nie tylko surowy tekst | go-fitz (bloki tekstu z bbox); reguły heurystyczne i model AI |
 | A6 | Import ze schowka z rozpoznaniem struktury | Wkleja HTML/RTF/tekst ze schowka i odtwarza nagłówki, listy, tabele | Parser HTML `net/html`; konwersja HTML → model dokumentu |
@@ -1018,7 +1018,7 @@ Katalog obejmuje dwanaście rodzin funkcji. Każda pozycja opisuje nazwę, dzia�
 |---|---|---|---|
 | E1 | Diff tekstowy słowo po słowie | Różnica dwóch wersji z oznaczeniem dodań, usunięć i zmian, tryb scalony i dwukolumnowy | `sergi/go-diff` (diff-match-patch) lub `hexops/gotextdiff` (Myers) |
 | E2 | Diff dowolnej pary wersji | Porównuje nie tylko sąsiednie, lecz dowolne dwie pozycje z historii | E1 + `wersja_artefaktu` (Session Repository) |
-| E3 | Diff wizualny PDF i układu | Porównuje wyrenderowany wygląd — nakładka i podświetlenie zmian graficznych | Render obu wersji przez go-fitz → porównanie pikselowe (`imaging`) |
+| E3 | Diff wizualny PDF i układu | Porównuje wyrenderowany wygląd — warstwa overlay i podświetlenie zmian graficznych | Render obu wersji przez go-fitz → porównanie pikselowe (`imaging`) |
 | E4 | Grep i wyszukiwanie regex | Wyszukuje wzorzec (w tym regex) w dokumencie i w całej historii wersji | `regexp` stdlib; podświetlanie trafień |
 | E5 | Znajdź i zamień wsadowo | Zamiana wzorca w dokumencie, podgląd przed zatwierdzeniem, cofnięcie | `regexp`; operacja na modelu dokumentu z migawką |
 | E6 | Wyszukiwanie semantyczne | Znajduje fragmenty znaczeniowo bliskie zapytaniu, nie tylko dosłowne | `blevesearch/bleve` + embeddingi z `kanal_modelu` |
@@ -1129,7 +1129,7 @@ Wszystkie pozycje działają wg zasady „brak ustawienia = wartość domyślna"
 
 | Grupa ustawień | Co Operator personalizuje | Wartość domyślna | Warstwa |
 |---|---|---|---|
-| Silnik rozpoznawania tekstu | Wybór silnika (lokalny Tesseract / usługa chmurowa), języki (`tessdata`), próg pewności, czyszczenie obrazu przed rozpoznaniem | Tesseract lokalny, języki pol+eng, czyszczenie automatyczne | globalna/sesja |
+| Dostawca rozpoznawania tekstu | Wybór dostawcy (lokalny Tesseract / usługa chmurowa), języki (`tessdata`), próg pewności, czyszczenie obrazu przed rozpoznaniem | Tesseract lokalny, języki pol+eng, czyszczenie automatyczne | globalna/sesja |
 | Kanały modeli operacji AI | Który `kanal_modelu` obsługuje którą rodzinę operacji (korekta tańszym modelem, redakcja mocniejszym) | model domyślny karty | projekt/sesja |
 | Szablony operacji (prompty) | Treść promptów operacji C1–C14, dodawanie operacji własnych C15 | prompty fabryczne | globalna/projekt |
 | Łańcuchy i makra | Definicje łańcuchów operacji (K3), operacje wsadowe (K4) | brak definicji — tworzy je użytkownik | projekt |

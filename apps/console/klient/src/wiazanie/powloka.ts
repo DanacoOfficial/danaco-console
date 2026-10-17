@@ -188,7 +188,7 @@ function opiszPozycje(pozycja: Element, nazwa: string, opis: string | undefined)
   if (podpis !== null) podpis.textContent = opis ?? '';
 }
 
-/** Miara bez źródła w kontrakcie jest atrapą; znika wraz z rozdzielnikiem przed nią. */
+/** Miara bez źródła w kontrakcie jest treścią zastępczą; znika wraz z rozdzielnikiem przed nią. */
 function usunMiaryBezZrodla(stan: Element): void {
   for (const znacznik of ['[data-stan-cpu]', '[data-stan-ram]']) {
     const miara = stan.querySelector(znacznik);

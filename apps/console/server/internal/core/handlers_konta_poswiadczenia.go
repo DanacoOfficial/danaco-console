@@ -1,4 +1,4 @@
-// Plik prowadzi drogę poświadczenia od żądania do sejfu; baza zna wyłącznie
+// Plik prowadzi drogę poświadczenia od żądania do magazynu poświadczeń; baza zna wyłącznie
 // odwołanie do sekretu, a rdzeń nie przechowuje treści sekretu w żadnej
 // postaci.
 package core
@@ -8,7 +8,7 @@ import "context"
 // MagazynPoswiadczen jest portem magazynu sekretów. Bytem jest
 // konto albo punkt dostępu wskazany swoim trwałym identyfikatorem.
 type MagazynPoswiadczen interface {
-	// Zapisz umieszcza poświadczenie w sejfie i zwraca odwołanie do niego.
+	// Zapisz umieszcza poświadczenie w magazynie poświadczeń i zwraca odwołanie do niego.
 	Zapisz(ctx context.Context, byt, poswiadczenie string) (string, error)
 	// Odczytaj zwraca poświadczenie bytu i znacznik istnienia wpisu; brak
 	// wpisu nie jest błędem.
@@ -19,7 +19,7 @@ type MagazynPoswiadczen interface {
 
 // odwolaniePoswiadczenia zamienia poświadczenie żądania na odwołanie zapisywane
 // w bazie. Brak poświadczenia w żądaniu znaczy „bez zmiany" i daje brak
-// odwołania; brak sejfu daje to samo, bo sekretu nie ma gdzie odłożyć.
+// odwołania; brak magazynu poświadczeń daje to samo, bo sekretu nie ma gdzie odłożyć.
 func odwolaniePoswiadczenia(ctx context.Context, magazynPoswiadczen MagazynPoswiadczen,
 	byt string, poswiadczenie *string) (*string, error) {
 
@@ -37,7 +37,7 @@ func odwolaniePoswiadczenia(ctx context.Context, magazynPoswiadczen MagazynPoswi
 }
 
 // usunPoswiadczenie kasuje sekret bytu, który przestał istnieć. Niepowodzenie
-// kasowania nie unieważnia usunięcia bytu — wiersz już zniknął, a sejf zgłosi
+// kasowania nie unieważnia usunięcia bytu — wiersz już zniknął, a magazyn poświadczeń zgłosi
 // swój błąd osobno.
 func usunPoswiadczenie(ctx context.Context, magazynPoswiadczen MagazynPoswiadczen, byt string) {
 	if magazynPoswiadczen == nil || byt == "" {

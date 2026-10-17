@@ -2,7 +2,7 @@ package core
 
 import "testing"
 
-// Ścieżka skryptu mostu i konto domyślne odpowiadają układowi /danaco-* po przeprowadzce
+// Ścieżka skryptu serwera MCP i konto domyślne odpowiadają układowi /danaco-* po migracji katalogów
 // (07.10.2026), a zmienna DANACO_MCP_SERVER_SCRIPT zastępuje ścieżkę bez przebudowy rdzenia.
 func TestSciezkaSerweraMcpUkladuDanacoIWskazanieZeZmiennej(t *testing.T) {
 	t.Setenv(zmiennaSkryptuSerweraMcp, "")

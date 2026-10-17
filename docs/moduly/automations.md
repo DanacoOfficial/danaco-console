@@ -42,7 +42,7 @@
 
 ### 1.1. Rola modułu
 
-**Automations jest silnikiem procesów platformy** — miejscem, w którym powtarzalna, proceduralna praca (wyzwalana zdarzeniem lub harmonogramem, nie rozmową) jest projektowana jako przepływ, spinana w potok wielu modułów i modeli, kolejkowana, orkiestrowana według zależności i nadzorowana przez cały cykl życia przebiegu. Moduł pokrywa całą warstwę spinającą narzędzia platformy: integrację aplikacji, orkiestrację przepływów, silnik procesów, planowanie zadań, kolejkowanie, dostarczanie i weryfikację wywołań przychodzących, robotyzację czynności powtarzalnych oraz lekkie przetwarzanie danych w toku przepływu.
+**Automations jest wykonawcą procesów platformy** — miejscem, w którym powtarzalna, proceduralna praca (wyzwalana zdarzeniem lub harmonogramem, nie rozmową) jest projektowana jako przepływ, spinana w potok wielu modułów i modeli, kolejkowana, orkiestrowana według zależności i nadzorowana przez cały cykl życia przebiegu. Moduł pokrywa całą warstwę spinającą narzędzia platformy: integrację aplikacji, orkiestrację przepływów, wykonawcę procesów, planowanie zadań, kolejkowanie, dostarczanie i weryfikację wywołań przychodzących, robotyzację czynności powtarzalnych oraz lekkie przetwarzanie danych w toku przepływu.
 
 ### 1.2. Dla kogo
 
@@ -59,7 +59,7 @@ Moduł oddziela pracę **konwersacyjną, jednorazową** (typową dla pozostałyc
 | Wyzwalanie | Harmonogramy czasowe (cron, kalendarz, interwał), wyzwalacze zdarzeniowe (webhook, zmiana pliku, wynik modelu, zdarzenie modułu lub środowiska), wyzwalacze ręczne, wyzwalacze łańcuchowe (automatyka wyzwala automatykę) |
 | Projektowanie przepływu | Kanwa wizualna węzłów, przepływ warunkowy, pętle, rozgałęzienia, podprzepływy, mapowanie danych między krokami, obsługa błędów jako część przepływu |
 | Spinanie modułów i modeli | Krok „akcja w module” (dowolny z 15 modułów), krok „wywołanie modelu”, potoki wielomodelowe (kilka modeli w jednym przebiegu), pętle iteracyjne model↔model |
-| Kolejkowanie | Pełny silnik kolejek (jedenaście akcji), priorytety, zasięgi kolejki, współbieżność, ograniczanie przepustowości, kolejka zadań martwych, ponawianie z wycofaniem |
+| Kolejkowanie | Pełny wykonawca kolejek (jedenaście akcji), priorytety, zasięgi kolejki, współbieżność, ograniczanie przepustowości, kolejka zadań martwych, ponawianie z wycofaniem |
 | Orkiestracja | Graf zależności (DAG), grupy równoległe i sekwencyjne, ścieżka krytyczna, bramki dołączenia (fan-in/fan-out), maszyna stanów przebiegu |
 | Nadzór i niezawodność | Monitor przebiegów na żywo, logi, metryki, alarmy, ponowienia, idempotencja, punkty wznowienia, transakcje kompensujące (saga) |
 | Utrzymanie | Wersjonowanie definicji, testy i symulacje, import/eksport, biblioteka szablonów, sekrety i poświadczenia jawnie zarządzane, audyt |
@@ -366,7 +366,7 @@ W module Automations pętla wykonawcza Koordynator ↔ Wykonawca jest mechanizme
 | Zawartość | Lista zadań oczekujących i przetwarzanych, wskaźnik głębokości kolejki |
 | Warstwa | 2 — wywołanie znacznikiem `Kolejka ▼` |
 
-**Pełny zestaw akcji silnika kolejek:**
+**Pełny zestaw akcji wykonawcy kolejek:**
 
 | Akcja | Funkcja | Warstwa | Sposób wywołania |
 |---|---|---|---|
@@ -400,7 +400,7 @@ W module Automations pętla wykonawcza Koordynator ↔ Wykonawca jest mechanizme
 | Ręczne wstrzyknięcie zadania | „Uruchom teraz” — dodanie zadania do kolejki poza harmonogramem | 2 | Przycisk w nagłówku okna |
 | Harmonogram opóźnień | Zadania zaplanowane na wskazany termin i cykliczne wewnątrz kolejki | 3 | Panel popover ustawień kolejki |
 
-**Zachowanie i stany:** kolejka przetwarzana zgodnie z regułami silnika kolejek; aktualizacja na żywo kanałem WebSocket. Stan „kolejka wstrzymana” sygnalizowany plakietką ostrzegawczą na nagłówku okna.
+**Zachowanie i stany:** kolejka przetwarzana zgodnie z regułami wykonawcy kolejek; aktualizacja na żywo kanałem WebSocket. Stan „kolejka wstrzymana” sygnalizowany plakietką ostrzegawczą na nagłówku okna.
 
 ```
  Makieta — Queue Manager (rozszerzenie boczne, stan spoczynku)
@@ -519,11 +519,11 @@ Katalog obejmuje dziewięć rodzin funkcjonalnych. Każda pozycja opisana jest n
 | Kanwa węzłowa | Wizualny edytor przeciąganych węzłów kroków z łącznikami, powiększaniem i przewijaniem, minimapą i autoukładem | Warstwa klienta: React Flow lub własna kanwa SVG; serwer: model grafu w JSON |
 | Biblioteka typów kroku | Zestaw węzłów: wywołanie modelu, akcja w module, HTTP/API, warunek, pętla, opóźnienie, podprzepływ, transformacja danych, punkt kontrolny | Rejestr typów kroków |
 | Mapowanie danych | Wizualne łączenie wyjść jednego kroku z wejściami kolejnego, wyrażenia i szablony na polach | `text/template`, `tidwall/gjson`, `PaesslerAG/jsonpath` |
-| Silnik wyrażeń warunkowych | Ewaluacja warunków rozgałęzień i filtrów w bezpiecznym języku wyrażeń, bez wykonywania dowolnego kodu | `google/cel-go` |
+| Ewaluator wyrażeń warunkowych | Ewaluacja warunków rozgałęzień i filtrów w bezpiecznym języku wyrażeń, bez wykonywania dowolnego kodu | `google/cel-go` |
 | Podprzepływy reużywalne | Wydzielenie fragmentu procesu jako nazwanego, wielokrotnego bloku wpinanego w inne automatyki | Odwołanie do definicji automatyki jako komponentu własnego |
-| Pętle i iteracje | Węzeł iterujący po kolekcji, pętla warunkowa, pętla po stronach interfejsu programistycznego (paginacja) z limitem bezpieczeństwa | Iterator w silniku wykonania; `time` na limity |
+| Pętle i iteracje | Węzeł iterujący po kolekcji, pętla warunkowa, pętla po stronach interfejsu programistycznego (paginacja) z limitem bezpieczeństwa | Iterator w wykonawcy; `time` na limity |
 | Transformacje danych w przepływie | Węzły: JSON↔YAML↔CSV, parsowanie i serializacja, filtr, sortowanie, agregacja, wybór pól, scalanie kolekcji | `encoding/json`, `gopkg.in/yaml.v3`, `encoding/csv` |
-| Test i symulacja przebiegu | Uruchomienie w trybie testowym bez wpięcia produkcyjnego, podgląd wyniku każdego kroku, dane próbne na wejściach | Silnik wykonania w trybie próbnym; izolacja efektów ubocznych |
+| Test i symulacja przebiegu | Uruchomienie w trybie testowym bez wpięcia produkcyjnego, podgląd wyniku każdego kroku, dane próbne na wejściach | Wykonawca w trybie próbnym; izolacja efektów ubocznych |
 | Walidacja definicji | Wykrycie kroków bez połączenia, cykli i brakujących parametrów — ostrzeżenie na kanwie, zapis pozostaje możliwy | `heimdalr/dag`, własny walidator schematu |
 | Import i eksport definicji | Zapis i wczytanie przepływu w JSON/YAML wraz ze zgodnością formatu wymiany | `encoding/json`, `gopkg.in/yaml.v3`, `santhosh-tekuri/jsonschema` |
 | Wersjonowanie i porównanie | Historia wersji definicji, porównanie strukturalne grafu i pól, przywrócenie wcześniejszej wersji | `wI2L/jsondiff`; magazyn wersji w bazie |
@@ -544,7 +544,7 @@ Katalog obejmuje dziewięć rodzin funkcjonalnych. Każda pozycja opisana jest n
 | Okna wykonania | Ograniczenie przedziałów, w których uruchomienie następuje (np. wyłącznie godziny robocze) | Reguły filtrujące na warstwie planera |
 | Wyzwalacz webhook | Unikatowy adres wejściowy automatyki; przyjęcie ładunku HTTP z weryfikacją podpisu (HMAC) i deduplikacją | `net/http`, `crypto/hmac`, magazyn kluczy idempotencji |
 | Wyzwalacz zmiany pliku | Uruchomienie na dodanie, zmianę lub usunięcie pliku w Library albo Project Library | `fsnotify/fsnotify`; zdarzenia magazynu Library |
-| Wyzwalacz na wyniku modelu | Uruchomienie, gdy wynik wywołania modelu spełnia warunek (np. klasyfikacja „pilne”) | Silnik wyrażeń warunkowych + hak zdarzenia modelu |
+| Wyzwalacz na wyniku modelu | Uruchomienie, gdy wynik wywołania modelu spełnia warunek (np. klasyfikacja „pilne”) | Ewaluator wyrażeń warunkowych + hak zdarzenia modelu |
 | Wyzwalacz zdarzenia modułu | Reakcja na zdarzenie dowolnego modułu: zatwierdzenie zmian w Developer, wdrożenie w Apps, nowy plik w Library | Szyna zdarzeń platformy (WebSocket, kontrakty komunikacji) |
 | Wyzwalacze łańcuchowe | Zakończenie jednej automatyki — sukcesem lub błędem — wyzwala kolejną | Zdarzenia cyklu życia przebiegu |
 | Wiele wyzwalaczy na proces | Jeden przepływ powiązany z wieloma niezależnymi regułami czasu i zdarzeń jednocześnie | Lista wyzwalaczy w definicji automatyki |
@@ -557,16 +557,16 @@ Katalog obejmuje dziewięć rodzin funkcjonalnych. Każda pozycja opisana jest n
 
 | Nazwa | Co robi | Zależności |
 |---|---|---|
-| Silnik kolejek — jedenaście akcji | Pełny zestaw: `enqueue`, `dequeue`, `delay`, `retry`, `pause`, `resume`, `split`, `merge`, `route`, `branch`, `condition` | `riverqueue/river` (Postgres — jedna baza, spójność transakcyjna z resztą danych platformy) |
+| Wykonawca kolejek — jedenaście akcji | Pełny zestaw: `enqueue`, `dequeue`, `delay`, `retry`, `pause`, `resume`, `split`, `merge`, `route`, `branch`, `condition` | `riverqueue/river` (Postgres — jedna baza, spójność transakcyjna z resztą danych platformy) |
 | Zasięgi kolejki | Kolejka globalna, lokalna, dla modelu, dla agenta, dla projektu — spójne z MODEL-KONFIGURACJI 5.3 | Klucz zasięgu w definicji kolejki |
-| Priorytety i zmiana kolejności | Przeciąganie zadań między priorytetami; kolejki priorytetowe | Kolejki wagowe silnika |
+| Priorytety i zmiana kolejności | Przeciąganie zadań między priorytetami; kolejki priorytetowe | Kolejki wagowe wykonawcy |
 | Współbieżność i ograniczanie przepustowości | Limit równoległych zadań na kolejkę i zasięg; ograniczanie tempa przetwarzania i szczytów obciążenia | Semafory i mechanizm żetonów (`golang.org/x/time/rate`) |
 | Ponawianie z wycofaniem | Ponowienie z wykładniczym wycofaniem i rozproszeniem, z limitem prób | `cenkalti/backoff/v4` |
 | Kolejka zadań martwych | Zadania trwale nieudane trafiają do osobnej kolejki do przeglądu ręcznego lub ponowienia zbiorczego | Osobna kolejka + akcja `route` |
 | Idempotencja zadań | Klucz idempotencji zapobiegający podwójnemu wykonaniu przy ponowieniu lub duplikacie wywołania przychodzącego | Magazyn kluczy idempotencji z czasem życia |
 | Wizualizacja głębokości | Wykres liczby zadań oczekujących w czasie, obciążenie per zasięg | Metryki kolejki + komponent wykresu |
 | Szuflada szczegółów zadania | Ładunek, znaczniki czasu, dotychczasowe próby, powiązany przebieg, logi | Widok szczegółu; dane z magazynu zadań |
-| Akcje zbiorcze | Zastosowanie dowolnej z jedenastu akcji do wielu zaznaczonych zadań naraz | Operacje wsadowe silnika kolejek |
+| Akcje zbiorcze | Zastosowanie dowolnej z jedenastu akcji do wielu zaznaczonych zadań naraz | Operacje wsadowe wykonawcy kolejek |
 | Ręczne wstrzyknięcie zadania | Dodanie zadania do kolejki poza harmonogramem | `enqueue` z priorytetem |
 | Harmonogram opóźnień | Zadania zaplanowane na wskazany termin i cykliczne wewnątrz kolejki | Kolumna `scheduled_at` w magazynie zadań |
 | Filtrowanie i wyszukiwanie zadań | Po statusie, dacie, przepływie źródłowym, zasięgu | Indeks zadań |
@@ -577,12 +577,12 @@ Katalog obejmuje dziewięć rodzin funkcjonalnych. Każda pozycja opisana jest n
 |---|---|---|
 | Graf zależności (DAG) | Widok kroków jako węzłów i zależności jako strzałek, zorientowany na relacje, nie na treść | `heimdalr/dag`, `gonum.org/v1/gonum/graph` |
 | Grupy równoległe i sekwencyjne | Oznaczenie zbioru kroków jako równoległych albo ściśle sekwencyjnych | Model grupowania w definicji |
-| Bramki dołączenia | Rozejście na wiele torów i scalenie wyników według reguły: wszystkie, dowolny, licznik | Reguły synchronizacji w silniku wykonania |
-| Reguły warunkowe gałęzi | Warunek decydujący, którą zależność respektować w toku wykonania | Silnik wyrażeń warunkowych |
+| Bramki dołączenia | Rozejście na wiele torów i scalenie wyników według reguły: wszystkie, dowolny, licznik | Reguły synchronizacji w wykonawcy |
+| Reguły warunkowe gałęzi | Warunek decydujący, którą zależność respektować w toku wykonania | Ewaluator wyrażeń warunkowych |
 | Ścieżka krytyczna | Podświetlenie najdłuższego łańcucha zależności determinującego czas przebiegu | Algorytm najdłuższej ścieżki na grafie (`gonum`) |
 | Walidacja grafu | Wykrycie cykli i zależności sprzecznych — ostrzeżenie przed zapisem, zapis pozostaje możliwy | `heimdalr/dag` (detekcja cyklu) |
 | Maszyna stanów przebiegu | Formalny model stanów kroku i całego przebiegu z przejściami: zaplanowany → w toku → sukces, błąd, przerwany | `qmuntal/stateless` |
-| Transakcje kompensujące | Kroki wycofujące skutki przy błędzie w połowie procesu (wycofanie rozproszone) | Wzorzec saga w silniku wykonania; kroki kompensujące |
+| Transakcje kompensujące | Kroki wycofujące skutki przy błędzie w połowie procesu (wycofanie rozproszone) | Wzorzec saga w wykonawcy; kroki kompensujące |
 | Powiązanie z orkiestracją MultitaskingAI | Wskaźnik i spięcie: zależności procesu respektowane przez warstwę ról MultitaskingAI po skonfigurowaniu | Integracja z panelem orkiestracji (Koncepcja 11.6) |
 | Eksport mapy zależności | Zapis grafu jako obraz lub dokument (PNG, SVG, DOT, Mermaid) do dokumentacji | `goccy/go-graphviz`, render Mermaid |
 
@@ -593,12 +593,12 @@ Katalog obejmuje dziewięć rodzin funkcjonalnych. Każda pozycja opisana jest n
 | Krok „akcja w module” | Wywołanie operacji dowolnego z 15 modułów jako kroku (np. „wygeneruj raport w Research”, „wdroż w Apps”, „zapisz w Library”) | Kontrakty komunikacji modułów; jawne powiązanie (MODEL-KONFIGURACJI 5.8) |
 | Krok „wywołanie modelu” | Wywołanie modelu z promptem, parametrami i kanałem (API, CLI, SSH, HTTP), wynik jako dane kroku | Warstwa kanałów modeli (Architektura 8) |
 | Potok wielomodelowy | Kilka różnych modeli w jednym przebiegu — jeden klasyfikuje, drugi redaguje, trzeci weryfikuje | Rejestr modeli; mapowanie danych |
-| Pętla iteracyjna model↔model | Naprzemienna praca dwóch modeli aż do warunku stopu (generacja↔krytyka), spójna z relacjami wykonawców (Koncepcja 11.3) | Warunek stopu z silnika wyrażeń + limit iteracji |
+| Pętla iteracyjna model↔model | Naprzemienna praca dwóch modeli aż do warunku stopu (generacja↔krytyka), spójna z relacjami wykonawców (Koncepcja 11.3) | Warunek stopu z ewaluatora wyrażeń + limit iteracji |
 | Krok agenta | Wpięcie agenta — komponentu własnego z modułu Agents — jako Wykonawcy kroku, z jego umiejętnościami i konektorami | Odwołanie do agenta; uprawnienia z Permissions Center |
 | Krok HTTP / REST / GraphQL | Wywołanie zewnętrznego interfejsu programistycznego z metodą, nagłówkami, ciałem, uwierzytelnieniem i parsowaniem odpowiedzi | `go-resty/resty`; uwierzytelnienie Bearer i OAuth2 (`golang.org/x/oauth2`) |
 | Krok rozszerzenia (MCP) | Wywołanie narzędzia z rejestru rozszerzeń (Danaco Plugin, rozszerzenie osobiste, serwer MCP) jako kroku | Kontrakt rozszerzeń (Architektura 12); klient MCP |
-| Krok skryptu w piaskownicy | Wykonanie krótkiego skryptu transformującego dane w izolowanym środowisku, bez dostępu do systemu poza zakresem ustawionym przez Operatora | Piaskownica `goja` lub izolowany proces; izolacja z MODEL-KONFIGURACJI 5.2 |
-| Krok kolejki międzymodułowej | Przekazanie zadania do kolejki innego modułu lub środowiska i oczekiwanie na wynik | Silnik kolejek + zasięgi kolejki |
+| Krok skryptu w środowisku sandbox | Wykonanie krótkiego skryptu transformującego dane w izolowanym środowisku, bez dostępu do systemu poza zakresem ustawionym przez Operatora | Sandbox `goja` lub izolowany proces; izolacja z MODEL-KONFIGURACJI 5.2 |
+| Krok kolejki międzymodułowej | Przekazanie zadania do kolejki innego modułu lub środowiska i oczekiwanie na wynik | Wykonawca kolejek + zasięgi kolejki |
 | Emisja zdarzeń wyjściowych | Emisja zdarzenia platformy na zakończenie kroku lub przebiegu, wyzwalająca inne automatyki i moduły | Szyna zdarzeń; wyzwalacze zdarzenia modułu i łańcuchowe |
 
 ### 4.6. Rodzina Nadzór, niezawodność i alarmowanie (Execution Monitor)
@@ -612,7 +612,7 @@ Katalog obejmuje dziewięć rodzin funkcjonalnych. Każda pozycja opisana jest n
 | Ponowienie przebiegu | Powtórzenie całości lub od nieudanego kroku, z zachowaniem kontekstu | Punkty wznowienia |
 | Przerwanie trwającego przebiegu | Natychmiastowe zatrzymanie z mechanizmem „Cofnij” przez krótki czas po akcji | Sygnał anulowania (`context.Context`) |
 | Panel metryk | Wskaźnik powodzenia w czasie, średni czas trwania, liczba przebiegów, opóźnienie p95, koszt wyrażony liczbą tokenów i wywołań | `prometheus/client_golang`; agregacja metryk |
-| Reguły alarmowania | Warunki i kanały powiadomień: błąd, przekroczenie czasu, brak uruchomienia, spadek wskaźnika — kanał Mobile i pozostałe | Silnik wyrażeń warunkowych; integracja z funkcją globalną Mobile |
+| Reguły alarmowania | Warunki i kanały powiadomień: błąd, przekroczenie czasu, brak uruchomienia, spadek wskaźnika — kanał Mobile i pozostałe | Ewaluator wyrażeń warunkowych; integracja z funkcją globalną Mobile |
 | Punkty wznowienia | Zapis stanu przebiegu pozwalający wznowić od miejsca przerwania po awarii, bez powtarzania ukończonych kroków | Trwały zapis stanu kroku; idempotencja zadań |
 | Drążenie do poziomu kroku | Rozwinięcie przebiegu do statusu każdego kroku, skrót do Orchestratora i logów kroku | Powiązanie krok ↔ log ↔ stan |
 | Eksport raportu przebiegów | Zestawienie jako dokument (CSV, PDF, Markdown) do audytu i sprawozdawczości | `encoding/csv`; render PDF (`johnfercher/maroto`) |
@@ -670,7 +670,7 @@ Rodziny Sekrety, poświadczenia i bezpieczeństwo operacyjne oraz Biblioteka i d
 | Sterowanie przebiegiem pętli | Zestaw przycisków `.dn-btn--zarys` i `.dn-btn--blad` | Wstrzymanie, wznowienie, przerwanie i korekta zlecenia w toku | Mała grupa przycisków w nagłówku | 1 — widoczne bez interakcji | bezczynne (nieaktywne), przebieg w toku (aktywne) | Zmienia stan pętli natychmiast; przerwanie udostępnia „Cofnij” przez krótki czas | Execution Loop Window |
 | Suwak `[wł|wył]` harmonogramu | `.dn-suwak` | Aktywacja i wstrzymanie cykliczności bez usuwania definicji | Mały przełącznik | 2 — widoczny po otwarciu Schedulera | aktywny (tor złoty), wstrzymany (tor neutralny) | Natychmiastowa zmiana stanu harmonogramu | Scheduler |
 | Kreator cron | Zestaw pól `.dn-select` + podgląd tekstowy | Budowa reguły cykliczności bez znajomości składni | Panel średni, kilka pól w rzędzie | 2 — widoczny po otwarciu Schedulera | domyślny, nieprawidłowa kombinacja (obrys błędu na polu) | Aktualizuje na żywo podgląd wyrażenia i najbliższych uruchomień | Scheduler |
-| Wiersz zadania kolejki | `.dn-tabela` wiersz z menu akcji | Prezentacja pojedynczego zadania i dostęp do jedenastu akcji silnika kolejek | Wiersz tabeli, waga średnia | 1 w oknie kolejki; akcje w warstwie 3 przez menu kebab (⋮) | oczekuje, w toku, błąd (plakietka czerwona), zakończone | Menu kebab (⋮) rozwija dostępne akcje (`enqueue`, `dequeue`, `delay`, `retry`, …) | Queue Manager |
+| Wiersz zadania kolejki | `.dn-tabela` wiersz z menu akcji | Prezentacja pojedynczego zadania i dostęp do jedenastu akcji wykonawcy kolejek | Wiersz tabeli, waga średnia | 1 w oknie kolejki; akcje w warstwie 3 przez menu kebab (⋮) | oczekuje, w toku, błąd (plakietka czerwona), zakończone | Menu kebab (⋮) rozwija dostępne akcje (`enqueue`, `dequeue`, `delay`, `retry`, …) | Queue Manager |
 | Wskaźnik głębokości kolejki | Mały wykres słupkowy w linii | Orientacyjny obraz obciążenia kolejki w czasie | Mały, w nagłówku okna | 1 w oknie kolejki | niski, średni, wysoki poziom (kolor) | Najechanie pokazuje wartość liczbową dnia | Queue Manager |
 | Węzeł grafu zależności | Blok w widoku Orchestratora | Reprezentacja kroku w kontekście relacji, nie treści | Średni blok, kanwa grafu | 1 w oknie zależności | domyślny, na ścieżce krytycznej (podświetlenie złote), konflikt (czerwony) | Kliknięcie pokazuje listę zależności wchodzących i wychodzących | Orchestrator |
 | Wiersz historii przebiegu | `.dn-tabela--paski` wiersz | Prezentacja jednego uruchomienia automatyki | Wiersz tabeli | 1 w oknie przebiegów | sukces (zielony), błąd (czerwony), w toku (pulsujący), przerwany (szary) | Kliknięcie rozwija log i status krokowy | Execution Monitor |
@@ -805,7 +805,7 @@ Zachowania modułu są personalizowane z okna konfiguracji, zgodnie z warstwowo�
 
 | Punkt sterowania | Co Operator personalizuje | Zakres (MODEL-KONFIGURACJI) | Wartość domyślna |
 |---|---|---|---|
-| Akcje kolejki dostępne | Które z jedenastu akcji silnika kolejek są udostępnione | 5.3 Akcje | pełny zestaw jedenastu |
+| Akcje kolejki dostępne | Które z jedenastu akcji wykonawcy kolejek są udostępnione | 5.3 Akcje | pełny zestaw jedenastu |
 | Zasięg kolejki | Globalna, lokalna, dla modelu, dla agenta, dla projektu | 5.3 Akcje | lokalna |
 | Obsługa błędów kolejki | `retry`, `route` lub `pause` przy błędzie zadania | 5.3 Akcje | `retry` |
 | Polityka ponawiania | Liczba prób, typ wycofania (stały, wykładniczy), rozproszenie, limit czasu | 5.3 Akcje | 3 próby, wykładniczy z rozproszeniem |
@@ -816,7 +816,7 @@ Zachowania modułu są personalizowane z okna konfiguracji, zgodnie z warstwowo�
 | Poziom szczegółowości pętli wykonawczej | Zakres komunikatów sterujących Koordynator ↔ Wykonawca prezentowanych w oknie pętli | 5.1 Aplikacja / 5.9 Historia | komunikaty zadań i decyzje o ponowieniu |
 | Kontrola jakości w pętli wykonawczej | Warunek oceny wyniku kroku i decyzja o ponowieniu, przejściu dalej lub zatrzymaniu | 5.3 Akcje / 5.4 Zachowanie modeli | ocena warunkiem przepływu, ponowienie przy niespełnieniu |
 | Limit iteracji pętli | Maksymalna liczba iteracji pętli wykonawczej dla jednego zlecenia | 5.3 Akcje | 10 |
-| Powiązanie z silnikiem kolejek MultitaskingAI | Spięcie silnika kolejek Automations z silnikiem MultitaskingAI | 5.3 Akcje / 5.8 Integracje | wyłączone |
+| Powiązanie z wykonawcą kolejek MultitaskingAI | Spięcie wykonawcy kolejek Automations z wykonawcą MultitaskingAI | 5.3 Akcje / 5.8 Integracje | wyłączone |
 | Kanał modelu w krokach | API, CLI, SSH lub HTTP dla kroków wywołania modelu | 5.4 Zachowanie modeli | API |
 | Model bazowy kroku | Wybór modelu per krok i per automatyka; różne modele w potoku | 5.4 Zachowanie modeli | zależny od kanału |
 | Relacje Wykonawców w pętli model↔model | Niezależna, przekazywanie, naprzemienna, iteracyjna | 5.4 Zachowanie modeli | niezależna |
@@ -872,7 +872,7 @@ Zachowania modułu są personalizowane z okna konfiguracji, zgodnie z warstwowo�
 
 | Moduł lub środowisko docelowe | Charakter powiązania | Typ | Miejsce ustanowienia |
 |---|---|---|---|
-| MultitaskingAI | Automations stanowi operacyjne zaplecze harmonogramów i kolejek pętli pracy ciągłej; silnik kolejek Automations powiązany z silnikiem kolejek MultitaskingAI | Konfiguracyjne | Okno konfiguracji oraz ustawienia okna modułu Automations |
+| MultitaskingAI | Automations stanowi operacyjne zaplecze harmonogramów i kolejek pętli pracy ciągłej; wykonawca kolejek Automations powiązany z wykonawcą kolejek MultitaskingAI | Konfiguracyjne | Okno konfiguracji oraz ustawienia okna modułu Automations |
 | Dowolny moduł platformy | Procesy zdefiniowane w Automations obejmują zadania z dowolnego innego modułu | Konfiguracyjne | Workflow Builder — krok „akcja w module” |
 | Agents | Agent wpięty jako Wykonawca kroku, z własnymi umiejętnościami i konektorami | Konfiguracyjne | Workflow Builder — krok agenta; uprawnienia z Permissions Center |
 
@@ -903,7 +903,7 @@ Zachowania modułu są personalizowane z okna konfiguracji, zgodnie z warstwowo�
 ### 9.3. Pełna pętla pracy ciągłej ze środowiskiem MultitaskingAI
 
 1. Zespół projektowy prowadzi proces budowy produktu w module Apps częściowo autonomicznie poza godzinami pracy.
-2. W oknie konfiguracji Użytkownik świadomie łączy silnik kolejek Automations z silnikiem kolejek środowiska MultitaskingAI.
+2. W oknie konfiguracji Użytkownik świadomie łączy wykonawcę kolejek Automations z wykonawcą kolejek środowiska MultitaskingAI.
 3. Harmonogram i kolejki widoczne dotąd wyłącznie w Automations pojawiają się dodatkowo w sekcji „Harmonogram i automatyki” panelu orkiestracji MultitaskingAI.
 4. Koordynator środowiska MultitaskingAI planuje kolejne odcinki pracy, korzystając z tego samego zaplecza harmonogramowego, a pętle wykonawcze poszczególnych automatyk pozostają widoczne w Execution Loop Window; Always On Display nadzoruje całość z perspektywy Użytkownika.
 

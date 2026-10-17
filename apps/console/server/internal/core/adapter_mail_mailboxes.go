@@ -41,7 +41,7 @@ func (a *adapterPoczty) Podepnij(ctx context.Context,
 	}
 	kod := kodSkrzynki(istniejace, adres)
 
-	// Sekret idzie do sejfu przed zapisem wiersza, przed skrzynką bez poświadczenia.
+	// Sekret idzie do magazynu poświadczeń przed zapisem wiersza, przed skrzynką bez poświadczenia.
 	odwolanie, err := odwolaniePoswiadczenia(ctx, a.magazynPoswiadczen, przedrostekBytuMagazynuPoswiadczenPoczty+kod, z.Secret)
 	if err != nil {
 		return shared.MailAccountAddResponse{}, bladPoczty(err)

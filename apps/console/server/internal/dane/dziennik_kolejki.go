@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: dziennik akcji silnika kolejek (tabela
+// Odpowiedzialność pliku: dziennik akcji wykonawcy kolejek (tabela
 // `log_akcji_kolejki`). Każda akcja, każdy obieg naprawczy i każde przejście
 // stanu zostawia wpis.
 package dane

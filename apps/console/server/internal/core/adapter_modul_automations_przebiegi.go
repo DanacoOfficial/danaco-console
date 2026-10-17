@@ -80,7 +80,7 @@ func (a *adapterAutomatyk) PrzebiegKolejki(ctx context.Context,
 
 // odnotujPrzebieg zapisuje stan przebiegu po działaniu na kolejce. Kolejka bez
 // wskazanej automatyki, która nie ma jeszcze przebiegu, przebiegu nie zakłada:
-// nie każda kolejka wykonuje automatykę, bo silnik jest jeden.
+// nie każda kolejka wykonuje automatykę, bo wykonawca jest jeden.
 func (a *adapterAutomatyk) odnotujPrzebieg(ctx context.Context, kolejkaID int64,
 	automatyka *dane.Automatyka, kolejka shared.Queue) error {
 

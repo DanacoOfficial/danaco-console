@@ -206,7 +206,7 @@ się na ekranie wirtualnym, choć dziennik powłoki notuje „okno otwarte", a k
 nawiązał z rdzeniem (rdzeń odnotował przyłączenie). Okno wstaje ukryte i pokazuje
 je sama strona, `aplikacja.ts`, po zmontowaniu ekranu startowego. Dwie przyczyny
 tłumaczą to tak samo dobrze i tej maszyny nie da się między nimi rozstrzygnąć:
-silnik widoku nie wywołuje `requestAnimationFrame` w oknie nigdy niepokazanym
+mechanizm renderowania przeglądarki nie wywołuje `requestAnimationFrame` w oknie nigdy niepokazanym
 albo `show()` na oknie bezramkowym nie mapuje się bez menedżera okien, a tej
 maszyny żaden nie ma i instalować nie wolno. Zapora czasu w `aplikacja.ts`
 obiecywała w komentarzu, że usterka montażu nie zostawi okna niewidocznym na
@@ -424,8 +424,8 @@ rozpakowaniu), katalog `programy-wlasne`, wykaz wersji npm oraz
 |---|---|---|
 | `/opt/danaco-modele` | 17 GB | bez nich rdzeń melduje brak zależności zewnętrznych; moduły obrazu, mowy i wiedzy przestają działać |
 | `/opt/danaco-arsenal-windows` | 8,0 GB | zasoby składania wydania Windows |
-| `/opt/danaco` | 2,4 GB | program MCP `most-konsoli` (`mcp-danaco-pulpit-console`, most stdio wołany przez Console i Pilot po SSH) oraz silniki `rembg` i `twarze` |
-| `/opt/whisper-cpp` | 1,8 GB | silnik mowy |
+| `/opt/danaco` | 2,4 GB | program MCP `most-konsoli` (`mcp-danaco-pulpit-console`, serwer MCP stdio wołany przez Console i Pilot po SSH) oraz programy `rembg` i `twarze` |
+| `/opt/whisper-cpp` | 1,8 GB | program mowy |
 | `/opt/languagetool` | 392 MB | kontrola języka |
 | `/opt/danaco-arsenal` | 251 MB | głosy piper |
 | `/opt/danaco-ikony` | 138 MB | zestawy ikon |

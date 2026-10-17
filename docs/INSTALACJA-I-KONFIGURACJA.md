@@ -18,7 +18,7 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | Operator — osoba instalująca, konfigurująca i utrzymująca Danaco Console |
 | **Przeznaczenie** | Prowadzi Operatora od pustej stacji roboczej do produktu zdolnego wykonać pierwszą turę modelu: wymagania, budowa ze źródeł, złożenie katalogu produktu, konfiguracja rdzenia, bazy, kanałów modelu, kont i narzędzi oraz diagnostyka. Na jego podstawie powstaje działająca instalacja. |
-| **Zakres** | wymagania systemowe, środowiska uruchomieniowe i zależności, przygotowanie stacji Windows, instalacja, struktura katalogów, pierwsze uruchomienie, konfiguracja rdzenia i klienta, bazy danych, kanałów modelu, kont i tożsamości, zmienne środowiskowe, katalogi robocze i nadania, środowiska lokalne i zdalne, mosty MCP, dostawcy modeli, sesje i okna, weryfikacja instalacji, procedura doprowadzenia świeżej instalacji do pracy, diagnostyka, aktualizacja i deinstalacja, załączniki |
+| **Zakres** | wymagania systemowe, środowiska uruchomieniowe i zależności, przygotowanie stacji Windows, instalacja, struktura katalogów, pierwsze uruchomienie, konfiguracja rdzenia i klienta, bazy danych, kanałów modelu, kont i tożsamości, zmienne środowiskowe, katalogi robocze i nadania, środowiska lokalne i zdalne, serwery MCP, dostawcy modeli, sesje i okna, weryfikacja instalacji, procedura doprowadzenia świeżej instalacji do pracy, diagnostyka, aktualizacja i deinstalacja, załączniki |
 | **Poza zakresem** | budowa i architektura produktu — [Opis produktu](README.md); codzienna praca z aplikacją — [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md); warunki korzystania — [Licencja produktu](LICENSE.md) |
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Opis produktu](README.md) · [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md) · [Licencja produktu](LICENSE.md) · [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
@@ -103,7 +103,7 @@ da się wskazać w kodzie.
    - [11.2 `CLAUDE_CONFIG_DIR` per konto](#112-claude_config_dir-per-konto)
    - [11.3 Pula rotacji i wyczerpanie limitu](#113-pula-rotacji-i-wyczerpanie-limitu)
    - [11.4 Katalog profili a katalog konfiguracji konta](#114-katalog-profili-a-katalog-konfiguracji-konta)
-   - [11.5 Nakładka tożsamości](#115-nakładka-tożsamości)
+   - [11.5 Warstwa overlay tożsamości](#115-warstwa-overlay-tożsamości)
 12. [Zmienne środowiskowe](#12-zmienne-środowiskowe)
    - [12.1 Wykaz zupełny](#121-wykaz-zupełny)
    - [12.2 Opis pojedynczych zmiennych](#122-opis-pojedynczych-zmiennych)
@@ -119,11 +119,11 @@ da się wskazać w kodzie.
    - [14.1 Rola `hub` i rola `agent`](#141-rola-hub-i-rola-agent)
    - [14.2 Zasięg wykonania — stan faktyczny](#142-zasięg-wykonania--stan-faktyczny)
    - [14.3 Praca zdalna dostępna dzisiaj](#143-praca-zdalna-dostępna-dzisiaj)
-15. [Konfiguracja narzędzi — mosty MCP](#15-konfiguracja-narzędzi--mosty-mcp)
-   - [15.1 Model mostu](#151-model-mostu)
+15. [Konfiguracja narzędzi — serwery MCP](#15-konfiguracja-narzędzi--serwery-mcp)
+   - [15.1 Model serwera MCP](#151-model-serwera-mcp)
    - [15.2 Punkt dostępu rodzaju `mcpBridge`](#152-punkt-dostępu-rodzaju-mcpbridge)
-   - [15.3 Przekazanie mostu do procesu kanału](#153-przekazanie-mostu-do-procesu-kanału)
-   - [15.4 Stałe mostu i ich konsekwencje](#154-stałe-mostu-i-ich-konsekwencje)
+   - [15.3 Przekazanie serwera MCP do procesu kanału](#153-przekazanie-serwera-mcp-do-procesu-kanału)
+   - [15.4 Stałe serwera MCP i ich konsekwencje](#154-stałe-serwera-mcp-i-ich-konsekwencje)
 16. [Konfiguracja dostawców modeli](#16-konfiguracja-dostawców-modeli)
    - [16.1 Wiersz rejestru kanału jako opis dostawcy](#161-wiersz-rejestru-kanału-jako-opis-dostawcy)
    - [16.2 Kształt `parametry_json`](#162-kształt-parametry_json)
@@ -333,7 +333,7 @@ publicznie bez bramki — rdzeń na pętli zwrotnej nie odróżnia proxy od proc
 | Tauri CLI (`cargo tauri`) | Tauri 2 — `tauri = { version = "2" }`, `"$schema": ".../config/2"` | tylko dla powłoki | nie |
 | Program `claude` (Claude Code CLI) | zewnętrzny; ścieżka z wiersza rejestru kanału albo stała `claude` | nie | **tak**, dla kanału `cli` |
 | Powłoka Bash | Git Bash lub równoważna; skrypty `apps/console/scripts/*.sh` | tak | nie |
-| Klient `ssh` | wyłącznie jako program mostu MCP, nie jako kanał modelu | nie | opcjonalnie |
+| Klient `ssh` | wyłącznie jako program serwera MCP, nie jako kanał modelu | nie | opcjonalnie |
 | NSIS | `"targets": ["nsis"]` w `tauri.conf.json` | tylko dla instalatora | nie |
 
 ### 3.2 Go
@@ -420,8 +420,8 @@ podstawowych narzędzi POSIX — Git Bash je zawiera.
 ### 3.7 Zależności opcjonalne
 
 - **Klient `ssh`.** Produkt **nie posiada kanału modelu rodzaju SSH** (rozdział 10.6). `ssh` pojawia się
-  wyłącznie jako program uruchamiany przez most MCP, gdy Operator skonfiguruje punkt dostępu wskazujący
-  na taki most. Jest więc zależnością warunkową, wynikającą z konfiguracji, a nie z produktu.
+  wyłącznie jako program uruchamiany przez serwer MCP, gdy Operator skonfiguruje punkt dostępu wskazujący
+  na taki serwer MCP. Jest więc zależnością warunkową, wynikającą z konfiguracji, a nie z produktu.
 - **NSIS.** Potrzebny wyłącznie do wytworzenia instalatora z konfiguracji `bundle` w `tauri.conf.json`
   (`"targets": ["nsis"]`). Sam produkt działa bez instalatora.
 - **`sqlite3` (wiersz poleceń).** Nie jest wymagany — rdzeń niesie własny sterownik SQLite. Bywa jednak
@@ -892,7 +892,7 @@ Uczciwy opis stanu, który zastanie Operator po pierwszym uruchomieniu świeżej
   oraz zdarzenia `session.changed`, `window.changed`, `queue.changed`, `progress.changed`) — plik danych
   przykładowych, na którym pulpit rysował się przed pracami naprawczymi, został usunięty. **[DZIAŁA CZĘŚCIOWO]**
   Kolumna kolejek pozostaje pusta do pierwszego zdarzenia, bo kontrakt nie ma odczytu `queue.list`, a
-  same kolejki nadal nie mają silnika wykonania (rozdział 18.2) — pulpit pokazuje to uczciwym stanem
+  same kolejki nadal nie mają wykonawcy (rozdział 18.2) — pulpit pokazuje to uczciwym stanem
   pustym, nie danymi zmyślonymi.
 - Strona główna niesie strefę **„Sesje w tle”**, zasilaną tym samym `session.list` i zdarzeniami
   `session.changed`/`window.changed`; powrót do sesji trwającej na rdzeniu idzie przez `session.bind`,
@@ -1339,7 +1339,7 @@ wiersz zakłada się z rodzajem `lokalny` i parametrem `{"adapter":"echo"}`.
 fabryki adaptera pod takim kluczem, nie ma pakietu realizującego zdalne wykonanie tury. **[BRAK]**
 
 Program `ssh` występuje w produkcie w **jednym miejscu i w innej roli**: jako program uruchamiany przez
-**most MCP** (rozdział 15), gdy Operator skonfiguruje punkt dostępu wskazujący na most zdalny. Jest to
+**serwer MCP** (rozdział 15), gdy Operator skonfiguruje punkt dostępu wskazujący na zdalny serwer MCP. Jest to
 narzędzie udostępniane modelowi, a nie droga wykonania tury modelu. Mylenie tych dwóch rzeczy prowadzi
 do fałszywego wniosku, że produkt potrafi wykonać turę na maszynie zdalnej — nie potrafi
 (rozdział 14.2).
@@ -1473,9 +1473,9 @@ pozostaje wtedy źródłem pierwszym, a katalog profili — czytelnym miejscem n
 Wartość domyślna katalogu profili jest **pusta** i jest to stan dopuszczalny (rozdział 6.4): przy pustej
 tabeli `konto` i pustym katalogu profili pula startuje pusta.
 
-### 11.5 Nakładka tożsamości
+### 11.5 Warstwa overlay tożsamości
 
-**Nakładka tożsamości** to prompt systemowy składany z warstw i podawany programowi `claude`
+**Warstwa overlay tożsamości** to prompt systemowy składany z warstw i podawany programowi `claude`
 (`injection/overlay.go`). Mechanizm działa od końca do końca. **[DZIAŁA]**
 
 Trzy warstwy, w stałej kolejności krytyczności:
@@ -1489,14 +1489,14 @@ Trzy warstwy, w stałej kolejności krytyczności:
 Warstwy o nazwach spoza katalogu układają się za nimi, w kolejności podania; sortowanie jest stabilne.
 Warstwa o pustej treści jest pomijana. Warstwy sklejane są pustym wierszem.
 
-Dwa tryby podania rozstrzygają, **czy nakładka zastępuje prompt programu, czy się do niego dokłada**:
+Dwa tryby podania rozstrzygają, **czy warstwa overlay zastępuje prompt programu, czy się do niego dokłada**:
 
-| Tryb (kontrakt) | Stała silnika | Przełącznik programu | Skutek |
+| Tryb (kontrakt) | Stała mechanizmu składania promptu | Przełącznik programu | Skutek |
 | --- | --- | --- | --- |
 | `ZASTAP` | `TrybZastap` | `--system-prompt` | prompt programu jest podmieniany w całości |
-| `DOLACZ` | `TrybDopisz` | `--append-system-prompt` | nakładka dokłada się; narzędzia i zachowanie powłoki zostają |
+| `DOLACZ` | `TrybDopisz` | `--append-system-prompt` | warstwa overlay dokłada się; narzędzia i zachowanie powłoki zostają |
 
-Tryb pusty znaczy dołączenie. Nakładka pusta nie daje żadnego przełącznika — kanał rusza z samą
+Tryb pusty znaczy dołączenie. Warstwa overlay pusta nie daje żadnego przełącznika — kanał rusza z samą
 powłoką programu. Skrót SHA-256 złożonego promptu trafia do prowenancji wywołania i służy **wyłącznie**
 diagnostyce: niczego nie dopuszcza i niczego nie blokuje.
 
@@ -1509,7 +1509,7 @@ Nośnikiem treści są tabele założone migracją 015 i rodzina komend kontrakt
 | `identity.document.get` | odczyt dokumentu tożsamości |
 | `identity.document.set` | zapis dokumentu tożsamości |
 | `identity.document.remove` | usunięcie dokumentu |
-| `identity.effective.get` | nakładka obowiązująca: tryb i warstwy po złożeniu |
+| `identity.effective.get` | warstwa overlay obowiązująca: tryb i warstwy po złożeniu |
 
 Dokumenty tożsamości zapisywane są **per oś**: `platform` (dla całej platformy), `model` (dla
 identyfikatora modelu) albo `account` (dla `konto.id`). Oś jest prostopadła do poziomu zasięgu
@@ -1595,7 +1595,7 @@ dotychczasową** (rozdział 8.1). Nie istnieje wartość „wyłącz ustawienie�
 
 Wzorzec `apps/console/.env.example` prowadzi listę ustawień, których **celowo nie ma**, wraz z powodem.
 Reguła brzmi: deklarowana jest wyłącznie zmienna, którą rdzeń rzeczywiście czyta — zmienna
-zadeklarowana bez odczytu byłaby atrapą (obowiązuje zakaz atrap). Wpis wraca do wzorca razem z kodem, który go
+zadeklarowana bez odczytu byłaby treścią zastępczą (obowiązuje zakaz treści zastępczej). Wpis wraca do wzorca razem z kodem, który go
 odczyta, nie wcześniej.
 
 | Ustawienie nieobecne | Powód |
@@ -1680,15 +1680,15 @@ z `packaging/drzewo/`, jednostka `danaco-console.service`, rozstrzygnięcie 29 r
 wyłącznie przy składaniu instalki. Pełny wykaz nazw prowadzi nadal `ZmienneSrodowiska` i wzorzec
 `apps/console/.env.example`; poniżej te, bez których wdrożenie nie stanie albo stanie niezabezpieczone.
 
-**`DANACO_ENCRYPTION_KEY`** — ścieżka pliku klucza pieczętującego sejf poświadczeń (hasła IMAP/SMTP,
+**`DANACO_ENCRYPTION_KEY`** — ścieżka pliku klucza szyfrowania magazynu poświadczeń (hasła IMAP/SMTP,
 klucze API; `server/internal/dane/credential_store.go`). Plik niesie 32 bajty albo 64 znaki
-szesnastkowe; poza Windows rdzeń przyjmuje wyłącznie prawa `0400` i przy innych odmawia otwarcia sejfu
+szesnastkowe; poza Windows rdzeń przyjmuje wyłącznie prawa `0400` i przy innych odmawia otwarcia magazynu poświadczeń
 komunikatem `dane: sejf: klucz … ma prawa …, wymagane 0400`. Jednostka systemd wskazuje
 `/etc/danaco-console/sejf.klucz`; skrypt `postinst` pakietu zakłada ten plik, gdy go nie ma (64 znaki
 szesnastkowe z `/dev/urandom`, właściciel `danaco-console`, prawa `0400`), a plik istniejący zostawia —
-nowy klucz odciąłby sejf zapieczętowany poprzednim. Wartość pusta = klucz własny `sejf.klucz` zakładany
-w katalogu danych przy pierwszym użyciu sejfu (rozstrzygnięcia 26 i 30). Na serwerze plik ma leżeć poza
-katalogiem danych: kopia bazy ani kopia katalogu danych nie otwiera wtedy sejfu. Utrata pliku jest
+nowy klucz odciąłby magazyn poświadczeń zapieczętowany poprzednim. Wartość pusta = klucz własny `sejf.klucz` zakładany
+w katalogu danych przy pierwszym użyciu magazynu poświadczeń (rozstrzygnięcia 26 i 30). Na serwerze plik ma leżeć poza
+katalogiem danych: kopia bazy ani kopia katalogu danych nie otwiera wtedy magazynu poświadczeń. Utrata pliku jest
 utratą dostępu do zapieczętowanych poświadczeń, więc kopia zapasowa (rozdział 9.4) obejmuje go osobno.
 
 **`DANACO_HANDSHAKE_SECRET`** — sekret, którym klient przedstawia się przed uaktualnieniem połączenia
@@ -1817,8 +1817,8 @@ Tabela `punkt_dostepu` — kolumny istotne przy konfiguracji:
 | `kod` | `NOT NULL UNIQUE`, nadawany przez rdzeń (przedrostek punktu dostępu) |
 | `rodzaj` | `CHECK(rodzaj IN ('mcpBridge','localDirectory'))` |
 | `urzadzenie_id` | odwołanie do `urzadzenie(id)`, `ON DELETE CASCADE` |
-| `host`, `port`, `uzytkownik`, `sciezka_klucza` | adres mostu; `port` domyślnie `22` |
-| `polecenie_startu`, `nazwa_mostu` | parametry mostu MCP (rozdział 15) |
+| `host`, `port`, `uzytkownik`, `sciezka_klucza` | adres serwera MCP; `port` domyślnie `22` |
+| `polecenie_startu`, `nazwa_mostu` | parametry serwera MCP (rozdział 15) |
 | `poswiadczenie_odwolanie` | **odwołanie** do wpisu w magazynie sekretów, nigdy treść |
 | `tryb_domyslny` | `CHECK(tryb_domyslny IN ('read','write'))`, domyślnie `read` |
 | `stan` | `CHECK(stan IN ('unknown','reachable','unreachable'))`, domyślnie `unknown` |
@@ -1832,7 +1832,7 @@ CHECK(rodzaj <> 'mcpBridge'      OR host <> '')
 ```
 
 Katalogi udostępniane przez punkt zapisywane są w osobnej tabeli `korzen_punktu_dostepu`; nadania mają
-własną tabelę korzeni `korzen_nadania`, a argumenty trybów mostu — `argument_trybu_mostu`.
+własną tabelę korzeni `korzen_nadania`, a argumenty trybów serwera MCP — `argument_trybu_mostu`.
 
 Tabela `nadanie_dostepu` wiąże okno z punktem: `okno_komunikacji_id`, `punkt_dostepu_id`, `tryb`
 (`read`/`write`, domyślnie `read`), `kolejnosc`, `glowne`, `aktywne`. Obie relacje mają regułę
@@ -1859,7 +1859,7 @@ kontraktową**; próba zapisu bez wskazania urządzenia zostanie odrzucona przez
 **[NIEZINTEGROWANE]** Punktem zdatnym do konfiguracji w bieżącej wersji jest wyłącznie rodzaj
 `mcpBridge` (rozdział 15).
 
-**[DO DECYZJI OPERATORA]** — czy udostępnianie katalogów lokalnych prowadzić przez most MCP
+**[DO DECYZJI OPERATORA]** — czy udostępnianie katalogów lokalnych prowadzić przez serwer MCP
 o odpowiednich korzeniach, czy poczekać na drogę kontraktową dla urządzeń. Do czasu rozstrzygnięcia
 katalogi lokalne wskazuje się drogą z rozdziału 13.2 (`--add-dir`), która działa i jest niezależna
 od punktów dostępu.
@@ -1929,7 +1929,7 @@ Pełny wykaz rozjazdów zawiera rozdział 17.2.
 ### 14.3 Praca zdalna dostępna dzisiaj
 
 Aby zamknąć rozdział uczciwie: **jedyną formą sięgania poza maszynę rdzenia, która w v2.0 działa, jest
-most MCP** (rozdział 15). Most jest narzędziem udostępnianym modelowi — pozwala modelowi wykonywać
+serwer MCP** (rozdział 15). Serwer MCP jest narzędziem udostępnianym modelowi — pozwala modelowi wykonywać
 czynności na maszynie zdalnej za pośrednictwem programu `ssh` uruchamianego przez punkt dostępu.
 Nie jest to wykonanie tury modelu na maszynie zdalnej: sama tura, czyli proces programu `claude`,
 biegnie przy rdzeniu.
@@ -1938,7 +1938,7 @@ Różnica ma znaczenie praktyczne przy planowaniu wdrożenia:
 
 | Potrzeba | Droga dostępna w v2.0 |
 | --- | --- |
-| model ma czytać i zmieniać pliki na maszynie zdalnej | most MCP (rozdział 15) — **[DZIAŁA CZĘŚCIOWO]**, z ograniczeniami stałych |
+| model ma czytać i zmieniać pliki na maszynie zdalnej | serwer MCP (rozdział 15) — **[DZIAŁA CZĘŚCIOWO]**, z ograniczeniami stałych |
 | tura modelu ma biec na maszynie zdalnej (odciążenie stacji) | **brak drogi** — **[BRAK]** |
 | rdzeń ma pracować na serwerze, a interfejs na stacji | droga wdrożenia z rozstrzygnięcia 29: rdzeń na `127.0.0.1:17870` z wymogiem logowania za Caddy — patrz rozdz. 2.4 i 12.6 |
 
@@ -1948,14 +1948,14 @@ z rolą `all`.
 
 ---
 
-## 15. Konfiguracja narzędzi — mosty MCP
+## 15. Konfiguracja narzędzi — serwery MCP
 
-### 15.1 Model mostu
+### 15.1 Model serwera MCP
 
-**Most MCP** jest narzędziem udostępnianym modelowi: pozwala mu sięgnąć do zasobów maszyny wskazanej
+**Serwer MCP** jest narzędziem udostępnianym modelowi: pozwala mu sięgnąć do zasobów maszyny wskazanej
 punktem dostępu. Danaco Console nie realizuje protokołu MCP samodzielnie — składa **konfigurację
 `mcpServers`** i przekazuje ją programowi `claude` przełącznikiem `--mcp-config`. Właściwa rozmowa
-protokołu toczy się między programem `claude` a mostem po drugiej stronie.
+protokołu toczy się między programem `claude` a serwerem MCP po drugiej stronie.
 
 Rozdział ról jest ścisły i warto go zapamiętać:
 
@@ -1968,7 +1968,7 @@ konfiguracji da się sprawdzić bez maszyny po drugiej stronie.
 
 ### 15.2 Punkt dostępu rodzaju `mcpBridge`
 
-Most konfiguruje się jako punkt dostępu rodzaju **`mcpBridge`** (rozdział 13.3). Warunek tabelowy
+Serwer MCP konfiguruje się jako punkt dostępu rodzaju **`mcpBridge`** (rozdział 13.3). Warunek tabelowy
 wymaga dla tego rodzaju **niepustej kolumny `host`**. Pola wykorzystywane przez generator:
 
 | Pole punktu (kontrakt) | Kolumna bazy | Rola |
@@ -1976,25 +1976,25 @@ wymaga dla tego rodzaju **niepustej kolumny `host`**. Pola wykorzystywane przez 
 | `endpoint` | `host`/`port`/`uzytkownik` po rozłożeniu | adres w zapisie `[ssh://][konto@]host[:port]` — **ma pierwszeństwo** |
 | `host` | `host` | nazwa maszyny, gdy `endpoint` jej nie podał |
 | `credentialRef` | `poswiadczenie_odwolanie` | **odwołanie** do klucza; wchodzi jako `-i <klucz>` |
-| `bridgeName` | `nazwa_mostu` | nazwa mostu |
+| `bridgeName` | `nazwa_mostu` | nazwa serwera MCP |
 | `defaultMode` | `tryb_domyslny` | `read` albo `write` |
 
 Rozkład adresu (`core/mcp_servers_address.go`) obsługuje przedrostek `ssh://`, część `konto@` oraz `:port`,
 przy czym za port uznawany jest wyłącznie zapis będący liczbą — dzięki temu adres IPv6 albo ścieżka
-nie zostaną pomylone z portem. Wartości brakujące schodzą na domyślne mostu, nie na odmowę złożenia
+nie zostaną pomylone z portem. Wartości brakujące schodzą na domyślne serwera MCP, nie na odmowę złożenia
 wpisu.
 
-Tryb nadania nie jest wpisywany w kod. Słowo, jakim dany most nazywa tryb — „odczyt”, „zapis” —
+Tryb nadania nie jest wpisywany w kod. Słowo, jakim dany serwer MCP nazywa tryb — „odczyt”, „zapis” —
 mieszka w tabeli **`argument_trybu_mostu`** (migracja 013) i dojeżdża do generatora jako argument
-trybu. Most o innym słownictwie wymaga więc **nowego wiersza, nie zmiany rdzenia**. Argument pusty
-oznacza uruchomienie samego skryptu — most `mcp-danaco-pulpit-console` wchodzi wtedy w tryb odczytu,
+trybu. Serwer MCP o innym słownictwie wymaga więc **nowego wiersza, nie zmiany rdzenia**. Argument pusty
+oznacza uruchomienie samego skryptu — serwer MCP `mcp-danaco-pulpit-console` wchodzi wtedy w tryb odczytu,
 czyli w wariant bezpieczniejszy.
 
 Do konfiguracji wchodzą wyłącznie **nadania i punkty czynne** oraz **punkty rodzaju `mcpBridge`**;
-katalog lokalny nie jest mostem i nie ma czego uruchamiać przez `ssh`. Brak nadań daje pustą, lecz
+katalog lokalny nie jest serwerem MCP i nie ma czego uruchamiać przez `ssh`. Brak nadań daje pustą, lecz
 poprawną mapę — brak dostępów nie jest błędem konfiguracji.
 
-### 15.3 Przekazanie mostu do procesu kanału
+### 15.3 Przekazanie serwera MCP do procesu kanału
 
 Droga jest zamknięta i przebiega tak (`core/adapter_rozmowa_srodowisko.go`, `injection/argumenty.go`):
 
@@ -2010,7 +2010,7 @@ zastępczą `maszyna`.
 Brak nadań pozostawia proces **bez przełącznika `--mcp-config`** i rozmowa toczy się normalnie
 (zasada „brak nie blokuje startu”). **[DZIAŁA]** — w zakresie składania i przekazania konfiguracji.
 
-Kształt pojedynczego wpisu odpowiada dokładnie temu, czego oczekuje strona serwerowa mostu:
+Kształt pojedynczego wpisu odpowiada dokładnie temu, czego oczekuje strona serwerowa serwera MCP:
 
 ```json
 {
@@ -2031,37 +2031,37 @@ Argument `-i` pojawia się **wyłącznie wtedy, gdy punkt niesie odwołanie do k
 zostawia rozstrzygnięcie konfiguracji `ssh`, zamiast wstawiać ścieżkę zmyśloną. Podobnie pole `env`
 występuje tylko przy niepustej liście korzeni.
 
-### 15.4 Stałe mostu i ich konsekwencje
+### 15.4 Stałe serwera MCP i ich konsekwencje
 
 Generator posługuje się zestawem **stałych wpisanych w kod** (`core/mcp_servers.go`). Ich znajomość jest
 warunkiem poprawnego wdrożenia, bo wyznaczają wymagania wobec maszyny po drugiej stronie:
 
 | Stała | Wartość | Konsekwencja |
 | --- | --- | --- |
-| ścieżka uruchomienia mostu | `/opt/danaco/most-konsoli/uruchom-stdio.sh` | maszyna zdalna **musi** mieć ten skrypt pod tą dokładnie ścieżką |
+| ścieżka uruchomienia serwera MCP | `/opt/danaco/most-konsoli/uruchom-stdio.sh` | maszyna zdalna **musi** mieć ten skrypt pod tą dokładnie ścieżką |
 | program połączenia | `ssh` | wymagany klient `ssh` w `PATH` procesu rdzenia |
-| rodzaj wpisu | `stdio` | most rozmawia przez strumienie, nie po sieci HTTP |
+| rodzaj wpisu | `stdio` | serwer MCP rozmawia przez strumienie, nie po sieci HTTP |
 | zmienna korzeni | `DANACO_MCP_SERVER_ROOTS` | korzenie przekazywane środowiskiem |
 | rozdzielnik korzeni | `:` (dwukropek) | **korzeń zawierający dwukropek, jak ścieżka Windows `C:\…`, rozjedzie wykaz** |
 | użytkownik domyślny | `ubuntu` | adres bez konta zakłada system rodziny Linux |
 | port domyślny | `22` | standardowy port SSH |
-| przedrostek klucza wpisu | `mcp-danaco-pulpit-console-` | nazwa mostu jest po stronie serwera stała |
+| przedrostek klucza wpisu | `mcp-danaco-pulpit-console-` | nazwa serwera MCP jest po stronie serwera stała |
 
 Cztery wnioski wdrożeniowe wynikają z tego wprost:
 
-1. **Most jest przewidziany dla maszyny linuksowej.** Ścieżka `/opt/danaco/...`, użytkownik domyślny
-   `ubuntu` i skrypt powłoki nie mają odpowiednika na Windows. Most wskazujący maszynę Windows nie
-   zadziała bez zmian po stronie mostu.
+1. **Serwer MCP jest przewidziany dla maszyny linuksowej.** Ścieżka `/opt/danaco/...`, użytkownik domyślny
+   `ubuntu` i skrypt powłoki nie mają odpowiednika na Windows. Serwer MCP wskazujący maszynę Windows nie
+   zadziała bez zmian po stronie serwera MCP.
 2. **Ścieżki skryptu nie da się zmienić konfiguracją.** Nie ma dla niej ani kolumny, ani parametru
    punktu — jest stałą kodu. Maszyna zdalna musi się do niej dostosować. **[DZIAŁA CZĘŚCIOWO]**
 3. **Korzenie muszą być ścieżkami bez dwukropka**, bo rozdzielnikiem jest dwukropek. Ścieżki
-   Windows w korzeniach mostu są więc wykluczone.
+   Windows w korzeniach serwera MCP są więc wykluczone.
 4. Klient `ssh` musi być osiągalny w `PATH` **procesu rdzenia** (a nie tylko w powłoce Operatora),
    ponieważ to proces kanału go uruchamia, dziedzicząc środowisko po rdzeniu (rozdział 12.4).
 
 Uwaga bezpieczeństwa: wpis niesie `StrictHostKeyChecking=accept-new`, co oznacza **automatyczne
 przyjęcie klucza hosta przy pierwszym połączeniu**. Jest to wybór wygody nad rygorem.
-**[DO DECYZJI OPERATORA]** — czy wcześniej rozprowadzić klucze hostów maszyn mostowych do pliku
+**[DO DECYZJI OPERATORA]** — czy wcześniej rozprowadzić klucze hostów maszyn serwerów MCP do pliku
 `known_hosts` stacji, by pierwsze połączenie nie było przyjmowane w ciemno.
 
 ---
@@ -2121,7 +2121,7 @@ odpowiedzi strumieniowej dodatkowo `Accept: text/event-stream`. Ciało domyślne
 }
 ```
 
-Wiadomość systemowa pojawia się **wyłącznie wtedy, gdy nakładka tożsamości jest niepusta**. Obiekt
+Wiadomość systemowa pojawia się **wyłącznie wtedy, gdy warstwa overlay tożsamości jest niepusta**. Obiekt
 z parametru `cialo_dodatkowe` jest scalany z powyższym i może nadpisać każdy z jego kluczy — to nim
 dostraja się kształt żądania do wymagań konkretnego dostawcy, bez zmiany kodu.
 
@@ -2208,8 +2208,8 @@ Zestawienie tego, co **dociera** do wywołania:
 | tryb uprawnień | pole okna komunikacji | `--permission-mode` | **[DZIAŁA]** |
 | katalogi robocze okna | lista katalogów okna | `--add-dir` (powtarzany) | **[DZIAŁA]** |
 | katalog roboczy sesji | ustawienia `katalog.roboczy.*` | katalog startowy procesu | **[DZIAŁA]** |
-| konfiguracja mostów MCP | nadania okna | `--mcp-config` | **[DZIAŁA]** |
-| nakładka tożsamości | dokumenty tożsamości i tryb | `--system-prompt` albo `--append-system-prompt` | **[DZIAŁA]** |
+| konfiguracja serwerów MCP | nadania okna | `--mcp-config` | **[DZIAŁA]** |
+| warstwa overlay tożsamości | dokumenty tożsamości i tryb | `--system-prompt` albo `--append-system-prompt` | **[DZIAŁA]** |
 | `CLAUDE_CONFIG_DIR` | konto z puli rotacji | zmienna środowiska procesu | **[DZIAŁA]** |
 
 Zastrzeżenie do modelu: wywołanie bierze model z **wiersza rejestru kanału**, a nie z ustawienia okna.
@@ -2328,15 +2328,15 @@ wykazu pozostaje bez wykonawcy tak, jak zastał ją audyt.
 | --- | --- |
 | **Moduły operacyjne** (Studio, Workspace, Browser, Research, Library, Translate, Roundtable, Design, Assistant, Terminal, Developer, Diagnostics, Apps, Agents, Automations) | pozycje menu bez widoków; **64 z 79 wierszy katalogu okien operacyjnych w bazie nie mają odpowiadającego widoku** ([INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md) rozdz. 7); wybór modułu w nawigacji **nie przeładowuje przestrzeni roboczej** — 26 pozycji nawigacji modułowej trzech środowisk modułowych, a wraz z sześcioma sekcjami panelu orkiestracji MultitaskingAI wszystkie 32 pozycje nawigacji czterech środowisk, prowadzi do jednego ekranu sceny okien ([INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md) rozdz. 4.2). **[BRAK]** |
 | **Środowiska** TalkIn, WorkSpace, CodeStudio, MultitaskingAI | nawigacja i motta istnieją, realizacja funkcjonalna **brak**; MultitaskingAI to sześć etykiet — bez panelu orkiestracji, ról, kolejek ról, sieci podagentów, harmonogramu i monitora. **[BRAK]** |
-| **Pulpit Mission Control** | po pracach nad zasilaniem widoków z rdzenia rysuje się **ze stanu rdzenia** (`session.list`/`window.list`/`channel.list` i zdarzenia pochodne), nie z danych przykładowych — opis pełny w rozdz. 7.5. Kolumna kolejek pozostaje uczciwie pusta, bo silnika kolejek nadal brak. **[DZIAŁA CZĘŚCIOWO]** |
-| **Kolejki** | `queue.create` i `queue.action` przestawiają wyłącznie kolumnę stanu; pozycje kolejki nigdy nie powstają, silnika wykonania brak. Pulpit nasłuchuje `queue.changed`, ale samo zdarzenie nie niesie więcej niż zmianę kolumny stanu. **[NIEZINTEGROWANE]** |
+| **Pulpit Mission Control** | po pracach nad zasilaniem widoków z rdzenia rysuje się **ze stanu rdzenia** (`session.list`/`window.list`/`channel.list` i zdarzenia pochodne), nie z danych przykładowych — opis pełny w rozdz. 7.5. Kolumna kolejek pozostaje uczciwie pusta, bo wykonawcy kolejek nadal brak. **[DZIAŁA CZĘŚCIOWO]** |
+| **Kolejki** | `queue.create` i `queue.action` przestawiają wyłącznie kolumnę stanu; pozycje kolejki nigdy nie powstają, wykonawcy brak. Pulpit nasłuchuje `queue.changed`, ale samo zdarzenie nie niesie więcej niż zmianę kolumny stanu. **[NIEZINTEGROWANE]** |
 | **Przekazanie zlecenia koordynator → wykonawca w interfejsie** | wyłącznie animacja lokalna, bez komendy kontraktu. Sama pętla koordynator–wykonawca **istnieje w rdzeniu** i startuje turą, lecz jej postęp nie ma odbiorcy w interfejsie poza pulpitem (patrz telemetria postępu niżej). **[NIEZINTEGROWANE]** |
 | **Narzędzia modelu z kontraktu** (39 deklaracji) | wygenerowane, **zero konsumentów** — sterowanie platformą przez model nie działa. **[NIEZINTEGROWANE]** |
 | **Nawigacja platformy przez kontrakt** (`home.enter`, `environment.list`/`enter`, `module.list`, `workspace.enter`, `window.state.get`) | zaimplementowana po obu stronach, **niewywoływana przez żaden widok**. **[NIEZINTEGROWANE]** **Wyjątek po pracach nad zasilaniem widoków z rdzenia:** `session.bind` i `session.focus` **są już wywoływane** — przez czynność powrotu strefy „Sesje w tle” strony głównej (rozdz. 7.5); reszta wykazu pozostaje martwa. |
 | **Pamięć wielopoziomowa** | repozytorium istnieje, zero komend kontraktu, zero konsumentów. **[NIEZINTEGROWANE]** |
 | **Rozszerzenia i marketplace** | brak w kontrakcie wykonawczym. **[BRAK]** |
 | **Telemetria postępu w interfejsie** | po pracach nad zasilaniem widoków z rdzenia `progress.changed` **ma konsumenta** — kolumnę procesów pulpitu; `session.changed`/`window.changed` mają konsumentów w pulpicie i w strefie „Sesje w tle” strony głównej. Poza tymi dwoma widokami zdarzenia nadal nie mają subskrybenta, a `window.state.get` zawsze zwraca stan oczekiwania. **[DZIAŁA CZĘŚCIOWO]** |
-| **Elementy paska górnego** (dzwonek powiadomień, awatar, przełącznik AOD, pole wyszukiwania) | atrapy prezentacyjne. **[ATRAPA]** |
+| **Elementy paska górnego** (dzwonek powiadomień, awatar, przełącznik AOD, pole wyszukiwania) | wypełniacze prezentacyjne. **[ATRAPA]** |
 | **Treści obszerne jako pliki** | kolumna odwołania do treści nigdy nie jest wypełniana. **[BRAK]** |
 | **Uwierzytelnianie i rozdział ról użytkowników** | nie istnieje; kto ma dostęp do gniazda, ma pełnię możliwości (rozdz. 2.4). **[BRAK]** |
 
@@ -2398,7 +2398,7 @@ Zakres kontroli:
 | Osiągalność drzewa interfejsu | czy każdy plik `client/src` jest osiągalny importem z `main.ts` | tak |
 | Powłoka natywna Rust | formatowanie; w trybie pełnym budowa, testy i analiza | częściowo |
 | Modularność | progi rozmiaru plików | tak |
-| Atrapy | znaczniki niedokończonej roboty, pliki bez treści logicznej, pakiety Go bez importu, eksporty TypeScriptu bez odbiorcy, nazwy-wysypiska (`utils`, `helpers`, `common`, `misc`) | tak |
+| Treść zastępcza | znaczniki niedokończonej roboty, pliki bez treści logicznej, pakiety Go bez importu, eksporty TypeScriptu bez odbiorcy, nazwy-wysypiska (`utils`, `helpers`, `common`, `misc`) | tak |
 | Żywotność kontraktu | komenda kontraktu bez wywołania w kliencie; eksport pakietu Go bez odbiorcy | tak |
 | Sprawdzian obustronny kontraktu | czy zmiana **identyfikatora** komendy przerywa kompilację po obu stronach | nie |
 | **Dymny sprawdzian pionu** | pełny pion na kanale echo, uruchomieniowo | nie |
@@ -2746,7 +2746,7 @@ obowiązuje:
 - **historia znika z widoku po odświeżeniu strony**, mimo że jest zapisana w bazie;
 - **zmiana konta wymaga ponownego uruchomienia rdzenia** (rozdział 11.3);
 - **ustawienia modelu, nakładu i hosta w panelu okna nie mają odbiorcy** (rozdział 17.2);
-- **moduły i środowiska pozostają atrapami nawigacyjnymi** (rozdział 18.2).
+- **moduły i środowiska pozostają wypełniaczami nawigacyjnymi** (rozdział 18.2).
 
 Procedura jest więc warunkiem koniecznym pracy, nie warunkiem wystarczającym do wdrożenia
 produkcyjnego. **[DO DECYZJI OPERATORA]** — czy uruchamiać wdrożenie pilotażowe w obecnym zakresie
@@ -3002,7 +3002,7 @@ Rozgraniczenie tego, co trwałe, od tego, co ulotne, jest niezbędne przy planow
 - wiadomości wraz ze stanem i treścią (tabela `wiadomosc`);
 - rejestr kanałów modelu (`kanal_modelu`);
 - konta (`konto`) wraz z kolejnością i wskazaniem konta domyślnego;
-- punkty dostępu, nadania, korzenie i argumenty trybów mostu;
+- punkty dostępu, nadania, korzenie i argumenty trybów serwera MCP;
 - ustawienia okna konfiguracji (`ustawienie`) na wszystkich poziomach i osiach;
 - dokumenty tożsamości i katalog kategorii;
 - rejestr zastosowanych migracji.
@@ -3120,7 +3120,7 @@ w czasie pracy, czy wyłącznie w czasie budowy.
 | `apps/console/desktop/src-tauri/Cargo.toml` | budowa powłoki | wersja Rust, cechy Tauri, profil wydania |
 | `apps/console/shared/contract.json` | generowanie kontraktu | jedno źródło nazw komend, zdarzeń i narzędzi |
 | `%LOCALAPPDATA%\DanacoConsole\danaco-console.db` | **każdy start i praca rdzenia** | **jedyne miejsce konfiguracji dziedzinowej**: kanały, konta, dostępy, ustawienia, tożsamość |
-| `/etc/danaco-console/sejf.klucz` (serwer) | pierwsze użycie sejfu po starcie | klucz sejfu poświadczeń wskazany `DANACO_ENCRYPTION_KEY`; `postinst` zakłada go z prawami `0400`, gdy go nie ma (rozdz. 12.6) |
+| `/etc/danaco-console/sejf.klucz` (serwer) | pierwsze użycie magazynu poświadczeń po starcie | klucz szyfrowania magazynu poświadczeń wskazany `DANACO_ENCRYPTION_KEY`; `postinst` zakłada go z prawami `0400`, gdy go nie ma (rozdz. 12.6) |
 | `/etc/danaco-console/srodowisko` (serwer) | start jednostki systemd | nastawy Operatora czytane `EnvironmentFile`: TLS, `DANACO_HANDSHAKE_SECRET`, konto nadawcze (rozdz. 12.6) |
 | katalogi `CLAUDE_CONFIG_DIR` kont | każde wywołanie kanału `cli` | poświadczenia programu `claude`; poza produktem i poza bazą |
 
@@ -3146,7 +3146,7 @@ przywołane w niniejszym dokumencie — nie jest pełnym katalogiem kontraktu.
 | `access.grant.add/update/remove/list` | nadania okna | 13.3, 15.3 | **[DZIAŁA]** |
 | `identity.category.list` | katalog kategorii tożsamości | 11.5 | **[DZIAŁA]** |
 | `identity.document.get/set/remove` | dokumenty tożsamości per oś | 11.5 | **[DZIAŁA]** |
-| `identity.effective.get` | nakładka obowiązująca | 11.5 | **[DZIAŁA]** |
+| `identity.effective.get` | warstwa overlay obowiązująca | 11.5 | **[DZIAŁA]** |
 | `config.get`, `config.set`, `config.reset` | ustawienia na ośmiu poziomach i trzech osiach | 17, 18.1 | **[DZIAŁA]** — część kluczy bez odbiorcy |
 | `session.create` | zakłada sesję | 20.6 | **[DZIAŁA CZĘŚCIOWO]** — wiersz do pierwszej wiadomości |
 | `window.create` | zakłada okno komunikacji | 20.6 | **[DZIAŁA CZĘŚCIOWO]** |
@@ -3186,7 +3186,7 @@ Nie jest pełnym modelem danych produktu.
 | `korzen_punktu_dostepu` | 013 | korzenie udostępniane przez punkt | 13.3 |
 | `nadanie_dostepu` | 013 | nadania punktu dla okna wraz z trybem | 13.3, 15.2 |
 | `korzen_nadania` | 013 | korzenie nadania | 13.3 |
-| `argument_trybu_mostu` | 013 | słownictwo trybu konkretnego mostu MCP | 15.2 |
+| `argument_trybu_mostu` | 013 | słownictwo trybu konkretnego serwera MCP | 15.2 |
 | `akcja` | 008 + 009 | katalog akcji sterowany danymi | 18.1 |
 
 Warunki `CHECK` istotne przy zapisie ręcznym (rozdział 20.7):
@@ -3219,9 +3219,9 @@ produkcyjnym.
 | 7 | 9.4 | Czy ustanowić cykliczną kopię katalogu danych i jaki okres przechowywania przyjąć |
 | 8 | 11.2 | Gdzie umieścić katalogi konfiguracji kont i jak zabezpieczyć je uprawnieniami |
 | 9 | 12.5 | Czy wprowadzić wczytywanie pliku `.env`, czy pozostać przy zmiennych środowiska procesu |
-| 10 | 13.3 | Czy udostępniać katalogi lokalne przez most MCP, czy czekać na drogę kontraktową urządzeń |
+| 10 | 13.3 | Czy udostępniać katalogi lokalne przez serwer MCP, czy czekać na drogę kontraktową urządzeń |
 | 11 | 14.3 | Czy i kiedy wprowadzić transport sieciowy agenta wraz z uwierzytelnianiem |
-| 12 | 15.4 | Czy rozprowadzić klucze hostów mostów do `known_hosts` przed pierwszym połączeniem |
+| 12 | 15.4 | Czy rozprowadzić klucze hostów serwerów MCP do `known_hosts` przed pierwszym połączeniem |
 | 13 | 16.3 | Czy prowadzić ewidencję kont `api` mimo braku drogi wykonawczej |
 | 14 | 17.2 | Czy uzgodnić słownik kluczy ustawień okna po obu stronach, czy usunąć sterowania z interfejsu |
 | 15 | 17.3 | Czy pracować w konwencji „jedna tura = jedno kompletne polecenie”, czy czekać na ciągłość rozmowy |
@@ -3268,11 +3268,11 @@ rdzenia**.
 
 **rotacja** — przejście na kolejne konto po rozpoznaniu wyczerpania limitu; nie przerywa sesji.
 
-**nakładka tożsamości** — prompt systemowy złożony z warstw konstytucja → profil → ekspertyza,
+**warstwa overlay tożsamości** — prompt systemowy złożony z warstw konstytucja → profil → ekspertyza,
 podawany programowi w trybie `ZASTAP` (`--system-prompt`) albo `DOLACZ` (`--append-system-prompt`).
 
 **prowenancja** — opis warunków wywołania (kanał, adapter, model, konto, adres, argumenty, zasięg
-wykonania, skrót nakładki) nadawany jako pierwszy fragment strumienia, przed treścią odpowiedzi.
+wykonania, skrót warstwy overlay) nadawany jako pierwszy fragment strumienia, przed treścią odpowiedzi.
 
 **okno komunikacji** — byt pośredni między sesją a wiadomością; niesie kanał, katalogi robocze, tryb
 uprawnień, zasięg wykonania i rolę. **Najwęższy poziom zasięgu konfiguracji.**
@@ -3290,7 +3290,7 @@ w v2.0 nawigacja bez realizacji funkcjonalnej.
 
 **nadanie** — wiązanie punktu dostępu z jednym oknem, wraz z trybem i korzeniami.
 
-**most MCP** — narzędzie udostępniane modelowi; konfiguracja `mcpServers` przekazywana programowi
+**serwer MCP** — narzędzie udostępniane modelowi; konfiguracja `mcpServers` przekazywana programowi
 przełącznikiem `--mcp-config`.
 
 **katalog danych** — katalog trwałości produktu (`%LOCALAPPDATA%\DanacoConsole`), zawierający jedyny
@@ -3358,7 +3358,7 @@ i `lista`), więc funkcja jest dostępna wtedy, gdy przydział miejsca dopuszcza
 Gdy serwer programów nie odpowiada, funkcje oparte na programach kończą się odmową z kodem `channel_unavailable`,
 nazwą serwera i naprawą (łączność z danaco-nexus, klucz SSH konta usługi, zmienna `DANACO_PROGRAMS_MCP`). Rdzeń nie
 schodzi po cichu na lokalny zamiennik programu, który przeniesiono na serwer programów. Korekta językowa odmawia
-zamiast zwrócić „brak uwag”, gdy jej silników nie da się ustalić.
+zamiast zwrócić „brak uwag”, gdy jej dostawców nie da się ustalić.
 
 ### 24.4 Modele wskaźnika znaczenia i mowy
 

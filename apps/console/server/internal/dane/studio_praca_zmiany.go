@@ -109,7 +109,7 @@ func (r *repozytoriumStudia) StemplujTozsamoscZmiany(ctx context.Context, kod st
 		return fmt.Errorf("dane: nie można zapisać tożsamości wykonawcy zmiany %q: %w", kod, err)
 	}
 	// Zero wierszy znaczy zmianę spoza pracy konta żądania: droga do korzenia
-	// jej nie sięga, a silnik nie zgłasza tego błędem.
+	// jej nie sięga, a system bazy danych nie zgłasza tego błędem.
 	zmienione, err := wynik.RowsAffected()
 	if err != nil {
 		return fmt.Errorf("dane: nieznany skutek stemplowania zmiany %q: %w", kod, err)

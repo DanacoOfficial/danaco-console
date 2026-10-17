@@ -21,11 +21,11 @@ import (
 const (
 	// przedrostekSkrzynki znakuje identyfikatory zewnętrzne skrzynek — wzorem
 	// `zasob-` w Designie. Ten sam tekst jest kodem wiersza i częścią bytu
-	// sejfu, więc odwołanie do sekretu da się odtworzyć z samej skrzynki.
+	// magazynu poświadczeń, więc odwołanie do sekretu da się odtworzyć z samej skrzynki.
 	przedrostekSkrzynki = "skrzynka-"
 
-	// przedrostekBytuMagazynuPoswiadczenPoczty znakuje wpis sejfu należący do poczty — tak samo,
-	// jak robią to konta (`konto:<kod>`). Dzięki temu jeden plik sejfu unosi
+	// przedrostekBytuMagazynuPoswiadczenPoczty znakuje wpis magazynu poświadczeń należący do poczty — tak samo,
+	// jak robią to konta (`konto:<kod>`). Dzięki temu jeden plik magazynu poświadczeń unosi
 	// sekrety wielu rodzajów bytów bez zderzenia kluczy.
 	przedrostekBytuMagazynuPoswiadczenPoczty = "poczta:"
 
@@ -38,7 +38,7 @@ const (
 
 // adapterPoczty wypełnia port Poczta. Cztery zależności niesie łańcuch
 // przeczytania listu, analizy załącznika i odpisu: wiersz skrzynki, sekret z
-// sejfu, miejsce na bajty załączników i wiersz zasobu dla arsenału obrazu i
+// magazynu poświadczeń, miejsce na bajty załączników i wiersz zasobu dla arsenału obrazu i
 // dokumentów.
 type adapterPoczty struct {
 	skrzynki           dane.RepozytoriumSkrzynek
@@ -61,7 +61,7 @@ func nowyAdapterPoczty(skrzynki dane.RepozytoriumSkrzynek) *adapterPoczty {
 	}
 }
 
-// ZMagazynemPoswiadczen wpina sejf poświadczeń — TEN SAM, którym jadą konta, punkty dostępu
+// ZMagazynemPoswiadczen wpina magazyn poświadczeń — TEN SAM, którym jadą konta, punkty dostępu
 // i bramka. Bez niego `mail.account.add` nie ma gdzie odłożyć sekretu, a każde
 // późniejsze połączenie odmawia, nazywając brak poświadczenia.
 func (a *adapterPoczty) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterPoczty {
@@ -70,7 +70,7 @@ func (a *adapterPoczty) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadc
 }
 
 // ZKatalogiemDanych przestawia magazyn załączników na katalog wskazany
-// konfiguracją procesu — tą samą zmienną, którą jadą sejf, magazyn biblioteki
+// konfiguracją procesu — tą samą zmienną, którą jadą magazyn poświadczeń, magazyn biblioteki
 // i zasoby Designu.
 func (a *adapterPoczty) ZKatalogiemDanych(katalog string) *adapterPoczty {
 	if katalog != "" {
@@ -173,7 +173,7 @@ func (a *adapterPoczty) wybierzSkrzynke(ctx context.Context, wskazana *string) (
 	return wiersz, nil
 }
 
-// nastawy składa nastawy połączenia, dobierając sekret z sejfu. Sekret żyje
+// nastawy składa nastawy połączenia, dobierając sekret z magazynu poświadczeń. Sekret żyje
 // tylko w tej strukturze i tylko do końca komendy; nie wraca do bazy, do
 // odpowiedzi ani do dziennika.
 func (a *adapterPoczty) nastawy(ctx context.Context, w dane.SkrzynkaOperatora) mailbox.Nastawy {
@@ -209,7 +209,7 @@ func (a *adapterPoczty) czyLacznosc(ctx context.Context, w dane.SkrzynkaOperator
 	return true
 }
 
-// bladPoczty nazywa awarię po stronie rdzenia — bazy, sejfu albo magazynu
+// bladPoczty nazywa awarię po stronie rdzenia — bazy, magazynu poświadczeń albo magazynu
 // załączników, odróżnioną od winy żądania Operatora.
 func bladPoczty(przyczyna error) error {
 	return protocol.JakoError(protocol.BladZeZrodla(shared.ErrorCodeInternalError,

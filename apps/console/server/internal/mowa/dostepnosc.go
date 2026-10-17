@@ -1,5 +1,5 @@
-// Odpowiedzialność pliku: sprawdzenie, czy silnik mowy ma czym pracować,
-// i odczyt odpowiedzi, którą pomocnik na to pytanie daje; brak silnika nie
+// Odpowiedzialność pliku: sprawdzenie, czy usługa mowy ma czym pracować,
+// i odczyt odpowiedzi, którą pomocnik na to pytanie daje; brak usługi nie
 // jest awarią.
 package mowa
 

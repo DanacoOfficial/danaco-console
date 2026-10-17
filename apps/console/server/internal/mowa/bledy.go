@@ -1,5 +1,5 @@
-// Odpowiedzialność pliku: trzy typowane odmowy silnika mowy — brak
-// pomocnika, brak silnika w Pythonie, brak użytecznego nagrania; każda
+// Odpowiedzialność pliku: trzy typowane odmowy usługi mowy — brak
+// pomocnika, brak programu w Pythonie, brak użytecznego nagrania; każda
 // niesie co, dlaczego i naprawę.
 package mowa
 
@@ -102,7 +102,7 @@ func czyBrakInterpretera(err error) bool {
 type BrakUslugi struct {
 	// Powod niesie to, co pomocnik powiedział na wyjściu diagnostycznym.
 	Powod string
-	// NaSerwerzeProgramow oznacza, że silnika nie dało się wywołać na serwerze programów, a nie że brakuje biblioteki.
+	// NaSerwerzeProgramow oznacza, że programu nie dało się wywołać na serwerze programów, a nie że brakuje biblioteki.
 	NaSerwerzeProgramow bool
 }
 

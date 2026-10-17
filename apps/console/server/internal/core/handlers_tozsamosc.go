@@ -1,6 +1,6 @@
 // Plik wpina obszar zasad i tożsamości modelu. Tożsamość jest zamieniana, nie dołączana: ta
-// rodzina komend daje silnikowi nakładki sterowanie z danych — katalog kategorii, treść per oś
-// i nakładkę obowiązującą wraz z trybem.
+// rodzina komend daje mechanizmowi składania promptu (injection) sterowanie z danych — katalog kategorii, treść per oś
+// i warstwę overlay obowiązującą wraz z trybem.
 package core
 
 import (
@@ -10,7 +10,7 @@ import (
 )
 
 // KluczTozsamoscTrybDomyslny wskazuje ustawienie rozstrzygające tryb podania
-// nakładki, gdy kategoria nie rozstrzyga go sama.
+// warstwy overlay, gdy kategoria nie rozstrzyga go sama.
 const KluczTozsamoscTrybDomyslny = "tozsamosc.tryb_domyslny"
 
 // Tozsamosc jest portem obszaru zasad i tożsamości modelu obsługującym katalog kategorii i treść każdej osi.

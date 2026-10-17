@@ -9,7 +9,7 @@ import (
 
 // AdresPolaczeniaSerweraMcp to rozłożony adres maszyny: konto, nazwa hosta, port
 // i odwołanie do klucza. Odwołanie, nie treść klucza — poświadczenie zostaje
-// w sejfie i nigdy nie przechodzi przez tę strukturę.
+// w magazynie poświadczeń i nigdy nie przechodzi przez tę strukturę.
 type AdresPolaczeniaSerweraMcp struct {
 	Uzytkownik string
 	Host       string
@@ -69,12 +69,12 @@ func portPoprawny(tekst string) bool {
 }
 
 // KluczWpisuSerweraMcp zwraca klucz pozycji `mcpServers` dla punktu dostępu:
-// stały prefiks mostu konsoli i identyfikator maszyny.
+// stały prefiks serwera MCP konsoli i identyfikator maszyny.
 func KluczWpisuSerweraMcp(punkt shared.AccessPoint) string {
 	return PrefiksSerweraMcpKonsoli + identyfikatorMaszyny(punkt)
 }
 
-// identyfikatorMaszyny wyprowadza człon rozróżniający klucz wpisu. Pierwszeństwo ma nazwa mostu
+// identyfikatorMaszyny wyprowadza człon rozróżniający klucz wpisu. Pierwszeństwo ma nazwa serwera MCP
 // po stronie klienta, dalej nazwa hosta, a na końcu identyfikator wiersza punktu — zawsze niepusty.
 func identyfikatorMaszyny(punkt shared.AccessPoint) string {
 	kandydaci := []string{

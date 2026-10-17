@@ -1,4 +1,4 @@
-// Plik niesie silnik wybudzeń automatyki: zawieszanie biegu na sygnał ze świata, doręczanie sygnału i rozstrzyganie, co się dzieje, gdy reakcja nie przyjdzie.
+// Plik niesie koordynator wybudzeń automatyki: zawieszanie biegu na sygnał ze świata, doręczanie sygnału i rozstrzyganie, co się dzieje, gdy reakcja nie przyjdzie.
 package core
 
 import (
@@ -30,7 +30,7 @@ const (
 	poTerminiePrzerwij = "przerwij"
 )
 
-// repozytoriumWybudzen to wszystko, czego silnik potrzebuje od warstwy danych: byty pętli plus odczyt i zapis przebiegu; interfejs łączy dwa zakresy w jeden widok jednego odbiorcy.
+// repozytoriumWybudzen to wszystko, czego koordynator potrzebuje od warstwy danych: byty pętli plus odczyt i zapis przebiegu; interfejs łączy dwa zakresy w jeden widok jednego odbiorcy.
 type repozytoriumWybudzen interface {
 	dane.RepozytoriumPetli
 	Przebieg(ctx context.Context, kod string) (dane.Przebieg, error)
@@ -43,8 +43,8 @@ type koordynatorWybudzen struct {
 	dziennik     *log.Logger
 }
 
-// nowyKoordynatorWybudzen wiąże silnik z repozytorium adaptera Automations.
-// Repozytorium, które nie niesie bytów pętli, daje silnik pusty zamiast awarii:
+// nowyKoordynatorWybudzen wiąże koordynator z repozytorium adaptera Automations.
+// Repozytorium, które nie niesie bytów pętli, daje koordynator pusty zamiast awarii:
 // rdzeń wstaje, automatyka pracuje, a wybudzeń po prostu nie ma.
 func nowyKoordynatorWybudzen(automatyki *adapterAutomatyk, dziennik *log.Logger) *koordynatorWybudzen {
 	if automatyki == nil || automatyki.repozytorium == nil {
@@ -57,7 +57,7 @@ func nowyKoordynatorWybudzen(automatyki *adapterAutomatyk, dziennik *log.Logger)
 	return &koordynatorWybudzen{repozytorium: petla, dziennik: dziennik}
 }
 
-// Uruchom wpina silnik w cykl życia rdzenia; pierwsze sprawdzenie idzie od razu po starcie, żeby terminy minione w czasie postoju rdzenia zostały rozstrzygnięte bez czekania na pełny takt.
+// Uruchom wpina koordynator w cykl życia rdzenia; pierwsze sprawdzenie idzie od razu po starcie, żeby terminy minione w czasie postoju rdzenia zostały rozstrzygnięte bez czekania na pełny takt.
 func (s *koordynatorWybudzen) Uruchom(zycie context.Context) {
 	if s == nil {
 		return
@@ -172,7 +172,7 @@ func (s *koordynatorWybudzen) rozstrzygnijTermin(ctx context.Context, o dane.Ocz
 	case poTerminieWznow:
 		return s.wznow(ctx, o, powodTermin, nil)
 	default:
-		// Wartość spoza słownika nie zawiesza biegu na zawsze: silnik wraca do zachowania domyślnego i śladu.
+		// Wartość spoza słownika nie zawiesza biegu na zawsze: koordynator wraca do zachowania domyślnego i śladu.
 		s.zapisz("silnik wybudzeń: nieznane rozstrzygnięcie %q biegu %s — wznawiam",
 			o.PoTerminie, o.PrzebiegKod)
 		return s.wznow(ctx, o, powodTermin, nil)

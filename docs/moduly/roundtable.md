@@ -169,7 +169,7 @@ Każda pozycja: **nazwa · co robi · zależności (biblioteki / formaty / integ
 
 | # | Funkcja | Co robi | Zależności |
 |---|---|---|---|
-| 2.3.1 | **Debate Formats** | Zestaw formatów: swobodna wymiana, strukturalna (teza→riposta→wniosek), oksfordzka (za/przeciw), tura okrężna, panel ekspercki | Silnik tur; szablony formatu (Moderator Panel) |
+| 2.3.1 | **Debate Formats** | Zestaw formatów: swobodna wymiana, strukturalna (teza→riposta→wniosek), oksfordzka (za/przeciw), tura okrężna, panel ekspercki | Wykonawca tur; szablony formatu (Moderator Panel) |
 | 2.3.2 | **Delphi Rounds** | Iteracyjne, anonimowe rundy z podsumowaniem po każdej — uczestnicy zbliżają stanowiska do konwergencji | Anonimizacja (2.2.3); podsumowanie rundy; wykrywanie konwergencji (2.6) |
 | 2.3.3 | **Cross-Examination** | Rundy przesłuchania: jeden uczestnik zadaje pytania drugiemu, reszta obserwuje | Adresowanie parami; rejestr powiązań (2.4.1) |
 | 2.3.4 | **Turn Orchestrator** | Wysyła stan debaty jako kontekst kolejnej tury, egzekwuje kolejność głosu, limit tur i długości wypowiedzi | Pętla wykonawcza Koordynatora; budowa kontekstu tury; kolejność głosu |
@@ -935,7 +935,7 @@ Wszystko personalizuje Operator z okna konfiguracji (Model konfiguracji, rozdz. 
 | 5.5 Tożsamość modeli | Persony i role uczestników (nazwa, awatar, opis), wagi ekspertyzy; wpięcie zapisanych agentów jako uczestników z ich uprawnieniami |
 | 5.6 Prompty systemowe | Prompty ról (adwokat diabła, głos ostrożności, ekspert), prompt sędziego dla oceny modelami-sędziami, biblioteka ról jako presety |
 | — Pętla wykonawcza (Execution Loop Window) | Tryb przydziału zadań tury (równoległy, sekwencyjny), limit czasu zadania, liczba ponowień, progi kontroli jakości wyniku, zakres rejestru komunikatów sterujących Koordynator ↔ Wykonawca, domyślna widoczność kolumny pętli w układzie karty |
-| 5.7 Rozszerzenia | Konektory modeli zewnętrznych, silniki TTS (odsłuch debaty), serwery MCP wystawiające i przyjmujące operacje debaty; źródło Danaco Plugin lub Personal |
+| 5.7 Rozszerzenia | Konektory modeli zewnętrznych, programy TTS (odsłuch debaty), serwery MCP wystawiające i przyjmujące operacje debaty; źródło Danaco Plugin lub Personal |
 | 5.8 Integracje | **Research ──► Roundtable** (materiał wejściowy), **Roundtable ──► Studio** i **──► Research** (przekazanie stanowiska), **Agents ──► Roundtable** (agent jako uczestnik), udostępnienie debaty jako kroku **Automations**; webhooki i konektory |
 | 5.9 Historia | Współdzielenie historii debaty między kartami tego samego zagadnienia; retencja transkryptów |
 | 5.11 Izolacja | Osiem zakresów izolacji technicznej per uczestnik (odrębne konto i token per kanał modelu) dla debat nad materiałem poufnym; izolacja kontekstu między kartami |

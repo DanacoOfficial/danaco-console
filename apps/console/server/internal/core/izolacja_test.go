@@ -59,7 +59,7 @@ func TestGuardPlikowPrzepuszczaWlasnyKatalogOkna(t *testing.T) {
 
 // TestGuardPlikowOdrzucaSciezkeSpozaObszaru mierzy odmowę zwykłą oraz odmowę
 // przy wyjściu w górę drzewa. Wyjście w górę jest przypadkiem właściwym: ścieżka
-// złożona z członów modelu dochodzi do straży dokładnie w tej postaci.
+// złożona z członów modelu dochodzi do mechanizmu guard dokładnie w tej postaci.
 func TestGuardPlikowOdrzucaSciezkeSpozaObszaru(t *testing.T) {
 	wlasny := t.TempDir()
 	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, nil)
@@ -245,7 +245,7 @@ func TestWykazKatalogowNieJestObcinanyPoCichu(t *testing.T) {
 	}
 }
 
-// serwerMcpSprawdzianu składa parę punkt + nadanie dla mostu MCP, gotową do
+// serwerMcpSprawdzianu składa parę punkt + nadanie dla serwera MCP, gotową do
 // użycia w przypadkach sprawdzających granicę dostępu sieciowego.
 func serwerMcpSprawdzianu(host string, czynne bool) NadanieSerweraMcp {
 	return NadanieSerweraMcp{
@@ -332,7 +332,7 @@ func TestZakresSieciowyWylaczonyPrzepuszczaWszystko(t *testing.T) {
 }
 
 // TestWykazSerwerowMcpNieJestObcinanyPoCichu sprawdza drugą stronę tej samej
-// obietnicy co przy katalogach: most spoza nadań zatrzymuje złożenie
+// obietnicy co przy katalogach: serwer MCP spoza nadań zatrzymuje złożenie
 // konfiguracji, zamiast zniknąć z wykazu.
 func TestWykazSerwerowMcpNieJestObcinanyPoCichu(t *testing.T) {
 	nadany := serwerMcpSprawdzianu("maszyna-nadana", true)

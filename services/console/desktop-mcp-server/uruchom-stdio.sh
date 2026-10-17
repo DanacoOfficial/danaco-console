@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# uruchom-stdio.sh — uruchomienie mostu MCP „mcp-danaco-pulpit-console" (stdio).
+# uruchom-stdio.sh — uruchomienie serwera MCP „mcp-danaco-pulpit-console" (stdio).
 #
 # Wywoływany przez aplikacje pulpitowe (Danaco Console, Danaco Pilot) przez SSH.
 # Tryb uprawnień przekazuje klient — argumentem albo zmienną DANACO_MCP_SERVER_MODE:
@@ -12,7 +12,7 @@
 # =============================================================================
 set -euo pipefail
 
-# Po przeprowadzce (07.10.2026): katalog skryptu zamiast dawnego /opt/danaco/most-konsoli.
+# Po migracji katalogów (07.10.2026): katalog skryptu zamiast dawnego /opt/danaco/most-konsoli.
 KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Argument pierwszeństwa nad zmienną środowiskową; brak obu = odczyt.

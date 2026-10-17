@@ -1,4 +1,4 @@
-// Plik jest mostem między pozycją kolejki a realnym wykonaniem: wykonawca uruchamia pracę pozycji, która weszła w stan wykonywana, i zwraca jej wynik, sięgając po ten sam rejestr kanałów co tura okna.
+// Plik łączy pozycję kolejki z realnym wykonaniem: wykonawca uruchamia pracę pozycji, która weszła w stan wykonywana, i zwraca jej wynik, sięgając po ten sam rejestr kanałów co tura okna.
 package core
 
 import (
@@ -12,12 +12,12 @@ import (
 	"danacoconsole/shared"
 )
 
-// wykonawcaKroku uruchamia realną pracę pozycji kolejki. Zwrócony błąd znaczy niepowodzenie wykonania, brak błędu znaczy pracę zakończoną, którą silnik przesuwa do weryfikacji.
+// wykonawcaKroku uruchamia realną pracę pozycji kolejki. Zwrócony błąd znaczy niepowodzenie wykonania, brak błędu znaczy pracę zakończoną, którą wykonawca kolejki przesuwa do weryfikacji.
 type wykonawcaKroku interface {
 	Wykonaj(ctx context.Context, pozycja dane.Pozycja) (string, error)
 }
 
-// Odmowy wykonania nazwane raz. Obie znaczą „nie ma czym wykonać kroku", więc silnik zamyka pozycję stanem `bledna`, a nie udanym `do_weryfikacji`.
+// Odmowy wykonania nazwane raz. Obie znaczą „nie ma czym wykonać kroku", więc wykonawca kolejki zamyka pozycję stanem `bledna`, a nie udanym `do_weryfikacji`.
 var (
 	errPozycjaBezTresci = errors.New(
 		"pozycja kolejki bez treści zlecenia — nie ma czego wykonać")

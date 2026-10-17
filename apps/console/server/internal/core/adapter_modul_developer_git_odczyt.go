@@ -27,7 +27,7 @@ func (a *adapterDevelopera) katalogRepozytorium(oknoKod string) (string, error) 
 	return korzenie[0], nil
 }
 
-// bladRepozytorium przekłada błąd silnika na odmowę nazwaną kodem kontraktu.
+// bladRepozytorium przekłada błąd biblioteki repozytorium na odmowę nazwaną kodem kontraktu.
 //
 // Brak repozytorium i wyjście poza obszar okna to dwie różne sprawy i dwie różne
 // naprawy, więc dostają różne kody: pierwsze jest brakiem zasobu, drugie

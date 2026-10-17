@@ -18,7 +18,7 @@
 | **Tytuł** | Okno historii sesji |
 | **Klasa dokumentu** | Specyfikacja docelowa |
 | **Odbiorcy** | projektant — buduje układ i zachowanie okna · deweloper — wiąże okno z kontraktem i modelem danych |
-| **Przeznaczenie** | Ustala kompletną budowę, zawartość i zachowanie okna historii sesji — nakładki okna ustawień otwartej na sekcji rejestru sesji — tak, aby deweloper zbudował je bez rozstrzygania czegokolwiek samodzielnie. |
+| **Przeznaczenie** | Ustala kompletną budowę, zawartość i zachowanie okna historii sesji — warstwy modalnej okna ustawień otwartej na sekcji rejestru sesji — tak, aby deweloper zbudował je bez rozstrzygania czegokolwiek samodzielnie. |
 | **Zakres** | wywołanie okna, układ, trzy zbiory sesji (czynne, zakończone, archiwalne) i ich kolumny, filtry po środowisku, wyszukiwanie, operacje właściwe każdemu zbiorowi, stany kontrolek, skróty, punkty łamania, dostępność, komendy i struktury kontraktu wraz z komendami niewyeksponowanymi w widoku, kryteria odbioru |
 | **Poza zakresem** | mechanika samego okna ustawień i pozostałych ośmiu jego sekcji — [Okno ustawień](ustawienia.md); definicja encji sesji i okna — [Model danych](../architektura/model-danych.md); model kart sesji na wstążce — [Rama okna](rama-okna.md) |
 | **Dokument nadrzędny** | [Elementy okien](elementy-okien.md) |
@@ -105,24 +105,24 @@ zakończyć ją, otworzyć zakończoną, zarchiwizować albo przywrócić z arch
 
 Okno nie prowadzi pracy — jest **rejestrem i pulpitem operacji na sesjach**. Praca dzieje się
 w oknach operacyjnych modułów; tutaj Operator odnajduje sesję i decyduje, co z nią zrobić. Panel
-wprowadzający okna (`.hs-tlo-karta`, widoczny zanim Operator otworzy właściwą nakładkę) niesie tę
+wprowadzający okna (`.hs-tlo-karta`, widoczny zanim Operator otworzy właściwą warstwę modalną) niesie tę
 samą myśl wprost, cytatem dosłownym:
 
 > „Rejestr sesji otwiera się jako nakładka nad bieżącym widokiem — Operator zagląda do niego bez
 > opuszczania miejsca pracy i wraca jednym zamknięciem.”
 
 Panel wprowadzający jest elementem wyłącznie prototypowym — dema składu okna przed pokazaniem
-właściwej nakładki, obecny w pliku `historia-sesji.html` jako `.pt-okno` osobny od dialogu
+właściwej warstwy modalnej, obecny w pliku `historia-sesji.html` jako `.pt-okno` osobny od dialogu
 `.hs-okno`. Nie jest częścią budowanego produktu: w gotowej aplikacji cztery drogi wejścia z rozdz. 2
-otwierają nakładkę bezpośrednio, bez pośredniego ekranu wyjaśniającego. Cytat powyżej jest jednak
+otwierają warstwę modalną bezpośrednio, bez pośredniego ekranu wyjaśniającego. Cytat powyżej jest jednak
 przywołany jako dosłowne źródło opisu roli okna, nie jako element interfejsu do zbudowania.
 
 ### 1.2 Dlaczego jest sekcją okna ustawień
 
 Historia sesji nie jest osobnym typem okna. Jest **sekcją okna ustawień**, otwartą bezpośrednio na
-rejestrze. Nakłada się na powłokę jako okno nakładkowe (`.dn-modal`, lokalnie rozszerzone klasą
-`.hs-okno`), z tytułem nagłówka nakładki „Ustawienia i konfiguracja” i sekcją „Historia sesji”
-zaznaczoną atrybutem `aria-current="true"` na lewej liście sekcji. Nakładka dziedziczy mechanikę
+rejestrze. Nakłada się na powłokę jako warstwa modalna (`.dn-modal`, lokalnie rozszerzona klasą
+`.hs-okno`), z tytułem nagłówka warstwy modalnej „Ustawienia i konfiguracja” i sekcją „Historia sesji”
+zaznaczoną atrybutem `aria-current="true"` na lewej liście sekcji. Warstwa modalna dziedziczy mechanikę
 okna ustawień: przeciąganie za nagłówek, zmianę rozmiaru, zwinięcie do nagłówka, maksymalizację oraz
 lewą kolumnę nawigacji sekcji (rozdz. 3.2). Kontrakt potwierdza to umiejscowienie: komenda
 `session.archive.list` opisana jest w `contract.json` jako „wgląd z okna ustawień”.
@@ -211,21 +211,21 @@ wprowadzającego okna; czwarta, pozycja menu aplikacji, pochodzi z wykazu polece
 
 | Warunek wywołania | Zachowanie |
 |---|---|
-| Wywołanie z dowolnej z czterech dróg powyżej | nakładka otwiera się z sekcją „Historia sesji” już wybraną (`aria-current="true"`) |
-| Okno ustawień już otwarte na innej sekcji | przełączenie lewej kolumny na sekcję „Historia sesji” bez ponownego otwierania nakładki |
+| Wywołanie z dowolnej z czterech dróg powyżej | warstwa modalna otwiera się z sekcją „Historia sesji” już wybraną (`aria-current="true"`) |
+| Okno ustawień już otwarte na innej sekcji | przełączenie lewej kolumny na sekcję „Historia sesji” bez ponownego otwierania warstwy modalnej |
 
 Otwarcie rejestru jest odczytem (`session.list`) — nie zmienia stanu żadnej sesji. Dopiero jawna
 operacja właściwa jednemu z trzech zbiorów (rozdz. 6) zmienia stan.
 
 Szyna nawigacji niesie pozycję „Historia sesji” w tej samej strefie pracy co „Nowa sesja” i „Nowy
 projekt” (rozdz. 2.1–2.2 opracowania [Okno nowego projektu](okno-nowego-projektu.md)) — trzy pozycje
-równorzędne strefy pracy, z których wyłącznie „Historia sesji” otwiera nakładkę zamiast pełnego
+równorzędne strefy pracy, z których wyłącznie „Historia sesji” otwiera warstwę modalną zamiast pełnego
 okna Workspace albo przedsionka.
 
 Trzy pozycje strefy pracy różnią się więc nie tylko celem, ale i klasą okna, które otwierają:
-„Nowa sesja” prowadzi do przedsionka (byt bez ramy nakładkowej), „Nowy projekt” do pełnego okna
+„Nowa sesja” prowadzi do przedsionka (byt bez ramy modalnej), „Nowy projekt” do pełnego okna
 Workspace w trybie zakładania ([Okno nowego projektu](okno-nowego-projektu.md) rozdz. 1.1), a
-„Historia sesji” — jako jedyna z trzech — do nakładki (`.dn-modal`) opisanej w niniejszym rozdziale.
+„Historia sesji” — jako jedyna z trzech — do warstwy modalnej (`.dn-modal`) opisanej w niniejszym rozdziale.
 Ten kontrast jest wart odnotowania przy dalszej budowie szyny nawigacji: trzy pozycje sąsiadujące
 wizualnie w tej samej strefie prowadzą do trzech odmiennych klas okien platformy.
 
@@ -309,9 +309,9 @@ Nazwy klas potwierdzone w `design/05-okna/platformowe/historia-sesji.html`,
 
 | Element | Klasa / żeton | Rola |
 |---|---|---|
-| Nakładka okna | `.dn-modal.hs-okno` | okno nakładkowe, rozszerzone lokalnym prefiksem `.hs-*` |
-| Nagłówek nakładki | `.dn-modal-naglowek` | pas przeciągania i sterowania oknem, tytuł „Ustawienia i konfiguracja” |
-| Ciało nakładki | `.dn-modal-cialo` | obszar dwukolumnowy `.hs-korpus` |
+| Warstwa modalna okna | `.dn-modal.hs-okno` | warstwa modalna, rozszerzona lokalnym prefiksem `.hs-*` |
+| Nagłówek warstwy modalnej | `.dn-modal-naglowek` | pas przeciągania i sterowania oknem, tytuł „Ustawienia i konfiguracja” |
+| Ciało warstwy modalnej | `.dn-modal-cialo` | obszar dwukolumnowy `.hs-korpus` |
 | Siatka korpusu | `.hs-korpus` | `grid-template-columns: 260px minmax(0, 1fr)` |
 | Kolumna sekcji | `.hs-sekcje` | nawigacja dziewięciu sekcji (rozdz. 3.2) |
 | Pozycja sekcji | `.hs-sekcja` | jedna z dziewięciu; `aria-current='true'` na bieżącej |
@@ -327,14 +327,14 @@ Nazwy klas potwierdzone w `design/05-okna/platformowe/historia-sesji.html`,
 | Przyciski akcji wiersza | `.hs-akcje` z `.dn-btn.dn-btn--duch.dn-btn--sm` | dwa przyciski, różne wg zbioru (rozdz. 6) |
 | Animacja tętna | `.pt-tetno` (`design/zasoby/prototyp.css`), niezależna od `.dn-kropka--tetno` (`komponenty.css`) | znak sesji czynnej; obie klasy dają wizualnie zbliżony efekt, lecz są zdefiniowane osobno — wiersz sesji korzysta z pierwszej |
 
-**Wymiary i tło nakładki bazowej.** Reguła `.dn-modal` w `komponenty.css` (niedziedziczona lokalnie
+**Wymiary i tło bazowej warstwy modalnej.** Reguła `.dn-modal` w `komponenty.css` (niedziedziczona lokalnie
 przez `.hs-okno` poza tym, co rozdz. 3.5 opisuje jako przycięcie na `900px`) ustala: szerokość
 `min(var(--dn-wym-modal), calc(100vw - var(--dn-od-8)))`, wysokość maksymalną
 `min(80dvh, 720px)`, obrys `--dn-obrys`, zaokrąglenie `--dn-r-lg`, tło `--dn-panel` (ten sam żeton
 zweryfikowany dla panelu podsumowania opracowania [Okno nowego projektu](okno-nowego-projektu.md) rozdz. 6 —
 jaśniejszy od bieli w motywie jasnym, jaśniejszy od tła kart w motywie ciemnym) i cień
-`--dn-cien-lg`. Warstwa pod nakładką (`::backdrop`) korzysta z żetonu `--dn-nakladka` z rozmyciem
-`blur(2px)`. Wejście nakładki animuje się przejściem `dn-wejscie` w czasie `--dn-czas-3`: przesunięcie
+`--dn-cien-lg`. Tło pod warstwą modalną (`::backdrop`) korzysta z żetonu `--dn-nakladka` z rozmyciem
+`blur(2px)`. Wejście warstwy modalnej animuje się przejściem `dn-wejscie` w czasie `--dn-czas-3`: przesunięcie
 pionowe o `--dn-od-2` i skalowanie z `0.98` do `1`, jednocześnie z pojawieniem przezroczystości od
 `0`.
 
@@ -680,7 +680,7 @@ w toku innej operacji) komunikuje się stanem `aria-busy` albo komunikatem, nie 
 | `Ctrl+F` | ognisko w polu wyszukiwania | okno |
 | `↑` / `↓` | przejście między wierszami w obrębie zbioru bieżącego | wykaz |
 | `Enter` | aktywacja pierwszego przycisku wiersza z ogniskiem — „Wróć” dla sesji czynnej, „Otwórz” dla zakończonej, „Przywróć” dla archiwalnej | wykaz |
-| `Esc` | zamknięcie nakładki | okno |
+| `Esc` | zamknięcie warstwy modalnej | okno |
 | `Tab` | przejście między strefami: sekcje ustawień → pasek filtrów → wiersze rejestru → przyciski wiersza | okno |
 
 Skrót `Delete` obecny w poprzedniej redakcji tego dokumentu jest usunięty z niniejszego wykazu —
@@ -1258,7 +1258,7 @@ zbioru.
 
 | Warunek | Sposób sprawdzenia |
 |---|---|
-| Okno otwiera się jako nakładka z zaznaczoną sekcją „Historia sesji” spośród dziewięciu sekcji ustawień | wywołanie z menu aplikacji › Przejdź › Historia sesji |
+| Okno otwiera się jako warstwa modalna z zaznaczoną sekcją „Historia sesji” spośród dziewięciu sekcji ustawień | wywołanie z menu aplikacji › Przejdź › Historia sesji |
 | Wykaz grupuje sesje w trzy zbiory — czynne, zakończone, archiwalne — nie w zakładki stanu | otwarcie okna i sprawdzenie obecności trzech nagłówków `.hs-zbior-tytul` jednocześnie |
 | Zakładki paska filtrów filtrują po środowisku (pięć pozycji), nie po stanie sesji | odczyt `role="tab"` pięciu zakładek i ich etykiet |
 | Nagłówek kolumn jest dekoracyjny — `aria-hidden="true"`, bez reakcji na kliknięcie | próba kliknięcia nagłówka kolumny i sprawdzenie braku efektu |
@@ -1270,7 +1270,7 @@ zbioru.
 | „Archiwizuj” i „Przywróć” przenoszą sesję między zbiorami „Sesje zakończone” i „Sesje archiwalne” | wykonanie obu operacji i obserwacja |
 | „Pobierz” czyta `history.load` po `windowId` dla okien sesji, bez zmiany stanu sesji | pobranie zapisu i podgląd wywołań oraz stanu sesji po operacji |
 | Brak kontrolki „Usuń” w żadnym z trzech zbiorów | przegląd wszystkich przycisków akcji w rejestrze |
-| Poniżej 900 px kolumny „Środowisko”, „Moduł” i „Zapis” znikają, lewa nawigacja staje się poziomym paskiem | zwężenie nakładki poniżej progu |
+| Poniżej 900 px kolumny „Środowisko”, „Moduł” i „Zapis” znikają, lewa nawigacja staje się poziomym paskiem | zwężenie warstwy modalnej poniżej progu |
 | Animacja tętna wiersza czynnego korzysta z klasy `.pt-tetno`, wyłączana przy `prefers-reduced-motion` | przegląd znacznika `.hs-znak` sesji czynnej i test preferencji ruchu |
 | Usunięcie/zakończenie sesji nie usuwa jej projektu ani pamięci | wykonanie operacji na sesji projektu i sprawdzenie trwałości projektu |
 | Filtr środowiska działa jednocześnie na wszystkich trzech zbiorach, nie zastępuje ich jednym płaskim wykazem | wybór zakładki środowiska i sprawdzenie, że trzy nagłówki grup pozostają widoczne z przeliczonymi licznikami |

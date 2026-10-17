@@ -1,4 +1,4 @@
-// Plik prowadzi warstwy promptu eksperta oraz jego tożsamość własną: imię widoczne i favikon; wtyczki eksperta leżą
+// Plik prowadzi warstwy promptu eksperta oraz jego tożsamość własną: imię widoczne i favikon; rozszerzenia plugin eksperta leżą
 // w agent_plugins.go jako ta sama implementacja repozytorium, rozdzielona wyłącznie na dwa pliki.
 package dane
 
@@ -36,7 +36,7 @@ type PluginAgenta struct {
 }
 
 // RepozytoriumWarstwAgenta jest kontraktem tożsamości własnej eksperta:
-// warstw jego promptu i jego wtyczek.
+// warstw jego promptu i jego rozszerzeń plugin.
 type RepozytoriumWarstwAgenta interface {
 	UstawWarstwe(ctx context.Context, kodAgenta, warstwa, tresc, tryb string, aktywna bool) error
 	UsunWarstwe(ctx context.Context, kodAgenta, warstwa string) (bool, error)
@@ -46,7 +46,7 @@ type RepozytoriumWarstwAgenta interface {
 	DodajPlugin(ctx context.Context, kodAgenta, nazwa string, zrodlo, wersja *string) (PluginAgenta, error)
 	UsunPlugin(ctx context.Context, kodAgenta, kodPlugin string) (bool, error)
 	Plugins(ctx context.Context, kodAgenta string) ([]PluginAgenta, error)
-	// PluginsWszystkich oddaje wtyczki wszystkich ekspertów — z tego samego powodu.
+	// PluginsWszystkich oddaje rozszerzenia plugin wszystkich ekspertów — z tego samego powodu.
 	PluginsWszystkich(ctx context.Context) (map[string][]PluginAgenta, error)
 	UstawTozsamosc(ctx context.Context, kodAgenta, imieWlasne, favikon string) error
 	// UstawTrybOverlay zapisuje tryb nałożenia instrukcji; wartość spoza katalogu odrzuca warunek CHECK.
@@ -87,7 +87,7 @@ const (
 )
 
 var (
-	// Porządek warstw idzie wg krytyczności, tak samo jak w warstwie nakładki: konstytucja stoi najwyżej, ekspertyza zadaniowa najniżej.
+	// Porządek warstw idzie wg krytyczności, tak samo jak w warstwie overlay: konstytucja stoi najwyżej, ekspertyza zadaniowa najniżej.
 	warstwyWszystkich = `SELECT a.kod, w.warstwa, w.tresc, w.tryb, w.aktywna, w.zaktualizowano
 	                       FROM agent_warstwa w JOIN agent a ON a.id = w.agent_id
 	                      WHERE ` + warunekKontaEksperta + `

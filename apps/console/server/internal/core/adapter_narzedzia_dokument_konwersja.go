@@ -15,7 +15,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// narzedzieTypst opisuje silnik składu typst: jeden plik wykonywalny bez własnego drzewa
+// narzedzieTypst opisuje program składu typst: jeden plik wykonywalny bez własnego drzewa
 // zasobów, mieszczący się w płaskim układzie pomocniczych programów pakowania produktu.
 var narzedzieTypst = zewnetrzne.Narzedzie{
 	Nazwa: "typst", Program: "typst", Pakiet: "typst (jeden plik wykonywalny z wydania projektu)", Nexus: "typst",
@@ -155,7 +155,7 @@ func (a *adapterNarzedziDokumentu) doPdf(ctx context.Context, katalogPracy strin
 }
 
 // skladTypstem prowadzi drogę składu: Pandoc zamienia dokument na źródło typsta, a typst
-// składa z niego PDF osobnym wywołaniem, aby odmowa silnika składu docierała bez zawinięcia
+// składa z niego PDF osobnym wywołaniem, aby odmowa programu składu docierała bez zawinięcia
 // w komunikat Pandoca.
 func (a *adapterNarzedziDokumentu) skladTypstem(ctx context.Context, katalogPracy string,
 	zrodlo zrodloDokumentu) (string, error) {

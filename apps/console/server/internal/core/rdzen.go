@@ -26,7 +26,7 @@ type Rdzen struct {
 	dziennik *log.Logger
 	// niepowodzenia przyjmuje odmowy wykonania komend, żeby stały się widoczne w module Diagnostics.
 	niepowodzenia ObserwatorNiepowodzen
-	// straz rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
+	// guard rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
 	guard GuardZakresowNarzedzi
 	// wiez trzyma przypisania połączenie -> sesja bramki i nigdy nie jest zerowa po założeniu.
 	wiez *wiezBramki

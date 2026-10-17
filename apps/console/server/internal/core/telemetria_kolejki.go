@@ -13,7 +13,7 @@ import (
 // procesów okien w jednym rejestrze telemetrii.
 const przedrostekProcesuKolejki = "kolejka-"
 
-// Słownik stanów pozycji stoi w kolejka_stany.go razem z tabelą przejść silnika wykonania.
+// Słownik stanów pozycji stoi w kolejka_stany.go razem z tabelą przejść wykonawcy kolejki.
 
 // odnotujPostep zgłasza telemetrii stan kolejki po czynności. Brak telemetrii
 // nie jest błędem — adapter pracuje wtedy bez rozgłaszania postępu.

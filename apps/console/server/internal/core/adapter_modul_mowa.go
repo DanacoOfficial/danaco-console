@@ -1,5 +1,5 @@
 // Wypełnienie portu Mowa dwiema komendami obszaru speech: przełożenie żądań
-// kontraktu na zlecenia silnika mowy oraz przełożenie jego typowanych odmów na
+// kontraktu na zlecenia usługi mowy oraz przełożenie jego typowanych odmów na
 // kody kontraktu, ze złożeniem trójki okno, zasady i obszar zasięgu platformy
 // dla każdego wywołania.
 package core
@@ -107,7 +107,7 @@ func (a *adapterMowy) Przepisz(ctx context.Context,
 	}
 	// Odnośnik pod katalogiem nagrań przyjętych wydaje wyłącznie rejestr
 	// zawężony do konta żądania. Ścieżka spoza tego katalogu to plik Operatora
-	// (`research.source.transcribe`, dyktowanie z dysku) i idzie do silnika
+	// (`research.source.transcribe`, dyktowanie z dysku) i idzie do usługi
 	// bez zmiany.
 	if a.wKataloguNagranPrzyjetych(odnosnik) {
 		if a.nagrania == nil {

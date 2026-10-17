@@ -8,9 +8,9 @@ import (
 	"danacoconsole/shared"
 )
 
-// Scalenie warstw eksperta z nakładką osi idzie jednym składaczem, jedną drogą do procesu.
+// Scalenie warstw eksperta z warstwą overlay osi idzie jednym składaczem, jedną drogą do procesu.
 
-// overlayZAgentem dopisuje tożsamość eksperta do nakładki wyliczonej z osi. Ekspert dopisuje, nigdy nie zastępuje: warstwy eksperta dokładają się do paczki wbudowanej. Instrukcje systemowe eksperta lądują przed konstytucją eksperta, po treści osi.
+// overlayZAgentem dopisuje tożsamość eksperta do warstwy overlay wyliczonej z osi. Ekspert dopisuje, nigdy nie zastępuje: warstwy eksperta dokładają się do paczki wbudowanej. Instrukcje systemowe eksperta lądują przed konstytucją eksperta, po treści osi.
 func overlayZAgentem(overlay models.Overlay, tozsamosc TozsamoscAgenta) models.Overlay {
 	if tozsamosc.Pusta() || !wnosiTresc(tozsamosc) {
 		return overlay
@@ -38,7 +38,7 @@ func overlayZAgentem(overlay models.Overlay, tozsamosc TozsamoscAgenta) models.O
 	return overlay
 }
 
-// wnosiTresc mówi, czy ekspert ma w ogóle co dopisać, licząc warstwę zerową tak samo jak trzy pozostałe. Ekspert bez treści nie rusza trybu silnika — obowiązuje wtedy rozstrzygnięcie osi, bo brak zdania nie jest zdaniem.
+// wnosiTresc mówi, czy ekspert ma w ogóle co dopisać, licząc warstwę zerową tak samo jak trzy pozostałe. Ekspert bez treści nie rusza trybu mechanizmu składania promptu — obowiązuje wtedy rozstrzygnięcie osi, bo brak zdania nie jest zdaniem.
 func wnosiTresc(tozsamosc TozsamoscAgenta) bool {
 	if strings.TrimSpace(tozsamosc.InstrukcjeSystemowe) != "" {
 		return true
@@ -51,7 +51,7 @@ func wnosiTresc(tozsamosc TozsamoscAgenta) bool {
 	return false
 }
 
-// celWarstwy wskazuje pole nakładki odpowiadające nazwie warstwy z bazy, domykając rozjazd nazw między tabelą agent_warstwa a strukturą models.Overlay. Nazwa spoza trójki daje nil, czyli warstwę pominiętą.
+// celWarstwy wskazuje pole warstwy overlay odpowiadające nazwie warstwy z bazy, domykając rozjazd nazw między tabelą agent_warstwa a strukturą models.Overlay. Nazwa spoza trójki daje nil, czyli warstwę pominiętą.
 func celWarstwy(n *models.Overlay, nazwa string) *string {
 	switch shared.IdentityLayer(nazwa) {
 	case shared.IdentityLayerConstitution:

@@ -25,7 +25,7 @@ func KodOdmowy(rodzaj string) shared.ErrorCode {
 }
 
 // KodBraku dobiera kod kontraktu do braku poświadczenia stwierdzonego przed
-// wysyłką. Niewpięty sejf jest błędem rdzenia, nie Operatora, i kod mówi to
+// wysyłką. Niewpięty magazyn poświadczeń jest błędem rdzenia, nie Operatora, i kod mówi to
 // samo, co zdanie.
 func KodBraku(powod string) shared.ErrorCode {
 	if powod == PowodMagazynPoswiadczenNiewpiety {

@@ -34,7 +34,7 @@ const (
 
 // Podkatalogi wag dwóch modeli dokładanych do osadzarki. Nazwy odpowiadają
 // zdolnościom, nie wydawcom modeli: zmiana modelu jest wtedy wartością
-// ustawienia, a nie przeprowadzką katalogu.
+// ustawienia, a nie migracją katalogu.
 const (
 	podkatalogPrzesiewu = "przesiew"
 	podkatalogObrazu    = "obraz"
@@ -58,7 +58,7 @@ const (
 	ModelDomyslny = "BAAI/bge-m3"
 
 	// WagaModeluMb — ile waży do dociągnięcia model domyślny. Liczba wchodzi
-	// do treści odmowy przy braku silnika, żeby Operator znał skalę czekania.
+	// do treści odmowy przy braku usługi, żeby Operator znał skalę czekania.
 	WagaModeluMb = 2200
 
 	// dlugoscFragmentuDomyslna — fragment jest przytoczeniem, a jego sufit
@@ -75,7 +75,7 @@ const (
 	KatalogPrzesiewuDomyslny = "/danaco-nexus/danaco-programs/modele/tekst/bge-reranker-v2-m3"
 
 	// WagaPrzesiewuMb — ile waży do dociągnięcia krzyżowy koder domyślny.
-	// Wchodzi do treści odmowy przy braku silnika.
+	// Wchodzi do treści odmowy przy braku usługi.
 	WagaPrzesiewuMb = 2200
 	// oknoPrzesiewuTokenow — ile tokenów pary pytanie–fragment wchodzi do
 	// kodera krzyżowego. Para dłuższa jest ucinana.

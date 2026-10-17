@@ -1,4 +1,4 @@
-// Panel Connectors Manager: wtyczki i konektory eksperta wraz z ich rodzajem,
+// Panel Connectors Manager: rozszerzenia plugin i konektory eksperta wraz z ich rodzajem,
 // punktem dostępu i stanem włączenia.
 
 import {
@@ -71,7 +71,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     const przelacznik = wiersz.querySelector('.dn-przelacznik');
     przelacz(przelacznik, wlaczony);
     przelacznik?.setAttribute('aria-label', nazwa);
-    // Wtyczka nie ma w kontrakcie komendy zmiany stanu — jest tylko dopięcie i zdjęcie.
+    // Plugin nie ma w kontrakcie komendy zmiany stanu — jest tylko dopięcie i zdjęcie.
     if (plugin) przelacznik?.setAttribute('aria-disabled', 'true');
     tresc.insertBefore(wiersz, baner ?? dodaj);
   }
@@ -164,7 +164,7 @@ export function zwiazKonektory(stan: StanowiskoEkspertow): PanelKonektorow | nul
     await wczytaj();
   }
 
-  // Punkt dostępu wskazuje most MCP: rdzeń oddaje ich wykaz, a konfiguracja
+  // Punkt dostępu wskazuje serwer MCP: rdzeń oddaje ich wykaz, a konfiguracja
   // pozycji katalogu jest jedynym miejscem, w którym wskazanie się zapisuje.
   async function wskazSerwerMcp(wiersz: HTMLElement): Promise<void> {
     const identyfikator = wiersz.dataset.rozszerzenie ?? '';

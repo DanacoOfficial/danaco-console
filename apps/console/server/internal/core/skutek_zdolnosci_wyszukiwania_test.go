@@ -219,7 +219,7 @@ func TestPrzesiewUkladaOdpowiedzInaczejNizPierwszyPrzebieg(t *testing.T) {
 }
 
 // TestNastawaKatalogPrzesiewuDochodziDoUslugi pilnuje, że katalog wag
-// przesiewu wskazany nastawą Operatora naprawdę trafia do silnika, a nie
+// przesiewu wskazany nastawą Operatora naprawdę trafia do usługi, a nie
 // zostaje przy katalogu wbudowanym w kod: katalog uszkodzony wskazany
 // nastawą ma odmówić przesiewu, a nie po cichu sięgnąć po wagi stojące gdzie
 // indziej.
@@ -339,12 +339,12 @@ func TestOsObrazuOddajeObrazOpisanyZdaniem(t *testing.T) {
 }
 
 // TestNastawaKatalogObrazuDochodziDoUslugi pilnuje, że katalog wag osi
-// obrazu z nastawy Operatora trafia do silnika, a nie zostaje przy katalogu
+// obrazu z nastawy Operatora trafia do usługi, a nie zostaje przy katalogu
 // wbudowanym w kod: katalog uszkodzony ma odmówić osi obrazu, nie sięgnąć
-// po cichu po wagi gdzie indziej. `Gotowy` pyta o silnik przed odczytem
+// po cichu po wagi gdzie indziej. `Gotowy` pyta o usługę przed odczytem
 // biblioteki, więc obraz wgrany nie jest potrzebny.
 func TestNastawaKatalogObrazuDochodziDoUslugi(t *testing.T) {
-	// Bez bibliotek silnik odmawia, zanim sięgnie po katalog wag, więc miary
+	// Bez bibliotek usługa odmawia, zanim sięgnie po katalog wag, więc miary
 	// dojścia nastawy nie ma: pominięcie, jak w sprawdzianach żądających programów.
 	if wyjscie, err := exec.Command("python3", "-c", "import torch, transformers, PIL").CombinedOutput(); err != nil {
 		t.Skipf("pomiar niewykonany: interpreter nie ma bibliotek osi obrazu (%v): %s",

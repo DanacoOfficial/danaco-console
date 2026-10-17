@@ -1,4 +1,4 @@
-// Pakiet obsługuje silniki zewnętrzne korekty językowej modułu Translate:
+// Pakiet obsługuje dostawców zewnętrznych korekty językowej modułu Translate:
 // LanguageTool, hunspell i Vale, po które sięga `translate.proofread.run`,
 // wraz z przekładem ich wyjścia na ustalenia kontraktu tej komendy.
 package core
@@ -75,7 +75,7 @@ var narzedzieVale = zewnetrzne.Narzedzie{
 	Nazwa: "vale", Program: "vale", Pakiet: "vale (jeden plik wykonywalny z wydania projektu)", Nexus: "vale",
 }
 
-// ustalenieDostawcy niesie jedno ustalenie zewnętrznego silnika w postaci,
+// ustalenieDostawcy niesie jedno ustalenie zewnętrznego dostawcy w postaci,
 // którą komenda odkłada w bazie danych czynności korekty.
 type ustalenieDostawcy struct {
 	rodzaj     shared.ProofreadCheckKind
@@ -85,8 +85,8 @@ type ustalenieDostawcy struct {
 	propozycja string
 }
 
-// ustaleniaDostawcow zbiera ustalenia wszystkich silników zewnętrznych, które
-// na tej maszynie stoją; silnik nieobecny nie jest odmową czynności.
+// ustaleniaDostawcow zbiera ustalenia wszystkich dostawców zewnętrznych, którzy
+// na tej maszynie stoją; dostawca nieobecny nie jest odmową czynności.
 func (a *adapterTlumaczenia) ustaleniaDostawcow(ctx context.Context,
 	jezyk, tresc string) ([]ustalenieDostawcy, error) {
 
@@ -94,7 +94,7 @@ func (a *adapterTlumaczenia) ustaleniaDostawcow(ctx context.Context,
 		// Rdzeń złożony bez warstwy kanału nie ma czym wystartować programu.
 		return nil, nil
 	}
-	// Oba silniki pisowni pracują tylko wtedy, gdy język panelu ma oznaczenie.
+	// Obaj dostawcy pisowni pracują tylko wtedy, gdy język panelu ma oznaczenie.
 	oznaczenie := jezykKorekty(jezyk)
 	stoiLanguageTool := oznaczenie != "" &&
 		zewnetrzne.Stoi(narzedzieLanguageToola) && (zewnetrzne.TorAktywny() || archiwumKorekty() != "")
@@ -168,7 +168,7 @@ type odpowiedzLanguageToola struct {
 }
 
 // korektaLanguageToolem przeprowadza jeden przebieg programu LanguageTool
-// i przekłada jego wynik JSON na ustalenia silnika.
+// i przekłada jego wynik JSON na ustalenia dostawcy.
 func (a *adapterTlumaczenia) korektaLanguageToolem(ctx context.Context,
 	katalog, plikTresci, jezyk, tresc string) ([]ustalenieDostawcy, error) {
 
@@ -304,7 +304,7 @@ func czyOznaczenieJezyka(napis string) bool {
 // ── hunspell ────────────────────────────────────────────────────────────────
 
 // korektaHunspellem sprawdza ortografię treści panelu i przekłada wyjście
-// w postaci ispellowej programu na ustalenia silnika.
+// w postaci ispellowej programu na ustalenia dostawcy.
 func (a *adapterTlumaczenia) korektaHunspellem(ctx context.Context,
 	katalog, plikTresci, jezyk, tresc string) ([]ustalenieDostawcy, error) {
 
@@ -465,7 +465,7 @@ type zgloszenieVale struct {
 const konfiguracjaVale = "MinAlertLevel = suggestion\n\n[*]\nBasedOnStyles = Vale\nVale.Spelling = NO\n"
 
 // korektaVale mierzy prozę panelu programem Vale i przekłada jego wyjście
-// JSON na ustalenia silnika, posortowane dla powtarzalności identyfikatorów.
+// JSON na ustalenia dostawcy, posortowane dla powtarzalności identyfikatorów.
 func (a *adapterTlumaczenia) korektaVale(ctx context.Context,
 	katalog, tresc string) ([]ustalenieDostawcy, error) {
 
@@ -546,7 +546,7 @@ func bladKorektyZewnetrznej(powod string) error {
 }
 
 // bladNarzedziaKorekty przekłada odmowy arsenału na kody kontraktu — tym samym
-// rozstrzygnięciem, co `bladNarzedziaDokumentu` i silnik syntezy mowy.
+// rozstrzygnięciem, co `bladNarzedziaDokumentu` i program syntezy mowy.
 func bladNarzedziaKorekty(err error) error {
 	var brak *zewnetrzne.BrakNarzedzia
 	if errors.As(err, &brak) {

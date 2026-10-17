@@ -134,7 +134,7 @@ func (a *adapterUwierzytelnienia) ZdejmijMetodeWejscia(ctx context.Context,
 		return shared.AuthMethodRemoveResponse{}, bladBramki(shared.ErrorCodeNotFound,
 			"metoda wejścia "+z.MethodId+" nie istnieje")
 	}
-	// Sekret bez właściciela byłby śmieciem w sejfie; sprzątanie nie cofa
+	// Sekret bez właściciela byłby śmieciem w magazynie poświadczeń; sprzątanie nie cofa
 	// zdjęcia metody.
 	usunPoswiadczenie(ctx, a.magazynPoswiadczen, przedrostekBytuMagazynuPoswiadczen+metoda.Kod)
 	metody, err := a.MetodyWejscia(ctx)
@@ -225,8 +225,8 @@ func (a *adapterUwierzytelnienia) ZmienHasloBramki(ctx context.Context,
 	return shared.AuthPasswordResetResponse{Changed: true, RevokedSessions: &liczba}, nil
 }
 
-// podmienSekret kładzie nowy zapis pod tym samym bytem sejfu i odświeża
-// odwołanie w bazie: sejf nadpisuje wpis bytu, a zapis do bazy jest tu
+// podmienSekret kładzie nowy zapis pod tym samym bytem magazynu poświadczeń i odświeża
+// odwołanie w bazie: magazyn poświadczeń nadpisuje wpis bytu, a zapis do bazy jest tu
 // asekuracją.
 func (a *adapterUwierzytelnienia) podmienSekret(ctx context.Context,
 	metoda dane.MetodaUwierzytelnienia, sekret string) error {

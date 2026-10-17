@@ -18,8 +18,8 @@ const CZYNNOSCI: ReadonlyArray<readonly [RegExp, CzynnoscOkna]> = [
 /** Belki, które zastępują ramę okna: wejściowa przed uwierzytelnieniem i powłoki. */
 const BELKI = '.dn-okno-wejsciowe-belka, .dn-belka';
 
-/* Import biblioteki jest jawny, nie przez obiekt globalny `__TAURI__`: most
-   globalny wystawiałby IPC każdemu skryptowi w dokumencie. Poza powłoką
+/* Import biblioteki jest jawny, nie przez obiekt globalny `__TAURI__`: obiekt
+   globalny powłoki wystawiałby IPC każdemu skryptowi w dokumencie. Poza powłoką
    `getCurrentWindow` nie ma metadanych okna, więc pyta się o nie dopiero po
    rozpoznaniu powłoki. */
 function oknoPowloki(): Window | null {

@@ -195,7 +195,7 @@ func (a *adapterAplikacji) SprawdzPakiet(ctx context.Context,
 }
 
 // PodpiszPakiet obsługuje `apps.package.sign`: liczy sumę kontrolną archiwum,
-// podpisuje ją kluczem wydawcy Ed25519 z sejfu poświadczeń i od razu weryfikuje
+// podpisuje ją kluczem wydawcy Ed25519 z magazynu poświadczeń i od razu weryfikuje
 // podpis kluczem publicznym, zanim odda wynik.
 func (a *adapterAplikacji) PodpiszPakiet(ctx context.Context,
 	z shared.AppsPackageSignRequest) (shared.AppsPackageSignResponse, error) {
@@ -730,7 +730,7 @@ func pakietKontraktuApp(wiersz dane.PakietApp) (shared.AppPackage, error) {
 }
 
 // kluczWydawcyApp wydaje klucz prywatny spod klucza jawnego. Odwołanie użyte po
-// raz pierwszy zakłada klucz wydawcy nowy; sejf trzyma jego ziarno w postaci
+// raz pierwszy zakłada klucz wydawcy nowy; magazyn poświadczeń trzyma jego ziarno w postaci
 // base64, bo przechowuje wyłącznie napisy.
 func (a *adapterAplikacji) kluczWydawcyApp(ctx context.Context, odwolanie string) (ed25519.PrivateKey, error) {
 	const bytWMagazyniePoswiadczen = "apps.package.signingKey:"

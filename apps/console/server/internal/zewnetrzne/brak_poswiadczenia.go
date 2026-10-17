@@ -8,13 +8,13 @@ import "strings"
 // własną drogę naprawy — kilka różnych usterek pod jednym zdaniem zostawia
 // Operatora ze zgadywaniem.
 const (
-	// PowodMagazynPoswiadczenNiewpiety — wiersz wskazuje sejf poświadczeń, a rdzeń złożono bez
-	// wpiętego sejfu do warstwy modeli.
+	// PowodMagazynPoswiadczenNiewpiety — wiersz wskazuje magazyn poświadczeń, a rdzeń złożono bez
+	// wpiętego magazynu poświadczeń do warstwy modeli.
 	PowodMagazynPoswiadczenNiewpiety = "sejf-niewpiety"
-	// PowodBrakWpisu — sejf poświadczeń stoi, ale wpisu o tej nazwie w nim brak
+	// PowodBrakWpisu — magazyn poświadczeń stoi, ale wpisu o tej nazwie w nim brak
 	// wśród zapisanych sekretów.
 	PowodBrakWpisu = "brak-wpisu"
-	// PowodPustyWpis — wpis w sejfie poświadczeń jest, lecz pusty; sekret
+	// PowodPustyWpis — wpis w magazynie poświadczeń jest, lecz pusty; sekret
 	// zgubiono gdzieś po drodze zapisu.
 	PowodPustyWpis = "pusty-wpis"
 	// PowodPustaZmienna — zmienna środowiskowa wskazana odwołaniem jest
@@ -79,7 +79,7 @@ func (b *BrakPoswiadczenia) opisBraku() string {
 	}
 }
 
-// naprawaBraku dobiera drogę wyjścia. Przy niewpiętym sejfie droga nie należy
+// naprawaBraku dobiera drogę wyjścia. Przy niewpiętym magazynie poświadczeń droga nie należy
 // do Operatora i zdanie mówi to wprost: gdyby zapisał sekret przez
 // `account.update`, wpis powstałby poprawnie, a kanał i tak by go nie zobaczył.
 func (b *BrakPoswiadczenia) naprawaBraku() string {

@@ -12,7 +12,7 @@ import (
 )
 
 // ulozPozycje wykonuje dwie czynności Queue Managera wyprzedzające działanie
-// silnika: zmianę priorytetu i skierowanie pozycji do innej kolejki. Obie
+// wykonawcy kolejki: zmianę priorytetu i skierowanie pozycji do innej kolejki. Obie
 // wymagają wskazania pozycji — priorytet całej kolejki nie ma znaczenia,
 // bo kolejność dotyczy zleceń.
 func (a *adapterAutomatyk) ulozPozycje(ctx context.Context, z shared.AutomationQueueActionRequest) error {

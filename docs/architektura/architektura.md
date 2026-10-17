@@ -105,14 +105,14 @@ Każdy komponent stosu przypisany jest do warstwy systemu, w której działa (ro
 |---|---|---|---|
 | Rdzeń serwera | Rdzeń | Go | Orkiestracja, współbieżność, zarządzanie procesami sesji. |
 | Okno klienta | Klient | Tauri (warstwa natywna w języku Rust) | Natywne okno o niskiej wadze, wieloplatformowość. |
-| Silnik prezentacji | Klient | Chromium (webview platformy) | Standard renderowania osadzany przez platformę. |
+| Mechanizm renderowania przeglądarki | Klient | Chromium (webview platformy) | Standard renderowania osadzany przez platformę. |
 | Interfejs | Klient | TypeScript (aplikacja webowa) | Wspólny kod prezentacji dla wszystkich platform. |
 | Kanał komunikacji | Komunikacja | WebSocket, komunikaty w formacie JSON | Stałe, dwukierunkowe połączenie klient–serwer ze strumieniem na żywo (rozdz. 11). |
 | Przechowywanie danych | Dane | SQLite | Trwałość transakcyjna w pojedynczym pliku. |
 
-**Silnik webview zależnie od platformy:**
+**Mechanizm renderowania webview zależnie od platformy:**
 
-| Platforma | Silnik webview |
+| Platforma | Mechanizm renderowania webview |
 |---|---|
 | Windows | WebView2 lub osadzony Chromium. |
 | Android | Systemowy komponent WebView. |
@@ -385,7 +385,7 @@ Architektura hybrydowa wyznacza jednoznaczne granice wykonania. Rdzeń w języku
 | Zależności natywne w trybie CPU | Biblioteki z wiązaniem natywnym oraz narzędzia uruchamiane jako procesy zewnętrzne działają na procesorze i wchodzą w skład obrazu środowiska serwera. |
 | Praca w webview po stronie klienta | Biblioteki prezentacji działają w webview klienta i obejmują wyłącznie renderowanie oraz interakcję, bez logiki biznesowej i bez dostępu do stanu trwałego. |
 | Granica integracji systemowej | Funkcje wymagające przechwytywania zdarzeń systemu operacyjnego poza oknem aplikacji realizowane są w granicach platformy — wewnątrz jej okien i pól. |
-| Jednolitość silnika prezentacji | Funkcje sterowania stroną i przechwytywania jej zawartości realizuje rdzeń przez protokół sterowania przeglądarką, po stronie serwera. |
+| Jednolitość mechanizmu renderowania przeglądarki | Funkcje sterowania stroną i przechwytywania jej zawartości realizuje rdzeń przez protokół sterowania przeglądarką, po stronie serwera. |
 
 ---
 
@@ -614,7 +614,7 @@ Rodzaje rozszerzeń:  wtyczki · umiejętności · konektory · serwery MCP
 | Danaco Plugin | Zestaw wbudowany, dostarczany z pakietem aplikacyjnym serwera. | Pakiet aplikacyjny serwera. |
 | Personal | Rozszerzenia instalowane przez Operatora z urządzenia; przesyłane na serwer. | Katalog użytkownika. |
 
-Rozszerzenia wykonują się w procesie rdzenia albo w piaskownicy nadzorowanej przez rdzeń, zgodnie z granicami wykonania (rozdz. 8).
+Rozszerzenia wykonują się w procesie rdzenia albo w środowisku sandbox nadzorowanym przez rdzeń, zgodnie z granicami wykonania (rozdz. 8).
 
 ---
 
@@ -740,7 +740,7 @@ Scenariusze ilustrują współdziałanie mechanizmów opisanych w rozdziałach 1
 
 ### A.7. Instalacja rozszerzenia z zasobów Operatora
 
-1. Operator instaluje rozszerzenie (wtyczkę, umiejętność, konektor lub serwer MCP) z urządzenia, jako źródło Personal (rozdz. 14).
+1. Operator instaluje rozszerzenie (plugin, umiejętność, konektor lub serwer MCP) z urządzenia, jako źródło Personal (rozdz. 14).
 2. Rozszerzenie zostaje przesłane na serwer i zapisane w katalogu użytkownika.
 3. Rdzeń obsługuje je przez ten sam, jednolity kontrakt integracji co rozszerzenia wbudowane Danaco Plugin, nie rozróżniając źródła.
 

@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: silnik przesiewu — drugi przebieg wyszukiwania po
+// Odpowiedzialność pliku: usługa przesiewu — drugi przebieg wyszukiwania po
 // znaczeniu, w którym krzyżowy koder układa kandydatów pierwszego przebiegu
 // na nowo.
 package wiedza
@@ -29,8 +29,8 @@ const (
 
 // UslugaPrzesiewu ocenia pary pytanie–fragment pomocnikiem lokalnym.
 //
-// Nastawy trzymane są w silniku, a nie odczytywane przy każdym zleceniu — z tego
-// samego powodu co w silniku osadzeń: dwie drogi do tej samej wartości byłyby
+// Nastawy trzymane są w usłudze, a nie odczytywane przy każdym zleceniu — z tego
+// samego powodu co w usłudze osadzeń: dwie drogi do tej samej wartości byłyby
 // dwiema prawdami.
 type UslugaPrzesiewu struct {
 	launcher      session.Launcher
@@ -38,7 +38,7 @@ type UslugaPrzesiewu struct {
 	ustawienia    Ustawienia
 }
 
-// NowaUslugaPrzesiewu zakłada silnik na uruchamiaczu procesów i katalogu
+// NowaUslugaPrzesiewu zakłada usługę na porcie Launcher procesów i katalogu
 // danych, z nastawami domyślnymi.
 func NowaUslugaPrzesiewu(launcher session.Launcher, katalogDanych string) *UslugaPrzesiewu {
 	return &UslugaPrzesiewu{
@@ -48,7 +48,7 @@ func NowaUslugaPrzesiewu(launcher session.Launcher, katalogDanych string) *Uslug
 	}
 }
 
-// ZUstawieniami oddaje silnikowi komplet nastaw złożony z konfiguracji
+// ZUstawieniami oddaje usłudze komplet nastaw złożony z konfiguracji
 // poziomu okna, zamiast domyślnych.
 func (s *UslugaPrzesiewu) ZUstawieniami(u Ustawienia) *UslugaPrzesiewu {
 	s.ustawienia = u
@@ -84,7 +84,7 @@ type odpowiedzPrzesiewu struct {
 }
 
 // Gotowy sprawdza, czy jest czym przesiewać, nie oceniając niczego. Osobne
-// pytanie, tak samo jak w silniku osadzeń: odmowa „nie ma czym" jest dla
+// pytanie, tak samo jak w usłudze osadzeń: odmowa „nie ma czym" jest dla
 // Operatora czymś innym niż „liczyło i się wywróciło".
 func (s *UslugaPrzesiewu) Gotowy(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar, limit time.Duration) error {
@@ -166,7 +166,7 @@ func (s *UslugaPrzesiewu) wolaj(ctx context.Context, okno session.Okno,
 
 // odczytaj rozbiera odpowiedź pomocnika i zamienia nazwany brak na typowaną
 // odmowę. Odpowiedź nieczytelna jest usterką, a nie brakiem — tak samo jak
-// w silniku osadzeń.
+// w usłudze osadzeń.
 func (s *UslugaPrzesiewu) odczytaj(wynik zewnetrzne.Wynik) ([]float32, error) {
 	var wczytana odpowiedzPrzesiewu
 	if err := json.Unmarshal(wynik.Wyjscie, &wczytana); err != nil {

@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: okno Queue Manager — działanie silnika kolejek na
+// Odpowiedzialność pliku: okno Queue Manager — działanie wykonawcy kolejek na
 // kolejce automatyki wraz z zasileniem kolejki krokami definicji, w porządku
 // topologicznym układu zależności, nie w kolejności ich wpisywania.
 package core
@@ -11,7 +11,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// DzialanieKolejki wykonuje działanie silnika kolejek na kolejce automatyki
+// DzialanieKolejki wykonuje działanie wykonawcy kolejek na kolejce automatyki
 // i oddaje kolejkę po działaniu.
 func (a *adapterAutomatyk) DzialanieKolejki(ctx context.Context,
 	z shared.AutomationQueueActionRequest) (shared.AutomationQueueActionResponse, error) {
@@ -86,7 +86,7 @@ func (a *adapterAutomatyk) UruchomAutomatyke(ctx context.Context,
 
 // automatykaZadania dobiera automatykę wskazaną w żądaniu. Żądanie bez
 // wskazania jest zwykłym działaniem na kolejce — nie każda kolejka wykonuje
-// automatykę, bo silnik jest wspólny z pętlą sesyjną.
+// automatykę, bo wykonawca jest wspólny z pętlą sesyjną.
 func (a *adapterAutomatyk) automatykaZadania(ctx context.Context, kod *string) (*dane.Automatyka, error) {
 	if wartoscTekstu(kod) == "" {
 		return nil, nil

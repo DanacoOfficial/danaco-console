@@ -68,7 +68,7 @@ func nastawyNadajnika(k konfiguracja.Konfiguracja) nadajnik.Nastawy {
 // Zmontuj składa byty i wiąże je ze sobą; ta funkcja wyłącznie przekłada je na porty kontraktu.
 func zlozPorty(s skladPortow) Porty {
 	katalogDanych := s.montaz.Konfiguracja.KatalogDanych
-	// Jeden sejf poświadczeń nad katalogiem danych: druga instancja ścigałaby się o zapis.
+	// Jeden magazyn poświadczeń nad katalogiem danych: druga instancja ścigałaby się o zapis.
 	magazynPoswiadczen := dane.NowyMagazynPoswiadczenPlikowy(katalogDanych)
 	if s.montaz.Dziennik != nil {
 		s.montaz.Dziennik.Printf("sejf poświadczeń: %s", magazynPoswiadczen.OpisKlucza())

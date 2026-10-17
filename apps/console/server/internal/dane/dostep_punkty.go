@@ -12,7 +12,7 @@ import (
 )
 
 // PunktDostepu to wiersz tabeli `punkt_dostepu` wraz z listą korzeni i słownictwem
-// trybu mostu. `Kod` jest trwałym identyfikatorem punktu i odpowiada polu `id`
+// trybu serwera MCP. `Kod` jest trwałym identyfikatorem punktu i odpowiada polu `id`
 // struktury AccessPoint kontraktu.
 type PunktDostepu struct {
 	ID                     int64
@@ -34,7 +34,7 @@ type PunktDostepu struct {
 	Aktywny                bool
 	Kolejnosc              int
 	Korzenie               []string
-	// ArgumentyTrybu niosą słowo, jakim dany most nazywa tryb kontraktu przy uruchomieniu.
+	// ArgumentyTrybu niosą słowo, jakim dany serwer MCP nazywa tryb kontraktu przy uruchomieniu.
 	ArgumentyTrybu map[shared.AccessMode]string
 	Utworzono      string
 	Zaktualizowano string
@@ -147,7 +147,7 @@ func (r *repozytoriumPunktowDostepu) jeden(ctx context.Context, zapytanie, opis 
 	return r.uzupelnijPunkt(ctx, punkt)
 }
 
-// uzupelnijPunkt dokłada listy podrzędne punktu dostępu — korzenie oraz słownictwo trybu używane przez most.
+// uzupelnijPunkt dokłada listy podrzędne punktu dostępu — korzenie oraz słownictwo trybu używane przez serwer MCP.
 func (r *repozytoriumPunktowDostepu) uzupelnijPunkt(ctx context.Context,
 	punkt PunktDostepu) (PunktDostepu, error) {
 

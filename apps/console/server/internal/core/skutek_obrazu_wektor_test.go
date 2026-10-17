@@ -67,8 +67,8 @@ func obrazZMagazynu(t *testing.T, zmontowany *Zmontowany, zycie context.Context,
 }
 
 // TestZlozenieKladzieOverlayWWskazanymMiejscu wykazuje skutek złożenia
-// pikselem: poza nakładką zostaje barwa podstawy, a pod nakładką pojawia się
-// barwa nakładki.
+// pikselem: poza warstwą overlay zostaje barwa podstawy, a pod warstwą overlay pojawia się
+// barwa warstwy overlay.
 func TestZlozenieKladzieOverlayWWskazanymMiejscu(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 
@@ -94,13 +94,13 @@ func TestZlozenieKladzieOverlayWWskazanymMiejscu(t *testing.T) {
 			obraz.Bounds().Dx(), obraz.Bounds().Dy())
 	}
 
-	// Piksel pod nakładką ma być czerwony.
+	// Piksel pod warstwą overlay ma być czerwony.
 	r, g, b, _ := obraz.At(8, 8).RGBA()
 	if r>>8 < 200 || g>>8 > 60 || b>>8 > 60 {
 		t.Fatalf("piksel pod nakładką ma barwę (%d,%d,%d) — nakładka nie legła",
 			r>>8, g>>8, b>>8)
 	}
-	// Piksel poza nakładką ma zostać biały.
+	// Piksel poza warstwą overlay ma zostać biały.
 	r, g, b, _ = obraz.At(30, 30).RGBA()
 	if r>>8 < 200 || g>>8 < 200 || b>>8 < 200 {
 		t.Fatalf("piksel poza nakładką ma barwę (%d,%d,%d) — nakładka rozlała się "+
@@ -301,7 +301,7 @@ func TestRozkladNaWarstwyDajeOsobneZasobyZPrzezroczystoscia(t *testing.T) {
 	for numer, zasob := range wynik.Assets {
 		warstwa := obrazZMagazynu(t, zmontowany, zycie, katalog, zasob.Id)
 		// Warstwa ma być WYCINKIEM, a nie całym kadrem: rozkład, który oddaje
-		// obraz źródłowy, jest atrapą.
+		// obraz źródłowy, jest treścią zastępczą.
 		if warstwa.Bounds().Dx() >= 120 && warstwa.Bounds().Dy() >= 60 {
 			t.Fatalf("warstwa %d ma wymiary całego materiału (%dx%d) — to nie jest rozkład",
 				numer, warstwa.Bounds().Dx(), warstwa.Bounds().Dy())

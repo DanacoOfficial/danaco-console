@@ -35,7 +35,7 @@ type adapterAplikacji struct {
 	katalog            *KatalogRoboczy
 }
 
-// magazynPoswiadczenKluczaWydawcy jest wycinkiem sejfu poświadczeń, którego moduł potrzebuje. Wycinek, nie cały sejf: `apps.package.sign` czyta i — przy pierwszym użyciu odwołania — zakłada klucz wydawcy, a kasowanie poświadczeń do modułu nie należy.
+// magazynPoswiadczenKluczaWydawcy jest wycinkiem magazynu poświadczeń, którego moduł potrzebuje. Wycinek, nie cały magazyn: `apps.package.sign` czyta i — przy pierwszym użyciu odwołania — zakłada klucz wydawcy, a kasowanie poświadczeń do modułu nie należy.
 type magazynPoswiadczenKluczaWydawcy interface {
 	Odczytaj(ctx context.Context, byt string) (string, bool)
 	Zapisz(ctx context.Context, byt, poswiadczenie string) (string, error)

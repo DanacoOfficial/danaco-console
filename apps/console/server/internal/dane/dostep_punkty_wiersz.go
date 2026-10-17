@@ -1,5 +1,5 @@
 // Odpowiedzialność pliku: przekład wiersza tabeli `punkt_dostepu` na strukturę
-// PunktDostepu i z powrotem oraz słownictwo trybu mostu (`argument_trybu_mostu`).
+// PunktDostepu i z powrotem oraz słownictwo trybu serwera MCP (`argument_trybu_mostu`).
 package dane
 
 import (
@@ -84,7 +84,7 @@ func uzupelnijSlownikiPunktu(punkt PunktDostepu, rodzaj, tryb, stan string) (Pun
 }
 
 // argumentyTrybuSerweraMcp zwraca słownictwo trybu jednego punktu. Brak wierszy nie
-// jest błędem — most `mcp-danaco-pulpit-console` bez argumentu wchodzi w odczyt,
+// jest błędem — serwer MCP `mcp-danaco-pulpit-console` bez argumentu wchodzi w odczyt,
 // więc uruchomienie ma dokąd sięgnąć po wartość domyślną.
 func argumentyTrybuSerweraMcp(ctx context.Context, z *zapytania, punktID int64) (map[shared.AccessMode]string, error) {
 	polecenie, err := z.przygotuj(ctx, listaArgumentowTrybu)
@@ -146,8 +146,8 @@ func zapiszArgumentyTrybu(ctx context.Context, z *zapytania, transakcja *sql.Tx,
 	return nil
 }
 
-// AdresSerweraMcp składa adres uruchomienia mostu z pól połączenia. Punkt, który nie
-// jest mostem, adresu nie ma — katalog lokalny leży na urządzeniu, nie za SSH.
+// AdresSerweraMcp składa adres uruchomienia serwera MCP z pól połączenia. Punkt, który nie
+// jest serwerem MCP, adresu nie ma — katalog lokalny leży na urządzeniu, nie za SSH.
 func (p PunktDostepu) AdresSerweraMcp() string {
 	if p.Rodzaj != shared.AccessPointKindMcpBridge || p.Host == "" {
 		return ""
@@ -163,8 +163,8 @@ func (p PunktDostepu) AdresSerweraMcp() string {
 	return adres
 }
 
-// ArgumentTrybu zwraca słowo, jakim ten most nazywa wskazany tryb. Brak wpisu
-// daje napis pusty — uruchomienie poda wtedy sam skrypt, a most wejdzie w tryb
+// ArgumentTrybu zwraca słowo, jakim ten serwer MCP nazywa wskazany tryb. Brak wpisu
+// daje napis pusty — uruchomienie poda wtedy sam skrypt, a serwer MCP wejdzie w tryb
 // odczytu, czyli w wariant bezpieczniejszy.
 func (p PunktDostepu) ArgumentTrybu(tryb shared.AccessMode) string {
 	return p.ArgumentyTrybu[tryb]

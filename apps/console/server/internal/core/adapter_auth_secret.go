@@ -26,7 +26,7 @@ const (
 	dlugoscTokenu = 32
 )
 
-// zapisSekretu składa postać, w której sekret trafia do sejfu; nie da się jej odwrócić do napisu jawnego.
+// zapisSekretu składa postać, w której sekret trafia do magazynu poświadczeń; nie da się jej odwrócić do napisu jawnego.
 func zapisSekretu(sekret string) (string, error) {
 	sol := make([]byte, dlugoscSoli)
 	if _, err := rand.Read(sol); err != nil {
@@ -44,7 +44,7 @@ func zapisSekretu(sekret string) (string, error) {
 	}, "$"), nil
 }
 
-// sekretZgadzaSie sprawdza sekret względem zapisu z sejfu; parametry bierze z zapisu, nie
+// sekretZgadzaSie sprawdza sekret względem zapisu z magazynu poświadczeń; parametry bierze z zapisu, nie
 // ze stałych, bo hasło ustawione przy niższej liczbie obrotów ma dalej działać.
 func sekretZgadzaSie(zapis, sekret string) (bool, error) {
 	czesci := strings.Split(zapis, "$")

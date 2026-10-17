@@ -1,4 +1,4 @@
-// Nakładka Konfiguracji wywoływana z okna Ustawień: dokumenty tożsamości
+// Warstwa modalna Konfiguracji wywoływana z okna Ustawień: dokumenty tożsamości
 // w czterech sekcjach oraz nastawy sesji wraz z ich zasięgiem.
 import { Command, ConfigScope, SessionConfigArea } from '../../../shared/contract.ts';
 import type { IdentityCategory, IdentityLayerContent } from '../../../shared/contract.ts';
@@ -9,7 +9,7 @@ import { zapytajWOknieModalnym } from './pytanie-modalne.ts';
 
 const NAGLOWEK = 'Konfiguracja';
 
-/* Z czterech sekcji nakładki tylko Konstytucja niesie pole do pisania; Profil
+/* Z czterech sekcji warstwy modalnej tylko Konstytucja niesie pole do pisania; Profil
    i Ekspertyza są podglądem warstw, a ostatnia sekcja trzyma nastawy sesji. */
 const SEKCJA_DOKUMENTU = 'kf-sek-konstytucja';
 const KOD_KATEGORII = 'konstytucja';
@@ -53,7 +53,7 @@ function przyciskWejscia(dokument: Document): HTMLElement {
   return pozycja;
 }
 
-/* Nakładka stoi w warstwie okna, nie w sekcji: zamknięcie zdejmuje ją w całości,
+/* Warstwa modalna stoi w warstwie okna, nie w sekcji: zamknięcie zdejmuje ją w całości,
    więc powtórne wejście zawsze zastaje świeżo wypełnione pola. */
 async function otworzKonfiguracje(kanal: Kanal, korzen: Element): Promise<void> {
   const dokument = korzen.ownerDocument;
@@ -164,7 +164,7 @@ function podpiszSekcje(
   if (zasieg !== null) zasieg.textContent = `warstwa: ${kategoria.layer}`;
 }
 
-/* Rdzeń oddaje dokumenty kategorii jako zbiór; nakładka pisze pierwszy z nich,
+/* Rdzeń oddaje dokumenty kategorii jako zbiór; warstwa modalna pisze pierwszy z nich,
    a jego identyfikator zostaje w polu, bo zdjęcie idzie po dokumencie. */
 async function wczytajDokument(
   kanal: Kanal,

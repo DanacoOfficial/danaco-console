@@ -49,7 +49,7 @@ func OtworzNagranie(odnosnik string) (Nagranie, error) {
 			Powod: "wskazanie prowadzi do katalogu, a miało prowadzić do pliku nagrania"}
 	}
 	if opis.Size() <= 0 {
-		// Plik pusty przechodzi przez silnik bez błędu i oddaje pustą
+		// Plik pusty przechodzi przez program transkrypcji bez błędu i oddaje pustą
 		// transkrypcję wziętą za udany wynik.
 		return Nagranie{}, &BrakNagrania{Sciezka: sciezka,
 			Powod: "plik ma zerowy rozmiar, więc nie niesie dźwięku do przepisania"}

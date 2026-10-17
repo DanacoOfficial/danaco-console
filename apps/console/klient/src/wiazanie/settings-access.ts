@@ -260,7 +260,7 @@ function korzenie(wpis: string): string[] {
   return wpis.split('\n').map((wiersz) => wiersz.trim()).filter((wiersz) => wiersz !== '');
 }
 
-/* Poświadczenie punktu idzie do sejfu rdzenia i nie wraca do okna. */
+/* Poświadczenie punktu idzie do magazynu poświadczeń rdzenia i nie wraca do okna. */
 async function dolozPunkt(kanal: Kanal, sekcja: Element): Promise<void> {
   const wartosci = await zapytajWOknieModalnym({
     tytul: 'Nowy punkt dostępu',

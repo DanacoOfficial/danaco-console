@@ -993,7 +993,7 @@ func TestPrzekazanieStanowiskaZakladaArtefakt(t *testing.T) {
 
 // TestOdsluchDebatyDajeNagranieOMierzalnejDlugosci wykazuje skutek syntezy
 // mowy: pod odwołaniem leży plik WAV o długości zgodnej z liczbą próbek
-// w nagłówku. Pomija się, gdy brak silnika mowy widoczny w sondzie
+// w nagłówku. Pomija się, gdy brak programu mowy widoczny w sondzie
 // zależności, nie jako czerwony sprawdzian.
 func TestOdsluchDebatyDajeNagranieOMierzalnejDlugosci(t *testing.T) {
 	if !czyStoiProgramMowy() {

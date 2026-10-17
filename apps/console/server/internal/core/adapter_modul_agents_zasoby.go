@@ -28,7 +28,7 @@ func (a *adapterAgentow) DodajUmiejetnosc(ctx context.Context,
 	return shared.AgentSkillAddResponse{Agent: ekspertKontraktu(zapisany)}, nil
 }
 
-// DodajKonektor podłącza ekspertowi konektor, wtyczkę albo serwer MCP wskazany żądaniem komendy kontraktu.
+// DodajKonektor podłącza ekspertowi konektor, rozszerzenie plugin albo serwer MCP wskazany żądaniem komendy kontraktu.
 func (a *adapterAgentow) DodajKonektor(ctx context.Context,
 	z shared.AgentConnectorAddRequest) (shared.AgentConnectorAddResponse, error) {
 
@@ -84,7 +84,7 @@ func (a *adapterAgentow) UstawUprawnienie(ctx context.Context,
 }
 
 // punktSerweraMcp przekłada kod punktu dostępu na numer wiersza. Konektor rodzaju
-// mcp bez wskazania mostu jest odrzucany, bo adres serwera nie ma gdzie
+// mcp bez wskazania serwera MCP jest odrzucany, bo adres serwera nie ma gdzie
 // zamieszkać poza katalogiem punktów dostępu.
 func (a *adapterAgentow) punktSerweraMcp(ctx context.Context,
 	rodzaj shared.AgentConnectorKind, kod string) (*int64, error) {

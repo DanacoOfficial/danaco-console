@@ -1,4 +1,4 @@
-// Próba na żywo silników wskaźnika znaczenia przez tor programów, na ustawieniach domyślnych: osadzenia, przesiew
+// Próba na żywo usług wskaźnika znaczenia przez tor programów, na ustawieniach domyślnych: osadzenia, przesiew
 // i oś obrazu. Bez zmiennej DANACO_PROGRAMS_MCP próba się pomija.
 package wiedza
 

@@ -1,6 +1,6 @@
-// Plik utrzymuje nastawy silników i wymianę zewnętrzną modułu Translate:
-// profile silników wraz z kanałami, politykę tłumaczenia pivotowego wraz
-// z parami języków, pakiety przekazania wykonawcy, przebieg pakietowy i most do dokumentu.
+// Plik utrzymuje nastawy dostawców przekładu i wymianę zewnętrzną modułu Translate:
+// profile dostawców wraz z kanałami, politykę tłumaczenia pivotowego wraz
+// z parami języków, pakiety przekazania wykonawcy, przebieg pakietowy i powiązanie tłumaczenia z dokumentem.
 package dane
 
 import (
@@ -27,7 +27,7 @@ type ProfilDostawcy struct {
 	Zaktualizowano int64
 }
 
-// ProfileDostawcow oddaje profile silników zawężone zasięgiem i identyfikatorem zasięgu, w kolejności nazwy.
+// ProfileDostawcow oddaje profile dostawców zawężone zasięgiem i identyfikatorem zasięgu, w kolejności nazwy.
 func (r *repozytoriumTlumaczen) ProfileDostawcow(ctx context.Context,
 	zasieg, zasiegID string) ([]ProfilDostawcy, error) {
 
@@ -74,7 +74,7 @@ func (r *repozytoriumTlumaczen) ProfileDostawcow(ctx context.Context,
 	return profile, nil
 }
 
-// odczytajProfilDostawcy składa strukturę profilu silnika tłumaczenia z jednego wiersza wyniku zapytania.
+// odczytajProfilDostawcy składa strukturę profilu dostawcy przekładu z jednego wiersza wyniku zapytania.
 func odczytajProfilDostawcy(wiersz skaner) (ProfilDostawcy, error) {
 	var profil ProfilDostawcy
 	var dziedzina, zasiegID, zasiegPamieci sql.NullString
@@ -96,7 +96,7 @@ func odczytajProfilDostawcy(wiersz skaner) (ProfilDostawcy, error) {
 	return profil, nil
 }
 
-// kanalyProfiluDostawcy doczytuje kanały danego profilu silnika w kolejności wskazania przy jego zapisie.
+// kanalyProfiluDostawcy doczytuje kanały danego profilu dostawcy w kolejności wskazania przy jego zapisie.
 func (r *repozytoriumTlumaczen) kanalyProfiluDostawcy(ctx context.Context,
 	profilID int64) ([]string, error) {
 
@@ -118,7 +118,7 @@ func (r *repozytoriumTlumaczen) kanalyProfiluDostawcy(ctx context.Context,
 	return kanaly, wiersze.Err()
 }
 
-// ProfilDostawcyPoKodzie oddaje jeden profil silnika wraz z jego kanałami po kodzie zewnętrznym profilu.
+// ProfilDostawcyPoKodzie oddaje jeden profil dostawcy wraz z jego kanałami po kodzie zewnętrznym profilu.
 func (r *repozytoriumTlumaczen) ProfilDostawcyPoKodzie(ctx context.Context,
 	kod string) (ProfilDostawcy, error) {
 
@@ -142,7 +142,7 @@ func (r *repozytoriumTlumaczen) ProfilDostawcyPoKodzie(ctx context.Context,
 	return profil, nil
 }
 
-// ZapiszProfilDostawcy zakłada profil silnika tłumaczenia albo nadpisuje zastany i wymienia jego kanały.
+// ZapiszProfilDostawcy zakłada profil dostawcy przekładu albo nadpisuje zastany i wymienia jego kanały.
 func (r *repozytoriumTlumaczen) ZapiszProfilDostawcy(ctx context.Context,
 	profil ProfilDostawcy) (ProfilDostawcy, error) {
 

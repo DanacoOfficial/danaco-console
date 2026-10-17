@@ -47,7 +47,7 @@ pub fn otworz(aplikacja: &AppHandle) -> tauri::Result<WebviewWindow> {
         // uwierzytelnieniem i powłoka Centrum po nim — więc rama systemowa
         // stałaby nad nią drugi raz.
         .decorations(false)
-        // Okno wstaje ukryte: silnik widoku rysuje pierwszą klatkę dopiero po
+        // Okno wstaje ukryte: mechanizm renderowania przeglądarki rysuje pierwszą klatkę dopiero po
         // wczytaniu strony, a widoczne od razu pokazywałoby do tego czasu białe
         // pole. Strona pokazuje je sama, pierwszą klatką ekranu startowego.
         .visible(false)

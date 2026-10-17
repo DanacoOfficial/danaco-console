@@ -1,4 +1,4 @@
-// Plik obsługuje powołanie podagentów (`subagent.spawn`): zakładanie wierszy podagentów, zasilenie silnika kolejek ich pracą i puszczenie jej w tle, każdego na własnej kolejce.
+// Plik obsługuje powołanie podagentów (`subagent.spawn`): zakładanie wierszy podagentów, zasilenie wykonawcy kolejek ich pracą i puszczenie jej w tle, każdego na własnej kolejce.
 package core
 
 import (
@@ -138,7 +138,7 @@ func (a *adapterPodagentow) biegOkna(ctx context.Context, okno dane.Okno) *int64
 	return nil
 }
 
-// puscWTle uruchamia pracę podagenta silnikiem kolejek, nie czekając na wynik.
+// puscWTle uruchamia pracę podagenta przez wykonawcę kolejek, nie czekając na wynik.
 //
 // Program niewpięty nie udaje wykonania: podagent zostaje wtedy w stanie
 // `pending`, czyli powołany i nierozpoczęty, zamiast oznaczonego jako zrobiony
@@ -178,7 +178,7 @@ func (a *adapterPodagentow) puscWTle(ctx context.Context, podagent dane.Podagent
 	}()
 }
 
-// wykonaj zakłada kolejkę podagenta, wiąże ją z jego wierszem i prowadzi pracę przez silnik, a po jej zakończeniu przepisuje stan pozycji na stan podagenta. Pozycja i wiązanie idą przed wejściem w stan `running`.
+// wykonaj zakłada kolejkę podagenta, wiąże ją z jego wierszem i prowadzi pracę przez wykonawcę, a po jej zakończeniu przepisuje stan pozycji na stan podagenta. Pozycja i wiązanie idą przed wejściem w stan `running`.
 func (a *adapterPodagentow) wykonaj(ctx context.Context, podagent dane.Podagent, okno dane.Okno) error {
 	kolejkaID, err := a.kolejki.repozytorium.UtworzKolejke(ctx, dane.Kolejka{
 		Nazwa: podagent.Kod, Rodzaj: rodzajKolejkiPodagenta, Stan: shared.QueueStatusIdle,
@@ -209,7 +209,7 @@ func (a *adapterPodagentow) wykonaj(ctx context.Context, podagent dane.Podagent,
 	return a.przepiszStanPozycji(ctx, podagent.Kod, kolejkaID, pozycjaID)
 }
 
-// przepiszStanPozycji przenosi stan pozycji kolejki na stan podagenta. Automat stanu jest jeden: cyklem życia zlecenia rządzi silnik kolejek, a wiersz podagenta jest jego odwzorowaniem dla panelu.
+// przepiszStanPozycji przenosi stan pozycji kolejki na stan podagenta. Automat stanu jest jeden: cyklem życia zlecenia rządzi wykonawca kolejek, a wiersz podagenta jest jego odwzorowaniem dla panelu.
 func (a *adapterPodagentow) przepiszStanPozycji(ctx context.Context,
 	kod string, kolejkaID, pozycjaID int64) error {
 

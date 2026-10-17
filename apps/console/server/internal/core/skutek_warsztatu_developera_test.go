@@ -442,7 +442,7 @@ func TestSkutekKonsoliDanych(t *testing.T) {
 		t.Fatalf("siatka wyników nie niesie wartości: %s", string(odczyt.Result.Rows))
 	}
 
-	// Brama „tylko do odczytu” ma zatrzymać zmianę PRZED silnikiem.
+	// Brama „tylko do odczytu” ma zatrzymać zmianę PRZED systemem bazy danych.
 	tak := true
 	if _, err := warsztat.adapter.UstawPolaczenieDanych(context.Background(),
 		shared.DeveloperDataConnectionSetRequest{
@@ -865,7 +865,7 @@ func TestSkutekSondyWarsztatu(t *testing.T) {
 // ── Kontenery ───────────────────────────────────────────────────────────────
 
 // TestSkutekWykazuKontenerow sprawdza rzecz, która w tym produkcie jest
-// rozstrzygnięciem, a nie drobiazgiem: brak silnika kontenerów na serwerze ma
+// rozstrzygnięciem, a nie drobiazgiem: brak środowiska kontenerów na serwerze ma
 // wrócić JAWNIE polem `engineAvailable`, a nie udawać, że kontenerów nie ma.
 func TestSkutekWykazuKontenerow(t *testing.T) {
 	warsztat := zlozWarsztatDevelopera(t)
@@ -883,7 +883,7 @@ func TestSkutekWykazuKontenerow(t *testing.T) {
 			len(odpowiedz.Containers))
 	}
 
-	// Czynność na kontenerze bez silnika ma odmówić zdaniem nazywającym
+	// Czynność na kontenerze bez środowiska kontenerów ma odmówić zdaniem nazywającym
 	// brak, nie milczeć.
 	if !odpowiedz.EngineAvailable {
 		_, err := warsztat.adapter.CzynnoscKontenera(context.Background(),
@@ -912,7 +912,7 @@ func TestSkutekFormatowania(t *testing.T) {
 	}
 
 	warsztat := zlozWarsztatDevelopera(t)
-	// Formater jest programem serwera: adapter dostaje ten sam uruchamiacz
+	// Formater jest programem serwera: adapter dostaje ten sam launcher
 	// procesów co budowanie i git.
 	warsztat.adapter.launcher = injection.LauncherOkien()
 

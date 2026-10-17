@@ -46,10 +46,10 @@ wydania i pakowania produktu; pulpit Mission Control czerpie dane z rdzenia
 zamiast z pliku przykładowego; komendy `session.focus` i `session.bind` mają
 konsumenta w widoku strony głównej; stos dymków powiadomień i pozostałe trzynaście
 klas ze słownika sprzed design v2.0 mają dziś pełne pokrycie w arkuszach
-(`komponenty/aliasy-zgodnosci.css`); most MCP po SSH otrzymał zapis
+(`komponenty/aliasy-zgodnosci.css`); serwer MCP po SSH otrzymał zapis
 decyzyjny o statusie `Zaproponowana`. Rozdziały [2.5](#25-decyzje-architektoniczne-jako-źródło-prawdy),
 [3.3](#33-powłoka-natywna--tauri), [3.8](#38-decyzje-architektoniczne),
-[6](#6-środowiska), [12.2](#122-mosty-mcp-po-ssh),
+[6](#6-środowiska), [12.2](#122-serwery-mcp-po-ssh),
 [13.1](#131-model-czterech-katalogów), [14](#14-warstwa-wizualna),
 [17.3](#173-wydanie-produktu-do-cdanacoconsole_app),
 [18](#18-znane-ograniczenia-wersji-v20) i [20](#20-kwestie-do-decyzji-operatora)
@@ -131,7 +131,7 @@ lecz nie jest dostępny z interfejsu, jest to napisane wprost.
    - [7.3 Kanał `api`](#73-kanał-api)
    - [7.4 Kanał `echo`](#74-kanał-echo)
    - [7.5 Konta i pula rotacji](#75-konta-i-pula-rotacji)
-   - [7.6 Nakładka tożsamości](#76-nakładka-tożsamości)
+   - [7.6 Warstwa overlay tożsamości](#76-warstwa-overlay-tożsamości)
    - [7.7 Prowenancja wywołania](#77-prowenancja-wywołania)
    - [7.8 Czego warstwa kanałów w tej wersji nie robi](#78-czego-warstwa-kanałów-w-tej-wersji-nie-robi)
 9. [Konfiguracja](#8-konfiguracja)
@@ -156,7 +156,7 @@ lecz nie jest dostępny z interfejsu, jest to napisane wprost.
 12. [Rozszerzenia](#11-rozszerzenia)
 13. [Integracje](#12-integracje)
    - [12.1 Punkty dostępu i nadania](#121-punkty-dostępu-i-nadania)
-   - [12.2 Mosty MCP po SSH](#122-mosty-mcp-po-ssh)
+   - [12.2 Serwery MCP po SSH](#122-serwery-mcp-po-ssh)
    - [12.3 Claude Code CLI](#123-claude-code-cli)
 14. [Struktura aplikacji i katalogów](#13-struktura-aplikacji-i-katalogów)
    - [13.1 Model czterech katalogów](#131-model-czterech-katalogów)
@@ -209,7 +209,7 @@ w kodzie; wywołanie modelu niesie pełną prowenancję tego, co do modelu posz�
 
 Rozgraniczenie jest istotne dla poprawnego czytania dalszych rozdziałów:
 
-- **Nie jest komunikatorem ani nakładką na czat.** Okno komunikacji jest jednym
+- **Nie jest komunikatorem ani warstwą overlay na czat.** Okno komunikacji jest jednym
   z bytów systemu, a nie jego całością; niesie moduł, kanał modelu, listę katalogów
   roboczych, zasięg wykonania, tryb uprawnień i rolę w pętli koordynator–wykonawca.
 - **Nie jest bramką do jednego dostawcy modeli.** Rejestr kanałów jest sterowany
@@ -278,7 +278,7 @@ Danaco Console przyjmuje, że model nie jest narzędziem odpowiadającym na pyta
 lecz **wykonawcą pracy o określonej tożsamości, uprawnieniach i miejscu pracy**.
 Konsekwencje tego założenia są wpisane w architekturę:
 
-- **Model ma tożsamość, nie prompt.** Nakładka tożsamości składa się z trzech warstw
+- **Model ma tożsamość, nie prompt.** Warstwa overlay tożsamości składa się z trzech warstw
   uporządkowanych według krytyczności: konstytucja → profil (rola) → ekspertyza
   zadaniowa. Tożsamość jest **zamieniana**, nie dołączana do promptu fabrycznego —
   wartością domyślną trybu jest `ZASTAP`.
@@ -297,14 +297,14 @@ metaforyczne. Wyraża się trzema mechanizmami:
 1. **Role okien.** Okno komunikacji ma rolę: `wykonawca`, `koordynator` albo
    `samodzielne`. Okno samodzielne pozostaje poza pętlą.
 2. **Pętla koordynator–wykonawca.** Zakończenie tury wykonawcy wybudza koordynatora;
-   jeden silnik obsługuje pętlę sesyjną i orkiestrację MultitaskingAI — dwie
+   jeden wykonawca obsługuje pętlę sesyjną i orkiestrację MultitaskingAI — dwie
    równoległe implementacje są zakazane.
 3. **Bieg naprawczy bez limitu.** Krok zakończony błędem powtarza się dowolną liczbę
    razy; przerwanie należy do Operatora. Zamiast bramy — przejrzystość: licznik
    obiegów, narastające zużycie, wpis w dzienniku i zawsze aktywny przycisk
    zatrzymania.
 
-Silnik pętli istnieje w rdzeniu i startuje turą **[DZIAŁA CZĘŚCIOWO]**; warstwa
+Wykonawca pętli istnieje w rdzeniu i startuje turą **[DZIAŁA CZĘŚCIOWO]**; warstwa
 interfejsu orkiestracji — panel MultitaskingAI, kolejki ról, harmonogram, monitor —
 w bieżącej wersji **[BRAK]**. Szczegóły w rozdziałach [6](#6-środowiska)
 i [9](#9-sesje-i-okna-komunikacji).
@@ -333,8 +333,8 @@ opisanych dalej:
 | Zasada | Treść |
 |---|---|
 | **Fail-open** | Żaden element opcjonalny nie blokuje uruchomienia. Brak ustawienia znaczy „wartość domyślna”, nie „odmowa”. Nieznana komenda kontraktu wraca odpowiedzią `*.unknown`, a nie zerwaniem połączenia. |
-| **Zero blokad w interfejsie** | Brak wyłączanych przycisków jako formy blokady; niegotowość sygnalizuje się opisowo. Okna nakładkowe i potwierdzenia są opcją, nie bramą. |
-| **Prowenancja zamiast bramki** | To, co poszło do modelu (argumenty, prompt systemowy, plik ustawień, suma kontrolna nakładki), jest raportowane dla przejrzystości — nigdy nie służy dopuszczaniu ani blokowaniu wywołania. |
+| **Zero blokad w interfejsie** | Brak wyłączanych przycisków jako formy blokady; niegotowość sygnalizuje się opisowo. Warstwy modalne i potwierdzenia są opcją, nie bramą. |
+| **Prowenancja zamiast bramki** | To, co poszło do modelu (argumenty, prompt systemowy, plik ustawień, suma kontrolna warstwy overlay), jest raportowane dla przejrzystości — nigdy nie służy dopuszczaniu ani blokowaniu wywołania. |
 | **Bez wartości wpisanych na sztywno** | Prompt systemowy, powłoka wykonawcza, hooki i model pochodzą wyłącznie z konfiguracji. Kod nie zna ani jednego zdania promptu. |
 | **Konfiguracja zamiast logiki** | Zachowanie wynika z ustawień, nie z gałęzi w kodzie; brak ustawienia = wartość domyślna. |
 | **Sterowanie danymi** | Rejestry — kanałów, akcji, środowisk, modułów, ustawień, tożsamości — są tabelami. Nowa pozycja to nowy wiersz migracji, nie nowa gałąź rdzenia. |
@@ -350,7 +350,7 @@ notowana w dokumentacji i opisana statusem: `Przyjęta` (obowiązuje),
 `Zaproponowana` (przed przyjęciem), `Zastąpiona` (wyparta przez nowszą),
 `Odrzucona` (rozstrzygnięta odmownie). Część
 rozstrzygnięć została przeniesiona z projektu poprzedzającego, pozostałe powstały
-w toku budowy Danaco Console; najnowszym z nich jest most MCP po SSH, zapisany
+w toku budowy Danaco Console; najnowszym z nich jest serwer MCP po SSH, zapisany
 w pracach porządkowych nad dokumentacją.
 
 Tryb jest bezwzględny: nowa decyzja architektoniczna trafia **najpierw do
@@ -396,7 +396,7 @@ Produkt składa się z czterech warstw o rozłącznych odpowiedzialnościach:
 ```
 
 Poza tym łańcuchem rdzeń uruchamia **proces modelu** (kanał wykonawczy) i przekazuje
-mu konfigurację mostów MCP — opis w rozdziałach [7](#7-modele-i-kanały-wykonawcze)
+mu konfigurację serwerów MCP — opis w rozdziałach [7](#7-modele-i-kanały-wykonawcze)
 i [12](#12-integracje).
 
 ### 3.2 Rdzeń — serwer Go
@@ -658,10 +658,10 @@ Zestawienie decyzji, które bezpośrednio kształtują opisywane dalej mechanizm
 | Model hybrydowy: serwer wykonawczy + cienki klient urządzenia | Przyjęta |
 | Interface-first — rozdzielenie przez kontrakty | Przyjęta |
 | Jedna odpowiedzialność = jeden plik; cienki punkt wejścia | Przyjęta |
-| Bez wartości wpisanych na sztywno w nakładce: prompt, harness, hooki, model wyłącznie z konfiguracji | Przyjęta |
+| Bez wartości wpisanych na sztywno w warstwie overlay: prompt, harness, hooki, model wyłącznie z konfiguracji | Przyjęta |
 | Konfiguracja zamiast logiki; brak ustawienia = wartość domyślna | Przyjęta |
 | Kanał główny Code CLI (`CLAUDE_CONFIG_DIR`, rotacja kont) + API/Agent SDK | Przyjęta |
-| Warstwy nakładki wg krytyczności: konstytucja → profil → ekspertyza | Przyjęta |
+| Warstwy overlay wg krytyczności: konstytucja → profil → ekspertyza | Przyjęta |
 | Fail-open — element opcjonalny nie blokuje uruchomienia | Przyjęta |
 | Suma kontrolna konstytucji wyłącznie do diagnostyki prowenancji | Przyjęta |
 | Błąd techniczny = błąd tylko bieżącego wywołania | Przyjęta |
@@ -676,7 +676,7 @@ Zestawienie decyzji, które bezpośrednio kształtują opisywane dalej mechanizm
 | Topologia rdzenia; zasięg wykonania niezależny od umiejscowienia rdzenia | Przyjęta |
 | Okno komunikacji jako byt pośredni między sesją a wiadomością | Przyjęta |
 | Sterowanie platformą przez narzędzia modelu generowane z kontraktu | Przyjęta |
-| Pętla koordynator–wykonawca na jednym silniku kolejek | Przyjęta |
+| Pętla koordynator–wykonawca na jednym wykonawcy kolejek | Przyjęta |
 | Bieg naprawczy bez limitu; przerwanie należy do Operatora | Przyjęta |
 | Koordynator widzi pełny strumień wykonawcy | Przyjęta |
 | Telemetria postępu w kontrakcie — jedno zdarzenie dla dwóch monitorów | Przyjęta |
@@ -686,7 +686,7 @@ Zestawienie decyzji, które bezpośrednio kształtują opisywane dalej mechanizm
 | Tryb budowy: fale subagentów o rozłącznych zestawach plików, zamykane bramą | Przyjęta |
 | Katalog rozszerzeń w zakresie; marketplace wydawniczy odłożony | Przyjęta |
 | Ósmy poziom zasięgu konfiguracji: okno komunikacji | Przyjęta |
-| Zakaz atrap — kod niepodłączony do punktu wejścia nie liczy się jako wykonany | Przyjęta |
+| Zakaz treści zastępczej — kod niepodłączony do punktu wejścia nie liczy się jako wykonany | Przyjęta |
 | Zasięg wykonania jest rodzajem (`local` · `core` · `remote`), nie nazwą hosta | **Zaproponowana** |
 | Pakiet design v2.0 zastępuje w całości dotychczasową warstwę wizualną | Przyjęta |
 | Makieta określa wygląd, dokumentacja określa zakres funkcji | Przyjęta |
@@ -701,8 +701,8 @@ Zestawienie decyzji, które bezpośrednio kształtują opisywane dalej mechanizm
 | Start zawsze na stronie głównej: `connection.hello` → `home.enter` | Przyjęta |
 | Oś ustawienia jest prostopadła do poziomu zasięgu | **Zaproponowana** |
 | Poświadczenie wchodzi żądaniem i nie wychodzi nigdy | **Zaproponowana** |
-| Sterowanie silnikiem nakładki z danych katalogu; `ZASTAP` wygrywa z `DOLACZ` | **Zaproponowana** |
-| Most MCP po SSH jako droga dostępu modelu do maszyn | **Zaproponowana** |
+| Sterowanie mechanizmem składania promptu z danych katalogu; `ZASTAP` wygrywa z `DOLACZ` | **Zaproponowana** |
+| Serwer MCP po SSH jako droga dostępu modelu do maszyn | **Zaproponowana** |
 
 Zestawienie podaje brzmienie skrócone; pełne uzasadnienia i zastrzeżenia każdej
 z decyzji opisują rozdziały poświęcone odpowiednim mechanizmom.
@@ -712,7 +712,7 @@ z decyzji opisują rozdziały poświęcone odpowiednim mechanizmom.
 Produkt jest budowany falami subagentów o rozłącznych zestawach plików,
 a każdy etap zamyka **brama weryfikacyjna pięciu kontroli**: zgodność
 z koncepcją, kryterium etapu na dowodzie, kontrakt (obie strony importują
-z `shared/`), kompletność (zakaz atrap i kodu niepodłączonego), metryka wielkości.
+z `shared/`), kompletność (zakaz treści zastępczej i kodu niepodłączonego), metryka wielkości.
 
 Progi modularności:
 
@@ -780,10 +780,10 @@ odpowiedzialnościach (`apps/console/server/internal/`):
 |---|---|
 | `transport` | nasłuch WebSocket, nawiązanie połączenia, pętle odbioru i wysyłki, rozgłoszenie, serwowanie pakietu interfejsu |
 | `protocol` | koperta, odkodowanie żądania, rejestr nazw komend, fail-open `*.unknown` |
-| `core` | kompozycja rdzenia, rejestr obsługiwaczy, adaptery domen (rozmowa, sesje, okna, kanały, konfiguracja, dostępy, konta, tożsamość, kolejki, nawigacja), dziennik rozmowy, telemetria, most MCP |
+| `core` | kompozycja rdzenia, rejestr obsługiwaczy, adaptery domen (rozmowa, sesje, okna, kanały, konfiguracja, dostępy, konta, tożsamość, kolejki, nawigacja), dziennik rozmowy, telemetria, serwer MCP |
 | `session` | nadzorca sesji i okien, rejestr bytów w pamięci procesu, pętla koordynator–wykonawca, podsystem procesów okien |
 | `models` | rejestr kanałów modelu, wspólny interfejs kanału, adaptery `cli`/`api`/`echo`, zapytanie kanału, prowenancja, ujście strumienia |
-| `injection` | budowa argumentów procesu modelu, nakładka tożsamości, pula kont i rotacja, uruchomienie procesu, parser strumienia `stream-json`, rozpoznanie wyczerpania limitu |
+| `injection` | budowa argumentów procesu modelu, warstwa overlay tożsamości, pula kont i rotacja, uruchomienie procesu, parser strumienia `stream-json`, rozpoznanie wyczerpania limitu |
 | `konfig` | ośmiopoziomowy rozstrzygacz konfiguracji z osiami, definicje wykonania i izolacji, rejestr definicji z katalogu bazy |
 | `konfiguracja` | konfiguracja **startowa procesu** rdzenia: rola, port, katalogi; warstwy domyślne → środowisko → argumenty |
 | `dane` | repozytoria warstwy trwałości, przekład wyliczeń, łańcuch więzów rozmowy |
@@ -1043,8 +1043,8 @@ przełącznika:
 |---|---|---|
 | `--permission-mode` | tryb uprawnień okna komunikacji | **[DZIAŁA]** |
 | `--add-dir` (powtarzalny) | lista katalogów roboczych okna | **[DZIAŁA]** |
-| `--mcp-config` (powtarzalny) | konfiguracja mostów MCP złożona ze zbioru nadań okna | **[DZIAŁA]** |
-| `--system-prompt` / `--append-system-prompt` | nakładka tożsamości, tryb `ZASTAP` / `DOLACZ` | **[DZIAŁA]** |
+| `--mcp-config` (powtarzalny) | konfiguracja serwerów MCP złożona ze zbioru nadań okna | **[DZIAŁA]** |
+| `--system-prompt` / `--append-system-prompt` | warstwa overlay tożsamości, tryb `ZASTAP` / `DOLACZ` | **[DZIAŁA]** |
 | `--model` | wskazanie okna, a w jego braku identyfikator modelu z wiersza rejestru kanału | **[DZIAŁA CZĘŚCIOWO]** — wartość z wiersza rejestru kanału; wskazanie per okno nie dociera |
 | `--fallback-model` | pole zapytania kanału | **[NIEZINTEGROWANE]** — pole bez producenta |
 | `--effort` | nakład rozumowania | **[NIEZINTEGROWANE]** — pole bez producenta |
@@ -1096,7 +1096,7 @@ w parametrach wiersza.
 **Stan: [NIEZINTEGROWANE].** Kanał nie ma drogi wykonawczej przez katalog kont:
 konta rodzajów `api` i `sdk` mają w schemacie dostawcę, model domyślny i adres bazowy,
 ale do wykonania dociera wyłącznie rodzaj `cli`. Kanał `api` ignoruje też tryb
-nakładki — prompt jest zawsze dopisywany jako wiadomość systemowa.
+warstwy overlay — prompt jest zawsze dopisywany jako wiadomość systemowa.
 
 ### 7.4 Kanał `echo`
 
@@ -1135,7 +1135,7 @@ Poświadczenia podlegają regule: wchodzą żądaniem (`account.add`,
 `account.update`, `access.point.add`, `access.point.update`) i **nie wychodzą nigdy** —
 odpowiedzi niosą wyłącznie informację o obecności poświadczenia albo jego odwołanie.
 
-### 7.6 Nakładka tożsamości
+### 7.6 Warstwa overlay tożsamości
 
 **Decyzje.** Tożsamość modelu składa się z trzech warstw
 uporządkowanych wg krytyczności:
@@ -1144,14 +1144,14 @@ uporządkowanych wg krytyczności:
 2. **profil** (rola),
 3. **ekspertyza** zadaniowa.
 
-Tryb podania nakładki ma dwie wartości: **`ZASTAP`** (przełącznik `--system-prompt`,
+Tryb podania warstwy overlay ma dwie wartości: **`ZASTAP`** (przełącznik `--system-prompt`,
 podmienia prompt fabryczny w całości) oraz **`DOLACZ`** (przełącznik
-`--append-system-prompt`, dokłada nakładkę do promptu programu). Wartością domyślną
-jest `ZASTAP`. Reguła rozstrzygnięcia trybu całej nakładki: **`ZASTAP` wygrywa
+`--append-system-prompt`, dokłada warstwę overlay do promptu programu). Wartością domyślną
+jest `ZASTAP`. Reguła rozstrzygnięcia trybu całej warstwy overlay: **`ZASTAP` wygrywa
 z `DOLACZ`** — jeżeli choć jedna kategoria wnosząca treść żąda zastąpienia, cała
-nakładka idzie przełącznikiem `--system-prompt`.
+warstwa overlay idzie przełącznikiem `--system-prompt`.
 
-Silnik nakładki nie zna ani jednego zdania promptu; treść pochodzi
+Mechanizm składania promptu nie zna ani jednego zdania promptu; treść pochodzi
 wyłącznie z dokumentów tożsamości przechowywanych w bazie i rozstrzyganych per oś.
 Suma kontrolna konstytucji służy wyłącznie diagnostyce prowenancji i nigdy nie
 dopuszcza ani nie blokuje wywołania.
@@ -1164,8 +1164,8 @@ katalogu ustawień i warstwy dostępów, najlepiej domknięty obszar produktu.
 ### 7.7 Prowenancja wywołania
 
 **Decyzja.** Pierwszym fragmentem strumienia odpowiedzi jest **prowenancja**
-— opis tego, co poszło do modelu: program, tryb nakładki, warstwy nakładki, suma
-kontrolna nakładki, nakład, tryb uprawnień, katalogi, katalog roboczy, plik ustawień,
+— opis tego, co poszło do modelu: program, tryb warstwy overlay, warstwy overlay, suma
+kontrolna warstwy overlay, nakład, tryb uprawnień, katalogi, katalog roboczy, plik ustawień,
 katalog konfiguracji konta. Fragment jest nadawany **przed uruchomieniem procesu**,
 więc odbiorca zna warunki wywołania niezależnie od jego powodzenia **[DZIAŁA]**.
 
@@ -1199,7 +1199,7 @@ Zestawienie zbiorcze, żeby nie było wątpliwości co do zakresu:
 | Nakład rozumowania per okno | **[NIEZINTEGROWANE]** | jak wyżej; dodatkowo interfejs zapisuje liczbę 1–5 przy katalogu przewidującym wyliczenie |
 | Zasięg wykonania `local`/`core`/`remote` | **[ATRAPA]** | wartość wyłącznie kopiowana do prowenancji; proces zawsze startuje na maszynie rdzenia |
 | Host wykonania — nazwa hosta, jak `danaco-system` | **[NIEZINTEGROWANE]** | ustawienie istnieje, konsumenta wykonawczego brak |
-| Kanał wykonawczy SSH | **[BRAK]** | `ssh` występuje wyłącznie jako polecenie mostu MCP |
+| Kanał wykonawczy SSH | **[BRAK]** | `ssh` występuje wyłącznie jako polecenie serwera MCP |
 | Konta rodzaju `api` / `sdk` w wykonaniu | **[NIEZINTEGROWANE]** | droga wykonawcza obejmuje wyłącznie rodzaj `cli` |
 | Narzędzia modelu (sterowanie platformą) | **[NIEZINTEGROWANE]** | 39 deklaracji bez konsumenta |
 
@@ -1221,7 +1221,7 @@ Osiem kategorii katalogu:
 | Kod | Nazwa | Zakres |
 |---|---|---|
 | `modele` | Ustawienia modeli | kanał modelu, kanał zapasowy, nakład rozumowania |
-| `harness` | Harness | powłoka wykonawcza modelu: program, plik ustawień, mosty MCP, próg biegu naprawczego |
+| `harness` | Harness | powłoka wykonawcza modelu: program, plik ustawień, serwery MCP, próg biegu naprawczego |
 | `tozsamosc` | Tożsamość modelu | tryb podania tożsamości: zastąpienie promptu fabrycznego albo dopisanie |
 | `bezpieczenstwo` | Security | zakres zgody wydanej modelowi, egzekwowanie uwierzytelniania |
 | `katalog_roboczy` | Katalog roboczy | miejsce powstawania katalogów sesyjnych i plików roboczych modelu |
@@ -1300,7 +1300,7 @@ wykonawczego**. Poniższe zestawienie rozdziela jedno od drugiego.
 | Tryb uprawnień okna | `--permission-mode` |
 | Katalogi robocze okna | powtarzalny `--add-dir` |
 | Katalog roboczy sesji (klucze `katalog.roboczy.*`) | katalog startowy procesu modelu |
-| Nadania dostępu okna (mosty MCP) | powtarzalny `--mcp-config` |
+| Nadania dostępu okna (serwery MCP) | powtarzalny `--mcp-config` |
 | Kanał modelu okna | wybór wiersza rejestru, a przez to programu i parametrów |
 
 **Zdefiniowane, lecz nieaplikowane [NIEZINTEGROWANE]:**
@@ -1465,7 +1465,7 @@ Zastrzeżenia:
 
 ### 9.4 Pętla koordynator–wykonawca
 
-**Decyzje.** W rdzeniu istnieje **jeden silnik pętli**
+**Decyzje.** W rdzeniu istnieje **jeden wykonawca pętli**
 obsługujący pętlę sesyjną i orkiestrację, z licznikiem obiegów, progiem braku
 postępu i jawnym, testowalnym bytem stanu. Obieg startuje turą rozmowy — jedyną
 drogą wejścia **[DZIAŁA CZĘŚCIOWO]**.
@@ -1501,7 +1501,7 @@ przy odmowie rdzenia. Nie zmienia to jednak oceny warstwy: **`queue.action`
 przestawia wyłącznie kolumnę stanu** — nic nie jest uruchamiane, nic nie jest
 kolejkowane, żadne okno nie dostaje pracy. **Pozycje kolejki nigdy nie powstają**:
 metody dodania pozycji, zmiany jej stanu, zwiększenia obiegu, wykazu pozycji
-i dziennika akcji nie mają w czasie pracy ani jednego wywołania. Silnika wykonania
+i dziennika akcji nie mają w czasie pracy ani jednego wywołania. Wykonawcy
 kolejek nie ma. Blokuje to środowisko MultitaskingAI. Kontrakt nie ma też odczytu
 `queue.list`, więc pulpit buduje stan kolejek wyłącznie ze zdarzeń `queue.changed`
 i do pierwszego zdarzenia pokazuje stan pusty.
@@ -1548,7 +1548,7 @@ starcie:
 | 008 | katalog akcji |
 | 009 | zaczyn katalogu akcji |
 | 012 | katalog ustawień: kategorie, definicje, opcje, zasięgi i osie |
-| 013 | punkty dostępu i nadania, argumenty trybu mostu |
+| 013 | punkty dostępu i nadania, argumenty trybu serwera MCP |
 | 014 | katalog kont: dostawca, model domyślny, adres bazowy, stan i chwila odnowienia limitu |
 | 015 | tożsamość modelu: kategorie i dokumenty tożsamości per oś |
 
@@ -1642,7 +1642,7 @@ katalogu rozszerzeń. Decyzja jest przyjęta, implementacji nie ma.
 **Decyzje.** Dostęp modelu do maszyn i katalogów opisują dwa byty:
 
 - **Punkt dostępu** (`access.point.*`) — mówi, do jakich maszyn i katalogów model ma
-  wgląd. Dwa rodzaje: `mcpBridge` (most MCP do maszyny) i `localDirectory` (katalog
+  wgląd. Dwa rodzaje: `mcpBridge` (serwer MCP do maszyny) i `localDirectory` (katalog
   lokalny urządzenia).
 - **Nadanie** (`access.grant.*`) — wiąże punkt z **oknem rozmowy**. Okno ma **zbiór**
   nadań, nie jedno; kolejność i oznaczenie nadania głównego niosą znaczenie. Każde
@@ -1655,37 +1655,37 @@ komenda sprawdzenia punktu, okno dostępów w interfejsie **[DZIAŁA]**.
 Rodzaj `localDirectory` jest **[BRAK]** — wymaga dowiązania do urządzenia, a tabela
 `urzadzenie` nie ma repozytorium ani żadnej ścieżki zapisu.
 
-### 12.2 Mosty MCP po SSH
+### 12.2 Serwery MCP po SSH
 
-Most MCP jest mechanizmem, którym model uzyskuje dostęp do maszyn. Rdzeń składa
+Serwer MCP jest mechanizmem, którym model uzyskuje dostęp do maszyn. Rdzeń składa
 z nadań okna wpis konfiguracji `mcpServers` i przekazuje go procesowi modelu
 przełącznikiem `--mcp-config` **[DZIAŁA]**.
 
-Kształt wpisu odpowiada dosłownie stronie serwerowej mostu:
+Kształt wpisu odpowiada dosłownie serwerowi MCP po stronie maszyny:
 
 | Element | Wartość |
 |---|---|
 | Przedrostek klucza wpisu | `mcp-danaco-pulpit-console-` + identyfikator maszyny |
 | Rodzaj połączenia | `stdio` |
 | Program zestawiający połączenie | `ssh` |
-| Skrypt uruchamiający most po stronie maszyny | `/opt/danaco/most-konsoli/uruchom-stdio.sh` |
+| Skrypt uruchamiający serwer MCP po stronie maszyny | `/opt/danaco/most-konsoli/uruchom-stdio.sh` |
 | Zmienna przenosząca korzenie dostępu | `DANACO_MCP_SERVER_ROOTS` (korzenie rozdzielone dwukropkiem) |
 | Domyślny użytkownik | `ubuntu` (gdy adres punktu nie niesie nazwy konta) |
 | Domyślny port | `22` |
 
-Tryb uprawnień mostu pochodzi **z nadania**, nie z ustawienia globalnego — nadanie
+Tryb uprawnień serwera MCP pochodzi **z nadania**, nie z ustawienia globalnego — nadanie
 żyje per okno rozmowy. Słownictwo trybu — „odczyt”, „zapis” — nie jest zaszyte
-w kodzie: należy do konkretnego mostu i mieszka w tabeli `argument_trybu_mostu`
+w kodzie: należy do konkretnego serwera MCP i mieszka w tabeli `argument_trybu_mostu`
 (migracja 013).
 
-Cały generator konfiguracji mostu to funkcje czyste — dane wchodzą, tekst wychodzi —
+Cały generator konfiguracji serwera MCP to funkcje czyste — dane wchodzą, tekst wychodzi —
 dzięki czemu kształt wpisu daje się sprawdzić bez maszyny po drugiej stronie.
 
 Zastrzeżenia:
 
 - **Mechanizm ma zapis decyzyjny o statusie `Zaproponowana`
   [DO DECYZJI OPERATORA].** Zapis powstał w pracach porządkowych nad dokumentacją
-  i odnotowuje jawnie, że most MCP po SSH wszedł do kodu przed decyzją — to samo
+  i odnotowuje jawnie, że serwer MCP po SSH wszedł do kodu przed decyzją — to samo
   odwrócenie trybu pracy, które dokumentacja odnotowała już wcześniej przy kilku
   innych rozstrzygnięciach; odstępstwo od trybu jest zapisane, nie przemilczane.
   Ratyfikacja wpisu należy do Operatora ([20](#20-kwestie-do-decyzji-operatora),
@@ -1879,7 +1879,7 @@ Stan wdrożenia **[DZIAŁA CZĘŚCIOWO]**:
   `podsumowanie-ustawien.test.ts`). Poza widokiem sterowania wymóg
   z [Elementy okien](interfejs-uzytkownika/elementy-okien.md), by każde okno miało stan pusty, ładowania i błędu, nadal
   nie jest spełniony.
-- **Pasek górny zawiera atrapy**: dzwonek powiadomień, awatar, przełącznik trybu
+- **Pasek górny zawiera treść zastępczą**: dzwonek powiadomień, awatar, przełącznik trybu
   zawsze widocznego i pole wyszukiwania nie mają realizacji **[ATRAPA]**.
 
 Zgodnie z przyjętą zasadą makieta określa wygląd, a dokumentacja — zakres funkcji;
@@ -1910,11 +1910,11 @@ i skrypt `scripts/dym-pionu.mjs`).
 Operator otwiera okno tożsamości, zapisuje dokument konstytucji na poziomie
 globalnym, profil roli na poziomie okna, a ekspertyzę zadaniową na osi modelu.
 Po wysłaniu wiadomości pierwszy fragment strumienia niesie prowenancję: tryb
-nakładki, jej warstwy, sumę kontrolną, tryb uprawnień, katalogi i katalog roboczy.
+warstwy overlay, jej warstwy, sumę kontrolną, tryb uprawnień, katalogi i katalog roboczy.
 Scenariusz sprawdza najlepiej domkniętą część produktu i jest właściwym testem
 poprawności instalacji.
 
-**Scenariusz drugi. Nadanie modelowi dostępu do maszyny przez most MCP.** Operator zakłada punkt
+**Scenariusz drugi. Nadanie modelowi dostępu do maszyny przez serwer MCP.** Operator zakłada punkt
 dostępu rodzaju `mcpBridge` (adres maszyny, korzenie), nadaje go oknu rozmowy
 w trybie odczytu albo zapisu i porządkuje kolejność nadań. Rdzeń składa konfigurację
 `mcpServers` i przekazuje ją procesowi modelu. Praca modelu na maszynie odbywa się
@@ -1962,7 +1962,7 @@ wymienione w [8.4](#84-które-klucze-realnie-sterują-wykonaniem).
 |---|---|
 | Wielotygodniowa rozmowa z zachowaniem kontekstu | brak `--resume`: każda tura startuje bez historii |
 | Praca w module (Studio, Research, Terminal, Developer…) | brak okien operacyjnych; nawigacja modułowa nie przeładowuje przestrzeni roboczej |
-| Orkiestracja zespołu modeli w MultitaskingAI | brak panelu orkiestracji, ról, kolejek ról i silnika wykonania kolejek |
+| Orkiestracja zespołu modeli w MultitaskingAI | brak panelu orkiestracji, ról, kolejek ról i wykonawcy kolejek |
 | Sterowanie platformą poleceniem w oknie rozmowy | narzędzia modelu wygenerowane, bez konsumenta |
 | Wykonanie pracy na hoście zdalnym | zasięg wykonania jest etykietą; kanał SSH nie istnieje |
 | Odizolowanie okna od reszty platformy | jedenaście punktów izolacji bez egzekutora |
@@ -1984,7 +1984,7 @@ wymienione w [8.4](#84-które-klucze-realnie-sterują-wykonaniem).
 | Port | wolny port TCP **17870** (albo inny wskazany `DANACO_PORT`, z równoległą zmianą po stronie interfejsu) |
 | Kanał główny | program `claude` (Claude Code CLI) osiągalny w `PATH` albo ze ścieżki w wierszu rejestru kanału |
 | Konta kanału głównego | katalogi profili wskazywane przez `CLAUDE_CONFIG_DIR` |
-| Mosty MCP | program `ssh` po stronie rdzenia oraz skrypt `/opt/danaco/most-konsoli/uruchom-stdio.sh` po stronie maszyny |
+| Serwery MCP | program `ssh` po stronie rdzenia oraz skrypt `/opt/danaco/most-konsoli/uruchom-stdio.sh` po stronie maszyny |
 
 ### 16.2 Środowisko budowy
 
@@ -2134,7 +2134,7 @@ wskazanym rozdziale.
    ([7.2](#72-kanał-główny--claude-code-cli), [8.4](#84-które-klucze-realnie-sterują-wykonaniem)).
 7. Sześć z ośmiu poziomów zasięgu jest nieosiągalnych ([8.2](#82-osiem-poziomów-zasięgu)).
 8. Izolacja bez egzekutora ([8.5](#85-izolacja-zasięgu)).
-9. Kolejki bez silnika wykonania; MultitaskingAI bez panelu orkiestracji
+9. Kolejki bez wykonawcy; MultitaskingAI bez panelu orkiestracji
    ([9.5](#95-kolejki), [6](#6-środowiska)).
 10. Narzędzia modelu bez konsumenta — sterowanie platformą przez model nie działa
     ([3.5](#35-kontrakt-shared)).
@@ -2247,11 +2247,11 @@ i nie proponuje rozwiązania w miejsce Operatora.
    funkcji z pulpitu ([9.5](#95-kolejki)).
 9. **Liczba okien na scenie** — trzy okna wobec czterech okien ról wymaganych przez
    MultitaskingAI ([9.3](#93-okna-równoległe-i-role)).
-10. **Umiejscowienie stałych mostu MCP po SSH.** Zapis decyzyjny istnieje (status
+10. **Umiejscowienie stałych serwera MCP po SSH.** Zapis decyzyjny istnieje (status
     `Zaproponowana`); nierozstrzygnięte pozostaje, czy przy ratyfikacji ścieżka
     skryptu, program połączenia, użytkownik i port przechodzą ze stałych kodu
     do wiersza `punkt_dostepu` (rekomendacja dokumentacji, zgodna z zasadami
-    konfiguracji zamiast logiki i sterowania danymi), czy pozostają stałymi produktu ([12.2](#122-mosty-mcp-po-ssh)).
+    konfiguracji zamiast logiki i sterowania danymi), czy pozostają stałymi produktu ([12.2](#122-serwery-mcp-po-ssh)).
 11. **Instalator NSIS** — jedyny krok wydania faktycznie odłożony. Wydanie produktu
     do `C:\DanacoConsole_App` jest domknięte skryptem `wydanie.sh`; nierozstrzygnięte
     pozostaje, czy do zakresu v2.0 wchodzi złożenie instalatora (cel `nsis`

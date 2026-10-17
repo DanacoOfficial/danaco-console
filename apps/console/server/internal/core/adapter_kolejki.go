@@ -10,7 +10,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// adapterKolejek wypełnia port Kolejki repozytorium kolejek jednym silnikiem pętli sesyjnej i MultitaskingAI. Kolejka bez wiersza sesji zapisuje się bez dowiązania — nie jest to błąd.
+// adapterKolejek wypełnia port Kolejki repozytorium kolejek jednym wykonawcą pętli sesyjnej i MultitaskingAI. Kolejka bez wiersza sesji zapisuje się bez dowiązania — nie jest to błąd.
 type adapterKolejek struct {
 	repozytorium dane.RepozytoriumKolejek
 	wykonawca    wykonawcaKolejki
@@ -21,9 +21,9 @@ type adapterKolejek struct {
 	kanaly *models.Rejestr
 }
 
-// nowyAdapterKolejek wiąże port z repozytorium kolejek i z silnikiem wykonania
+// nowyAdapterKolejek wiąże port z repozytorium kolejek i z wykonawcą
 // pozycji (queue_executor.go). Adapter przekłada kontrakt; cykl życia zlecenia
-// prowadzi silnik i nikt poza nim.
+// prowadzi wykonawca i nikt poza nim.
 func nowyAdapterKolejek(repozytorium dane.RepozytoriumKolejek) *adapterKolejek {
 	return &adapterKolejek{
 		repozytorium: repozytorium,
@@ -40,7 +40,7 @@ func (a *adapterKolejek) ZSesjami(repozytorium dane.RepozytoriumSesji) *adapterK
 	return a
 }
 
-// ZWykonawcaModelu wpina wykonawcę kroku, który pozycję wchodzącą w stan wykonywana uruchamia turą kanału modelu; bez tej metody silnik zostaje czystą maszyną stanów.
+// ZWykonawcaModelu wpina wykonawcę kroku, który pozycję wchodzącą w stan wykonywana uruchamia turą kanału modelu; bez tej metody wykonawca zostaje czystą maszyną stanów.
 func (a *adapterKolejek) ZWykonawcaModelu(kanaly *models.Rejestr, nadajnik Nadajnik) *adapterKolejek {
 	a.kanaly = kanaly
 	a.wykonawca = a.wykonawca.ZWykonawca(nowyWykonawcaModelu(kanaly, nadajnik, a.rozwiazKanalPozycji))
@@ -143,7 +143,7 @@ func (a *adapterKolejek) sesjaZWiersza(ctx context.Context, wiersz *int64) strin
 	return *sesja.IdentyfikatorZewnetrzny
 }
 
-// Wykonaj prowadzi działanie kontraktu przez silnik wykonania: najpierw pozycje
+// Wykonaj prowadzi działanie kontraktu przez wykonawcę kolejki: najpierw pozycje
 // przechodzą stany, potem kolejka dostaje stan z nich wyprowadzony. Powtórzenie
 // kroku nie ma limitu obiegów — adapter niczego nie zlicza i niczego
 // nie odmawia.

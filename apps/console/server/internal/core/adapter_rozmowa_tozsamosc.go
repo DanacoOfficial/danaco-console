@@ -13,7 +13,7 @@ import (
 )
 
 // ZTozsamoscia wpina port zasad i tożsamości modelu. Bez niego zapytanie kanału
-// idzie z nakładką pustą, a kanał rusza z samą powłoką programu.
+// idzie z pustą warstwą overlay, a kanał rusza z samą powłoką programu.
 func (a *adapterRozmowy) ZTozsamoscia(t Tozsamosc) *adapterRozmowy {
 	a.tozsamosc = t
 	return a
@@ -27,8 +27,8 @@ func (a *adapterRozmowy) ZAgentami(z ZrodloTozsamosciAgenta) *adapterRozmowy {
 	return a
 }
 
-// overlayOkna liczy nakładkę obowiązującą okna rozmowy: oś modelu i oś konta
-// bierze wskazanie okna, a błąd odczytu daje nakładkę pustą, nie zerwanie
+// overlayOkna liczy warstwę overlay obowiązującą okna rozmowy: oś modelu i oś konta
+// bierze wskazanie okna, a błąd odczytu daje pustą warstwę overlay, nie zerwanie
 // tury.
 func (a *adapterRozmowy) overlayOkna(ctx context.Context, okno session.Okno) models.Overlay {
 	if a == nil || okno.Id == "" {
@@ -47,7 +47,7 @@ func (a *adapterRozmowy) overlayOkna(ctx context.Context, okno session.Okno) mod
 }
 
 // tozsamoscAgenta zwraca tożsamość eksperta wskazanego przez okno rozmowy,
-// potrzebną do wyliczenia nakładki.
+// potrzebną do wyliczenia warstwy overlay.
 func (a *adapterRozmowy) tozsamoscAgenta(ctx context.Context, okno session.Okno) TozsamoscAgenta {
 	if a == nil {
 		return TozsamoscAgenta{}
@@ -56,7 +56,7 @@ func (a *adapterRozmowy) tozsamoscAgenta(ctx context.Context, okno session.Okno)
 }
 
 // uzupelnijAgenta nakłada na zapytanie nastawy procesu wnoszone przez eksperta:
-// model, ustawienia i mosty MCP, w tej samej funkcji i kolejności co nakładka
+// model, ustawienia i serwery MCP, w tej samej funkcji i kolejności co warstwa overlay
 // promptu.
 func (a *adapterRozmowy) uzupelnijAgenta(ctx context.Context, okno session.Okno,
 	zapytanie *models.Zapytanie) {
@@ -64,7 +64,7 @@ func (a *adapterRozmowy) uzupelnijAgenta(ctx context.Context, okno session.Okno,
 	nastawyAgenta(zapytanie, a.tozsamoscAgenta(ctx, okno))
 }
 
-// overlayZapytania przekłada nakładkę obowiązującą na trzy warstwy zapytania
+// overlayZapytania przekłada warstwę overlay obowiązującą na trzy warstwy zapytania
 // kanału, tak aby prompt złożony tutaj był tym samym ciągiem bajtów co prompt
 // składacza.
 func overlayZapytania(wynik shared.IdentityEffectiveGetResponse) models.Overlay {

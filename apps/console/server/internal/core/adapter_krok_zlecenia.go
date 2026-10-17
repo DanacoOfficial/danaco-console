@@ -101,7 +101,7 @@ func stanSterowaniaKontraktu(stan string) (string, error) {
 
 // werdyktOdrzucone to wartość kolumny `pozycja_kolejki.werdykt_weryfikacji`
 // zapisywana wyłącznie przy odrzuceniu kroku przez Operatora. Werdykt wystawiony
-// bez czynności Operatora byłby oceną wymyśloną przez silnik.
+// bez czynności Operatora byłby oceną wymyśloną przez wykonawcę.
 const werdyktOdrzucone = "odrzucone"
 
 // Adnotacje doręczenia. Wychodzą w odpowiedzi zamiast milczenia, bo „decyzja

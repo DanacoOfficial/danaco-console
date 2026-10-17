@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: sejf poświadczeń, magazyn sekretów bytów rdzenia trzymany poza bazą produktu, w osobnym pliku katalogu danych.
+// Odpowiedzialność pliku: magazyn poświadczeń, zbiór sekretów bytów rdzenia trzymany poza bazą produktu, w osobnym pliku katalogu danych.
 package dane
 
 import (
@@ -24,16 +24,16 @@ import (
 const nazwaPlikuMagazynuPoswiadczen = "poswiadczenia.sejf"
 
 // przedrostekOdwolania znakuje odwołanie oddawane bazie, żeby było widać, że
-// wskazuje wpis sejfu, a nie zmienną środowiskową ani ścieżkę profilu.
+// wskazuje wpis magazynu poświadczeń, a nie zmienną środowiskową ani ścieżkę profilu.
 const przedrostekOdwolania = "sejf:"
 
-// zmiennaKlucza wskazuje plik klucza pieczętującego sejf. Na serwerze wdrożenia
+// zmiennaKlucza wskazuje plik klucza szyfrowania, pieczętującego magazyn poświadczeń. Na serwerze wdrożenia
 // klucz leży poza katalogiem danych: kopia bazy ani kopia katalogu danych nie
 // wystarczą do odczytania haseł IMAP/SMTP i kluczy API.
 const zmiennaKlucza = "DANACO_ENCRYPTION_KEY"
 
 // nazwaPlikuKlucza to klucz własny rdzenia, zakładany w katalogu danych przy
-// pierwszym użyciu sejfu, gdy zmienna nie wskazuje klucza. Instalacja na
+// pierwszym użyciu magazynu poświadczeń, gdy zmienna nie wskazuje klucza. Instalacja na
 // urządzeniu Operatora nie ma skąd wziąć zmiennej, a bez klucza nie da się
 // założyć pierwszego konta (rozstrzygnięcie 26 w docs/management/decyzje.md).
 const nazwaPlikuKlucza = "sejf.klucz"
@@ -51,7 +51,7 @@ const dlugoscKlucza = 32
 // sprzed pieczętowania i jest czytany jako czysty JSON — pierwszy zapis pieczętuje go.
 const znacznikPostaci = "danaco-sejf-aes256gcm-v1\n"
 
-// MagazynPoswiadczenPlikowy jest sejfem poświadczeń opartym o plik katalogu danych. Spełnia
+// MagazynPoswiadczenPlikowy jest magazynem poświadczeń opartym o plik katalogu danych. Spełnia
 // port core.MagazynPoswiadczen strukturalnie (metody Zapisz/Usun) — pakiet dane
 // nie importuje pakietu core.
 type MagazynPoswiadczenPlikowy struct {
@@ -59,13 +59,13 @@ type MagazynPoswiadczenPlikowy struct {
 	sciezka string
 }
 
-// NowyMagazynPoswiadczenPlikowy składa sejf nad plikiem w podanym katalogu danych. Katalog nie
+// NowyMagazynPoswiadczenPlikowy składa magazyn poświadczeń nad plikiem w podanym katalogu danych. Katalog nie
 // musi jeszcze istnieć — powstanie przy pierwszym zapisie.
 func NowyMagazynPoswiadczenPlikowy(katalogDanych string) *MagazynPoswiadczenPlikowy {
 	return &MagazynPoswiadczenPlikowy{sciezka: filepath.Join(katalogDanych, nazwaPlikuMagazynuPoswiadczen)}
 }
 
-// Zapisz umieszcza poświadczenie bytu w sejfie i zwraca odwołanie do niego.
+// Zapisz umieszcza poświadczenie bytu w magazynie poświadczeń i zwraca odwołanie do niego.
 // Odwołanie jest stabilne dla bytu — ponowny zapis tego samego bytu nadpisuje
 // sekret i oddaje to samo odwołanie. Bez klucza zapis kończy się odmową; sekret
 // nie ląduje na dysku otwartym tekstem nawet wtedy, gdy odmowa zatrzyma czynność
@@ -88,7 +88,7 @@ func (s *MagazynPoswiadczenPlikowy) Zapisz(_ context.Context, byt, poswiadczenie
 	return przedrostekOdwolania + byt, nil
 }
 
-// Odczytaj zwraca poświadczenie bytu i znacznik, czy wpis w sejfie istnieje; brak pliku i brak wpisu dają ten sam wynik bez błędu.
+// Odczytaj zwraca poświadczenie bytu i znacznik, czy wpis w magazynie poświadczeń istnieje; brak pliku i brak wpisu dają ten sam wynik bez błędu.
 func (s *MagazynPoswiadczenPlikowy) Odczytaj(_ context.Context, byt string) (string, bool) {
 	byt = strings.TrimSpace(byt)
 	if byt == "" {
@@ -104,7 +104,7 @@ func (s *MagazynPoswiadczenPlikowy) Odczytaj(_ context.Context, byt string) (str
 	return poswiadczenie, jest
 }
 
-// Usun kasuje poświadczenie bytu z sejfu wraz z jego odwołaniem w bazie danych; brak wpisu nie jest błędem.
+// Usun kasuje poświadczenie bytu z magazynu poświadczeń wraz z jego odwołaniem w bazie danych; brak wpisu nie jest błędem.
 func (s *MagazynPoswiadczenPlikowy) Usun(_ context.Context, byt string) error {
 	byt = strings.TrimSpace(byt)
 	if byt == "" {
@@ -123,7 +123,7 @@ func (s *MagazynPoswiadczenPlikowy) Usun(_ context.Context, byt string) error {
 	return s.zapisz(wpisy)
 }
 
-// wczytaj odczytuje mapę sekretów z pliku. Brak pliku znaczy sejf pusty, nie
+// wczytaj odczytuje mapę sekretów z pliku. Brak pliku znaczy pusty magazyn poświadczeń, nie
 // błąd — pierwszy zapis dopiero go założy. Plik zapieczętowany wymaga klucza;
 // plik bez znacznika postaci pochodzi sprzed pieczętowania i idzie jako czysty
 // JSON, bo odmowa odczytu nie usunęłaby go z dysku, a odcięłaby dostęp do
@@ -225,14 +225,14 @@ func (s *MagazynPoswiadczenPlikowy) wczytajKlucz() ([]byte, error) {
 	return rozbierzKlucz(sciezka, tresc)
 }
 
-// sciezkaKluczaWlasnego wskazuje klucz zakładany przez rdzeń obok pliku sejfu.
+// sciezkaKluczaWlasnego wskazuje klucz zakładany przez rdzeń obok pliku magazynu poświadczeń.
 func (s *MagazynPoswiadczenPlikowy) sciezkaKluczaWlasnego() string {
 	return filepath.Join(filepath.Dir(s.sciezka), nazwaPlikuKlucza)
 }
 
 // zalozKluczWlasny losuje klucz i zapisuje go szesnastkowo z prawami tylko do
 // odczytu dla właściciela. Plik istniejący zostaje nietknięty: nadpisanie
-// odcięłoby dostęp do wszystkiego, co sejf już zapieczętował.
+// odcięłoby dostęp do wszystkiego, co magazyn poświadczeń już zapieczętował.
 func zalozKluczWlasny(sciezka string) error {
 	if _, err := os.Stat(sciezka); err == nil {
 		return nil
@@ -257,8 +257,8 @@ func zalozKluczWlasny(sciezka string) error {
 	return nil
 }
 
-// OpisKlucza mówi do dziennika startu, skąd sejf bierze klucz. Nie czyta ani
-// nie zakłada klucza — to robi pierwsze użycie sejfu.
+// OpisKlucza mówi do dziennika startu, skąd magazyn poświadczeń bierze klucz. Nie czyta ani
+// nie zakłada klucza — to robi pierwsze użycie magazynu poświadczeń.
 func (s *MagazynPoswiadczenPlikowy) OpisKlucza() string {
 	if sciezka := strings.TrimSpace(envvars.Getenv(zmiennaKlucza)); sciezka != "" {
 		return "klucz ze zmiennej " + zmiennaKlucza + ": " + sciezka
@@ -285,7 +285,7 @@ func rozbierzKlucz(sciezka string, tresc []byte) ([]byte, error) {
 		sciezka, len(oczyszczona), dlugoscKlucza, 2*dlugoscKlucza)
 }
 
-// zapieczetuj składa plik sejfu: znacznik postaci, a po nim jednorazowa wartość
+// zapieczetuj składa plik magazynu poświadczeń: znacznik postaci, a po nim jednorazowa wartość
 // i szyfrogram AES-256-GCM zapisane base64. Jednorazowa wartość idzie przed
 // szyfrogramem, żeby odczyt nie potrzebował niczego poza samym plikiem i kluczem.
 func zapieczetuj(klucz, jawne []byte) ([]byte, error) {
@@ -325,7 +325,7 @@ func odpieczetuj(klucz, plik []byte) ([]byte, error) {
 }
 
 // pieczecGCM składa szyfr uwierzytelniający. AES-GCM, a nie sam AES, bo plik
-// sejfu leży poza bazą i nikt poza tą pieczęcią nie wykaże, że nie został podmieniony.
+// magazynu poświadczeń leży poza bazą i nikt poza tą pieczęcią nie wykaże, że nie został podmieniony.
 func pieczecGCM(klucz []byte) (cipher.AEAD, error) {
 	blok, err := aes.NewCipher(klucz)
 	if err != nil {

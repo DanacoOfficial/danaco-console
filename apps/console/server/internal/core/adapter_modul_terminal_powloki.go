@@ -139,7 +139,7 @@ func srodowiskoKarty(karta *kartaTerminala) []string {
 	return wpisy
 }
 
-// zmienneKarty czyta zmienne środowiska z żądania kontraktu. Zmienna wskazująca sejf, a nie wartość, kończy się odmową zamiast cichym pominięciem: karta terminala nie ma czytnika sejfu.
+// zmienneKarty czyta zmienne środowiska z żądania kontraktu. Zmienna wskazująca magazyn poświadczeń, a nie wartość, kończy się odmową zamiast cichym pominięciem: karta terminala nie ma czytnika magazynu poświadczeń.
 func zmienneKarty(zmienne []shared.EnvironmentVariable) (map[string]string, error) {
 	wynik := make(map[string]string, len(zmienne))
 	for _, zmienna := range zmienne {

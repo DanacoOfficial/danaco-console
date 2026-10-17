@@ -17,10 +17,10 @@ import (
 	"danacoconsole/shared"
 )
 
-// Sprawdziany warstwy nasłuchu idą przez prawdziwe gniazdo, nie przez atrapę biblioteki.
+// Sprawdziany warstwy nasłuchu idą przez prawdziwe gniazdo, nie przez mock biblioteki.
 
 // rdzenMock jest realizacją interfejsu Rdzen po stronie sprawdzianu. Transport
-// nie zna rdzenia — zna wyłącznie ten interfejs — więc atrapa jest tu bytem
+// nie zna rdzenia — zna wyłącznie ten interfejs — więc mock jest tu bytem
 // pełnoprawnym, a nie namiastką.
 type rdzenMock struct {
 	// obsluga rozstrzyga odpowiedź. Zerowa oddaje potwierdzenie bez treści.
@@ -95,7 +95,7 @@ func podnies(t *testing.T, rdzen Rdzen) (*Serwer, string) {
 }
 
 // polacz nawiązuje gniazdo klienta pod wskazanym adresem. Konto niepuste
-// przypisuje atrapa rdzenia w Przylaczono; puste zostawia konto domyślne serwera.
+// przypisuje mock rdzenia w Przylaczono; puste zostawia konto domyślne serwera.
 // Origin jest pochodzeniem powłoki bez portu, bo wzorce własne nie mają portu dowolnego.
 func polacz(t *testing.T, adres, konto string) *websocket.Conn {
 	t.Helper()

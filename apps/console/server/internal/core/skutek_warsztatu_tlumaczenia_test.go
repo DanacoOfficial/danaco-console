@@ -679,7 +679,7 @@ func TestPrzebiegPakietowyZostawiaPozycje(t *testing.T) {
 }
 
 // TestNastawyModuluLezaWBazie wykazuje, że nastawy — reguły segmentacji, profile
-// silników i polityki — są zapisem, a nie odpowiedzią.
+// dostawców i polityki — są zapisem, a nie odpowiedzią.
 func TestNastawyModuluLezaWBazie(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 	db := bazaSprawdzianuTlumaczen(t, katalog)

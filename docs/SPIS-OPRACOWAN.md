@@ -118,7 +118,7 @@ czytania rozdziału 3.1 — od koncepcji, przez model wdrożenia, do mechanizmó
 | [Bezpieczeństwo i uwierzytelnianie](architektura/bezpieczenstwo-i-uwierzytelnianie.md) | Specyfikacja docelowa | Ustala pełny model bezpieczeństwa platformy: uwierzytelnianie jako jedyny mechanizm kontroli dostępu, model jednego właściciela i wielu urządzeń oraz autoryzację w obu kanałach komunikacji. | 88 305 |
 | [Izolacja i konfigurowalność zależności](architektura/izolacja-i-zaleznosci.md) | Specyfikacja docelowa | Ustala pełną konfigurowalność izolacji technicznej i izolacji kontekstu — cztery rodzaje izolacji, osiem zakresów technicznych, poziomy zasięgu i zasadę zera blokad twardych. | 75 894 |
 | [Integracja modeli](architektura/integracja-modeli.md) | Specyfikacja docelowa | Ustala warstwę dostawcy modelu: cztery kanały integracji, mechanizm adaptera, encję kanału modelu, tożsamość i personę modelu oraz przypisanie modelu per sesja i per rola. | 71 902 |
-| [Rozszerzenia](architektura/rozszerzenia.md) | Specyfikacja docelowa | Ustala jednolity kontrakt rozszerzenia obowiązujący niezależnie od jego rodzaju i pochodzenia — wtyczek, umiejętności, konektorów i serwerów MCP — oraz cykl życia rozszerzenia. | 64 944 |
+| [Rozszerzenia](architektura/rozszerzenia.md) | Specyfikacja docelowa | Ustala jednolity kontrakt rozszerzenia obowiązujący niezależnie od jego rodzaju i pochodzenia — rozszerzeń plugin, umiejętności, konektorów i serwerów MCP — oraz cykl życia rozszerzenia. | 64 944 |
 
 ### 1.3 specyfikacje/
 
@@ -140,10 +140,10 @@ potwierdzana jest zgodność nazw modułów, agentów i okien z rzeczywistymi ob
 
 Dwanaście opracowań niosących warstwę wizualną i nawigacyjną platformy, niezależną od
 podziału na moduły: ramę okna obecną w każdym widoku, system tokenów i komponentów, stronę
-główną, przepływ nawigacji między oknami oraz sześć odrębnych okien nakładkowych
+główną, przepływ nawigacji między oknami oraz sześć odrębnych okien modalnych
 (Konfiguracja, Ustawienia, historia sesji, nowy projekt, instalator, instrukcja użytkowania)
 niemieszczących się w opracowaniu żadnego pojedynczego modułu. Sześć z dwunastu opracowań
-tego katalogu opisuje pojedyncze okno nakładkowe wywoływane spoza przepływu głównego,
+tego katalogu opisuje pojedyncze okno modalne wywoływane spoza przepływu głównego,
 pozostałe sześć — mechanizmy i elementy wspólne wielu oknom naraz.
 
 Objętość jest zdjęta w chwili wpisu i służy oszacowaniu, ile materiału niesie
@@ -158,12 +158,12 @@ niższa od bieżącej. Rozstrzyga zawartość pliku, nie ta rubryka.
 | [Przepływ okien: od uruchomienia aplikacji do okna roboczego](interfejs-uzytkownika/przeplyw-okien.md) | Specyfikacja docelowa | Ciągły przebieg nawigacyjny od uruchomienia aplikacji do okna roboczego, złożony z opracowań źródłowych — bez wprowadzania nowych funkcji, modułów, okien ani mechanizmów. | 148 700 |
 | [System wizualny](interfejs-uzytkownika/system-wizualny.md) | Specyfikacja docelowa | System projektowy platformy na bazie przewodnika marki: tokeny kolorów w motywie jasnym i ciemnym, typografia, cienie, siatka kolumnowa, warstwy widoczności i ikonografia. | 73 855 |
 | [Katalog komponentów interfejsu](interfejs-uzytkownika/katalog-komponentow.md) | Specyfikacja docelowa | Jeden rejestr wszystkich komponentów interfejsu wielokrotnego użytku — elementów, które nie należą do jednego okna czy modułu, lecz powtarzają się w dziesiątkach miejsc platformy. | 184 751 |
-| [Okno Konfiguracji](interfejs-uzytkownika/konfiguracja.md) | Specyfikacja docelowa | Specyfikacja projektowa okna Konfiguracji — panelu programującego nakładkę na model bazowy: pola sterujące wywołaniem modelu, konfiguracja kanałów komunikacji i warstw widoczności. | 149 119 |
+| [Okno Konfiguracji](interfejs-uzytkownika/konfiguracja.md) | Specyfikacja docelowa | Specyfikacja projektowa okna Konfiguracji — panelu programującego warstwę overlay na model bazowy: pola sterujące wywołaniem modelu, konfiguracja kanałów komunikacji i warstw widoczności. | 149 119 |
 | [Okno Ustawień (poziom aplikacji)](interfejs-uzytkownika/ustawienia.md) | Specyfikacja docelowa | Projekt okna Ustawień — okna poziomu aplikacji odrębnego od okna Konfiguracji — gromadzącego wszystko, co dotyczy Operatora: konto, uwierzytelnianie, wygląd, urządzenia, powiadomienia. | 124 861 |
-| [Okno historii sesji](interfejs-uzytkownika/okno-historii-sesji.md) | Specyfikacja docelowa | Kompletna budowa, zawartość i zachowanie okna historii sesji — nakładki okna ustawień otwartej na sekcji rejestru sesji — tak, aby deweloper zbudował je bez rozstrzygania niczego samodzielnie. | 86 592 |
+| [Okno historii sesji](interfejs-uzytkownika/okno-historii-sesji.md) | Specyfikacja docelowa | Kompletna budowa, zawartość i zachowanie okna historii sesji — warstwy modalnej okna ustawień otwartej na sekcji rejestru sesji — tak, aby deweloper zbudował je bez rozstrzygania niczego samodzielnie. | 86 592 |
 | [Okno nowego projektu](interfejs-uzytkownika/okno-nowego-projektu.md) | Specyfikacja docelowa | Kompletna budowa i przebieg okna zakładania projektu w przestrzeni Workspace środowiska, tak aby deweloper zbudował je bez rozstrzygania czegokolwiek samodzielnie. | 85 664 |
 | [Okno instalatora](interfejs-uzytkownika/okno-instalatora.md) | Specyfikacja docelowa | Kompletna budowa i przebieg okna instalatora aplikacji — okna przedaplikacyjnego prowadzącego przez sześć kroków od warunków licencji do pierwszego uruchomienia. | 86 055 |
-| [Okno instrukcji użytkowania — nakładka wywoływana z menu Pomoc](interfejs-uzytkownika/okno-instrukcji.md) | Specyfikacja docelowa | Pełny ciąg budowy okna nakładkowego „Instrukcja użytkowania”: układ, nawigacja po rozdziałach, dosłowna treść dziewięciu rozdziałów, makiety osadzone w treści i kryteria odbioru. | 88 966 |
+| [Okno instrukcji użytkowania — warstwa modalna wywoływana z menu Pomoc](interfejs-uzytkownika/okno-instrukcji.md) | Specyfikacja docelowa | Pełny ciąg budowy okna modalnego „Instrukcja użytkowania”: układ, nawigacja po rozdziałach, dosłowna treść dziewięciu rozdziałów, makiety osadzone w treści i kryteria odbioru. | 88 966 |
 
 ### 1.5 moduly/
 
@@ -208,7 +208,7 @@ czterech ról.
 | [Środowisko TalkIn — dokumentacja projektowa: przeznaczenie, moduły, komplet okien, specyfikacja okien, przepływy pracy, stany i powiązania, punkty sterowania, scenariusze użycia](srodowiska/talkin.md) | Specyfikacja docelowa | Pełnozakresowy materiał źródłowy do projektowania i budowy interfejsu środowiska TalkIn: co istnieje, gdzie leży, w jakiej formie i do czego służy — dla każdego okna i elementu. | 71 464 |
 | [Środowisko WorkSpace — powłoka środowiska, komplet okien, warstwy widoczności, nawigacja modułów, karty sesji, układy okien, współdzielenie kontekstu, punkty sterowania](srodowiska/workspace.md) | Specyfikacja docelowa | Materiał wykonawczy do projektowania i budowy interfejsu środowiska WorkSpace: co powstaje, gdzie leży, w jakiej formie i do czego służy — dla każdego okna i elementu powłoki. | 79 531 |
 | [Środowisko CodeStudio](srodowiska/codestudio.md) | Specyfikacja docelowa | Pełnozakresowy materiał źródłowy do projektowania i budowy interfejsu środowiska programistycznego CodeStudio: co istnieje, gdzie leży w układzie, w jakiej formie i do czego służy. | 101 170 |
-| [Środowisko MultitaskingAI — warstwa centralna, kanały komunikacji, role, silnik kolejek, panel orkiestracji, powłoka środowiska, integracja z Automations, makiety i katalog interfejsu](srodowiska/multitaskingai.md) | Specyfikacja docelowa | Pełnozakresowy, gęsty wizualnie materiał źródłowy do projektowania i budowy interfejsu środowiska MultitaskingAI: co ma powstać, gdzie ma leżeć i do czego służy — dla każdej roli. | 181 985 |
+| [Środowisko MultitaskingAI — warstwa centralna, kanały komunikacji, role, wykonawca kolejek, panel orkiestracji, powłoka środowiska, integracja z Automations, makiety i katalog interfejsu](srodowiska/multitaskingai.md) | Specyfikacja docelowa | Pełnozakresowy, gęsty wizualnie materiał źródłowy do projektowania i budowy interfejsu środowiska MultitaskingAI: co ma powstać, gdzie ma leżeć i do czego służy — dla każdej roli. | 181 985 |
 
 ### 1.7 funkcje-globalne/
 

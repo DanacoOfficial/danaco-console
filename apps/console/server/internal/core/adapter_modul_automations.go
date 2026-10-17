@@ -1,4 +1,4 @@
-// Moduł Automations obsługuje definicję automatyki (Workflow Builder) i jej wykaz; harmonogram, układ zależności, kolejka i przebiegi mają własne pliki adaptera. Kroki wykonuje jeden silnik kolejek nad adapterem kolejek.
+// Moduł Automations obsługuje definicję automatyki (Workflow Builder) i jej wykaz; harmonogram, układ zależności, kolejka i przebiegi mają własne pliki adaptera. Kroki wykonuje jeden wykonawca kolejek nad adapterem kolejek.
 package core
 
 import (
@@ -67,7 +67,7 @@ func (a *adapterAutomatyk) ZKolejkami(kolejki *adapterKolejek) *adapterAutomatyk
 	return a
 }
 
-// Jedna instancja sejfu pod jednym zamkiem: dwa sejfy nad tym samym plikiem ścigałyby się o zapis.
+// Jedna instancja magazynu poświadczeń pod jednym zamkiem: dwa magazyny poświadczeń nad tym samym plikiem ścigałyby się o zapis.
 func (a *adapterAutomatyk) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczenAutomatyki) *adapterAutomatyk {
 	a.magazynPoswiadczen = magazynPoswiadczen
 	return a

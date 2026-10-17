@@ -1,4 +1,4 @@
-// Plik składa konfigurację mostów MCP dla jednego okna rozmowy: od wierszy nadań i punktów do
+// Plik składa konfigurację serwerów MCP dla jednego okna rozmowy: od wierszy nadań i punktów do
 // gotowego tekstu mcpServers, domykając dostęp modelu do maszyn.
 package core
 
@@ -10,7 +10,7 @@ import (
 	"danacoconsole/server/internal/dane"
 )
 
-// serweryMcpOkna składa konfigurację mostów z repozytoriów warstwy danych. Dziennik i rejestr
+// serweryMcpOkna składa konfigurację serwerów MCP z repozytoriów warstwy danych. Dziennik i rejestr
 // zgłoszonych braków służą wyłącznie wpisowi serwera narzędzi, powiedzianemu raz na powód.
 type serweryMcpOkna struct {
 	nadania        dane.RepozytoriumNadan
@@ -85,7 +85,7 @@ func (m *serweryMcpOkna) nadaniaSerwerowMcp(ctx context.Context, idOkna string) 
 }
 
 // punkt odczytuje wiersz punktu, korzystając z pamięci podręcznej przebiegu:
-// okno bywa związane z kilkoma nadaniami tego samego mostu (odczyt i zapis
+// okno bywa związane z kilkoma nadaniami tego samego serwera MCP (odczyt i zapis
 // osobno), więc bez niej ten sam wiersz szedłby z bazy wielokrotnie.
 func (m *serweryMcpOkna) punkt(ctx context.Context, pamiec map[int64]dane.PunktDostepu,
 	punktID int64) (dane.PunktDostepu, bool) {

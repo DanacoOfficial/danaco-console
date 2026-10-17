@@ -191,7 +191,7 @@ function wybranaArchitektura() {
 }
 
 /* Rady dobrane do powodu odmowy. Rada z katalogu treści mówi o ponownym
-   uruchomieniu i o uprawnieniach administratora — dla braku mostu, braku
+   uruchomieniu i o uprawnieniach administratora — dla braku obiektu globalnego powłoki, braku
    katalogu i milczącego kanału nie jest prawdą, a rada nieprawdziwa jest
    gorsza niż jej brak. */
 var RADY = {

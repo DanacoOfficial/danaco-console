@@ -84,7 +84,7 @@ func sprawdzOdmoweBezPoczty(t *testing.T, odmowa protocol.Blad) {
 	}
 }
 
-// zalozKontoSprzedZmiany odtwarza konto założone dawną rejestracją bez poczty: konto, kotwica hasła, znacznik w sejfie.
+// zalozKontoSprzedZmiany odtwarza konto założone dawną rejestracją bez poczty: konto, kotwica hasła, znacznik w magazynie poświadczeń.
 func zalozKontoSprzedZmiany(t *testing.T, u testRunnerWejscia) {
 	t.Helper()
 	zalozKontoAdapterem(t, u, loginSprawdzianu, adresSprawdzianu, hasloPierwsze, true)

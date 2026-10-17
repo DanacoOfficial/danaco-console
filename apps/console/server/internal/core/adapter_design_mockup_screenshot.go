@@ -882,8 +882,8 @@ func bezPowtorzenDesignu(wykaz []string) []string {
 	return wynik
 }
 
-// zapytajModelDesignu woła wskazany kanał modelu i zbiera całą odpowiedź tekstową. Most
-// jest wspólny dla czynności słownych modułu Design: rozpisania opisu makiety oraz
+// zapytajModelDesignu woła wskazany kanał modelu i zbiera całą odpowiedź tekstową. Funkcja
+// jest wspólna dla czynności słownych modułu Design: rozpisania opisu makiety oraz
 // propozycji zestawień krojów.
 func (a *adapterDesignu) zapytajModelDesignu(ctx context.Context, okno, kanal,
 	tresc string) (string, error) {

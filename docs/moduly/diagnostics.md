@@ -45,7 +45,7 @@
 
 Diagnostics jest modułem analizy oraz usuwania problemów technicznych — przestrzenią, w której punktem wyjścia nie jest tworzenie nowej funkcjonalności, lecz zrozumienie przyczyny istniejącego błędu lub spadku wydajności na podstawie logów, komunikatów błędów, metryk, śladów wykonania i obserwowalnych objawów. Moduł integruje w jednym miejscu czynności rozproszone między osobne narzędzia: gromadzenie materiału źródłowego, agregację tego materiału w spójny obraz stanu systemu oraz wypracowanie przez Wykonawcę konkretnych, uzasadnionych rekomendacji naprawczych — zamiast pozostawiania użytkownikowi ręcznego przeszukiwania dzienników zdarzeń i samodzielnego wnioskowania o przyczynie.
 
-Diagnostics stanowi kompletną warstwę obserwowalności (observability) platformy AI Workspace OS: jedną przestrzeń pełniącą funkcję agregatora logów, rejestru błędów, warstwy metryk i monitorowania wydajności aplikacji, śledzenia rozproszonego, warstwy prowenancji wywołań modeli, pulpitu zużycia kont i kosztów, monitora dostępności, silnika alertów oraz profilera — wszystko nad **jednym, spójnym strumieniem telemetrii** platformy, powiązanym wprost z encjami modelu danych (`kanal_modelu`, `proces_sesji`, `karta_sesji`, `zadanie`).
+Diagnostics stanowi kompletną warstwę obserwowalności (observability) platformy AI Workspace OS: jedną przestrzeń pełniącą funkcję agregatora logów, rejestru błędów, warstwy metryk i monitorowania wydajności aplikacji, śledzenia rozproszonego, warstwy prowenancji wywołań modeli, pulpitu zużycia kont i kosztów, monitora dostępności, mechanizmu alertów oraz profilera — wszystko nad **jednym, spójnym strumieniem telemetrii** platformy, powiązanym wprost z encjami modelu danych (`kanal_modelu`, `proces_sesji`, `karta_sesji`, `zadanie`).
 
 Operator nadzorujący pracę Danaco Console prowadzi pełny cykl diagnostyki bez uruchamiania zewnętrznego systemu monitorowania: obserwacja → wykrycie → korelacja → prowenancja → przyczyna → rekomendacja → kontrola kosztu → potwierdzenie skuteczności. Szczególny nacisk — właściwy platformie zbudowanej wokół modeli AI — spoczywa na dwóch obszarach: **prowenancji każdego wywołania modelu** (co, przez jaki kanał, z jakim promptem, kosztem i wynikiem) oraz **zużyciu kont i budżetów** (ile tokenów, żądań i środków zużyła każda sesja, kanał modelu, środowisko i konto dostawcy).
 
@@ -91,7 +91,7 @@ Operator nadzorujący pracę Danaco Console prowadzi pełny cykl diagnostyki bez
 |---|---|
 | Edycja i wdrożenie poprawki (Code Editor, Git) | **Developer** — Diagnostics przekazuje mu rekomendację jako gotową zmianę do przeglądu (Recommendations Panel → Code Editor) |
 | Odtworzenie objawu w rzeczywistej powłoce, wykonanie polecenia diagnostycznego | **Terminal** — Diagnostics zleca polecenie weryfikujące, wynik wraca do Logs Viewer i Output Console |
-| Orkiestracja ról wykonawczych, silnik kolejek pętli pracy ciągłej | **MultitaskingAI** — Diagnostics odbiera zdarzenia niepowodzeń procesów jako materiał źródłowy (Errors Panel) |
+| Orkiestracja ról wykonawczych, wykonawca kolejek pętli pracy ciągłej | **MultitaskingAI** — Diagnostics odbiera zdarzenia niepowodzeń procesów jako materiał źródłowy (Errors Panel) |
 | Definiowanie harmonogramów i procesów automatycznych | **Automations** — Diagnostics obserwuje ich przebiegi, nie tworzy ich |
 | Budżetowanie i rozliczenia księgowe organizacji | **poza platformą** — Diagnostics mierzy i prognozuje zużycie techniczne, nie prowadzi księgowości ani rozliczeń finansowych |
 | Konfiguracja kanałów modeli i poświadczeń dostawców | **Okno konfiguracji / Integracja modeli** — Diagnostics czyta telemetrię kanałów, nie zarządza ich definicją |
@@ -164,7 +164,7 @@ Każda pozycja: **nazwa** — co robi · zależności (biblioteki, formaty, inte
 | **Wykrywanie regresji** | Sygnalizacja powrotu błędu oznaczonego jako rozwiązany | porównanie statusu z bieżącym strumieniem; znacznik regresji |
 | **Powiązanie z wdrożeniem i commitem** | Skojarzenie błędu ze zbieżną czasowo zmianą (Git Panel modułu Developer) | `powiazanie_komponentu` Diagnostics↔Developer; oś czasu wdrożeń |
 | **Notatki własne Operatora** | Adnotacje inline widoczne przy kolejnych analizach | pole edytowalne, autozapis; zasięg sesja lub projekt |
-| **Alert „nowy typ błędu"** | Powiadomienie o pierwszym wystąpieniu nieznanego odcisku | reguła w silniku alertów (2.8) |
+| **Alert „nowy typ błędu"** | Powiadomienie o pierwszym wystąpieniu nieznanego odcisku | reguła w mechanizmie alertów (2.8) |
 | **Eksport listy, w tym odfiltrowanej** | Zapis błędów do pliku raportu | serializator CSV/JSON/Markdown |
 
 ### 2.3. Zagregowany obraz stanu i pulpit (Diagnostics Center)
@@ -204,7 +204,7 @@ Każda pozycja: **nazwa** — co robi · zależności (biblioteki, formaty, inte
 | **Zużycie per kanał modelu i dostawca** | Tokeny, liczba żądań i koszt w podziale na kanały i dostawców, w czasie | agregacja śladów (2.4) po wymiarze `kanal_modelu`; szereg czasowy |
 | **Zużycie per konto i token** | Rozliczenie na konkretne dane dostępowe (`profil_izolacji` — token per sesja) | wymiar konta z `profil_izolacji`; agregacja kosztu |
 | **Zużycie per sesja, projekt i środowisko** | Który kontekst pracy zużył ile tokenów i środków | wymiary `karta_sesji`, projekt, środowisko; grupowanie |
-| **Limity i budżety** | Miękkie progi zużycia z ostrzeżeniem przy zbliżaniu się i przekroczeniu, bez blokady | progi w `ustawienie`; reguła → silnik alertów (2.8) |
+| **Limity i budżety** | Miękkie progi zużycia z ostrzeżeniem przy zbliżaniu się i przekroczeniu, bez blokady | progi w `ustawienie`; reguła → mechanizm alertów (2.8) |
 | **Prognoza zużycia** | Ekstrapolacja bieżącego tempa do końca okresu rozliczeniowego | regresja liniowa i EWMA (`montanaflynn/stats`) |
 | **Rozbicie kosztu na operacje** | Udział promptu, uzupełnienia, cache i narzędzi w koszcie okresu | agregacja składników z 2.4 |
 | **Porównanie modeli pod kątem kosztu i efektu** | Zestawienie kosztu i opóźnienia alternatywnych kanałów dla podobnych zadań | agregat śladów; zgodność ze strategią modeli platformy |
@@ -220,7 +220,7 @@ Każda pozycja: **nazwa** — co robi · zależności (biblioteki, formaty, inte
 | **Metryki wydajności na żywo** | Czas odpowiedzi, przepustowość, procesor i pamięć procesów sesji, opóźnienia komponentów | OTel Metrics, `prometheus/client_golang`; źródło `proces_sesji` |
 | **Szeregi czasowe i percentyle** | Wykresy trendu, p50/p90/p95/p99, agregacja po oknie | magazyn szeregów czasowych (`prometheus/tsdb`, VictoriaMetrics); histogramy |
 | **Mini-wykresy z rozwinięciem** | Kompaktowy trend każdego wskaźnika, kliknięcie → pełny wykres | render po stronie klienta; dane z magazynu szeregów czasowych |
-| **Definiowalne zapytania metryk** | Własne agregaty i formuły nad metrykami (rate, sum, avg by label) | silnik zapytań zgodny z PromQL; parser wyrażeń |
+| **Definiowalne zapytania metryk** | Własne agregaty i formuły nad metrykami (rate, sum, avg by label) | mechanizm zapytań zgodny z PromQL; parser wyrażeń |
 | **Profilowanie procesora i pamięci (pprof)** | Zrzut i podgląd profilu procesu jako wykres płomieniowy | `net/http/pprof`, `google/pprof`; render wykresu płomieniowego po stronie klienta |
 | **Profilowanie ciągłe** | Ciągłe próbkowanie profilu z historią i porównaniem okresów, sterowane ustawieniem `diagnostics.metryki.profilowanie` | agent próbkujący; magazyn profili |
 | **Korelacja metryka ↔ zdarzenie** | Nałożenie markerów wdrożeń i incydentów na wykres metryki | wspólna oś czasu ze zdarzeniami (2.3) |
@@ -237,7 +237,7 @@ Każda pozycja: **nazwa** — co robi · zależności (biblioteki, formaty, inte
 | **Budżet błędów (SLO)** | Cel dostępności i zużycie budżetu błędów w okresie | definicja SLO w `ustawienie`; wyliczenie z serii sond |
 | **Historia i oś incydentów** | Rejestr okresów degradacji z czasem trwania i zasięgiem | log stanów; powiązanie z Errors Panel |
 | **Mapa zależności komponentów** | Graf zależności usług i propagacji stanu (błąd usługi A → ryzyko B) | graf `powiazanie_komponentu`; render po stronie klienta |
-| **Kontrola stanu samej platformy** | Kondycja procesów sesji, kolejek, kanałów WebSocket, silnika modeli | telemetria `proces_sesji`; metryki wewnętrzne |
+| **Kontrola stanu samej platformy** | Kondycja procesów sesji, kolejek, kanałów WebSocket, środowiska uruchomieniowego modeli | telemetria `proces_sesji`; metryki wewnętrzne |
 
 ### 2.8. Alerty i powiadomienia (Alerts)
 
@@ -1054,7 +1054,7 @@ Stan procesu sesji po stronie serwera jest trwały niezależnie od stanu połąc
 | `karta_sesji`, `sesja` | Nośnik kontekstu bieżącego dochodzenia diagnostycznego |
 | `proces_sesji` | Proces serwera obsługujący sesję modułu; źródło danych o zużyciu zasobów prezentowanych w Diagnostics Center i Metrics & Performance |
 | `wiadomosc`, `zalacznik_wiadomosci` | Historia Chat Window, w tym cytowane logi, stosy wywołań i załączone zrzuty awaryjne; treść promptu i odpowiedzi w Provenance Explorer |
-| `zadanie` | Uruchomienie pełnej analizy, zadanie pętli wykonawczej i sonda zdrowia jako jednostki pracy, z powiązaniem z silnikiem kolejek |
+| `zadanie` | Uruchomienie pełnej analizy, zadanie pętli wykonawczej i sonda zdrowia jako jednostki pracy, z powiązaniem z wykonawcą kolejek |
 | `kanal_modelu` | Model bazowy przypisany karcie sesji, generujący analizy i rekomendacje; wymiar prowenancji, zużycia i kosztu |
 | `ustawienie` | Parametry modułu podlegające zasadzie „brak ustawienia = wartość domyślna" — zakres czasu Diagnostics Center, progi alertów, budżety, retencja, parametry pętli wykonawczej |
 | `profil_izolacji`, `regula_izolacji_technicznej` | Konfiguracja izolacji technicznej procesu diagnostycznego (rozdz. 7.3), w szczególności zakresu odczytu logów spoza katalogu roboczego sesji oraz wymiaru konta i tokenu w rozliczeniu zużycia |
