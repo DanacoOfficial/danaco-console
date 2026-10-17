@@ -32,9 +32,11 @@ import { fileURLToPath } from 'node:url';
 import { katalogPrototypow } from './tresc/prototypy.mjs';
 
 const KATALOG = dirname(fileURLToPath(import.meta.url));
-const DOSTAWA = join(KATALOG, '..', '..', 'design');
-const OPRACOWANIA = join(KATALOG, '..', '..', 'docs');
-const PACZKA = join(KATALOG, '..', '..', '..', 'DanacoConsole.git', 'DO-WGRANIA-DANACO-GROUP');
+const DOSTAWA = join(KATALOG, '..', 'design');
+const OPRACOWANIA = join(KATALOG, '..', '..', '..', 'docs');
+// Paczka do wgrania powstaje OBOK repozytorium, nigdy w nim: skrypt kasuje ten
+// katalog przed zapisem.
+const PACZKA = join(KATALOG, '..', '..', '..', '..', 'DanacoConsole.git', 'DO-WGRANIA-DANACO-GROUP');
 const KANAL = 'https://pobierz.danaco-group.pl';
 
 function tekst(wartosc) {

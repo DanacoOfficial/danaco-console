@@ -9,7 +9,7 @@
 // Tryb `-gestosc` mierzy tym samym skanerem gęstość komentarza: wypisuje
 // wiersze, znaki komentarza i granicę 250/1000 — skaner odróżnia komentarz od
 // łańcucha, więc `https://` w literale nie zawyża pomiaru.
-// Użycie: go build -o bezkom narzedzia/zrodlo-bez-komentarzy.go && bezkom [-gestosc] <plik.go>
+// Użycie: go build -o bezkom tools/console/zrodlo-bez-komentarzy.go && bezkom [-gestosc] <plik.go>
 package main
 
 import (

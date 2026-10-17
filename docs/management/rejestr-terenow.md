@@ -12,8 +12,8 @@ przyjęta. Zasady podziału opisuje [ustrój budowy](ustroj-budowy.md).
 |---|---|
 | **Galaz** | `teren/powloka-studia` z `main` |
 | **Drzewo** | `~/robocze/powloka-studia` |
-| **Wykaz plikow** | `budowa/klient/src/moduly/studio/` wraz z podkatalogami; `budowa/klient/arkusze.css` wylacznie w zakresie arkuszy Studia |
-| **Poza terenem** | `src/rama/`, `src/wejscie/`, `polaczenie/`, `protokol/`; rdzen; kontrakt; **`design/` — CZYTASZ, NIE ZMIENIASZ**; `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/klient/src/moduly/studio/` wraz z podkatalogami; `apps/console/klient/arkusze.css` wylacznie w zakresie arkuszy Studia |
+| **Poza terenem** | `src/rama/`, `src/wejscie/`, `polaczenie/`, `protokol/`; rdzen; kontrakt; **`design/` — CZYTASZ, NIE ZMIENIASZ**; `docs/management/` |
 
 **Przedmiot.** Okno Studia w kliencie ma dzis 517 wierszy, wola **6 komend ze 179**
 i pokazuje dwa panele zamiast siedmiu. Prototyp `design/05-okna/moduly/studio.html`
@@ -62,8 +62,8 @@ elementow. To jest przyczyna, dla ktorej wstazka raz juz zapadla sie w kolumne.
 |---|---|
 | **Galaz** | `teren/narzedzia-badan` z `main` |
 | **Drzewo** | `~/robocze/narzedzia-badan` |
-| **Wykaz plikow** | `budowa/shared/contract.json`; wytwory `contract.go` i `contract.ts` WYLACZNIE z generatora |
-| **Poza terenem** | rdzen, klient, migracje, `design/`, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/shared/contract.json`; wytwory `contract.go` i `contract.ts` WYLACZNIE z generatora |
+| **Poza terenem** | rdzen, klient, migracje, `design/`, `docs/management/` |
 
 **Podstawa: rozstrzygniecie 20, etap trzeci.** Po dwoch etapach wykaz narzedzi modelu ma
 395 pozycji, a 686 komend nadal stoi poza nim wbrew zasadzie zapisanej w kontrakcie.
@@ -169,7 +169,7 @@ w materiale, ktory sam znalazl.
 1. Dopisane DOKLADNIE 71 pozycji, roznica zbiorow policzona programem.
 2. Zero wiszacych, zero powtorzen, zero pustych `zastosowanie`.
 3. Wytwory przebudowane GENERATOREM, nie recznie.
-4. `bash narzedzia/drabina.sh szybka` przechodzi wraz ze szczeblem swiezosci wytworow.
+4. `bash tools/console/drabina.sh szybka` przechodzi wraz ze szczeblem swiezosci wytworow.
 5. Zadna inna sekcja `contract.json` nie ruszona.
 
 
@@ -179,8 +179,8 @@ w materiale, ktory sam znalazl.
 |---|---|
 | **Galaz** | `teren/instalator-program` z `main` |
 | **Drzewo** | `~/robocze/instalator-program` |
-| **Wykaz plikow** | `budowa/instalator/` (nowy katalog: powloka Tauri wraz z wydaniem okna); `budowa/desktop/src-tauri/tauri.conf.json` wylacznie w zakresie wskazania instalatora |
-| **Poza terenem** | klient, rdzen, kontrakt, migracje, **`design/` — CZYTASZ, NIE ZMIENIASZ**, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/instalator/` (nowy katalog: powloka Tauri wraz z wydaniem okna); `apps/console/desktop/src-tauri/tauri.conf.json` wylacznie w zakresie wskazania instalatora |
+| **Poza terenem** | klient, rdzen, kontrakt, migracje, **`design/` — CZYTASZ, NIE ZMIENIASZ**, `docs/management/` |
 
 **Stan zmierzony.** Wytworem budowy jest dzis `nsis/Danaco Console_1.0.0_x64-setup.exe`,
 czyli STANDARDOWY instalator NSIS. Prototyp `design/05-okna/platformowe/instalator.html`
@@ -234,8 +234,8 @@ o adres, nie zmyslonym adresem.
 |---|---|
 | **Galaz** | `teren/rama-wpieta` z `main` |
 | **Drzewo** | `~/robocze/rama-wpieta` |
-| **Wykaz plikow** | `budowa/klient/src/rama/` wraz z podkatalogami; `budowa/klient/src/aplikacja.ts`; `budowa/klient/index.html`; `budowa/klient/arkusze.css`; `budowa/klient/vite.config.*` jesli zajdzie potrzeba; `budowa/klient/package.json` |
-| **Poza terenem** | `src/wejscie/`, `polaczenie/`, `protokol/`, `moduly/`; rdzen; kontrakt; **`design/` — CZYTASZ, NIE ZMIENIASZ**; `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/klient/src/rama/` wraz z podkatalogami; `apps/console/klient/src/aplikacja.ts`; `apps/console/klient/index.html`; `apps/console/klient/arkusze.css`; `apps/console/klient/vite.config.*` jesli zajdzie potrzeba; `apps/console/klient/package.json` |
+| **Poza terenem** | `src/wejscie/`, `polaczenie/`, `protokol/`, `moduly/`; rdzen; kontrakt; **`design/` — CZYTASZ, NIE ZMIENIASZ**; `docs/management/` |
 
 **Rzecz, ktora ten teren naprawia.** Rama zbudowana wczesniej NIE JEST wpieta w warstwe
 projektowa — jest jej imitacja napisana od zera. Zmierzone przez prowadzenie:
@@ -289,8 +289,8 @@ wybor. Warstwy projektowej NIE ZMIENIASZ — jest wlasnoscia Wlasciciela.
 |---|---|
 | **Galaz** | `teren/okno-studia` z `teren/rama-aplikacji` — nie z `main`, bo okno wchodzi W RAME, a rama nie jest jeszcze scalona |
 | **Drzewo** | `~/robocze/okno-studia` |
-| **Wykaz plikow** | `budowa/klient/src/moduly/studio/` (nowy katalog) wraz z tresciami; `budowa/klient/src/rama/montaz.ts` i `skladniki/szyna.ts` wylacznie w zakresie otwierania okna modulu; `budowa/klient/arkusze.css` wylacznie w zakresie wpiecia arkusza okna; `budowa/klient/package.json` |
-| **Poza terenem** | `src/wejscie/`, `polaczenie/`, `protokol/`; rdzen; kontrakt; `design/`; `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/klient/src/moduly/studio/` (nowy katalog) wraz z tresciami; `apps/console/klient/src/rama/montaz.ts` i `skladniki/szyna.ts` wylacznie w zakresie otwierania okna modulu; `apps/console/klient/arkusze.css` wylacznie w zakresie wpiecia arkusza okna; `apps/console/klient/package.json` |
+| **Poza terenem** | `src/wejscie/`, `polaczenie/`, `protokol/`; rdzen; kontrakt; `design/`; `docs/management/` |
 
 **Przedmiot — brakujace ogniwo ciagu.** Wlasciciel zada pelnego ciagu od instalacji
 do okna Studio, dzialajacego od konca do konca. Zmierzony stan ogniw:
@@ -334,8 +334,8 @@ i `src/rama/`, i nazywasz to w rozstrzygnieciach.
 |---|---|
 | **Galaz** | `teren/wpiecie-analizy-typescriptu` z `main` |
 | **Drzewo** | `~/robocze/wpiecie-analizy-typescriptu` |
-| **Wykaz plikow** | `budowa/server/internal/core/adapter_modul_developer_jezyk.go`; `budowa/server/internal/core/adapter_modul_developer_narzedzia.go`; ich sprawdziany |
-| **Poza terenem** | kontrakt i wytwory, migracje, klient, `design/`, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/server/internal/core/adapter_modul_developer_jezyk.go`; `apps/console/server/internal/core/adapter_modul_developer_narzedzia.go`; ich sprawdziany |
+| **Poza terenem** | kontrakt i wytwory, migracje, klient, `design/`, `docs/management/` |
 
 **Przedmiot — zdolnosc produktu, ktorej nie ma.** Analiza statyczna TypeScriptu
 i JavaScriptu NIE JEST WPIETA, choc arsenal ja obiecuje. Wykaz zaleznosci wydawany przez
@@ -379,8 +379,8 @@ napisany jest wlasny klient produktu, nie sprawdza wcale.
 |---|---|
 | **Galaz** | `teren/narzedzia-odblokowujace-arsenal` z `main` |
 | **Drzewo** | `~/robocze/narzedzia-odblokowujace-arsenal` |
-| **Wykaz plikow** | `budowa/shared/contract.json`; wytwory `budowa/shared/contract.go` i `budowa/shared/contract.ts` WYLACZNIE z generatora |
-| **Poza terenem** | rdzen, klient, migracje, `design/`, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/shared/contract.json`; wytwory `apps/console/shared/contract.go` i `apps/console/shared/contract.ts` WYLACZNIE z generatora |
+| **Poza terenem** | rdzen, klient, migracje, `design/`, `docs/management/` |
 
 **Podstawa: rozstrzygniecie 20, etap drugi — z kolejnoscia zmieniona pomiarem.**
 Etap drugi mial isc po wielkosci braku (Design 96 komend, Research 71, Studio 63).
@@ -428,7 +428,7 @@ Razem odblokowuje **27 programow** — wszystkie, ktore dzis stoja poza zasiegie
 - Zdanie ma mowic KIEDY siegnac, nie CO komenda robi. Model widzi opis komendy I Twoje
   zdanie w JEDNYM napisie — zdanie powtarzajace opis daje mu to samo dwa razy, a pole
   przeznaczone na wyzwalacz zostaje puste co do tresci. Zobacz sam:
-  `grep -A2 'usage.summary.get' budowa/shared/contract.go`.
+  `grep -A2 'usage.summary.get' apps/console/shared/contract.go`.
 - Zdanie NIE powiela ksztaltu zadania: zadnych wartosci pol ani wyliczen, bo stoja obok.
 - Zdanie NIE ZAWEZA skutku wbrew opisowi komendy. W rundzie poprzedniej zdanie mowilo
   „cala historie NIEPRZYPIETA", a komenda kasuje takze przypiete — model uwierzylby,
@@ -447,7 +447,7 @@ Razem odblokowuje **27 programow** — wszystkie, ktore dzis stoja poza zasiegie
    nie ma pustego `zastosowanie`.
 3. Zdanie kazdej pozycji przechodzi szesc prob z akapitu wyzej. Kazda sprawdzona osobno.
 4. `contract.go` i `contract.ts` powstaly GENERATOREM, nie recznie.
-5. `bash narzedzia/drabina.sh szybka` przechodzi, w tym szczebel swiezosci wytworow.
+5. `bash tools/console/drabina.sh szybka` przechodzi, w tym szczebel swiezosci wytworow.
 6. `go test -run Kontrakt ./internal/core/` przechodzi.
 7. Zadna inna sekcja `contract.json` nie ruszona.
 
@@ -458,8 +458,8 @@ Razem odblokowuje **27 programow** — wszystkie, ktore dzis stoja poza zasiegie
 |---|---|
 | **Galaz** | `teren/narzedzia-obszarow-zerowych` z `main` |
 | **Drzewo** | `~/robocze/narzedzia-obszarow-zerowych` |
-| **Wykaz plikow** | `budowa/shared/contract.json`; wytwory `budowa/shared/contract.go` i `budowa/shared/contract.ts` WYLACZNIE z generatora |
-| **Poza terenem** | rdzen, klient, migracje, `design/`, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/shared/contract.json`; wytwory `apps/console/shared/contract.go` i `apps/console/shared/contract.ts` WYLACZNIE z generatora |
+| **Poza terenem** | rdzen, klient, migracje, `design/`, `docs/management/` |
 
 **Podstawa.** Rozstrzygniecie 20 rejestru decyzji. Kontrakt zapisuje kryterium
 wystawiania komend kanalowi modelu; implementacja od niego odstaje o 716 komend,
@@ -529,7 +529,7 @@ i ZERO usuniec w kontrakcie. Liczby sa dobre. Wracaja ZDANIA.
 
 **Luka bramki, nie wina wykonawcy.** Szczebel dyscypliny w drabinie POMINAL SIE z powodem
 „brak zmienionych plikow kodu", choc przybylo 256 wierszy w trzech plikach — walidator nie
-obejrzal tej zmiany ani razu. Osobno: `budowa/klient/node_modules` nie istnieje, wiec
+obejrzal tej zmiany ani razu. Osobno: `apps/console/klient/node_modules` nie istnieje, wiec
 `contract.ts` nie zostal skompilowany przez nikogo, mimo ze osiem plikow klienta go wciaga.
 Obie luki idą do zgloszen, nie do tego terenu.
 
@@ -538,9 +538,9 @@ Obie luki idą do zgloszen, nie do tego terenu.
    nieistniejacej, ani jedna nie powtarza komendy juz wystawionej, ani jedna nie
    ma pustego `zastosowanie`. Sprawdzone przeliczeniem, nie oszacowaniem.
 2. Zadna z komend objetych wyjatkiem nie zostala wystawiona. Wypisz je i pokaz brak.
-3. `contract.go` i `contract.ts` powstaly GENERATOREM (`budowa/shared/gen/`),
+3. `contract.go` i `contract.ts` powstaly GENERATOREM (`apps/console/shared/gen/`),
    nie recznie. Plik generowany edytowany recznie jest zwrotem terenu.
-4. `bash narzedzia/drabina.sh szybka` przechodzi, w tym szczebel swiezosci wytworow.
+4. `bash tools/console/drabina.sh szybka` przechodzi, w tym szczebel swiezosci wytworow.
 5. Sprawdziany zgodnosci kontraktu w rdzeniu przechodza:
    `go test -run Kontrakt ./internal/core/`.
 6. Zdanie `zastosowanie` kazdej nowej pozycji jest po polsku, bez ogonkow tam,
@@ -554,8 +554,8 @@ Obie luki idą do zgloszen, nie do tego terenu.
 |---|---|
 | **Galaz** | `teren/straznik-zapory-designu` z `main` |
 | **Drzewo** | `~/robocze/straznik-zapory-designu` |
-| **Wykaz plikow** | `budowa/server/internal/core/zapora_fotografii_test.go` |
-| **Poza terenem** | wszystkie pliki `adapter_modul_design*`, kontrakt, migracje, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/server/internal/core/zapora_fotografii_test.go` |
+| **Poza terenem** | wszystkie pliki `adapter_modul_design*`, kontrakt, migracje, `docs/management/` |
 
 **Przedmiot.** Usterka ZYWA NA `main`, znaleziona niezaleznie przez dwoch kontrolerow
 zamknietego terenu mermaid. `TestObszarDesignNieWymieniaSilnikowObrazuSpozaInstalki`
@@ -603,8 +603,8 @@ PODLOGE liczby plikow albo porownanie z rzeczywistym wykazem plikow obszaru, nie
 |---|---|
 | **Galaz** | `teren/domkniecie-obrobki-wstepnej` z `teren/obrobka-wstepna-dokumentow`, scalona z `main` przy zalozeniu |
 | **Drzewo** | `~/robocze/domkniecie-obrobki-wstepnej` |
-| **Wykaz plikow** | `budowa/server/internal/core/adapter_narzedzia_dokument_tekst.go`; `budowa/server/internal/core/skutek_narzedzi_tresci_pisanej_test.go`; `budowa/server/internal/core/adapter_modul_badania_lektura.go`; `budowa/server/internal/core/adapter_modul_badania_lektura_test.go` |
-| **Poza terenem** | kontrakt i jego wytwory, `adapter_modul_studio_cyfryzacja.go`, migracje, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/server/internal/core/adapter_narzedzia_dokument_tekst.go`; `apps/console/server/internal/core/skutek_narzedzi_tresci_pisanej_test.go`; `apps/console/server/internal/core/adapter_modul_badania_lektura.go`; `apps/console/server/internal/core/adapter_modul_badania_lektura_test.go` |
+| **Poza terenem** | kontrakt i jego wytwory, `adapter_modul_studio_cyfryzacja.go`, migracje, `docs/management/` |
 
 **Przedmiot.** Teren `obrobka-wstepna-dokumentow` przyjeto: `preprocess` dziala na drodze
 `document.text.extract`, sprawdzian mierzy roznice wyniku i pada przed naprawa. Kontrola
@@ -683,8 +683,8 @@ przechodzi ZA KAZDYM przebiegiem. Sprawdzian oblewajacy przygodnie nie jest zdan
 |---|---|
 | **Galaz** | `teren/miara-skutku-twarzy` z `main` |
 | **Drzewo** | `~/robocze/miara-skutku-twarzy` |
-| **Wykaz plikow** | `budowa/server/internal/core/skutek_odtwarzania_twarzy_test.go` |
-| **Poza terenem** | pomocnik pythonowy, adaptery, kontrakt, migracje, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/server/internal/core/skutek_odtwarzania_twarzy_test.go` |
+| **Poza terenem** | pomocnik pythonowy, adaptery, kontrakt, migracje, `docs/management/` |
 
 **Przedmiot.** Teren `silnik-twarzy` przyjeto, ale jego kontroler nazwal trzy dziury
 w samej mierze — sprawdzian przechodzi, a nie dowodzi tego, co obiecuje:
@@ -716,8 +716,8 @@ w samej mierze — sprawdzian przechodzi, a nie dowodzi tego, co obiecuje:
 |---|---|
 | **Galaz** | `teren/obrobka-wstepna-dokumentow` z `teren/wpiecie-unpaper` — nie z `main`, bo praca zada pola `preprocess`, ktore wnosi tamten teren |
 | **Drzewo** | `~/robocze/obrobka-wstepna-dokumentow` |
-| **Wykaz plikow** | `budowa/server/internal/core/adapter_narzedzia_dokument_tekst.go` wraz ze sprawdzianami; `budowa/server/internal/core/skutek_narzedzi_tresci_pisanej_test.go` |
-| **Poza terenem** | kontrakt i jego wytwory, `adapter_modul_badania_lektura.go`, `adapter_modul_studio_cyfryzacja.go`, migracje, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/server/internal/core/adapter_narzedzia_dokument_tekst.go` wraz ze sprawdzianami; `apps/console/server/internal/core/skutek_narzedzi_tresci_pisanej_test.go` |
+| **Poza terenem** | kontrakt i jego wytwory, `adapter_modul_badania_lektura.go`, `adapter_modul_studio_cyfryzacja.go`, migracje, `docs/management/` |
 
 **Przedmiot.** Teren `wpiecie-unpaper` doprowadzil pola `preprocess` i `languages`
 do granicy portu: `RozpoznajPismoZrodla` przekazuje je w `shared.DocumentTextExtractRequest`
@@ -752,8 +752,8 @@ Studia — nadaja sie do ponownego uzycia bez przenoszenia kodu.
 |---|---|
 | **Galaz** | `teren/rama-aplikacji` z `main` |
 | **Drzewo** | `~/robocze/rama-aplikacji` |
-| **Wykaz plikow** | `budowa/klient/src/rama/` (nowy katalog) wraz ze sprawdzianami; `budowa/klient/src/aplikacja.ts` (nowy); `budowa/klient/index.html` i `budowa/klient/arkusze.css` wylacznie w zakresie wpiecia ramy; `budowa/klient/src/main.ts` (zniesiony na rzecz `aplikacja.ts` — dwa punkty wejscia otwieralyby dwa polaczenia i dwie maszyny stanu); `budowa/klient/package.json` wylacznie w zakresie dopisania sprawdzianow ramy do polecenia `testy` |
-| **Poza terenem** | `budowa/klient/src/wejscie/`, `polaczenie/`, `protokol/`; caly `design/`; rdzen; `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/klient/src/rama/` (nowy katalog) wraz ze sprawdzianami; `apps/console/klient/src/aplikacja.ts` (nowy); `apps/console/klient/index.html` i `apps/console/klient/arkusze.css` wylacznie w zakresie wpiecia ramy; `apps/console/klient/src/main.ts` (zniesiony na rzecz `aplikacja.ts` — dwa punkty wejscia otwieralyby dwa polaczenia i dwie maszyny stanu); `apps/console/klient/package.json` wylacznie w zakresie dopisania sprawdzianow ramy do polecenia `testy` |
+| **Poza terenem** | `apps/console/klient/src/wejscie/`, `polaczenie/`, `protokol/`; caly `design/`; rdzen; `docs/management/` |
 
 **Runda trzecia — wykaz zmian probnych jako kryterium odbioru.** Dwie niezalezne kontrole
 zwrocily runde druga. Kazda z ponizszych zmian probnych przechodzi DZIS bez bledu; po naprawie
@@ -820,7 +820,7 @@ roboczego NIE nalezy do tego terenu.
    Zero wartosci wpisanych liczbowo — wykazane przeszukaniem z sonda dodatnia.
 3. Zadnego lancucha widocznego dla Operatora poza katalogiem tresci — tak samo,
    jak pilnuje tego droga wejscia swoim sprawdzianem.
-4. `npm run typy`, `npm run testy` i `npm run budowanie` w `budowa/klient` przechodza.
+4. `npm run typy`, `npm run testy` i `npm run budowanie` w `apps/console/klient` przechodza.
 5. Rama nie wola zadnej komendy kontraktu poza tymi, ktore juz sa w kliencie —
    okna modulowe to osobny teren.
 
@@ -831,8 +831,8 @@ roboczego NIE nalezy do tego terenu.
 |---|---|
 | **Galaz** | `teren/silnik-twarzy` z `main` |
 | **Drzewo** | `~/robocze/silnik-twarzy` |
-| **Wykaz plikow** | `budowa/server/internal/core/adapter_narzedzia_obraz_model_twarze.go` wraz ze sprawdzianami; `budowa/server/internal/core/adapter_narzedzia_obraz_model_silniki.go`; pomocnik pythonowy `budowa/server/internal/core/adapter_narzedzia_obraz_pomocnik_twarzy.py` |
-| **Poza terenem** | kontrakt, migracje, `internal/wiedza/`, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/server/internal/core/adapter_narzedzia_obraz_model_twarze.go` wraz ze sprawdzianami; `apps/console/server/internal/core/adapter_narzedzia_obraz_model_silniki.go`; pomocnik pythonowy `apps/console/server/internal/core/adapter_narzedzia_obraz_pomocnik_twarzy.py` |
+| **Poza terenem** | kontrakt, migracje, `internal/wiedza/`, `docs/management/` |
 
 **Przedmiot.** Pole `faces` komendy `image.upscale` istnieje w kontrakcie, wagi
 GFPGAN i CodeFormer stoja w `/opt/danaco-modele/twarze` (692 MB), a silnika nie ma:
@@ -851,8 +851,8 @@ rdzen nie wola. Odmowa mowi dzis o braku `gfpgan-ncnn-vulkan`.
 |---|---|
 | **Galaz** | `teren/wpiecie-unpaper` z `main` |
 | **Drzewo** | `~/robocze/wpiecie-unpaper` |
-| **Wykaz plikow** | `budowa/shared/contract.json` wraz z wytworzonymi `contract.go` i `contract.ts`; `budowa/server/internal/core/adapter_modul_badania_lektura.go` wraz ze sprawdzianami |
-| **Poza terenem** | migracje, `internal/wiedza/`, warstwa projektowa, `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/shared/contract.json` wraz z wytworzonymi `contract.go` i `contract.ts`; `apps/console/server/internal/core/adapter_modul_badania_lektura.go` wraz ze sprawdzianami |
+| **Poza terenem** | migracje, `internal/wiedza/`, warstwa projektowa, `docs/management/` |
 
 **Przedmiot.** Uchwyt `adapter_modul_badania_lektura.go:589` upuszcza pola
 `preprocess` i `languages`, a `DocumentTextExtractRequest` kontraktu ich nie ma.
@@ -873,8 +873,8 @@ pozostaje martwe.
 | **Galaz** | `teren/trwalosc-wektorow-obrazu` z `main` |
 | **Drzewo** | `~/robocze/trwalosc-wektorow-obrazu` |
 | **Wykonawca** | sesja wykonawcza, kontrola osobna |
-| **Wykaz plikow** | `budowa/server/internal/wiedza/obraz.go` wraz z jego sprawdzianami; nowa migracja `budowa/server/internal/store/migracja_*.sql`; `budowa/server/internal/core/adapter_modul_wiedza_obraz.go` wylacznie w zakresie nazwania obciecia wykazu |
-| **Poza terenem** | wszystko inne, w szczegolnosci migracje juz zapisane, `internal/core/` poza wymienionym plikiem, katalog `prowadzenie/` |
+| **Wykaz plikow** | `apps/console/server/internal/wiedza/obraz.go` wraz z jego sprawdzianami; nowa migracja `apps/console/server/internal/store/migracja_*.sql`; `apps/console/server/internal/core/adapter_modul_wiedza_obraz.go` wylacznie w zakresie nazwania obciecia wykazu |
+| **Poza terenem** | wszystko inne, w szczegolnosci migracje juz zapisane, `internal/core/` poza wymienionym plikiem, katalog `docs/management/` |
 
 **Przedmiot.** Wektor osi obrazu liczy sie przy kazdym zapytaniu: `Dopasuj` wola
 pomocnika Pythona bez jednego odczytu z bazy, a kolumna `zakres` tabeli wskaznika
@@ -912,7 +912,7 @@ od dwoch tysiecy wierszy 250 za kazdy pelny tysiac (dopowiedzenie trzecie
 pozycji 18; instrument wciela). Kazdy plik po pracy zaczyna sie naglowkiem: pelne zdanie
 odpowiedzialnosci pliku (dopowiedzenie czwarte pozycji 18); plik niemy to
 uchybienie zwracajace porcje. Komentarz jest kompletnym nosnikiem informacji: zakazane sa ODESLANIA
-do opracowan (`*.md`, `docs/`, `prowadzenie/`, zwroty „Patrz", „Zob.",
+do opracowan (`*.md`, `docs/`, `docs/management/`, zwroty „Patrz", „Zob.",
 „Uzasadnienie:", „szczegoly w"), dozwolone jest NAZYWANIE artefaktow
 technicznych — bibliotek, arkuszy stylu, programow, migracji, plikow nastaw
 i plikow zrodlowych (dopowiedzenia szoste i siodme; instrument liczy
@@ -921,7 +921,7 @@ w toku prac; konwencja mapowania do docs zapisana raz w CLAUDE.md. Zakaz skrotow
 i pelne slowa, w kodzie i w docs (dopowiedzenie drugie pozycji 18).
 Stan jest odtwarzalny bez kontekstu zadnej sesji: plik ZROBIONY =
 zacommitowany, W-GRANICY i tokeny tozsame z baza `285f4bf`; DO ZROBIENIA =
-PONAD granica (pomiar `narzedzia/zrodlo-bez-komentarzy.go -gestosc`);
+PONAD granica (pomiar `tools/console/zrodlo-bez-komentarzy.go -gestosc`);
 podejrzany po urwaniu = ostatni START bez DONE w dzienniku toru →
 `git checkout -- <plik>` i plik wraca do puli. Wznowienie: pomiar
 pozostalosci sektora → nowa orkiestracja na resztce manifestu.
@@ -937,7 +937,7 @@ z pozycji 18 rejestru decyzji. **Kodu nie zmieniamy.**
 | **Galaz** | `teren/komentarz-studio-design` z `main` |
 | **Wykaz plikow** | `internal/core/adapter_modul_studio_*.go`, `adapter_modul_design_*.go`, pakiety `internal/wiedza/`, `internal/mowa/`, `internal/poczta/`, `internal/zewnetrzne/` |
 | **Skala** | 125 plikow, 854 tys. znakow komentarza (pomiar instrumentem, 27.08) |
-| **Poza terenem** | wszystko inne, w tym `budowa/shared/`, `budowa/klient/`, `budowa/desktop/`, `design/`, `prowadzenie/` oraz pliki terenow `komentarz-moduly`, `komentarz-rdzen`, `komentarz-pakiety` |
+| **Poza terenem** | wszystko inne, w tym `apps/console/shared/`, `apps/console/klient/`, `apps/console/desktop/`, `design/`, `docs/management/` oraz pliki terenow `komentarz-moduly`, `komentarz-rdzen`, `komentarz-pakiety` |
 
 **Przedmiot.** Komentarz stwierdza regule obowiazujaca — nie waży wariantow, nie
 zwraca sie do czytelnika, nie prowadzi wykladu i nie relacjonuje przebiegu prac.
@@ -947,7 +947,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
 **Kryteria odbioru.**
 
 1. **Kod nietkniety** — dla kazdego zmienionego pliku strumien tokenow bez
-   komentarzy (`narzedzia/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
+   komentarzy (`tools/console/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
    i po, a wykaz dyrektyw (`grep -n '^[[:space:]]*//go:'`) tozsamy. Binarium
    dowodem NIE jest — zmierzone 27.08: jedna dodana linia komentarza zmienia
    binarium, bo numery wierszy funkcji wchodza do tablic sladow stosu.
@@ -971,7 +971,7 @@ z pozycji 18 rejestru decyzji. **Kodu nie zmieniamy.**
 | **Galaz** | `teren/komentarz-moduly` z `main` |
 | **Wykaz plikow** | `internal/core/adapter_modul_*.go` **poza** `studio` i `design` |
 | **Skala** | 262 plikow, 1072 tys. znakow komentarza (pomiar instrumentem, 27.08) |
-| **Poza terenem** | wszystko inne, w tym `budowa/shared/`, `budowa/klient/`, `budowa/desktop/`, `design/`, `prowadzenie/` oraz pliki terenow `komentarz-studio-design`, `komentarz-rdzen`, `komentarz-pakiety` |
+| **Poza terenem** | wszystko inne, w tym `apps/console/shared/`, `apps/console/klient/`, `apps/console/desktop/`, `design/`, `docs/management/` oraz pliki terenow `komentarz-studio-design`, `komentarz-rdzen`, `komentarz-pakiety` |
 
 **Przedmiot.** Komentarz stwierdza regule obowiazujaca — nie waży wariantow, nie
 zwraca sie do czytelnika, nie prowadzi wykladu i nie relacjonuje przebiegu prac.
@@ -981,7 +981,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
 **Kryteria odbioru.**
 
 1. **Kod nietkniety** — dla kazdego zmienionego pliku strumien tokenow bez
-   komentarzy (`narzedzia/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
+   komentarzy (`tools/console/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
    i po, a wykaz dyrektyw (`grep -n '^[[:space:]]*//go:'`) tozsamy. Binarium
    dowodem NIE jest — zmierzone 27.08: jedna dodana linia komentarza zmienia
    binarium, bo numery wierszy funkcji wchodza do tablic sladow stosu.
@@ -1005,7 +1005,7 @@ z pozycji 18 rejestru decyzji. **Kodu nie zmieniamy.**
 | **Galaz** | `teren/komentarz-rdzen` z `main` |
 | **Wykaz plikow** | `internal/core/*.go` **niezaczynajace sie** od `adapter_modul_` |
 | **Skala** | 364 plikow, 1228 tys. znakow komentarza (pomiar instrumentem, 27.08) |
-| **Poza terenem** | wszystko inne, w tym `budowa/shared/`, `budowa/klient/`, `budowa/desktop/`, `design/`, `prowadzenie/` oraz pliki terenow `komentarz-studio-design`, `komentarz-moduly`, `komentarz-pakiety` |
+| **Poza terenem** | wszystko inne, w tym `apps/console/shared/`, `apps/console/klient/`, `apps/console/desktop/`, `design/`, `docs/management/` oraz pliki terenow `komentarz-studio-design`, `komentarz-moduly`, `komentarz-pakiety` |
 
 **Przedmiot.** Komentarz stwierdza regule obowiazujaca — nie waży wariantow, nie
 zwraca sie do czytelnika, nie prowadzi wykladu i nie relacjonuje przebiegu prac.
@@ -1015,7 +1015,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
 **Kryteria odbioru.**
 
 1. **Kod nietkniety** — dla kazdego zmienionego pliku strumien tokenow bez
-   komentarzy (`narzedzia/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
+   komentarzy (`tools/console/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
    i po, a wykaz dyrektyw (`grep -n '^[[:space:]]*//go:'`) tozsamy. Binarium
    dowodem NIE jest — zmierzone 27.08: jedna dodana linia komentarza zmienia
    binarium, bo numery wierszy funkcji wchodza do tablic sladow stosu.
@@ -1037,9 +1037,9 @@ z pozycji 18 rejestru decyzji. **Kodu nie zmieniamy.**
 | | |
 |---|---|
 | **Galaz** | `teren/komentarz-pakiety` z `main` |
-| **Wykaz plikow** | `budowa/server/internal/` **poza** pakietami `core`, `wiedza`, `mowa`, `poczta`, `zewnetrzne` (te niesie teren studio-design), wraz z `budowa/server/cmd/` |
+| **Wykaz plikow** | `apps/console/server/internal/` **poza** pakietami `core`, `wiedza`, `mowa`, `poczta`, `zewnetrzne` (te niesie teren studio-design), wraz z `apps/console/server/cmd/` |
 | **Skala** | 430 plikow, 1013 tys. znakow komentarza (pomiar instrumentem, 27.08) |
-| **Poza terenem** | wszystko inne, w tym `budowa/shared/`, `budowa/klient/`, `budowa/desktop/`, `design/`, `prowadzenie/` oraz pliki terenow `komentarz-studio-design`, `komentarz-moduly`, `komentarz-rdzen` |
+| **Poza terenem** | wszystko inne, w tym `apps/console/shared/`, `apps/console/klient/`, `apps/console/desktop/`, `design/`, `docs/management/` oraz pliki terenow `komentarz-studio-design`, `komentarz-moduly`, `komentarz-rdzen` |
 
 **Przedmiot.** Komentarz stwierdza regule obowiazujaca — nie waży wariantow, nie
 zwraca sie do czytelnika, nie prowadzi wykladu i nie relacjonuje przebiegu prac.
@@ -1049,7 +1049,7 @@ Jezyk, terminologia i forma wedle standardu zawodowego, jednolite w calym zakres
 **Kryteria odbioru.**
 
 1. **Kod nietkniety** — dla kazdego zmienionego pliku strumien tokenow bez
-   komentarzy (`narzedzia/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
+   komentarzy (`tools/console/zrodlo-bez-komentarzy.go`) bajtowo identyczny przed
    i po, a wykaz dyrektyw (`grep -n '^[[:space:]]*//go:'`) tozsamy. Binarium
    dowodem NIE jest — zmierzone 27.08: jedna dodana linia komentarza zmienia
    binarium, bo numery wierszy funkcji wchodza do tablic sladow stosu.
@@ -1073,7 +1073,7 @@ zglosily to jako obejscie.
 | | |
 |---|---|
 | **Galaz** | `teren/uprzaz-komend-neuronowych` z `main` |
-| **Wykaz plikow** | `budowa/server/internal/core/zgodnosc_kontraktu_test.go`, `budowa/server/internal/core/blokady_skutek_test.go` |
+| **Wykaz plikow** | `apps/console/server/internal/core/zgodnosc_kontraktu_test.go`, `apps/console/server/internal/core/blokady_skutek_test.go` |
 | **Poza terenem** | wszystko inne |
 
 **Zmierzone.** Granica uprzezy wynosi dzis 60 s (`granicaWykazuUrzadzen` + 15 s).
@@ -1103,7 +1103,7 @@ dobrac: 190 s razy ponad tysiac komend to bieg liczony w godzinach.
 | **Wykaz plikow** | `design/05-okna/przeplyw/centrum-dowodzenia.html`, `design/zasoby/okna/centrum-dowodzenia.css`, `design/zasoby/okna/centrum-dowodzenia.js`, `design/zasoby/okna/danaco-anim-3d.css` |
 | **Warstwa wspolna** | **poza terenem** — zmiany w `rama.css` i `panel-sesji.css` wracaja zgloszeniem, patrz nizej |
 | **Dokumentacja terenu** | `design/01-dokumentacja-md/centrum-dowodzenia-uzasadnienia.md` — dopisany do wykazu po fakcie |
-| **Poza terenem** | `budowa/`, `docs/`, `prowadzenie/`, pliki `design/zasoby/` **inne niz wymienione wyzej** |
+| **Poza terenem** | `apps/console/`, `docs/`, `docs/management/`, pliki `design/zasoby/` **inne niz wymienione wyzej** |
 
 **Przedmiot.** Doprowadzenie okna centrum dowodzenia do postaci przyjetej przez
 Wlasciciela. Kompozycji nie przekazuje sie zleceniem — etap 1 prowadzi Wlasciciel,
@@ -1168,7 +1168,7 @@ kryterium etapu 1 sprawdzalne maszynowo; pozostale z niego wynikaja.
    dodatnia dowodzaca, ze odczyt konsoli lapie bledy.
 
 **Uwaga o scaleniu.** Galaz wyrasta z `f8f05b1`, a `main` przeszedl od tamtej
-pory dziesiec rewizji. Konflikt w `prowadzenie/rejestr-terenow.md` rozstrzyga sie
+pory dziesiec rewizji. Konflikt w `docs/management/rejestr-terenow.md` rozstrzyga sie
 **na rzecz `main`** — wersja z galezi cofnelaby dorobek calej tury.
 
 
@@ -1176,7 +1176,7 @@ pory dziesiec rewizji. Konflikt w `prowadzenie/rejestr-terenow.md` rozstrzyga si
 
 ### Warstwa druku jest napisana i porzucona — do rozstrzygnięcia Właściciela
 
-`budowa/server/internal/core/urzadzenia_druk.go` niesie **422 wiersze gotowej warstwy**:
+`apps/console/server/internal/core/urzadzenia_druk.go` niesie **422 wiersze gotowej warstwy**:
 `Drukarki()` czyta wykaz drukarek (`lpstat` na CUPS, PowerShell na Windows),
 `Wyslij()` posyła zlecenie (`lp` albo PowerShell), obie drogi mają nazwane odmowy,
 osobne dla braku programu i dla obcego systemu.
@@ -1293,7 +1293,7 @@ Po domknieciu: 5,2 GB w `~/.cache/huggingface` staje sie zbedne.
 
 ### Transkrypcja pyta siec o metadane przy kazdym przebiegu
 
-`silnik.transkrybuj` (`budowa/pomocniki/transkrypcja/silnik.py`) wola
+`silnik.transkrybuj` (`apps/console/pomocniki/transkrypcja/silnik.py`) wola
 `WhisperModel(..., download_root=...)` **bez `local_files_only=True`**, choc
 droga `--wersja` ten argument ma. Zmierzone: **13 polaczen poza DNS** do
 huggingface.co przy zerowym pobraniu wag; z `HF_HUB_OFFLINE=1` przebieg jest
@@ -1339,7 +1339,7 @@ przedrostek, a pozycja idzie do warstwy recznej, nie do apt.
 
 ### Pakiet `.deb` serwera nie niosl pomocnikow mowy — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** budowa/scripts/pakiet-serwera.sh:93-102 — blok kopiujący `pomocniki/` do drzewa pakietu istnieje: gdy `$BUDOWA/pomocniki` nie ma, skrypt woła `padnij "nie ma katalogu pomocników: ... — bez niego pakiet nie postawi mowy"` (funkcja `padnij` kończy `exit 1`, linie 24-27). Katalog `budowa/pomocniki` faktycznie istnieje w drzewie (zawiera `odprawa.mjs` i podkatalog `transkrypcja/`). Brak pomocników jest dziś odmową złożenia pakietu, dokładnie jak stwierdza zapis rejestru — usterka pierwotna (pakiet szedł bez pomocników po cichu) nie istnieje.
+**Zdjete 28.08 przegladem pomiarowym.** apps/console/scripts/pakiet-serwera.sh:93-102 — blok kopiujący `pomocniki/` do drzewa pakietu istnieje: gdy `$BUDOWA/pomocniki` nie ma, skrypt woła `padnij "nie ma katalogu pomocników: ... — bez niego pakiet nie postawi mowy"` (funkcja `padnij` kończy `exit 1`, linie 24-27). Katalog `apps/console/pomocniki` faktycznie istnieje w drzewie (zawiera `odprawa.mjs` i podkatalog `transkrypcja/`). Brak pomocników jest dziś odmową złożenia pakietu, dokładnie jak stwierdza zapis rejestru — usterka pierwotna (pakiet szedł bez pomocników po cichu) nie istnieje.
 
 Rdzen szuka pomocnikow obok siebie (potwierdzone `--wykaz-mowy`, klucz
 `rozpoznanie.pomocnik-szukano`), a `pakiet-serwera.sh` katalogu `pomocniki/`
@@ -1377,7 +1377,7 @@ przy tej okazji, czy tak samo nie rozjechaly sie odstepy, promienie i cienie.
 
 ### Srodowisko twarzy zniknelo z maszyny, a dokument je opisuje
 
-`prowadzenie/srodowisko-maszyny.md` opisuje `/opt/danaco/silniki/twarze`
+`docs/management/srodowisko-maszyny.md` opisuje `/opt/danaco/silniki/twarze`
 (srodowisko pythonowe z torch, torchvision, facexlib, opencv, numpy i scipy,
 1,6 GB) wraz z opakowaniem `/usr/local/bin/danaco-twarze`. **Katalogu nie ma na
 maszynie.** Wagi RetinaFace i ParseNet stoja na miejscu, w `/opt/danaco-modele/twarze/`.
@@ -1477,7 +1477,7 @@ uprzezy.
 
 ### Pakiet serwera nie stawia jeszcze pomocnika twarzy — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** budowa/scripts/arsenal-serwera.sh zawiera pełną implementację warstwy TWARZE: `planTwarzy()` (linie ok. 337-350) opisuje kroki, `postawTwarze()` (linie 369-395) buduje środowisko pythonowe, instaluje torch/torchvision/facexlib, zapisuje opakowanie `/usr/local/bin/danaco-twarze` i woła `pobierzWagiTwarzy`. `grep -n postawTwarze` pokazuje wywołanie w `trybPostaw` na linii 636, obok `postawMowe` (630) i `postawWiedze` (633) — a `case "$TRYB" in ... postaw) trybPostaw "$WYKAZ" ;;` (linia 739) potwierdza, że to realna gałąź trybu `postaw`, nie tylko `plan`. Skrypt dziś stawia pomocnika twarzy tak samo jak realesrgan-ncnn-vulkan i rembg.
+**Zdjete 28.08 przegladem pomiarowym.** apps/console/scripts/arsenal-serwera.sh zawiera pełną implementację warstwy TWARZE: `planTwarzy()` (linie ok. 337-350) opisuje kroki, `postawTwarze()` (linie 369-395) buduje środowisko pythonowe, instaluje torch/torchvision/facexlib, zapisuje opakowanie `/usr/local/bin/danaco-twarze` i woła `pobierzWagiTwarzy`. `grep -n postawTwarze` pokazuje wywołanie w `trybPostaw` na linii 636, obok `postawMowe` (630) i `postawWiedze` (633) — a `case "$TRYB" in ... postaw) trybPostaw "$WYKAZ" ;;` (linia 739) potwierdza, że to realna gałąź trybu `postaw`, nie tylko `plan`. Skrypt dziś stawia pomocnika twarzy tak samo jak realesrgan-ncnn-vulkan i rembg.
 
 Rdzen wola `danaco-twarze`, a `scripts/arsenal-serwera.sh` stawia dzis wylacznie
 `realesrgan-ncnn-vulkan` i `rembg`. Na maszynie Operatora `image.upscale`
@@ -1529,7 +1529,7 @@ obrazow. Przy bibliotece rzedu setek zapytanie zajmie odpowiednio wiecej, a sufi
 
 ### Cztery nastawy zdolnosci wyszukiwania bez wiersza w katalogu ustawien — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** budowa/server/internal/store/migracja_402_nastawy_przesiewu_i_obrazu.sql wstawia wiersze `definicja_ustawienia` dla wszystkich czterech kluczy (wiedza_model_przesiewu, wiedza_katalog_przesiewu, wiedza_model_obrazu, wiedza_katalog_obrazu), wraz z definicja_ustawienia_zasieg (globalny) i definicja_ustawienia_os (platform); migracja_404_katalogi_przesiewu_i_obrazu_stojace.sql doklada domyslne sciezki katalogow. Migracje wchodza automatycznie przez `//go:embed migracja_*.sql` (zrodlo_migracji.go:16-17), bez recznego wpiecia. git log potwierdza commit 61abba24 "Cztery nastawy przesiewu i obrazu dostaja wiersz w katalogu" oraz 4cfe99b2 "Wskazuje stojace wagi przesiewu i osi obrazu zamiast pustej sciezki". `config.set` ma dzis wiersze do sprawdzenia dla wszystkich czterech kluczy.
+**Zdjete 28.08 przegladem pomiarowym.** apps/console/server/internal/store/migracja_402_nastawy_przesiewu_i_obrazu.sql wstawia wiersze `definicja_ustawienia` dla wszystkich czterech kluczy (wiedza_model_przesiewu, wiedza_katalog_przesiewu, wiedza_model_obrazu, wiedza_katalog_obrazu), wraz z definicja_ustawienia_zasieg (globalny) i definicja_ustawienia_os (platform); migracja_404_katalogi_przesiewu_i_obrazu_stojace.sql doklada domyslne sciezki katalogow. Migracje wchodza automatycznie przez `//go:embed migracja_*.sql` (zrodlo_migracji.go:16-17), bez recznego wpiecia. git log potwierdza commit 61abba24 "Cztery nastawy przesiewu i obrazu dostaja wiersz w katalogu" oraz 4cfe99b2 "Wskazuje stojace wagi przesiewu i osi obrazu zamiast pustej sciezki". `config.set` ma dzis wiersze do sprawdzenia dla wszystkich czterech kluczy.
 
 `wiedza_model_przesiewu`, `wiedza_katalog_przesiewu`, `wiedza_model_obrazu`,
 `wiedza_katalog_obrazu` maja klucze i wartosci domyslne w `wiedza/ustawienia.go`,
@@ -1542,13 +1542,13 @@ Do domkniecia: cztery wiersze w migracji nastaw, wzorem czterech z migracji 115.
 ### Materialy wizerunkowe moga niesc ta sama obietnice szesciu postaci
 
 Teren `witryna-pobierania` sprowadzil tresc stron do dwoch postaci hybrydowych,
-ale `budowa/witryna/portfolio/` oraz material `DO-WGRANIA-DANACO-GROUP` wskazany
+ale `apps/console/witryna/portfolio/` oraz material `DO-WGRANIA-DANACO-GROUP` wskazany
 w `wydania.json` jako strona wizerunkowa lezaly poza jego wykazem plikow.
 Do sprawdzenia, czy nie powtarzaja zniesionych wariantow.
 
 ### Rozpoznanie systemu po stronie klienta moze miec galaz linuksowa
 
-`budowa/witryna/tresc/pobierz.mjs` powoluje sie w komentarzach na
+`apps/console/witryna/tresc/pobierz.mjs` powoluje sie w komentarzach na
 `client/src/aktualizacja/wykaz-wydan.ts` jako na druga strone tej samej reguly.
 Teren zdjal galaz linuksowa ze skryptu rozpoznania na stronie, ale pliku klienta
 nie tknal - lezal poza wykazem. Jesli klient dalej rozpoznaje Linuksa, strona
@@ -1582,7 +1582,7 @@ zabraloby zabezpieczenie w chwili, gdy adapter zostanie wpiety.
 
 ### Wagi mowy stoja poza katalogiem modeli — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Katalog /opt/danaco-modele/mowa istnieje (utworzony 27.08, 464 MB) i zawiera models--Systran--faster-whisper-small; `budowa/server/internal/mowa/ustawienia.go:38` ma dziś `KatalogModeliDomyslny = "/opt/danaco-modele/mowa"` (zgodnie z opisem w zgłoszeniu 'katalog nieistniejący'), a `migracja_075_mowa.sql` niesie wiersz definicja_ustawienia dla `mowa_katalog_modeli`. `~/.cache/huggingface/hub/` (ls) już NIE zawiera `models--Systran--faster-whisper-small` — wagi zostały fizycznie przeniesione, a kod wskazuje ten sam katalog. Domknięcie opisane w zgłoszeniu ('teren obejmujący przeniesienie wag i ustawienia.go') zaszło.
+**Zdjete 28.08 przegladem pomiarowym.** Katalog /opt/danaco-modele/mowa istnieje (utworzony 27.08, 464 MB) i zawiera models--Systran--faster-whisper-small; `apps/console/server/internal/mowa/ustawienia.go:38` ma dziś `KatalogModeliDomyslny = "/opt/danaco-modele/mowa"` (zgodnie z opisem w zgłoszeniu 'katalog nieistniejący'), a `migracja_075_mowa.sql` niesie wiersz definicja_ustawienia dla `mowa_katalog_modeli`. `~/.cache/huggingface/hub/` (ls) już NIE zawiera `models--Systran--faster-whisper-small` — wagi zostały fizycznie przeniesione, a kod wskazuje ten sam katalog. Domknięcie opisane w zgłoszeniu ('teren obejmujący przeniesienie wag i ustawienia.go') zaszło.
 
 Teren `nastawy-wdrozenia` slusznie **nie zalozyl** trzeciej nastawy. Zgloszenie
 podawalo `/opt/danaco-modele/mowa`, a takiego katalogu na maszynie nie ma -
@@ -1607,7 +1607,7 @@ skrocenie najwolniejszych sprawdzianow jest osobna praca.
 
 ### Sciezka wag na wdrozeniu - obawa rozstrzygnieta pozycja 8 — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Rozstrzygnięcie stoi i nic go nie podważa. `prowadzenie/decyzje.md` sekcja '## 8. Model wdrożenia: wyłącznie hybryda' (linie 670-721) ma `Stan: obowiązuje`, wprost stwierdza że rdzeń biegnie na serwerze Danaco a u Operatora tylko cienka powłoka Windows (pkt 1a, 2, 5). Kod: `budowa/server/internal/wiedza/ustawienia.go:53` ma `KatalogModeliDomyslny = "/opt/danaco-modele/embedder"`, a katalog `/opt/danaco-modele/embedder` fizycznie stoi na tej maszynie (serwerze) z wagami (pytorch_model.bin 2,27 GB, ls -la). Ścieżka linuksowa jest więc poprawną ścieżką serwera wdrożenia, zgodnie z zapisem 'obawa znika'.
+**Zdjete 28.08 przegladem pomiarowym.** Rozstrzygnięcie stoi i nic go nie podważa. `docs/management/decyzje.md` sekcja '## 8. Model wdrożenia: wyłącznie hybryda' (linie 670-721) ma `Stan: obowiązuje`, wprost stwierdza że rdzeń biegnie na serwerze Danaco a u Operatora tylko cienka powłoka Windows (pkt 1a, 2, 5). Kod: `apps/console/server/internal/wiedza/ustawienia.go:53` ma `KatalogModeliDomyslny = "/opt/danaco-modele/embedder"`, a katalog `/opt/danaco-modele/embedder` fizycznie stoi na tej maszynie (serwerze) z wagami (pytorch_model.bin 2,27 GB, ls -la). Ścieżka linuksowa jest więc poprawną ścieżką serwera wdrożenia, zgodnie z zapisem 'obawa znika'.
 
 Wykonawca zglosil, ze `/opt/danaco-modele/embedder` jako wartosc domyslna jest
 wlasnoscia tej maszyny, a jedyna postacia produktu jest hybryda Windows 11.
@@ -1620,10 +1620,10 @@ pozostaje bez rozgalezienia po systemie.
 
 ### Strona pobierania obiecuje warianty zniesione pozycja 8 — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Wskazane wiersze `budowa/witryna/tresc/strony.mjs:114,116,292,295,339` opisują dziś wyłącznie dwie postacie hybrydowe: instalkę Windows (x64/ARM64) i osobny pakiet serwera wdrożenia — np. linia 292: „Windows 10, Linux i macOS nie są obsługiwane”, linia 339: instrukcja instalacji ogranicza się do wyboru x64/ARM64. `grep -n 'AppImage|Linux|linux|natywn' budowa/witryna/tresc/pobierz.mjs budowa/witryna/tresc/strony.mjs` daje jedno trafienie — właśnie zdanie o braku wsparcia Linuksa/macOS, żadnej wzmianki o AppImage, sumie kontrolnej AppImage ani natywnej instalce Windows. Próba dodatnia wzorca (samo `grep -n` bez filtra) potwierdza, że polecenie działa i po prostu nic więcej nie łapie. Treść strony jest dziś zgodna z dwoma wariantami z pozycji 8, obietnica sześciu wariantów zniknęła.
+**Zdjete 28.08 przegladem pomiarowym.** Wskazane wiersze `apps/console/witryna/tresc/strony.mjs:114,116,292,295,339` opisują dziś wyłącznie dwie postacie hybrydowe: instalkę Windows (x64/ARM64) i osobny pakiet serwera wdrożenia — np. linia 292: „Windows 10, Linux i macOS nie są obsługiwane”, linia 339: instrukcja instalacji ogranicza się do wyboru x64/ARM64. `grep -n 'AppImage|Linux|linux|natywn' apps/console/witryna/tresc/pobierz.mjs apps/console/witryna/tresc/strony.mjs` daje jedno trafienie — właśnie zdanie o braku wsparcia Linuksa/macOS, żadnej wzmianki o AppImage, sumie kontrolnej AppImage ani natywnej instalce Windows. Próba dodatnia wzorca (samo `grep -n` bez filtra) potwierdza, że polecenie działa i po prostu nic więcej nie łapie. Treść strony jest dziś zgodna z dwoma wariantami z pozycji 8, obietnica sześciu wariantów zniknęła.
 
 Wykaz wydan sprowadzono do dwoch postaci hybrydowych, tresci strony wokol niego
-nie. `budowa/witryna/tresc/strony.mjs:114,116,292,295,339` oraz
+nie. `apps/console/witryna/tresc/strony.mjs:114,116,292,295,339` oraz
 `tresc/pobierz.mjs:331,427,435,445,475` niosa rozdzial o wyborze miedzy hybryda
 a postacia natywna, pakiety Linuksa, instrukcje sumy kontrolnej dla AppImage
 i zdanie o braku instalki natywnej dla Windows. Dane wystawiaja dwie postaci,
@@ -1657,7 +1657,7 @@ Wlasciciela.
 
 ### Droga aktualizacji dla Linuksa zyje w powloce
 
-`budowa/desktop/src-tauri/src/aktualizacja/droga.rs` niesie wariant AppImage,
+`apps/console/desktop/src-tauri/src/aktualizacja/droga.rs` niesie wariant AppImage,
 sprawdzenie naglowka ELF i piec sprawdzianow dla platformy, ktorej pozycja 8 nie
 przewiduje. Zostawione swiadomie: usuniecie zmienialo liczbe sprawdzianow, ktora
 kryterium odbioru bralo za odniesienie.
@@ -1666,9 +1666,9 @@ kryterium odbioru bralo za odniesienie.
 
 `server/internal/konfiguracja/katalog_klienta.go` liczy domyslnie na `klient/dist`
 i wprost ostrzega, ze dwie nazwy jednego katalogu wracaja odmowa przy pierwszym
-uruchomieniu. Jednostka systemd w `budowa/packaging/` klade tymczasem sciezke
+uruchomieniu. Jednostka systemd w `apps/console/packaging/` klade tymczasem sciezke
 `client/dist`. Dziala wylacznie dlatego, ze jednostka podaje ja jawnie.
-Ujednolicenie wymaga terenu obejmujacego `budowa/packaging/`.
+Ujednolicenie wymaga terenu obejmujacego `apps/console/packaging/`.
 
 
 Ustalenia z zamkniętych i biegnących terenów, które wykraczają poza ich zakres.
@@ -1706,7 +1706,7 @@ miejsce. Zauważone przy terenie `warunek-ukonczenia-zadania`, poza jego zakrese
 
 ### Granica 15 s w uprzęży kontraktu jest ciasna dla warstwy skanera — nieaktualne
 
-**Zdjete 28.08 przegladem pomiarowym.** Stala `granicaKomendySprawdzianu` w budowa/server/internal/core/zgodnosc_kontraktu_test.go:26 wynosi dzis `10 * time.Minute`, nie 15 s, i jest uzywana konsekwentnie: zgodnosc_kontraktu_test.go:192,231, skutek_zdolnosci_wyszukiwania_test.go:129 oraz blokady_skutek_test.go:103 (to sa dokladnie pliki wskazane w zgloszeniu). Komentarz przy stalej (linie 17-25) wprost tlumaczy podniesienie: granica obejmuje "najwolniejsza zmierzona komende liczaca modelem na procesorze ... okolo stu dziewiedziesieciu sekund". grep "15 \* time.Second" w internal/core/*.go trafia tylko w cztery NIEZWIAZANE stale (adapter_kanaly_sprawdzenie.go, adapter_modul_extension_protokol.go, przegladarka_pobieranie.go, skutek_terminala_test.go) — zadna nie jest generyczna uprzeza zgodnosci kontraktu. git log potwierdza commity 1a3c537a "Granica komendy w uprzezy wychodzi z granicy warstwy" i 9cdec8aa "Ujednolica granice czasu uprzezy i znosi obejscie komend z wagami". Nowa granica 10 min jest daleko powyzej ~14,8 s czynnosci skanera, wiec opisany konflikt nie wystepuje.
+**Zdjete 28.08 przegladem pomiarowym.** Stala `granicaKomendySprawdzianu` w apps/console/server/internal/core/zgodnosc_kontraktu_test.go:26 wynosi dzis `10 * time.Minute`, nie 15 s, i jest uzywana konsekwentnie: zgodnosc_kontraktu_test.go:192,231, skutek_zdolnosci_wyszukiwania_test.go:129 oraz blokady_skutek_test.go:103 (to sa dokladnie pliki wskazane w zgloszeniu). Komentarz przy stalej (linie 17-25) wprost tlumaczy podniesienie: granica obejmuje "najwolniejsza zmierzona komende liczaca modelem na procesorze ... okolo stu dziewiedziesieciu sekund". grep "15 \* time.Second" w internal/core/*.go trafia tylko w cztery NIEZWIAZANE stale (adapter_kanaly_sprawdzenie.go, adapter_modul_extension_protokol.go, przegladarka_pobieranie.go, skutek_terminala_test.go) — zadna nie jest generyczna uprzeza zgodnosci kontraktu. git log potwierdza commity 1a3c537a "Granica komendy w uprzezy wychodzi z granicy warstwy" i 9cdec8aa "Ujednolica granice czasu uprzezy i znosi obejscie komend z wagami". Nowa granica 10 min jest daleko powyzej ~14,8 s czynnosci skanera, wiec opisany konflikt nie wystepuje.
 
 Ustalenie zmierzone przez teren `odmowy-skanera` i potwierdzone przez kontrolę.
 Generyczna uprząż zgodności kontraktu woła każdą komendę rdzenia z twardym
@@ -1738,7 +1738,7 @@ przerobił ten plik mocno: pięć terenów zamkniętych, zgłoszenia i reguły o
 **Przy scaleniu gałęzi designu konflikt w tym pliku rozstrzyga się na rzecz
 `main`.** Wersja z gałęzi cofnęłaby zamknięcia terenów i zgłoszenia z pomiarów,
 a wyglądałoby to na zwykłe scalenie. Praca w `design/` scala się normalnie —
-rozstrzygnięcie dotyczy wyłącznie `prowadzenie/rejestr-terenow.md`.
+rozstrzygnięcie dotyczy wyłącznie `docs/management/rejestr-terenow.md`.
 
 ### Kontrakt ruszył dwa razy od przejęcia — suma bieżąca `b7d0436880d878e78576`
 
@@ -1901,7 +1901,7 @@ Wszystkie pochodzą z terenu `droga-wejscia` i są zmierzone na żywym rdzeniu.
 
 ### Adres serwera wdrożenia nie stoi w żadnym źródle
 
-Teren `powloka-tauri` przeszukał `budowa/`, `design/`, `docs/` i `prowadzenie/`:
+Teren `powloka-tauri` przeszukał `apps/console/`, `design/`, `docs/` i `docs/management/`:
 pozycja 8 nazwy serwera nie podaje, prototyp instalatora nie ma kroku adresu,
 `wydania.json` niesie wyłącznie kanał pobrań. Powłoka bierze adres ze wskazania
 Operatora albo ze zmiennej `DANACO_HOST_RDZENIA`. Czy adres ma być wkompilowany
@@ -1916,7 +1916,7 @@ Właściciela.
 | `wykonaj_aktualizacje` pobiera spod dowolnego adresu | `pobranie.rs` sprawdza wyłącznie sumę SHA-256, też podaną przez stronę; brak przywiązania do kanału z `wydania.json` |
 | cztery z sześciu poleceń IPC bez odbiorcy | `stan_rdzenia`, `wskazanie_rdzenia`, `wybierz_katalog_roboczy`, `wykonaj_aktualizacje` — opisywały odbiorców w usuniętym `client/src/powloka/` |
 | `app.security.csp: null` | strona bez polityki treści; ułożenie wymaga interfejsu, który dopiero powstaje |
-| sześć skryptów w `budowa/scripts/` | wskazują usunięte profile nastaw, nieistniejący `budowa/client/` i wariant natywny zniesiony pozycją 8; pozycja 8 pkt 4 mówi, że mają leżeć **poza** repozytorium |
+| sześć skryptów w `apps/console/scripts/` | wskazują usunięte profile nastaw, nieistniejący `apps/console/klient/` i wariant natywny zniesiony pozycją 8; pozycja 8 pkt 4 mówi, że mają leżeć **poza** repozytorium |
 
 ### Łańcuchy widoczne poza katalogiem treści w paczce designu
 
@@ -2072,7 +2072,7 @@ a pojedynczo wszystkie przechodziły. Granice tego rodzaju stoją m.in.
 w `zgodnosc_kontraktu_test.go`. Bieg pełny wykonuje się pod zamkiem:
 
 ```bash
-cd budowa/server && flock /tmp/danaco-bieg-pelny.lock \
+cd apps/console/server && flock /tmp/danaco-bieg-pelny.lock \
   gotestsum -- -count=1 -timeout 30m ./...
 ```
 
@@ -2150,7 +2150,7 @@ Zapora fotografii pozostaje nietknieta i nadal broni tego, co miala bronic.
 | `sprawdziany-drogi-wejscia` | `teren/sprawdziany-drogi-wejscia` | `1393e74` sprawdzian zdjęcia znacznika bramki | weryfikacja Prowadzącego mutacją rdzenia: wyłączenie `zdejmijZnacznikBezPoczty` daje sprawdzian niezdany („znacznik przeżył swój powód"), przywrócenie — zdany; trzy sprawdziany rozjazdu z rdzeniem były już przerobione przez `brama-i-droga-wejscia`, wykonawca to zmierzył i nie tknął; bieg celowany osiem zdanych; kontrakt nietknięty, jeden plik terenu. Scalone `4e70ef1` |
 | `odwolania-do-usunietych-skryptow` | `teren/odwolania-do-usunietych-skryptow` | `8451157` żywy skrypt pakietu w odmowie braku serwera narzędzi | **wykonawca urwał się na limicie sesji przed rewizją; pracę dokończył i zweryfikował Prowadzący sam, bez niezależnej kontroli — odstępstwo od rozdziału ról, wymuszone urwaniem, w trybie samodzielnym na polecenie Właściciela.** Weryfikacja: droga naprawy w odmowie istnieje — `scripts/pakiet-serwera.sh` żyje i buduje `danaco-narzedzia` z `server/cmd/danaco-narzedzia`, stawiając obok rdzenia (w. 72,83,101); zero odwołań do zniesionych skryptów w rdzeniu; próba mutacji: podmiana stałej na `wydanie.sh` daje obie straże niezdane, przywrócenie — zdane; kontrakt nietknięty. Scalone `8e504c3` |
 | `warunek-ukonczenia-zadania` | `teren/warunek-ukonczenia-zadania` | `06c81a1` rdzeń odróżnia ukończenie od trzech zatrzymań | weryfikacja Prowadzącego (tryb samodzielny) dwiema mutacjami: usunięcie mapowania `completed` daje „rozróżnienia maszynowego nie ma", wyłączenie samopodjęcia daje „ukończenie zachowuje się jak bramka akceptacji" — obie przywrócone zdane; kontrakt tylko dodania (`334705…` → `b7d04368…`), generator bajtowo powtarzalny w dwóch przebiegach; wykonawca ustalił pomiarem, że koniec tury koordynatora dotąd ginął (Wybudzacz odrzucał okna niebędące wykonawcami); brak bramki akceptacji zrobiony mechanizmem samopodjęcia, nie deklaracją. Scalone `e677a65` |
-| `aktualizacja-powloki-i-skrypty` | `teren/aktualizacja-powloki-i-skrypty` | `d1b6207` probne.rs · `54cb287` kanał pobrań · `880b41f` skrypty natywne | kontrola osobnej sesji własnym biegiem: `cargo test` 23 zdane, zero niezdanych (stan zastany: nie kompilował się); sha256 sześciu kopii w materiale zamkniętym tożsame; `ADRES_KANALU` zgodny znak w znak z `kanal.adres` wykazu wydań; scalone `adb2a85`, drzewo scalone tożsame z kontrolowanym. Uwaga trwała: kompilacja powłoki wymaga `budowa/klient/dist` (w `.gitignore`) i zmiennych CARGO/RUSTUP ze środowiska maszyny |
+| `aktualizacja-powloki-i-skrypty` | `teren/aktualizacja-powloki-i-skrypty` | `d1b6207` probne.rs · `54cb287` kanał pobrań · `880b41f` skrypty natywne | kontrola osobnej sesji własnym biegiem: `cargo test` 23 zdane, zero niezdanych (stan zastany: nie kompilował się); sha256 sześciu kopii w materiale zamkniętym tożsame; `ADRES_KANALU` zgodny znak w znak z `kanal.adres` wykazu wydań; scalone `adb2a85`, drzewo scalone tożsame z kontrolowanym. Uwaga trwała: kompilacja powłoki wymaga `apps/console/klient/dist` (w `.gitignore`) i zmiennych CARGO/RUSTUP ze środowiska maszyny |
 
 Teren `naprawy-rdzenia` scalony do `main`. Piąta usterka — wartość domyślna
 `createVersion` — wróciła jako zgłoszenie, bo kontrakt jej nie ustala. Brama

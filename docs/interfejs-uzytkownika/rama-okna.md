@@ -24,7 +24,7 @@
 | **Dokument nadrzędny** | [Elementy okien](elementy-okien.md) |
 | **Dokumenty powiązane** | [Elementy okien](elementy-okien.md) · [Przepływ okien](przeplyw-okien.md) · [Katalog komponentów](katalog-komponentow.md) · [System wizualny](system-wizualny.md) · [Strona główna i nawigacja](strona-glowna-i-nawigacja.md) |
 | **Prototypy odniesienia** | `design/05-okna/` — komplet 38 prototypów, rama występuje w każdym bez wyjątku · `design/05-okna/WZORZEC-STANOWISKA.html` — wzorzec kanoniczny |
-| **Źródła normatywne** | `budowa/shared/contract.json` (obszary `window`, `config`, `settings`, `session`) · `design/zasoby/zetony/zetony.css` · `design/zasoby/css/komponenty.css` · `design/zasoby/rama.css` · `design/zasoby/prototyp.css` · `design/zasoby/okna-modalne.css` · `design/zasoby/rama.js` · `design/zasoby/okna-modalne.js` |
+| **Źródła normatywne** | `apps/console/shared/contract.json` (obszary `window`, `config`, `settings`, `session`) · `design/zasoby/zetony/zetony.css` · `design/zasoby/css/komponenty.css` · `design/zasoby/rama.css` · `design/zasoby/prototyp.css` · `design/zasoby/okna-modalne.css` · `design/zasoby/rama.js` · `design/zasoby/okna-modalne.js` |
 | **Zasada nadrzędna** | Danaco Console nie narzuca twardych blokad — każda kontrolka ramy odpowiada czynnością albo komunikatem mówiącym, co się stanie i gdzie tę czynność wykonać; żadna pozycja menu nie traci klikalności |
 
 ---
@@ -1219,7 +1219,7 @@ kontrolek i punkty łamania — a kończy go zbiór kryteriów odbioru.
 Rama okna sama nie przenosi danych — komendy poniżej obsługują okna
 nakładkowe otwierane z ramy: menu „Ustawienia i konfiguracja” (rozdz. 13)
 oraz nakładkę „Historia sesji” wywoływaną ze strefy pracy szyny (rozdz. 3.5).
-Źródło: `budowa/shared/contract.json`, obszary `session` i `config`.
+Źródło: `apps/console/shared/contract.json`, obszary `session` i `config`.
 
 | Komenda | Obszar | Pola żądania | Pola wyniku | Zdarzenia | Kody błędów |
 |---|---|---|---|---|---|
@@ -1429,7 +1429,7 @@ progów ramy nie przelicza się na żetony ani nie dopisuje do tej rodziny.
 
 ## Załącznik. Pełny wykaz komend kontraktu ramy okna
 
-Wykaz wygenerowany wprost z `budowa/shared/contract.json` — jedynego źródła nazw komend, pól ładunków i zdarzeń. Każda pozycja jest wiążąca dla warstwy klienckiej i serwerowej; deweloper nie dodaje ani nie zmienia nazw poza tym wykazem.
+Wykaz wygenerowany wprost z `apps/console/shared/contract.json` — jedynego źródła nazw komend, pól ładunków i zdarzeń. Każda pozycja jest wiążąca dla warstwy klienckiej i serwerowej; deweloper nie dodaje ani nie zmienia nazw poza tym wykazem.
 
 ### Obszar `window` — 7 komend
 

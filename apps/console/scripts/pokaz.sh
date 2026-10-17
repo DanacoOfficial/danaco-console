@@ -3,8 +3,8 @@
 
 set -u
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-BUDOWA="$KORZEN/budowa"
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+BUDOWA="$KORZEN/apps/console"
 PORT_KLIENTA=5173
 PORT_RDZENIA=17870
 
@@ -20,7 +20,7 @@ fi
 
 echo "══ Stan aktualny"
 printf '  zapisów w repozytorium: %s\n' "$(git -C "$KORZEN" rev-list --count HEAD 2>/dev/null)"
-printf '  plików w budowa:        %s\n' "$(find "$BUDOWA" -type f | grep -v node_modules | grep -v '/target/' | wc -l)"
+printf '  plików w apps/console:       %s\n' "$(find "$BUDOWA" -type f | grep -v node_modules | grep -v '/target/' | wc -l)"
 
 echo
 echo "══ Co już istnieje"
@@ -110,4 +110,4 @@ if [ -f "$PODGLAD" ]; then
 fi
 
 echo
-echo "  zatrzymanie: bash budowa/scripts/pokaz.sh --stop"
+echo "  zatrzymanie: bash apps/console/scripts/pokaz.sh --stop"

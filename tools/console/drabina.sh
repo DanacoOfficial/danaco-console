@@ -116,7 +116,7 @@ if [ -d apps/console/shared/gen ]; then
 fi
 
 szczebel "Pokrycie kontraktu przez interfejs"
-POKRYCIE="$(python3 narzedzia/pokrycie-kontraktu.py . 2>/dev/null)"
+POKRYCIE="$(python3 tools/console/pokrycie-kontraktu.py . 2>/dev/null)"
 if [ -n "$POKRYCIE" ]; then
 	printf '   interfejs zna %s komend kontraktu\n' "$POKRYCIE"
 else
@@ -127,7 +127,7 @@ fi
 # modułu, więc pokazuje komplet niezależnie od stanu okien. Poniższa liczy
 # wyłącznie komendy faktycznie wołane przez wiązania.
 szczebel "Pokrycie kontraktu przez wiązania"
-WIAZANIA="$(python3 narzedzia/pokrycie-wiazan.py . 2>/dev/null)"
+WIAZANIA="$(python3 tools/console/pokrycie-wiazan.py . 2>/dev/null)"
 if [ -n "$WIAZANIA" ]; then
 	printf '   wiązania wołają %s komend kontraktu\n' "$WIAZANIA"
 else
@@ -150,11 +150,11 @@ if [ "$TRYB" = "pelna" ]; then
 	# Miara kodu nie dosięga układu: wszystkie pięć wad zgłoszonych przez
 	# Właściciela stało w produkcie, gdy szczeble powyżej przechodziły czysto.
 	szczebel_pomiaru "układ okna bez elementów poza polem widzenia i bez nakładek" \
-		"$PYTHON_PROBY" narzedzia/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
+		"$PYTHON_PROBY" tools/console/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
 
 	szczebel "Trwałość sesji po przeładowaniu"
 	szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
-		"$PYTHON_PROBY" narzedzia/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+		"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
 	if DANACO_MODELE="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \

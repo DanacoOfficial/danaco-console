@@ -24,7 +24,7 @@
 | **Dokument nadrzędny** | [Elementy okien](elementy-okien.md) |
 | **Dokumenty powiązane** | [Okno ustawień](ustawienia.md) · [Rama okna](rama-okna.md) · [Strona główna i nawigacja](strona-glowna-i-nawigacja.md) · [Model danych](../architektura/model-danych.md) · [Okno nowego projektu](okno-nowego-projektu.md) |
 | **Prototypy odniesienia** | `design/05-okna/platformowe/historia-sesji.html` |
-| **Źródła normatywne** | `design/05-okna/platformowe/historia-sesji.html` (układ, trzy zbiory, kolumny, przyciski per wiersz, treści dosłowne) · `budowa/shared/contract.json` (obszary `session`, `history`; wyliczenie `SessionStatus`; struktury `Session`, `SessionPresence`, `HistoryEntry`, `Window`, `ErrorInfo`) · `design/zasoby/css/komponenty.css` · `design/zasoby/prototyp.css` (animacja `.pt-tetno`) |
+| **Źródła normatywne** | `design/05-okna/platformowe/historia-sesji.html` (układ, trzy zbiory, kolumny, przyciski per wiersz, treści dosłowne) · `apps/console/shared/contract.json` (obszary `session`, `history`; wyliczenie `SessionStatus`; struktury `Session`, `SessionPresence`, `HistoryEntry`, `Window`, `ErrorInfo`) · `design/zasoby/css/komponenty.css` · `design/zasoby/prototyp.css` (animacja `.pt-tetno`) |
 | **Zasada nadrzędna** | Rozłączenie klienta nie kończy sesji ani jej procesów. Sesja ma dokładnie cztery stany wyliczenia `SessionStatus` — `active`, `paused`, `finished`, `archived` — lecz widok zweryfikowany w prototypie grupuje wykaz w trzy zbiory, nie cztery; rozdz. 1.3 rozstrzyga tę rozbieżność wprost, nie milczeniem. |
 
 ---
@@ -701,7 +701,7 @@ kandydatem naturalnym do przywrócenia w tym miejscu.
 | Trzy zbiory jako regiony nazwane | każda z trzech sekcji `.hs-zbior` niesie `aria-label` własny („Sesje czynne”, „Sesje zakończone”, „Sesje archiwalne”) — czytnik ekranu ogłasza przynależność wiersza do zbioru bez polegania wyłącznie na położeniu wizualnym |
 | Nagłówek kolumn | `aria-hidden="true"` (rozdz. 4.6) — informacja o znaczeniu kolumny jest niesiona inaczej: `.hs-meta` w każdym wierszu stoi w tej samej kolejności, a etykieta `aria-label` pola wyszukiwania i zakładek środowisk wystarcza do orientacji bez odczytu nagłówka wizualnego |
 | Zakładki zakresu środowisk | `role="tablist"`/`role="tab"`, `aria-selected` — wzorzec standardowy nawigacji kartami |
-| Kontrast | znaki stanu i tekst przygaszony (`--dn-tekst-2` dla nazw archiwalnych, rozdz. 4.3) spełniają progi `budowa/shared/kontrasty-progi.json` |
+| Kontrast | znaki stanu i tekst przygaszony (`--dn-tekst-2` dla nazw archiwalnych, rozdz. 4.3) spełniają progi `apps/console/shared/kontrasty-progi.json` |
 | Komunikaty | stan pusty i błąd czytane przez `role="status"` |
 | Dwa przyciski akcji per wiersz rozróżnialne przez tekst | „Wróć”/„Zakończ”, „Otwórz”/„Archiwizuj”, „Przywróć”/„Pobierz” (rozdz. 6) różnią się treścią tekstową, nie tylko położeniem — technologia wspomagająca czytająca sam przycisk bez kontekstu wiersza nadal rozróżnia działanie |
 | Lewa nawigacja pozioma poniżej 900 px | `.hs-sekcje` zachowuje `role` i strukturę listy przy przejściu na układ poziomy (rozdz. 3.5) — zmienia się wyłącznie kierunek wizualny (`flex-direction: row`), nie semantyka |
@@ -711,7 +711,7 @@ kandydatem naturalnym do przywrócenia w tym miejscu.
 
 ## 10. Komendy i struktury kontraktu
 
-Nazwy komend, pól, struktur i wyliczeń — wprost z `budowa/shared/contract.json`. Deweloper nie
+Nazwy komend, pól, struktur i wyliczeń — wprost z `apps/console/shared/contract.json`. Deweloper nie
 wprowadza nazw poza tym wykazem. Kolumna „Eksponowana w oknie” rozstrzyga, które z komend mają
 kontrolkę zweryfikowaną w prototypie (rozdz. 6) — wykaz pełny nie jest tożsamy z powierzchnią
 widoczną, co rozdz. 6.4 wykazuje wprost.
@@ -1005,7 +1005,7 @@ kontraktu. Okno reaguje na kod, nie na komunikat — komunikat jest opisem dla O
 rozstrzyga o zachowaniu.
 
 Dziewięć kodów jest wspólnych całemu kontraktowi — żaden nie jest właściwy wyłącznie obszarowi
-`session` albo `history`. Pole `kodyBledow` w `budowa/shared/contract.json` zawiera dziś osiem
+`session` albo `history`. Pole `kodyBledow` w `apps/console/shared/contract.json` zawiera dziś osiem
 pierwszych pozycji; dopisanie dziewiątego kodu `command_not_understood` jest osobnym zadaniem
 w kodzie. To, co odróżnia zachowanie
 tego okna od zachowania innego okna platformy przy tym samym kodzie, nie jest samym kodem, lecz

@@ -304,7 +304,7 @@ mod testy {
             ADRES_KANALU,
             adres_kanalu_z_wykazu(),
             "kanał wkompilowany w powłokę rozszedł się z `kanal.adres` \
-             w budowa/witryna/wydania.json — powłoka odmówi każdego wydania \
+             w apps/console/witryna/wydania.json — powłoka odmówi każdego wydania \
              wskazanego przez wykaz jako leżącego poza kanałem"
         );
     }

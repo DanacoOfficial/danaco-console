@@ -18,7 +18,7 @@ pomiaru.
 
 | Przyrząd | Wywołanie | Wynik zbiorczy |
 |---|---|---|
-| sprawdzenie typów całości | `npx tsc --noEmit` w `budowa/klient-poprzedni` | kod wyjścia 0, czas 9,2 s |
+| sprawdzenie typów całości | `npx tsc --noEmit` w `apps/console/klient-poprzedni` | kod wyjścia 0, czas 9,2 s |
 | sprawdzenie typów warstwy osobno | `npx tsc` z jawnym wykazem plików warstwy, flagi z `tsconfig.json`, `--types vite/client` | 0 błędów w każdej z dziewięciu warstw |
 | sprawdziany | `npx vitest run` | 40 plików, 508 sprawdzianów, wszystkie zdane, 4,40 s |
 | żywy rdzeń | `danaco-console -port 17781 -dane /tmp/rdzen-ocena-dane -wymog-logowania false` | `rdzeń gotowy: komend=1077`, `transport: nasłuch 127.0.0.1:17781 gniazdo=/ws` |
@@ -26,7 +26,7 @@ pomiaru.
 | próba w przeglądarce | ten sam kod zbundlowany pod przeglądarkę, serwowany z gniazda lokalnego, prowadzony przez Playwright/Chromium (`PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright`) | wyniki w rozdziale 4.1 |
 
 Środowisko pomiaru: Node v22.23.2, TypeScript 5.8.3 (wersja przypięta
-w `budowa/klient-poprzedni/package.json`, nie wersja maszyny), Go 1.26.5,
+w `apps/console/klient-poprzedni/package.json`, nie wersja maszyny), Go 1.26.5,
 Chromium `chromium-1234`.
 
 Próba w przeglądarce potwierdza najpierw, że mierzy: odczytuje znacznik strony
@@ -67,7 +67,7 @@ wylicza rozdział 6 — są to pojęcia modelu, nie katalogi.
 **Wykaz dziewięciu warstw nie jest podziałem stu trzech tysięcy wierszy — jest
 podzbiorem obejmującym 24 055 wierszy, czyli dziesiątą część klienta.**
 
-Pomiar całego drzewa `budowa/klient-poprzedni/src`:
+Pomiar całego drzewa `apps/console/klient-poprzedni/src`:
 
 | Miara | Wynik |
 |---|---|
@@ -661,7 +661,7 @@ rozstrzygnięcia (rozdział 7).
 
 ## 6. Czego w przejętym kodzie nie ma
 
-Poniższego nie ma ani w kliencie, ani w kontrakcie `budowa/shared/contract.json`.
+Poniższego nie ma ani w kliencie, ani w kontrakcie `apps/console/shared/contract.json`.
 Wyszukania przeprowadzone na całym drzewie klienta i na kontrakcie.
 
 | Rzecz z modelu produktu | Stan | Gdzie powstanie |

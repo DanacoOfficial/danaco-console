@@ -24,7 +24,7 @@
 | **Dokument nadrzędny** | [Elementy okien](elementy-okien.md) |
 | **Dokumenty powiązane** | [Moduł Workspace](../moduly/workspace.md) · [Rama okna](rama-okna.md) · [Model danych](../architektura/model-danych.md) · [Okno historii sesji](okno-historii-sesji.md) · [Specyfikacja agentów](../specyfikacje/specyfikacja-agentow.md) · [Strona główna i nawigacja](strona-glowna-i-nawigacja.md) |
 | **Prototypy odniesienia** | `design/05-okna/platformowe/nowy-projekt.html` |
-| **Źródła normatywne** | `design/05-okna/platformowe/nowy-projekt.html` (rama, menu szyny, pięć sekcji formularza, panel podsumowania) · `budowa/shared/contract.json` (obszary `workspace`, `session`, `agent`) · `design/zasoby/zetony/zetony.css` · `design/zasoby/css/komponenty.css` |
+| **Źródła normatywne** | `design/05-okna/platformowe/nowy-projekt.html` (rama, menu szyny, pięć sekcji formularza, panel podsumowania) · `apps/console/shared/contract.json` (obszary `workspace`, `session`, `agent`) · `design/zasoby/zetony/zetony.css` · `design/zasoby/css/komponenty.css` |
 | **Zasada nadrzędna** | Okno nowego projektu nie jest nakładką — jest oknem Workspace środowiska otwartym w trybie zakładania projektu. Wybór środowiska poprzedza wszystko inne, bo dokonuje się poza tym oknem: rozstrzyga go pozycja menu szyny nawigacji, zanim okno w ogóle się otworzy. |
 
 ---
@@ -139,7 +139,7 @@ opisuje to wprost:
 > agentów, automatyzacje i materiały wejściowe. Sesje otwierane później dziedziczą wszystko, co tu
 > ustalisz — i mogą to uzupełniać, nie znosząc.”
 
-Struktura `WorkspaceProject` z `budowa/shared/contract.json` niesie pola: `id`, `name`, `description`,
+Struktura `WorkspaceProject` z `apps/console/shared/contract.json` niesie pola: `id`, `name`, `description`,
 `status`, `createdAt`, `updatedAt`, `ownerNote`, `owner`. **Żadne z tych pól nie niesie identyfikatora
 środowiska.** Jest to zweryfikowana rozbieżność między tym, co lid i formularz okna sugerują
 (projekt jako byt „środowiska”), a tym, co struktura danych faktycznie przechowuje: powiązanie
@@ -731,20 +731,20 @@ do przewinięcia pełnej długości pięciu sekcji (panel na końcu strony). Pun
 | Region aktywny dla przeliczeń panelu | zmiana wartości w `.np-podsumowanie` powinna nosić `aria-live="polite"`, tak aby czytnik ekranu ogłaszał przeliczenie bez przenoszenia ogniska — **[DO DECYZJI OPERATORA]**, atrybut nieobecny w znaczniku statycznym prototypu |
 | Numer sekcji jako kontekst, nie jako jedyny identyfikator | `.np-sekcja-nr` ([]„1”–„5”) jest `aria-hidden="true"` w prototypie — numer jest ozdobą wizualną; tytuł sekcji (`.np-sekcja-tytul`) niesie znaczenie dla technologii wspomagającej, zgodnie z regułą „stan nigdy samym kolorem ani samym symbolem” |
 | Odrzucenie pliku | komunikat o przekroczeniu limitu (rozdz. 7) powinien przenosić ognisko na strefę upuszczenia, tak aby komunikat błędu był natychmiast czytelny — **[DO DECYZJI OPERATORA]**, zachowanie ogniska przy odrzuceniu nie ma zrzutu potwierdzającego |
-| Kontrast | zgodny z progami `budowa/shared/kontrasty-progi.json` w obu motywach |
+| Kontrast | zgodny z progami `apps/console/shared/kontrasty-progi.json` w obu motywach |
 
 ---
 
 ## 12. Komendy kontraktu
 
 Okno operuje na komendach obszaru `workspace` (projekt, instrukcje, agenci, biblioteka) i `session`
-(otwarcie pierwszej sesji projektu). Nazwy i pola wprost z `budowa/shared/contract.json` — tabela
+(otwarcie pierwszej sesji projektu). Nazwy i pola wprost z `apps/console/shared/contract.json` — tabela
 odróżnia jawnie pola formularza **z pokryciem** w kontrakcie od pól **bez pokrycia**, zamiast
 milczeć o rozbieżności.
 
 ### 12.1 Struktury danych w postaci wymuszonej
 
-Cztery struktury z `budowa/shared/contract.json` niosą byty, które okno zakłada albo zapisuje.
+Cztery struktury z `apps/console/shared/contract.json` niosą byty, które okno zakłada albo zapisuje.
 Zapisane w postaci wymuszonej — pole po polu, z typem i wymagalnością — zgodnie z rozdz. 4.2 wymogu
 normatywnej szczegółowości, nie jako opis swobodny.
 
@@ -1032,7 +1032,7 @@ Projekt „Sprawozdawczość roczna 2026”
 ```
 
 Legenda: gałęzie oznaczone nazwą komendy w nawiasie mają zweryfikowane pokrycie w
-`budowa/shared/contract.json`; gałąź przedostatnia zbiera pola formularza bez takiego pokrycia,
+`apps/console/shared/contract.json`; gałąź przedostatnia zbiera pola formularza bez takiego pokrycia,
 wykazane osobno w rozdz. 12, nie pominięte milczeniem.
 
 ---
@@ -1129,7 +1129,7 @@ dla tego pola.
 
 1. Kroki 1–2 jak w scenariuszu A.
 2. Operator klika „Załóż projekt i otwórz sesję”. Wywołanie `workspace.project.create` zwraca błąd
-   (jeden z dziewięciu kodów globalnych kontraktu, w postaci `internal_error`; `budowa/shared/contract.json`
+   (jeden z dziewięciu kodów globalnych kontraktu, w postaci `internal_error`; `apps/console/shared/contract.json`
    zna dziś osiem, dziewiąty `command_not_understood` czeka na wdrożenie w kodzie).
 3. Zgodnie z rozdz. 7 okno pozostaje otwarte, wszystkie pola pięciu sekcji zachowują wprowadzone
    wartości, komunikat „Nie udało się założyć projektu — spróbuj ponownie” pojawia się przy panelu

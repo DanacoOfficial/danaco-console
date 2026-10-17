@@ -166,7 +166,7 @@ zgodne co do wydania z tabelą wyżej. Powodem jest `/etc/profile.d/danaco-toolc
 plik ten czyta `/etc/profile`, więc działa w powłoce logowanej (`bash -lc …`,
 terminal Operatora) i nie działa w powłoce nielogowanej nieinteraktywnej, którą
 uruchamia to narzędzie sesji. Nic nie postawiono ponownie. Dowód: oba skrypty,
-`budowa/scripts/instalka-hybryda-win-x64.sh` i `…-win-arm.sh`, uruchomione przez
+`apps/console/scripts/instalka-hybryda-win-x64.sh` i `…-win-arm.sh`, uruchomione przez
 `bash -lc` przeszły od sprawdzenia narzędzi po odbiór bez żadnej poprawki w
 skryptach ani w toolchainie — wynik w [rejestrze decyzji](decyzje.md) nie
 wymagany, to potwierdzenie stanu, nie rozstrzygnięcie. Sesja narzędziowa, która

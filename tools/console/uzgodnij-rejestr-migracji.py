@@ -18,7 +18,7 @@ import re
 import sqlite3
 import sys
 
-KATALOG_MIGRACJI = pathlib.Path(__file__).resolve().parent.parent / "budowa/server/internal/store"
+KATALOG_MIGRACJI = pathlib.Path(__file__).resolve().parents[2] / "apps/console/server/internal/store"
 WZOR = re.compile(r"^migracja_(\d+)_(.+)\.sql$")
 
 # Błędy, które przy powtórnym wykonaniu kroku znaczą „to już jest", nie „nie da

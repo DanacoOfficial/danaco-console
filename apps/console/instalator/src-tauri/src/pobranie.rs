@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
-/// Adres kanału pobrań (`prowadzenie/kanal-wydan.md`), ta sama wartość co
+/// Adres kanału pobrań (`docs/management/kanal-wydan.md`), ta sama wartość co
 /// `ADRES_KANALU` w `desktop/src-tauri/src/aktualizacja/pobranie.rs`. Stoi
 /// w kodzie, nie w wykazie: wykaz czyta się spod tego adresu, więc nie może
 /// go nieść.

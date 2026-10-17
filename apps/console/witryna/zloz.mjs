@@ -159,9 +159,9 @@ await rm(WYJSCIE, { recursive: true, force: true });
 await mkdir(WYJSCIE, { recursive: true });
 
 // MATERIAŁ MARKI IDZIE DO WYJŚCIA, NIE JEST DOWIĄZANY. Żetony, kroje pisma, znak
-// marki i zrzuty okien pochodzą z dostawy Właściciela (`design/`), która leży
-// POZA kontrolą wersji — witryna dowiązująca do niej stanęłaby na maszynie,
-// gdzie tej dostawy nie ma, i wyglądała jak dokument bez stylu. Dlatego pliki
+// marki i zrzuty okien pochodzą z dostawy Właściciela (`apps/console/design/`).
+// Witryna nie dowiązuje do niej: `dist` ma być samowystarczalny po złożeniu,
+// a nie dokumentem bez stylu zależnym od położenia katalogu obok. Dlatego pliki
 // są skopiowane raz do `witryna/media/`, a stąd wchodzą do `dist/media/`
 // przy każdym złożeniu; `dist` jest kasowany na wejściu, więc kopia musi być tu.
 const MEDIA = join(KATALOG, 'media');
@@ -198,7 +198,7 @@ if (media) {
 // rozstrzyga Właściciel, nie generator. Skutek uboczny do wiadomości: trzy
 // prototypy samodzielne mają w nagłówku odnośnik powrotny do `INDEKS.html`,
 // który tu nie odpowiada; jest to odnośnik wewnątrz dostawy, nie element okna.
-const DOSTAWA = join(KATALOG, '..', '..', 'design');
+const DOSTAWA = join(KATALOG, '..', 'design');
 const PROTOTYPY = join(WYJSCIE, 'prototypy');
 const DO_SKOPIOWANIA = ['05-okna', 'zasoby'];
 

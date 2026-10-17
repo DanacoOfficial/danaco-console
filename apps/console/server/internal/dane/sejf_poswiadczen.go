@@ -34,7 +34,7 @@ const zmiennaKlucza = "DANACO_ENCRYPTION_KEY"
 // nazwaPlikuKlucza to klucz własny rdzenia, zakładany w katalogu danych przy
 // pierwszym użyciu sejfu, gdy zmienna nie wskazuje klucza. Instalacja na
 // urządzeniu Operatora nie ma skąd wziąć zmiennej, a bez klucza nie da się
-// założyć pierwszego konta (rozstrzygnięcie 26 w prowadzenie/decyzje.md).
+// założyć pierwszego konta (rozstrzygnięcie 26 w docs/management/decyzje.md).
 const nazwaPlikuKlucza = "sejf.klucz"
 
 // prawaKlucza to jedyne prawa dopuszczane dla pliku klucza — odczyt wyłącznie

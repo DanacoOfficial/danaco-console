@@ -37,7 +37,7 @@ powłoka Tauri i instalator Tauri — obie także w budowie krzyżowej na
 |---|---|
 | gałąź prac | `teren/naprawy-audytu` |
 | stan sprzed napraw | rewizja `2881c425` na `teren/centrum-poprawki` |
-| rejestr rozstrzygnięć | `prowadzenie/decyzje.md` — 33 pozycje, wiążą bezwzględnie |
+| rejestr rozstrzygnięć | `docs/management/decyzje.md` — 33 pozycje, wiążą bezwzględnie |
 | audyt pierwszy | `~/robocze/przekazanie-2026-09-02/audyt-pierwszy.md` — 189 ustaleń, plan siedmiu etapów |
 | audyt powtórny, część | `~/robocze/przekazanie-2026-09-02/audyt2-czesciowy.md` — 7 z 13 kategorii, 79 ustaleń |
 | materiał granicy konta | `~/robocze/przekazanie-2026-09-02/` — rozpoznanie korzeni, pozycje otwarte, przebiegi |
@@ -403,7 +403,7 @@ w ogóle, więc zwłoka kosztowałaby moduł, nie tylko porządek.
 - **Nie stawiać nowych testów, bramek i walidatorów.** Sprawdzian pisze się
   wtedy, gdy jest jedynym sposobem wykazania, że naprawa działa.
 - **Nie pytać Właściciela o rzeczy rozstrzygalne ze źródeł.** Rozstrzygnięcia
-  wiążące stoją w `prowadzenie/decyzje.md`.
+  wiążące stoją w `docs/management/decyzje.md`.
 - **Nie wystawiać niczego jako gotowego bez pokazania wyniku.** Zrzut z maszyny
   Windows z pliku pobranego z serwera, nie z dysku maszyny budującej.
 
@@ -473,7 +473,7 @@ z `/tmp/rdzen-podglad`, nie usługa, więc ginie razem z maszyną.
 **Maszyna budująca** — ta. Podgląd budowy wychodzi pod `http://51.75.62.180/`,
 tylko port 80; Caddy kieruje na `127.0.0.1:17896`, gdzie stoi rdzeń podglądowy
 z `/tmp/rdzen-podglad`, katalogiem danych `~/robocze/podglad-dane` i pakietem
-interfejsu z `budowa/klient/dist`. **To proces, nie usługa** — ginie po restarcie
+interfejsu z `apps/console/klient/dist`. **To proces, nie usługa** — ginie po restarcie
 maszyny.
 
 **danaco-system — 57.128.253.74.** Rdzeń wdrożenia (`danaco-console.service`,
@@ -536,7 +536,7 @@ powtórzenia bez wymyślania od nowa:
    w pamięci sprawdzać osobno od wykazu z bazy — to dwie różne drogi.
 
 **Czym jest pokrycie 1089/1089.** Miara liczy komendy, które któreś wiązanie
-klienta woła po nazwie; `narzedzia/pokrycie-wiazan.py` pomija rejestr komend
+klienta woła po nazwie; `tools/console/pokrycie-wiazan.py` pomija rejestr komend
 i wytwór kontraktu, bo te wymieniają wszystko z definicji. Wołających jest 130
 plików w `klient/src/wiazanie/`, a katalog operacji
 (`klient/src/wiazanie/katalog-modulu.ts`) nie nazywa ani jednej komendy — więc

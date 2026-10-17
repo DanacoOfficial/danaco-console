@@ -30,11 +30,11 @@ const (
 	NazwaBinarium = "danaco-narzedzia"
 
 	// zrodloBinarium nazywa pakiet Go, z którego binarium serwera narzędzi
-	// powstaje. Ścieżka liczona od katalogu `budowa/` — korzenia modułu.
+	// powstaje. Ścieżka liczona od katalogu `apps/console/` — korzenia modułu.
 	zrodloBinarium = "server/cmd/danaco-narzedzia"
 	// skryptPakietu nazywa skrypt składający pakiet serwera: buduje rdzeń
 	// i serwer narzędzi, po czym stawia oba w JEDNYM katalogu, bo tam ich
-	// szuka `sciezkaProgramu`. Ścieżka liczona od katalogu `budowa/`.
+	// szuka `sciezkaProgramu`. Ścieżka liczona od katalogu `apps/console/`.
 	skryptPakietu = "scripts/pakiet-serwera.sh"
 )
 

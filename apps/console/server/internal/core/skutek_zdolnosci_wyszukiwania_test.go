@@ -9,6 +9,7 @@ import (
 	"image/color"
 	"image/png"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -19,10 +20,6 @@ import (
 	"danacoconsole/server/internal/wiedza"
 	"danacoconsole/shared"
 )
-
-// zmiennaKatalogModeli nazywa zmienną środowiska wskazującą katalog, w
-// którym leżą wagi modeli tej rodziny sprawdzianów.
-const zmiennaKatalogModeli = "DANACO_MODELE"
 
 // katalogWdrozeniowyModeli jest katalogiem wag zakładanym przez prowizjonowanie
 // serwera i tym samym, który niesie obowiązująca postać biegu sprawdzianów.
@@ -347,6 +344,12 @@ func TestOsObrazuOddajeObrazOpisanyZdaniem(t *testing.T) {
 // po cichu po wagi gdzie indziej. `Gotowy` pyta o silnik przed odczytem
 // biblioteki, więc obraz wgrany nie jest potrzebny.
 func TestNastawaKatalogObrazuDochodziDoSilnika(t *testing.T) {
+	// Bez bibliotek silnik odmawia, zanim sięgnie po katalog wag, więc miary
+	// dojścia nastawy nie ma: pominięcie, jak w sprawdzianach żądających programów.
+	if wyjscie, err := exec.Command("python3", "-c", "import torch, transformers, PIL").CombinedOutput(); err != nil {
+		t.Skipf("pomiar niewykonany: interpreter nie ma bibliotek osi obrazu (%v): %s",
+			err, strings.TrimSpace(string(wyjscie)))
+	}
 	zmontowany, zycie, katalogDanych := zmontujDoPomiaruSkutku(t)
 	ustawWiedzy(t, katalogDanych, wiedza.KluczKatalogObrazu, katalogWagUszkodzonych(t))
 

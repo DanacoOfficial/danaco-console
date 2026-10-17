@@ -7,8 +7,8 @@
 // nie rozjeżdża się ze stanem faktycznym.
 //
 // Użycie:
-//   node budowa/pomocniki/odprawa.mjs client/src/moduly/wiedza
-//   node budowa/pomocniki/odprawa.mjs server/internal/poczta server/internal/wiedza
+//   node apps/console/pomocniki/odprawa.mjs klient/src/moduly/wiedza
+//   node apps/console/pomocniki/odprawa.mjs server/internal/poczta server/internal/wiedza
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
@@ -92,7 +92,7 @@ function rodziny(trafione, wszystkie) {
 
 const cele = process.argv.slice(2);
 if (!cele.length) {
-  console.error('Podaj terytorium, np.: node budowa/pomocniki/odprawa.mjs client/src/moduly/wiedza');
+  console.error('Podaj terytorium, np.: node apps/console/pomocniki/odprawa.mjs klient/src/moduly/wiedza');
   process.exit(2);
 }
 

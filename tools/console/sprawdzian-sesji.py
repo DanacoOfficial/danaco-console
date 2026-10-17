@@ -14,7 +14,7 @@ import os
 import pathlib
 import sys
 
-KORZEN = pathlib.Path(__file__).resolve().parent.parent
+KORZEN = pathlib.Path(__file__).resolve().parents[2]
 
 # Kod wyjścia dla szczebla, którego nie było czym zmierzyć — patrz
 # `sprawdzian-ukladu.py`. Drabina nie melduje pominięcia jako zdanego.

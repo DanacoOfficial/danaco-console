@@ -1,6 +1,6 @@
 # Ocena modułów przejętego klienta
 
-Rozstrzygnięcie, co z katalogu `budowa/klient-poprzedni/src/moduly/` przechodzi
+Rozstrzygnięcie, co z katalogu `apps/console/klient-poprzedni/src/moduly/` przechodzi
 do nowego produktu bez zmian, co wymaga pracy i czego w przejętym kodzie nie ma.
 Ocena nie buduje niczego — wyznacza granicę, poza którą kolejne tereny nie
 powstają na przedmiot już istniejący.
@@ -38,7 +38,7 @@ braku pomiaru.
 |---|---|---|
 | żywy rdzeń | `danaco-console -port 17801 -dane /tmp/rdzen-moduly-dane -wymog-logowania false` | `rdzeń gotowy: komend=1077`, `transport: nasłuch 127.0.0.1:17801 gniazdo=/ws`, `zależności zewnętrzne: 30 z 30 obecnych` |
 | wykaz komend rdzenia | `connection.hello` przez gniazdo `/ws`, odczyt pola `commands` | 1077 nazw, 66 przedrostków; zapisane i użyte jako miara pokrycia |
-| sprawdzenie typów całości | `npx tsc --noEmit` w `budowa/klient-poprzedni` | kod wyjścia 0, czas 9,1 s |
+| sprawdzenie typów całości | `npx tsc --noEmit` w `apps/console/klient-poprzedni` | kod wyjścia 0, czas 9,1 s |
 | sprawdzenie typów modułu osobno | `npx tsc` z jawnym wykazem plików modułu i flagami z `tsconfig.json` | **0 błędów w każdym z szesnastu modułów** |
 | sprawdziany | `npx vitest run src/moduly` | 30 plików, 404 sprawdziany, wszystkie zdane, 4,35 s |
 | montaż modułu w przeglądarce | kod modułów zbundlowany bez przeróbki (`esbuild` 0.25.12, `--platform=browser`), serwowany z gniazda lokalnego, prowadzony przez Playwright/Chromium (`PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright`), przeciw żywemu rdzeniowi | wyniki w rozdziale 3 |

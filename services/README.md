@@ -4,7 +4,7 @@
 Katalog `services/` monorepo `danaco-console`: usługi projektu (`services/<produkt>/<usługa>`) uruchamiane z wydania przez `environments/<etap>/current`.
 
 ## Kto korzysta
-Jednostki systemd z `deploy/systemd`, budowa wydania.
+Jednostki systemd ze źródłem w `danaco-config` (`danaco-server-config/systemd/server`), budowa wydania (`deploy/steps/build`).
 
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |

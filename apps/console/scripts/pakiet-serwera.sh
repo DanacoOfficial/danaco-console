@@ -6,7 +6,7 @@ set -euo pipefail
 
 SKRYPTY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUDOWA="$(dirname "$SKRYPTY")"
-KORZEN="$(dirname "$BUDOWA")"
+KORZEN="$(dirname "$(dirname "$BUDOWA")")"
 PAKOWANIE="$BUDOWA/packaging"
 SZKIELET="$PAKOWANIE/drzewo"
 ROBOCZY="$PAKOWANIE/roboczy"
@@ -71,7 +71,7 @@ if [ "$BEZ_BUDOWY" = "nie" ]; then
 		padnij "serwer narzędzi się nie zbudował"
 
 	zglos "budowa pakietu interfejsu"
-	(cd "$KORZEN" && npm --prefix budowa/klient run budowanie) ||
+	(cd "$KORZEN" && npm --prefix apps/console/klient run budowanie) ||
 		padnij "pakiet interfejsu się nie zbudował"
 else
 	zglos "budowa pominięta (--bez-budowy)"

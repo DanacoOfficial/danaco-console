@@ -1,15 +1,44 @@
-- name: Designite Incremental Code Quality Analysis
-  # You may pin to the exact commit or the version.
-  # uses: DesigniteTools/designite-incremental-analysis@c9ec3cf4d058aa09194f2285f3e8f299cfdfd66f
-  uses: DesigniteTools/designite-incremental-analysis@v2.1.0
-  with:
-    # GitHub token created during workflow execution (Set to Read and Write)
-    github-token: 
-    # Code quality analysis output folder name from previous commit
-    designite-output-old: 
-    # Code quality analysis output folder name from current commit
-    designite-output-new: 
-    # Repository name
-    repo-name: 
-    # Tool used for code analysis (dj or dpy)
-    tool-name: 
+# Przygotowanie srodowiska dla agenta Copilot na GitHubie: te same lancuchy
+# narzedzi, ktorych uzywa przeplyw Kontrola (Go z apps/console/go.mod, Node 22
+# z zaleznosciami klienta). Nazwa zadania `copilot-setup-steps` jest wymagana
+# przez GitHub; przeplyw uruchamia sie takze recznie i przy zmianie tego pliku,
+# zeby bledy konfiguracji wyszly przed uzyciem.
+
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+permissions:
+  contents: read
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/console/go.mod
+          cache-dependency-path: apps/console/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/console/klient/package-lock.json
+
+      - name: Zaleznosci rdzenia
+        working-directory: apps/console
+        run: go mod download
+
+      - name: Zaleznosci klienta
+        working-directory: apps/console/klient
+        run: npm ci

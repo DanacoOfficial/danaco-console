@@ -3,20 +3,16 @@
 // pozycje modułu Studio.
 //
 // Skrypt jest IDEMPOTENTNY: pozycję o nazwie już obecnej pomija i mówi to
-// wprost. Kopia `shared/contract.json` sprzed zmiany powstaje przed pierwszym
-// zapisem, wzorem poprzednich dobudów.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+// wprost. Zapisuje `shared/contract.json` w miejscu; stan sprzed zmiany jest
+// w historii git.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const SCIEZKA = '/home/ubuntu/DanacoConsole/budowa/shared/contract.json';
-const KOPIA = SCIEZKA + '.przed-wyciszeniem-i-pamiecia';
+// Kontrakt leży obok tego skryptu; stan sprzed zmiany niesie historia git, więc
+// kopia obok oryginału nie powstaje.
+const SCIEZKA = fileURLToPath(new URL('./contract.json', import.meta.url));
 
 const kontrakt = JSON.parse(readFileSync(SCIEZKA, 'utf8'));
-if (!existsSync(KOPIA)) {
-  writeFileSync(KOPIA, readFileSync(SCIEZKA));
-  console.log('kopia sprzed zmiany: ' + KOPIA);
-} else {
-  console.log('kopia sprzed zmiany już stoi: ' + KOPIA);
-}
 
 const slad = [];
 function odnotuj(co, nazwa, wniesione) {

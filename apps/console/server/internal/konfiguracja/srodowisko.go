@@ -7,7 +7,7 @@ import (
 
 // Nazwy zmiennych środowiska ustalających konfigurację rdzenia.
 // Nazwy są polskie tak samo jak pola konfiguracji, którym odpowiadają,
-// i zgodne ze wzorcem `budowa/.env.example`.
+// i zgodne ze wzorcem `apps/console/.env.example`.
 const (
 	zmiennaRola           = "DANACO_ROLA"
 	zmiennaPort           = "DANACO_PORT"

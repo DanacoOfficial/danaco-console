@@ -3,7 +3,7 @@
 Opis kanału, którym Danaco Console wychodzi do pobierającego: maszyny, ścieżki,
 poświadczenia i porządek składania wydania.
 
-**Dlaczego nie w `budowa/witryna/wydania.json`.** Wykaz wydań jest publiczny —
+**Dlaczego nie w `apps/console/witryna/wydania.json`.** Wykaz wydań jest publiczny —
 leży na stronie i jest wkompilowany w kreator instalacji oraz w powłokę, więc
 czyta się go poleceniem `strings` na pobranym pliku. Nazwa konta, ścieżka do
 konfiguracji serwera stron i adresy maszyn nie mają tam czego szukać. Wykaz
@@ -57,7 +57,7 @@ pobierania plików, z jednym odnośnikiem do kanału.
 ## Rdzeń wdrożenia — rozstrzygnięcie 29
 
 Pola `serwer.rdzen_wdrozenia.adres`, `.port` i `.schemat` w wykazie niosą
-wartość z rozstrzygnięcia 29 (`prowadzenie/decyzje.md`):
+wartość z rozstrzygnięcia 29 (`docs/management/decyzje.md`):
 
 | co | wartość |
 |---|---|
@@ -78,20 +78,20 @@ w 51.75.62.180:80 i wymaga ponownego złożenia z wartościami wyżej.
 
 ## Porządek składania wydania
 
-1. `npm --prefix budowa/klient run budowanie` — powłoka bierze zbudowany interfejs.
-2. `DANACO_HOST_WDROZENIA=console.danaco-group.pl DANACO_PORT_WDROZENIA=443 DANACO_SCHEMAT_WDROZENIA=https budowa/scripts/instalka-hybryda-win-x64.sh`
+1. `npm --prefix apps/console/klient run budowanie` — powłoka bierze zbudowany interfejs.
+2. `DANACO_HOST_WDROZENIA=console.danaco-group.pl DANACO_PORT_WDROZENIA=443 DANACO_SCHEMAT_WDROZENIA=https apps/console/scripts/instalka-hybryda-win-x64.sh`
    — powłoka programu (`-arm.sh` dla ARM64 — poza tym etapem, rozstrzygnięcie 28).
-3. `budowa/scripts/instalka-kreatora-win-x64.sh` — kreator instalacji; bierze
+3. `apps/console/scripts/instalka-kreatora-win-x64.sh` — kreator instalacji; bierze
    adres i sumę powłoki z wykazu wydań, więc składa się PO kroku 2 i po pomiarze.
-4. `budowa/scripts/pakiet-serwera.sh` — pakiet serwera wdrożenia.
+4. `apps/console/scripts/pakiet-serwera.sh` — pakiet serwera wdrożenia.
 5. Wgranie plików pod `/pliki/<wersja-data>/` na maszynie kanału.
-6. `node budowa/witryna/zmierz.mjs` — wpisuje rozmiar i sumę Z PLIKU na dysku.
-7. `node budowa/witryna/zmierz.mjs --sprawdz` — musi powiedzieć „rozjazdów 0,
+6. `node apps/console/witryna/zmierz.mjs` — wpisuje rozmiar i sumę Z PLIKU na dysku.
+7. `node apps/console/witryna/zmierz.mjs --sprawdz` — musi powiedzieć „rozjazdów 0,
    plików brakuje 0”; inaczej wykazu nie wolno publikować.
-8. `node budowa/witryna/zloz.mjs` — krok odbioru pyta kanał żądaniem HEAD
+8. `node apps/console/witryna/zloz.mjs` — krok odbioru pyta kanał żądaniem HEAD
    o każdą pozycję i odmawia złożenia strony, gdy kod jest inny niż umówiony.
 
-Wszystkie skrypty odkładają wynik do `budowa/wydania/<wersja>-<data>/`, czyli
+Wszystkie skrypty odkładają wynik do `apps/console/wydania/<wersja>-<data>/`, czyli
 tam, gdzie `katalog_plikow` wykazu każe szukać plików do pomiaru; data to dzień
 składania. Inny katalog wskazuje się z zewnątrz zmienną `DANACO_KATALOG_WYDANIA`
 (przyjmują ją `instalka-hybryda-win-{x64,arm}.sh`, `instalka-kreatora-win-x64.sh`
@@ -127,13 +127,13 @@ a pozycje wykazu dostają `podpisany: true`.
 - Wystawiony plik kreatora nie pochodzi ze skryptu: pod nazwą instalatora leży
   surowa binarka, nie pakiet NSIS. Właściwy pakiet jest złożony skryptem
   `instalka-kreatora-win-x64.sh` i leży w drzewie
-  (`budowa/wydania/2.0.0-2026-09-04/Danaco Console — Instalator_2.0.0_x64-setup.exe`,
+  (`apps/console/wydania/2.0.0-2026-09-04/Danaco Console — Instalator_2.0.0_x64-setup.exe`,
   6,3 MB, PE32+ GUI x86-64, suma `0ed2c332…`). Wykaz kieruje nadal na plik
   opublikowany 1 września — przestawienie go przed wgraniem dałoby na stronie
   „Pobierz" odnośnik do adresu, pod którym nic nie leży. Kolejność jest jedna:
   najpierw wgranie, potem wykaz.
 - Pakiet serwera 2.0.0 jest złożony i leży w drzewie
-  (`budowa/wydania/2.0.0-2026-09-04/danaco-console_2.0.0_amd64.deb`, 40,4 MB,
+  (`apps/console/wydania/2.0.0-2026-09-04/danaco-console_2.0.0_amd64.deb`, 40,4 MB,
   suma w `wydania.json`); wykaz kieruje już na niego, nie na 1.0.0 z 18 sierpnia.
   W kanale pliku jeszcze nie ma — wgranie pod `/pliki/` należy do operatora
   wydania, a `zloz.mjs` melduje tę pozycję jako NIESPRAWDZONĄ, póki środowisko

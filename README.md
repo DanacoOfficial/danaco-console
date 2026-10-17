@@ -5,36 +5,43 @@ powłoka desktopowa na Tauri 2. Wydawana jako instalator dla Windows i Linux.
 
 ## Budowa repozytorium
 
+Monorepo w układzie `apps/<produkt>/<aplikacja>`, `services/<produkt>/<usługa>`,
+`tools/<produkt>`, `deploy/`, `docs/`.
+
 | Katalog | Zawartość |
 | --- | --- |
-| `budowa/server` | Rdzeń w Go — logika, magazyn SQLite, migracje schematu |
-| `budowa/klient` | Interfejs w TypeScripcie (Vite) |
-| `budowa/desktop` | Powłoka Tauri 2 pakująca rdzeń i interfejs |
-| `budowa/instalator` | Instalator wydania |
-| `budowa/shared` | Kontrakt komunikacji i wytworzone z niego wiązania |
-| `budowa/witryna` | Witryna produktu |
-| `design` | Warstwa projektowa: marka, okna, zasoby |
+| `apps/console/server` | Rdzeń w Go — logika, magazyn SQLite, migracje schematu |
+| `apps/console/klient` | Interfejs w TypeScripcie (Vite) |
+| `apps/console/desktop` | Powłoka Tauri 2 pakująca rdzeń i interfejs |
+| `apps/console/instalator` | Instalator wydania |
+| `apps/console/shared` | Kontrakt komunikacji i wytworzone z niego wiązania |
+| `apps/console/witryna` | Witryna produktu |
+| `apps/console/design` | Warstwa projektowa: marka, okna, zasoby |
+| `apps/console/packaging`, `apps/console/scripts` | Pakiet serwera `.deb` i skrypty składania instalek |
+| `services/console/mcp-bridge` | Serwer MCP pulpitu uruchamiany na danaco-server przez SSH |
+| `tools/console` | Drabina weryfikacji, validatory dyscypliny, skrypty wdrożenia i terenów |
+| `deploy` | Przepis wydania dla `danaco-managed-deploy --project` |
 | `docs` | Dokumentacja: architektura, moduły, instalacja, licencja |
-| `narzedzia` | Drabina weryfikacji i walidatory dyscypliny |
+| `docs/management` | Prowadzenie budowy: rejestr decyzji, plany, rejestr terenów |
 
 ## Kontrakt jako źródło prawdy
 
 Nazwy komend, zdarzeń, kodów błędów i kształt koperty żyją wyłącznie
-w `budowa/shared/contract.json`. Wiązania dla obu stron powstają z niego
+w `apps/console/shared/contract.json`. Wiązania dla obu stron powstają z niego
 generatorem — ręczna zmiana wytworu jest błędem:
 
 ```bash
-node budowa/shared/gen/generate.mjs
+node apps/console/shared/gen/generate.mjs
 ```
 
 Generator wytwarza `contract.go`, `contract.ts` oraz rejestr komend klienta.
-Świeżości tych wytworów pilnuje sprawdzian `budowa/shared/swiezosc_generatu_test.go`
+Świeżości tych wytworów pilnuje sprawdzian `apps/console/shared/swiezosc_generatu_test.go`
 oraz szczebel drabiny weryfikacji.
 
 ## Weryfikacja
 
 ```bash
-bash narzedzia/drabina.sh szybka
+bash tools/console/drabina.sh szybka
 ```
 
 Tryb `szybka` obejmuje format, budowę, dyscyplinę kodu i świeżość kontraktu;

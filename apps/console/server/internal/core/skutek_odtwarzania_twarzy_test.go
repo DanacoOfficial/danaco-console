@@ -85,9 +85,9 @@ func TestPomocnikTwarzyStoiWWykazieZaleznosci(t *testing.T) {
 }
 
 // wymagajSilnikaTwarzowego zatrzymuje bieg odmową, nie pominięciem: katalogWagTwarzy
-// wskazuje stały katalog wdrożeniowy, a nie zmienną środowiska, więc maszyna drabiny
-// odbioru ma na nim nosić wagi — ich brak jest awarią środowiska, którą sprawdzian
-// zgłasza głośno, zamiast świecić zielono bez zmierzenia kryterium ani razu.
+// wskazuje drzewo modeli ze zmiennej DANACO_MODELE albo stały katalog wdrożeniowy,
+// więc maszyna drabiny odbioru ma na nim nosić wagi — ich brak jest awarią środowiska,
+// którą sprawdzian zgłasza głośno, zamiast świecić zielono bez zmierzenia kryterium.
 func wymagajSilnikaTwarzowego(t *testing.T) {
 	t.Helper()
 

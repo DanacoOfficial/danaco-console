@@ -94,7 +94,7 @@ usuniętego drzewa i posługują się nazewnictwem metaforycznym.
    utrzymywany, a te pliki mają wrócić do użycia.
 3. Zachowanie jako żywy kod wymagający adaptacji.
 
-**Decyzja.** Wariant trzeci. Pliki leżą w katalogu `narzedzia/` gałęzi głównej,
+**Decyzja.** Wariant trzeci. Pliki leżą w katalogu `tools/console/` gałęzi głównej,
 z opisem stanu i wykazem koniecznych adaptacji.
 
 **Konsekwencje.** Pliki nie są wykonywalne w obecnym stanie — wywołują binaria
@@ -1236,7 +1236,7 @@ Plik kodu niesie **zdanie i odsylacz**, nie wyklad.
 **Dopowiedzenie Wlasciciela (27.08, po poludniu).** Odsylacze, wskazania
 i inne noty wewnatrz kodu, ktore nie stanowia komentarza glownego, **nie
 wliczaja sie w granice**. Operacyjnie (instrument
-`narzedzia/zrodlo-bez-komentarzy.go -gestosc`): z granicy wylaczone sa
+`tools/console/zrodlo-bez-komentarzy.go -gestosc`): z granicy wylaczone sa
 dyrektywy `//go:` oraz komentarze jednowierszowe niosace sciezke pliku
 (`docs/...`, `*.go`, `*.md`, `*.sql`) albo zaczynajace sie od
 „Uzasadnienie:", „Patrz", „Zob.". Komentarz blokowy i kazda tresc opisowa
@@ -1293,7 +1293,7 @@ miedzy ODESLANIEM a NAZWANIEM:
 
 | | |
 |---|---|
-| **Zakazane — odeslanie do opracowania** | dokument wyjasniajacy (`*.md`, katalogi `docs/`, `prowadzenie/`) oraz zwroty kierujace czytelnika gdzie indziej: „Patrz", „Zob.", „Uzasadnienie:", „szczegoly w", „opisane w", „wiecej w" |
+| **Zakazane — odeslanie do opracowania** | dokument wyjasniajacy (`*.md`, katalogi `docs/`, `docs/management/`) oraz zwroty kierujace czytelnika gdzie indziej: „Patrz", „Zob.", „Uzasadnienie:", „szczegoly w", „opisane w", „wiecej w" |
 | **Dozwolone — nazwanie artefaktu** | biblioteka, arkusz stylu, program zewnetrzny, migracja, plik nastaw, plik zrodlowy — wszystko, z czym kod naprawde pracuje |
 
 Powod rozgraniczenia: nazwanie biblioteki albo arkusza stylu **jest trescia** —
@@ -1467,7 +1467,7 @@ uruchomienia aplikacji i nie ma jeszcze Operatora, którego wybór miałby uszan
 Paleta bryły jest skomponowana pod ciemne tło i w motywie ciemnym działa tak, jak
 została zaprojektowana. Warstwa projektowa nie wymaga tu żadnej zmiany.
 
-**Gdzie to stoi w kodzie.** `budowa/instalator/interfejs/index.html` — wybór motywu
+**Gdzie to stoi w kodzie.** `apps/console/instalator/interfejs/index.html` — wybór motywu
 zapada przed uruchomieniem `wspolne.js`, żeby ten nie nadpisał go nastawą systemu.
 Poza plikami instalatora nic się nie zmienia.
 
@@ -1518,7 +1518,7 @@ wiadomości — filtr, brama, kopia kolejki, historia śladów. Serwer poczty
 platformy da się skontrolować, elementów trasy poza nim nie. Kod w temacie
 rozszerzałby powierzchnię wycieku poza to, czym władamy.
 
-Miejsce zmiany: mapa `subjects` w `budowa/server/internal/mail/szablon.go`.
+Miejsce zmiany: mapa `subjects` w `apps/console/server/internal/mail/szablon.go`.
 Kod stoi odtąd wyłącznie w treści listu, w obu postaciach.
 
 ## 24. List resetu hasła bez adresu źródłowego i urządzenia

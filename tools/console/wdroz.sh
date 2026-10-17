@@ -7,8 +7,8 @@
 
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUDOWA="$KORZEN/budowa"
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+BUDOWA="$KORZEN/apps/console"
 DRZEWO_WDROZENIA=/danaco-server/danaco-projects/danaco-console/environments/production/app
 PUNKT_PRZYWRACANIA=/danaco-server/danaco-projects/danaco-console/releases
 
@@ -116,7 +116,7 @@ fi
 # Strona pomiaru ekranu jedzie na wydania, na których prowadzi się odbiór
 # z urządzenia fizycznego. Nic jej nie woła z produktu; stoi pod własnym adresem.
 if [ "$WYDANIE" != studio ]; then
-	sudo -n cp "$KORZEN/narzedzia/pomiar-ekranu.html" "$CEL/klient/dist/pomiar.html"
+	sudo -n cp "$KORZEN/tools/console/pomiar-ekranu.html" "$CEL/klient/dist/pomiar.html"
 fi
 sudo -n chown -R admin:danaco-projekty "$CEL/klient"
 
