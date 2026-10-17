@@ -102,7 +102,7 @@ func (r *repozytoriumTlumaczen) UstawStanPanelu(ctx context.Context, kodPanelu, 
 	return r.Panel(ctx, kodPanelu)
 }
 
-// Silnik oddaje zero wierszy tak dla panelu cudzego, jak dla panelu, którego nie ma.
+// Dostawca oddaje zero wierszy tak dla panelu cudzego, jak dla panelu, którego nie ma.
 func (r *repozytoriumTlumaczen) trafieniePanelu(ctx context.Context, wynik sql.Result, kodPanelu string) error {
 	zmienione, err := wynik.RowsAffected()
 	if err != nil {

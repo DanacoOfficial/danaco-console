@@ -151,12 +151,12 @@ func WypiszWykazZaleznosci(wyjscie io.Writer) error {
 func WypiszWykazMowy(wyjscie io.Writer) error {
 	wiersze := [][2]string{
 		{"# arsenał mowy — pola: klucz", "wartość"},
-		{"synteza.piper-program", silnikPiper},
+		{"synteza.piper-program", programPiper},
 		{"synteza.piper-arsenal", piperArsenalu},
 		{"synteza.piper-glosy", glosyPiperaArsenalu},
 		{"synteza.piper-zmienna", zmiennaPipera},
 		{"synteza.piper-glosy-zmienna", zmiennaGlosowPiper},
-		{"synteza.espeak-program", silnikEspeak},
+		{"synteza.espeak-program", programEspeak},
 		{"synteza.espeak-zmienna", zmiennaEspeaka},
 		{"rozpoznanie.model-domyslny", mowa.ModelDomyslny},
 		{"rozpoznanie.ustawienie-modelu", mowa.KluczModel},

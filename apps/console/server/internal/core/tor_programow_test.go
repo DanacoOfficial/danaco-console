@@ -28,7 +28,7 @@ func TestKorektaOdmawiaGdySerwerProgramowNieOdpowiada(t *testing.T) {
 	wlaczTorNiedostepny(t)
 	adapter := &adapterTlumaczenia{launcher: launcherNieruszany{}}
 
-	ustalenia, err := adapter.ustaleniaSilnikow(context.Background(), "pl-PL", "Zdanie do sprawdzenia.")
+	ustalenia, err := adapter.ustaleniaDostawcow(context.Background(), "pl-PL", "Zdanie do sprawdzenia.")
 	if err == nil {
 		t.Fatalf("korekta bez serwera programów zwróciła %d ustaleń zamiast odmowy", len(ustalenia))
 	}

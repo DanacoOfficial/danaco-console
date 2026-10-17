@@ -318,5 +318,5 @@ func bytMagazynuPoswiadczenZOdwolania(odwolanie string) string {
 // errBrakSkarbca nazywa brak magazynu wartości poświadczeń. Kod `channel_unavailable`
 // jak przy braku silnika kolejek: nie ma przez co wykonać, a wpięcie sejfu czyni
 // żądanie wykonalnym bez zmiany treści.
-var errBrakSkarbca = bladNiedostepnegoSilnika(
+var errBrakSkarbca = bladNiedostepnegoWykonawcy(
 	"skarbiec poświadczeń nie jest wpięty — wartość nie ma gdzie spocząć poza bazą")

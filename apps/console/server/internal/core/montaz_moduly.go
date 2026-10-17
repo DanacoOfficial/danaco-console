@@ -70,7 +70,7 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	diagnostyka := nowyAdapterDiagnostyki(kontekst, repozytoria.Diagnostyka)
 	diagnostyka.PodepnijDziennik(m.Dziennik)
 
-	// Silnik mowy stoi na uruchamiaczu i źródłach izolacji tych samych co Terminal i Developer.
+	// Program mowy stoi na uruchamiaczu i źródłach izolacji tych samych co Terminal i Developer.
 	mowaModulu := nowyAdapterMowy(injection.LauncherOkien()).
 		ZIzolacja(rozstrzygacz, katalogRoboczy)
 	if m.Baza != nil {

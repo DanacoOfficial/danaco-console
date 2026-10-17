@@ -28,21 +28,21 @@ func zasiegSprawdzianu() (session.Okno, session.Zasady, session.Obszar) {
 	return okno, session.Zasady{}, session.Obszar{}
 }
 
-// silnikSprawdzianu składa silnik na prawdziwym uruchamiaczu procesów,
+// uslugaSprawdzianu składa silnik na prawdziwym uruchamiaczu procesów,
 // tym samym, który mierzy sprawdziany odmowy w tym pakiecie.
-func silnikSprawdzianu(t *testing.T, u Ustawienia) *Silnik {
+func uslugaSprawdzianu(t *testing.T, u Ustawienia) *Usluga {
 	t.Helper()
-	return NowySilnik(injection.LauncherOkien(), t.TempDir()).ZUstawieniami(u)
+	return NowaUsluga(injection.LauncherOkien(), t.TempDir()).ZUstawieniami(u)
 }
 
 // brakZOdmowy wyłuskuje typowany brak albo przerywa sprawdzian; błąd, który
 // brakiem nie jest, znaczy, że rdzeń oddał usterkę zamiast nazwać brak.
-func brakZOdmowy(t *testing.T, err error) *BrakSilnika {
+func brakZOdmowy(t *testing.T, err error) *BrakUslugi {
 	t.Helper()
 	if err == nil {
 		t.Fatal("silnik zameldował gotowość tam, gdzie nie ma czym liczyć")
 	}
-	var nazwany *BrakSilnika
+	var nazwany *BrakUslugi
 	if !errors.As(err, &nazwany) {
 		t.Fatalf("odmowa nie jest nazwanym brakiem, tylko usterką wewnętrzną: %v", err)
 	}
@@ -56,7 +56,7 @@ func TestBrakInterpreteraNazywaBrakINaprawe(t *testing.T) {
 	ustawienia.Program = "danaco-interpreter-ktorego-nie-ma"
 
 	okno, zasady, obszar := zasiegSprawdzianu()
-	err := silnikSprawdzianu(t, ustawienia).Gotowy(context.Background(),
+	err := uslugaSprawdzianu(t, ustawienia).Gotowy(context.Background(),
 		okno, zasady, obszar, LimitZapytania)
 
 	nazwany := brakZOdmowy(t, err)
@@ -90,7 +90,7 @@ func TestWagiBezOpisuKsztaltuDajaBrakNazwany(t *testing.T) {
 	ustawienia.KatalogModeli = katalogWag
 
 	okno, zasady, obszar := zasiegSprawdzianu()
-	err := silnikSprawdzianu(t, ustawienia).Gotowy(context.Background(),
+	err := uslugaSprawdzianu(t, ustawienia).Gotowy(context.Background(),
 		okno, zasady, obszar, LimitZapytania)
 
 	nazwany := brakZOdmowy(t, err)
@@ -120,7 +120,7 @@ func TestOdmowaNazywaBrakWagePrzyczyneINaprawe(t *testing.T) {
 	}
 	for _, przypadek := range przypadki {
 		t.Run(przypadek.rodzaj, func(t *testing.T) {
-			zdanie := (&BrakSilnika{Rodzaj: przypadek.rodzaj, Model: model,
+			zdanie := (&BrakUslugi{Rodzaj: przypadek.rodzaj, Model: model,
 				WagaMb: WagaModeluMb, Powod: "powód od pomocnika"}).Error()
 
 			if !strings.Contains(zdanie, przypadek.wCzesci) {
@@ -151,11 +151,11 @@ func TestOdpowiedzPomocnikaZamieniaSieWNazwanyBrak(t *testing.T) {
 		}
 	}
 
-	silnik := NowySilnik(nil, t.TempDir())
+	usluga := NowaUsluga(nil, t.TempDir())
 	odmowa := zewnetrzne.Wynik{Wyjscie: []byte(`{"ok":false,"brak":"` + brakWagStojacych +
 		`","powod":"wagi leżą, ale nie ma przy nich wykazu warstw","wagaMb":2200}`)}
 
-	_, err := silnik.odczytaj(odmowa)
+	_, err := usluga.odczytaj(odmowa)
 	nazwany := brakZOdmowy(t, err)
 	if nazwany.Rodzaj != brakWagStojacych {
 		t.Fatalf("rodzaj braku zgubiony po drodze: %q", nazwany.Rodzaj)
@@ -170,15 +170,15 @@ func TestOdpowiedzPomocnikaZamieniaSieWNazwanyBrak(t *testing.T) {
 // stronę: brak pomocnik umie nazwać sam, a odpowiedź nieczytelna to
 // usterka.
 func TestOdpowiedzNieczytelnaJestUsterkaANieBrakiem(t *testing.T) {
-	silnik := NowySilnik(nil, t.TempDir())
-	_, err := silnik.odczytaj(zewnetrzne.Wynik{
+	usluga := NowaUsluga(nil, t.TempDir())
+	_, err := usluga.odczytaj(zewnetrzne.Wynik{
 		Wyjscie:     []byte("Traceback (most recent call last):"),
 		Diagnostyka: "ModuleNotFoundError",
 	})
 	if err == nil {
 		t.Fatal("nieczytelna odpowiedź przeszła jako wynik")
 	}
-	var nazwany *BrakSilnika
+	var nazwany *BrakUslugi
 	if errors.As(err, &nazwany) {
 		t.Fatalf("nieczytelna odpowiedź uznana za brak %q — Operator dostałby "+
 			"podpowiedź instalacyjną tam, gdzie trzeba zgłosić usterkę", nazwany.Rodzaj)

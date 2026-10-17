@@ -158,7 +158,7 @@ func (r *repozytoriumDevelopera) ZapiszPolaczenieDanych(ctx context.Context,
 		return err
 	}
 	wynik, err := polecenie.ExecContext(ctx, polaczenie.Kod, polaczenie.OknoKod, polaczenie.Nazwa,
-		polaczenie.Silnik, polaczenie.Host, polaczenie.Port, polaczenie.Baza,
+		polaczenie.SystemBazy, polaczenie.Host, polaczenie.Port, polaczenie.Baza,
 		polaczenie.Uzytkownik, polaczenie.Poswiadczenie,
 		liczbaZPrawdy(polaczenie.TylkoOdczyt),
 		KontoOperatora(ctx), KontoOperatora(ctx))

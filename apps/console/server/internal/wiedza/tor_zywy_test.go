@@ -34,7 +34,7 @@ func zapiszKwadrat(t *testing.T, sciezka string, kolor color.RGBA) {
 	}
 }
 
-func TestSilnikiWiedzyNaSerwerzeProgramow(t *testing.T) {
+func TestUslugiWiedzyNaSerwerzeProgramow(t *testing.T) {
 	if os.Getenv(zewnetrzne.ZmiennaSerwerProgramow) == "" {
 		t.Skip("próba na żywo wymaga serwera programów")
 	}
@@ -46,8 +46,8 @@ func TestSilnikiWiedzyNaSerwerzeProgramow(t *testing.T) {
 	okno, zasady, obszar := session.Okno{}, session.Zasady{}, session.Obszar{}
 
 	t.Run("osadzenia", func(t *testing.T) {
-		silnik := NowySilnik(nil, katalog)
-		wektory, err := silnik.Osadz(context.Background(), okno, zasady, obszar,
+		usluga := NowaUsluga(nil, katalog)
+		wektory, err := usluga.Osadz(context.Background(), okno, zasady, obszar,
 			[]string{"Faktury wystawiamy w ciągu siedmiu dni.", "Kot siedzi na parapecie."}, 10*time.Minute)
 		if err != nil || len(wektory) != 2 || len(wektory[0]) != 1024 {
 			t.Fatalf("osadzenia: %v, %d wektorów", err, len(wektory))
@@ -55,8 +55,8 @@ func TestSilnikiWiedzyNaSerwerzeProgramow(t *testing.T) {
 	})
 
 	t.Run("przesiew", func(t *testing.T) {
-		silnik := NowySilnikPrzesiewu(nil, katalog)
-		oceny, err := silnik.Przesiej(context.Background(), okno, zasady, obszar, "Kiedy wystawiacie faktury?",
+		usluga := NowaUslugaPrzesiewu(nil, katalog)
+		oceny, err := usluga.Przesiej(context.Background(), okno, zasady, obszar, "Kiedy wystawiacie faktury?",
 			[]string{"Faktury wystawiamy w ciągu siedmiu dni.", "Kot siedzi na parapecie."}, 10*time.Minute)
 		if err != nil || len(oceny) != 2 || oceny[0] < 0.9 || oceny[1] > 0.1 {
 			t.Fatalf("przesiew: %v %v", err, oceny)
@@ -67,8 +67,8 @@ func TestSilnikiWiedzyNaSerwerzeProgramow(t *testing.T) {
 		czerwony, niebieski := filepath.Join(katalog, "czerwony.png"), filepath.Join(katalog, "niebieski.png")
 		zapiszKwadrat(t, czerwony, color.RGBA{255, 0, 0, 255})
 		zapiszKwadrat(t, niebieski, color.RGBA{0, 0, 255, 255})
-		silnik := NowySilnikObrazu(nil, katalog)
-		oceny, pominiete, err := silnik.Dopasuj(context.Background(), okno, zasady, obszar, "a red square",
+		usluga := NowaUslugaObrazu(nil, katalog)
+		oceny, pominiete, err := usluga.Dopasuj(context.Background(), okno, zasady, obszar, "a red square",
 			[]string{czerwony, niebieski, filepath.Join(katalog, "nie-ma.png")}, 10*time.Minute)
 		if err != nil || len(oceny) != 3 || oceny[0] <= oceny[1] {
 			t.Fatalf("oś obrazu: %v %v", err, oceny)

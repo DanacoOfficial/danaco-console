@@ -94,8 +94,8 @@ func (a *adapterTlumaczenia) SprawdzKorekte(ctx context.Context,
 		}
 	}
 
-	// Silniki zewnętrzne uzupełniają reguły wbudowane zakresem gramatyki i pisowni, nie dublują ich.
-	zewnetrzneUstalenia, err := a.ustaleniaSilnikow(ctx, panel.Jezyk, tresc)
+	// Dostawcy zewnętrzne uzupełniają reguły wbudowane zakresem gramatyki i pisowni, nie dublują ich.
+	zewnetrzneUstalenia, err := a.ustaleniaDostawcow(ctx, panel.Jezyk, tresc)
 	if err != nil {
 		return shared.TranslateProofreadRunResponse{}, err
 	}

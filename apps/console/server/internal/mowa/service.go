@@ -17,9 +17,9 @@ import (
 // transkrypcji, żeby dało się go odróżnić od innych bytów rdzenia.
 const przedrostekTranskrypcji = "mowa-"
 
-// Silnik rozpoznaje mowę pomocnikiem lokalnym; ustawienia trzymane są
+// Usluga rozpoznaje mowę pomocnikiem lokalnym; ustawienia trzymane są
 // w silniku, a nie odczytywane przy każdym zleceniu z bazy.
-type Silnik struct {
+type Usluga struct {
 	// uruchamiacz — jedyna droga startu procesu w drzewie.
 	launcher session.Launcher
 	// ustawienia — komplet nastaw obowiązujący dla zleceń tego silnika.
@@ -31,10 +31,10 @@ type Silnik struct {
 	teraz func() int64
 }
 
-// NowySilnik zakłada silnik na uruchamiaczu procesów; uruchamiacz jest
+// NowaUsluga zakłada silnik na uruchamiaczu procesów; uruchamiacz jest
 // jedyną zależnością obowiązkową, bez niego nie ma czym wywołać pomocnika.
-func NowySilnik(launcher session.Launcher) *Silnik {
-	return &Silnik{
+func NowaUsluga(launcher session.Launcher) *Usluga {
+	return &Usluga{
 		launcher:   launcher,
 		ustawienia: UstawieniaDomyslne(),
 		teraz:      func() int64 { return time.Now().UTC().UnixMilli() },
@@ -43,33 +43,33 @@ func NowySilnik(launcher session.Launcher) *Silnik {
 
 // ZUstawieniami oddaje silnikowi komplet nastaw złożony z konfiguracji
 // zasięgu, gotowy do użycia bez dalszego odczytu.
-func (s *Silnik) ZUstawieniami(u Ustawienia) *Silnik {
+func (s *Usluga) ZUstawieniami(u Ustawienia) *Usluga {
 	s.ustawienia = u
 	return s
 }
 
 // ZDziennikiem oddaje silnikowi trwałość; zależność opcjonalna, bo silnik
 // bez dziennika rozpoznaje mowę tak samo, traci wyłącznie ślad.
-func (s *Silnik) ZDziennikiem(d Dziennik) *Silnik {
+func (s *Usluga) ZDziennikiem(d Dziennik) *Usluga {
 	s.dziennik = d
 	return s
 }
 
 // Ustawienia oddaje nastawy, którymi silnik dziś pracuje, w kształcie
 // złożonym przy zakładaniu albo późniejszej podmianie.
-func (s *Silnik) Ustawienia() Ustawienia {
+func (s *Usluga) Ustawienia() Ustawienia {
 	return s.ustawienia
 }
 
 // katalogPracy wskazuje katalog uruchomienia pomocnika; pusty jest
 // odpowiedzią poprawną, nie brakiem, bo brama izolacji uzupełnia go sama.
-func (s *Silnik) katalogPracy(obszar session.Obszar) string {
+func (s *Usluga) katalogPracy(obszar session.Obszar) string {
 	return strings.TrimSpace(obszar.KatalogRoboczy)
 }
 
 // odnotujGotowa zapisuje w dzienniku transkrypcję, która się udała; wynik
 // zapisu jest pomijany, bo transkrypcja już jest w ręku wołającego.
-func (s *Silnik) odnotujGotowa(ctx context.Context, z Zlecenie, t Transkrypcja) {
+func (s *Usluga) odnotujGotowa(ctx context.Context, z Zlecenie, t Transkrypcja) {
 	s.zapiszWpis(ctx, WpisTranskrypcji{
 		OknoId:           z.Okno.Id,
 		NagranieOdnosnik: z.Odnosnik,
@@ -92,7 +92,7 @@ func stanZapisu(t Transkrypcja) string {
 
 // odnotujOdmowe zapisuje w dzienniku odmowę i oddaje ją wołającemu bez
 // zmiany, bo odmowa bez śladu jest nie do zdiagnozowania.
-func (s *Silnik) odnotujOdmowe(ctx context.Context, z Zlecenie,
+func (s *Usluga) odnotujOdmowe(ctx context.Context, z Zlecenie,
 	model, jezyk string, powod error) error {
 
 	s.zapiszWpis(ctx, WpisTranskrypcji{
@@ -108,7 +108,7 @@ func (s *Silnik) odnotujOdmowe(ctx context.Context, z Zlecenie,
 
 // zapiszWpis dokłada identyfikator i czas, po czym oddaje wpis dziennikowi;
 // zlecenie bez odnośnika nagrania nie jest zapisywane.
-func (s *Silnik) zapiszWpis(ctx context.Context, wpis WpisTranskrypcji) {
+func (s *Usluga) zapiszWpis(ctx context.Context, wpis WpisTranskrypcji) {
 	if s.dziennik == nil || strings.TrimSpace(wpis.NagranieOdnosnik) == "" {
 		return
 	}

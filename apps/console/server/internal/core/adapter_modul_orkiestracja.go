@@ -140,7 +140,7 @@ func (a *adapterPodagentow) biegOkna(ctx context.Context, okno dane.Okno) *int64
 
 // puscWTle uruchamia pracę podagenta silnikiem kolejek, nie czekając na wynik.
 //
-// Silnik niewpięty nie udaje wykonania: podagent zostaje wtedy w stanie
+// Program niewpięty nie udaje wykonania: podagent zostaje wtedy w stanie
 // `pending`, czyli powołany i nierozpoczęty, zamiast oznaczonego jako zrobiony
 // bez wykonawcy.
 func (a *adapterPodagentow) puscWTle(ctx context.Context, podagent dane.Podagent, okno dane.Okno) {

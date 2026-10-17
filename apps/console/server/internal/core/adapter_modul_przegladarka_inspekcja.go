@@ -78,7 +78,7 @@ func (a *adapterPrzegladarki) ZbadajDrzewo(ctx context.Context,
 
 	wartosc, err := sesja.ocenNaStronie(ctx, wyrazenie)
 	if err != nil {
-		return shared.BrowserDomInspectResponse{}, bladSilnikaPrzegladarki("browser.dom.inspect", err)
+		return shared.BrowserDomInspectResponse{}, bladSterownikaPrzegladarki("browser.dom.inspect", err)
 	}
 	var odczyt []struct {
 		NodeId     string          `json:"nodeId"`
@@ -139,7 +139,7 @@ func (a *adapterPrzegladarki) RejestrSieciowy(ctx context.Context,
 
 	wpisy := wpisySieciowe(sesja.Zdarzenia(), wartoscLiczby(z.Limit))
 	if len(wpisy) == 0 {
-		return shared.BrowserNetworkHarResponse{}, bladSilnikaPrzegladarki("browser.network.har",
+		return shared.BrowserNetworkHarResponse{}, bladSterownikaPrzegladarki("browser.network.har",
 			errIntoKanal("przeglądarka nie odnotowała ani jednego żądania sieciowego dla "+migawka.Url))
 	}
 
@@ -259,7 +259,7 @@ func (a *adapterPrzegladarki) Przewin(ctx context.Context,
 	}
 
 	if _, err := sesja.ocenNaStronie(ctx, `(() => { `+polecenie+` return true; })()`); err != nil {
-		return shared.BrowserScrollResponse{}, bladSilnikaPrzegladarki("browser.scroll", err)
+		return shared.BrowserScrollResponse{}, bladSterownikaPrzegladarki("browser.scroll", err)
 	}
 	// Strona dogrywająca treść przy przewijaniu potrzebuje chwili na dociągnięcie.
 	time.Sleep(400 * time.Millisecond)
@@ -271,7 +271,7 @@ func (a *adapterPrzegladarki) Przewin(ctx context.Context,
 		html: document.documentElement ? document.documentElement.outerHTML : ''
 	})`)
 	if err != nil {
-		return shared.BrowserScrollResponse{}, bladSilnikaPrzegladarki("browser.scroll", err)
+		return shared.BrowserScrollResponse{}, bladSterownikaPrzegladarki("browser.scroll", err)
 	}
 	var odczyt wynikOtwarcia
 	var pomocniczy struct {

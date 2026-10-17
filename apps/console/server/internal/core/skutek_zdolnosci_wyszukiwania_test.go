@@ -218,12 +218,12 @@ func TestPrzesiewUkladaOdpowiedzInaczejNizPierwszyPrzebieg(t *testing.T) {
 	}
 }
 
-// TestNastawaKatalogPrzesiewuDochodziDoSilnika pilnuje, że katalog wag
+// TestNastawaKatalogPrzesiewuDochodziDoUslugi pilnuje, że katalog wag
 // przesiewu wskazany nastawą Operatora naprawdę trafia do silnika, a nie
 // zostaje przy katalogu wbudowanym w kod: katalog uszkodzony wskazany
 // nastawą ma odmówić przesiewu, a nie po cichu sięgnąć po wagi stojące gdzie
 // indziej.
-func TestNastawaKatalogPrzesiewuDochodziDoSilnika(t *testing.T) {
+func TestNastawaKatalogPrzesiewuDochodziDoUslugi(t *testing.T) {
 	katalogOsadzarki := katalogModeliSprawdzianu(t, "embedder")
 
 	zmontowany, zycie, katalogDanych := zmontujDoPomiaruSkutku(t)
@@ -338,12 +338,12 @@ func TestOsObrazuOddajeObrazOpisanyZdaniem(t *testing.T) {
 	}
 }
 
-// TestNastawaKatalogObrazuDochodziDoSilnika pilnuje, że katalog wag osi
+// TestNastawaKatalogObrazuDochodziDoUslugi pilnuje, że katalog wag osi
 // obrazu z nastawy Operatora trafia do silnika, a nie zostaje przy katalogu
 // wbudowanym w kod: katalog uszkodzony ma odmówić osi obrazu, nie sięgnąć
 // po cichu po wagi gdzie indziej. `Gotowy` pyta o silnik przed odczytem
 // biblioteki, więc obraz wgrany nie jest potrzebny.
-func TestNastawaKatalogObrazuDochodziDoSilnika(t *testing.T) {
+func TestNastawaKatalogObrazuDochodziDoUslugi(t *testing.T) {
 	// Bez bibliotek silnik odmawia, zanim sięgnie po katalog wag, więc miary
 	// dojścia nastawy nie ma: pominięcie, jak w sprawdzianach żądających programów.
 	if wyjscie, err := exec.Command("python3", "-c", "import torch, transformers, PIL").CombinedOutput(); err != nil {
@@ -367,9 +367,9 @@ func TestNastawaKatalogObrazuDochodziDoSilnika(t *testing.T) {
 	}
 }
 
-// TestOsObrazuBezSilnikaOdmawiaNazywajacBrak sprawdza, czy brak zaplecza
+// TestOsObrazuBezUslugiOdmawiaNazywajacBrak sprawdza, czy brak zaplecza
 // wraca odmową nazywającą brak i drogę naprawy, a nie usterką wewnętrzną.
-func TestOsObrazuBezSilnikaOdmawiaNazywajacBrak(t *testing.T) {
+func TestOsObrazuBezUslugiOdmawiaNazywajacBrak(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 	ustawWiedzy(t, katalog, wiedza.KluczProgram,
 		filepath.Join(katalog, "nie-ma-takiego-interpretera"))

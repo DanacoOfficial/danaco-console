@@ -58,7 +58,7 @@ func numerPozycji(idPozycji *string) (int64, error) {
 // na dwa sposoby. Każda niesie kod kontraktu, więc przechodzi przez
 // `bladAutomatyki` bez zmiany znaczenia.
 var (
-	errBrakSilnikaKolejek = bladNiedostepnegoSilnika(
+	errBrakWykonawcyKolejek = bladNiedostepnegoWykonawcy(
 		"silnik kolejek nie jest wpięty — działania na kolejce automatyki nie ma kto wykonać")
 
 	errPozycjaNiewskazana = bladWskazaniaAutomatyki(
@@ -68,9 +68,9 @@ var (
 		"kolejka docelowa o nieznanym identyfikatorze")
 )
 
-// bladNiedostepnegoSilnika nazywa brak wykonawcy. Kontrakt nie ma kodu domena
+// bladNiedostepnegoWykonawcy nazywa brak wykonawcy. Kontrakt nie ma kodu domena
 // niewpięta, więc odmowa idzie kodem channel_unavailable, jedynym ponawialnym.
-func bladNiedostepnegoSilnika(powod string) error {
+func bladNiedostepnegoWykonawcy(powod string) error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 		"moduł Automations: "+powod))
 }

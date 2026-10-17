@@ -29,9 +29,9 @@ func porzadekWarstwy(warstwa shared.IdentityLayer) int {
 	}
 }
 
-// warstwaSilnika przekłada warstwę kontraktu na nazwę warstwy silnika nakładki.
+// warstwaInjection przekłada warstwę kontraktu na nazwę warstwy silnika nakładki.
 // Przekład jest jedynym miejscem styku obu nazewnictw.
-func warstwaSilnika(warstwa shared.IdentityLayer) string {
+func warstwaInjection(warstwa shared.IdentityLayer) string {
 	switch warstwa {
 	case shared.IdentityLayerConstitution:
 		return injection.WarstwaKonstytucja
@@ -123,24 +123,24 @@ func odciskPromptu(prompt string) string {
 	return hex.EncodeToString(suma[:])
 }
 
-// OverlaySilnika przekłada nakładkę obowiązującą na nakładkę silnika wraz
-// z trybem. Silnik zostaje nietknięty, a rozstrzygnięcie „zastąpić czy dopisać"
+// OverlayInjection przekłada nakładkę obowiązującą na nakładkę silnika wraz
+// z trybem. Program zostaje nietknięty, a rozstrzygnięcie „zastąpić czy dopisać"
 // przychodzi z danych katalogu, nie z kodu kanału.
-func OverlaySilnika(wynik shared.IdentityEffectiveGetResponse) injection.Overlay {
+func OverlayInjection(wynik shared.IdentityEffectiveGetResponse) injection.Overlay {
 	warstwy := make([]injection.Warstwa, 0, len(wynik.Layers))
 	for _, warstwa := range wynik.Layers {
 		warstwy = append(warstwy, injection.Warstwa{
-			Nazwa: warstwaSilnika(warstwa.Layer),
+			Nazwa: warstwaInjection(warstwa.Layer),
 			Tresc: warstwa.Content,
 		})
 	}
-	return injection.NowyOverlay(trybSilnika(wynik.Mode), warstwy...)
+	return injection.NowyOverlay(trybInjection(wynik.Mode), warstwy...)
 }
 
-// trybSilnika przekłada tryb kontraktu na tryb silnika nakładki: ZASTAP na
+// trybInjection przekłada tryb kontraktu na tryb silnika nakładki: ZASTAP na
 // TrybZastap (`--system-prompt`), DOLACZ na TrybDopisz
 // (`--append-system-prompt`).
-func trybSilnika(tryb shared.IdentityMode) string {
+func trybInjection(tryb shared.IdentityMode) string {
 	if trybLubDomyslny(tryb, shared.IdentityModeZASTAP) == shared.IdentityModeDOLACZ {
 		return injection.TrybDopisz
 	}

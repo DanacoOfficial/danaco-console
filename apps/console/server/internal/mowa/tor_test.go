@@ -1,4 +1,4 @@
-// Silnik mowy przy włączonym torze programów: pomocnik idzie na serwer programów, a jego niedostępność jest
+// Usluga mowy przy włączonym torze programów: pomocnik idzie na serwer programów, a jego niedostępność jest
 // odmową nazywającą serwer, nie brakiem biblioteki w Pythonie.
 package mowa
 
@@ -26,7 +26,7 @@ func TestPomocnikMowyNaNiedostepnymSerwerzeProgramowDajeOdmoweZSerwerem(t *testi
 		t.Fatalf("uruchomienie bez serwera programów udało się: %q", wynik.Wyjscie)
 	}
 	odmowa := odmowaUruchomienia("", err, wynik)
-	var brak *BrakSilnika
+	var brak *BrakUslugi
 	if !errors.As(odmowa, &brak) || !brak.NaSerwerzeProgramow {
 		t.Fatalf("oczekiwano odmowy BrakSilnika z serwera programów, jest: %T %v", odmowa, odmowa)
 	}

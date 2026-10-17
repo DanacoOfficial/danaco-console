@@ -134,7 +134,7 @@ func zaleznosciZewnetrzne() []ZaleznoscZewnetrzna {
 		{Narzedzie: narzedzieSerweraTypeScript,
 			Zakres: "przejście do definicji, wystąpienia symbolu i refaktoryzacje " +
 				"semantyczne plików TypeScriptu w module Developer"},
-		{Narzedzie: narzedzieSilnikaKontenerow,
+		{Narzedzie: narzedzieSrodowiskaKontenerow,
 			Zakres: "wykaz kontenerów i obrazów, budowanie obrazu i uruchomienie stosu " +
 				"w zakładce Containers"},
 		{Narzedzie: narzedzieSSH,

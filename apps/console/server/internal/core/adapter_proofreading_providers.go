@@ -74,9 +74,9 @@ var narzedzieVale = zewnetrzne.Narzedzie{
 	Nazwa: "vale", Program: "vale", Pakiet: "vale (jeden plik wykonywalny z wydania projektu)", Nexus: "vale",
 }
 
-// ustalenieSilnika niesie jedno ustalenie zewnętrznego silnika w postaci,
+// ustalenieDostawcy niesie jedno ustalenie zewnętrznego silnika w postaci,
 // którą komenda odkłada w bazie danych czynności korekty.
-type ustalenieSilnika struct {
+type ustalenieDostawcy struct {
 	rodzaj     shared.ProofreadCheckKind
 	waga       shared.ProofreadSeverity
 	segment    string
@@ -84,10 +84,10 @@ type ustalenieSilnika struct {
 	propozycja string
 }
 
-// ustaleniaSilnikow zbiera ustalenia wszystkich silników zewnętrznych, które
+// ustaleniaDostawcow zbiera ustalenia wszystkich silników zewnętrznych, które
 // na tej maszynie stoją; silnik nieobecny nie jest odmową czynności.
-func (a *adapterTlumaczenia) ustaleniaSilnikow(ctx context.Context,
-	jezyk, tresc string) ([]ustalenieSilnika, error) {
+func (a *adapterTlumaczenia) ustaleniaDostawcow(ctx context.Context,
+	jezyk, tresc string) ([]ustalenieDostawcy, error) {
 
 	if a.launcher == nil {
 		// Rdzeń złożony bez warstwy kanału nie ma czym wystartować programu.
@@ -118,7 +118,7 @@ func (a *adapterTlumaczenia) ustaleniaSilnikow(ctx context.Context,
 		return nil, bladKorektyZewnetrznej("nie można odłożyć treści panelu do korekty: " + err.Error())
 	}
 
-	var ustalenia []ustalenieSilnika
+	var ustalenia []ustalenieDostawcy
 	switch {
 	case stoiLanguageTool:
 		zLanguageToola, err := a.korektaLanguageToolem(ctx, katalog, plikTresci, oznaczenie, tresc)
@@ -169,7 +169,7 @@ type odpowiedzLanguageToola struct {
 // korektaLanguageToolem przeprowadza jeden przebieg programu LanguageTool
 // i przekłada jego wynik JSON na ustalenia silnika.
 func (a *adapterTlumaczenia) korektaLanguageToolem(ctx context.Context,
-	katalog, plikTresci, jezyk, tresc string) ([]ustalenieSilnika, error) {
+	katalog, plikTresci, jezyk, tresc string) ([]ustalenieDostawcy, error) {
 
 	wyjscie, err := a.wolajKorekte(ctx, katalog, narzedzieLanguageToola, []string{
 		"-jar", archiwumKorekty(), "--language", jezyk,
@@ -186,7 +186,7 @@ func (a *adapterTlumaczenia) korektaLanguageToolem(ctx context.Context,
 	}
 
 	znaki := []rune(tresc)
-	ustalenia := make([]ustalenieSilnika, 0, len(odpowiedz.Matches))
+	ustalenia := make([]ustalenieDostawcy, 0, len(odpowiedz.Matches))
 	for _, trafienie := range odpowiedz.Matches {
 		fragment, jest := fragmentTresci(znaki, trafienie.Offset, trafienie.Length)
 		if !jest {
@@ -199,7 +199,7 @@ func (a *adapterTlumaczenia) korektaLanguageToolem(ctx context.Context,
 				trafienie.Replacements[0].Value +
 				string(znaki[trafienie.Offset+trafienie.Length:])
 		}
-		ustalenia = append(ustalenia, ustalenieSilnika{
+		ustalenia = append(ustalenia, ustalenieDostawcy{
 			rodzaj:     rodzajKorektyLanguageToola(trafienie.Rule.Category.ID),
 			waga:       wagaKorektyLanguageToola(trafienie.Rule.IssueType),
 			segment:    fragment,
@@ -305,7 +305,7 @@ func czyOznaczenieJezyka(napis string) bool {
 // korektaHunspellem sprawdza ortografię treści panelu i przekłada wyjście
 // w postaci ispellowej programu na ustalenia silnika.
 func (a *adapterTlumaczenia) korektaHunspellem(ctx context.Context,
-	katalog, plikTresci, jezyk, tresc string) ([]ustalenieSilnika, error) {
+	katalog, plikTresci, jezyk, tresc string) ([]ustalenieDostawcy, error) {
 
 	slownik, err := a.slownikHunspella(ctx, katalog, jezyk)
 	if err != nil {
@@ -318,7 +318,7 @@ func (a *adapterTlumaczenia) korektaHunspellem(ctx context.Context,
 		return nil, err
 	}
 
-	ustalenia := []ustalenieSilnika{}
+	ustalenia := []ustalenieDostawcy{}
 	for _, wiersz := range strings.Split(string(wyjscie), "\n") {
 		slowo, propozycje, jest := niepoprawneSlowoHunspella(wiersz)
 		if !jest {
@@ -329,7 +329,7 @@ func (a *adapterTlumaczenia) korektaHunspellem(ctx context.Context,
 			// Podmiana wchodzi wyłącznie przy jednym wystąpieniu słowa w treści.
 			propozycja = strings.Replace(tresc, slowo, propozycje[0], 1)
 		}
-		ustalenia = append(ustalenia, ustalenieSilnika{
+		ustalenia = append(ustalenia, ustalenieDostawcy{
 			rodzaj:     shared.ProofreadCheckKindSpelling,
 			waga:       shared.ProofreadSeverityError,
 			segment:    slowo,
@@ -466,7 +466,7 @@ const konfiguracjaVale = "MinAlertLevel = suggestion\n\n[*]\nBasedOnStyles = Val
 // korektaVale mierzy prozę panelu programem Vale i przekłada jego wyjście
 // JSON na ustalenia silnika, posortowane dla powtarzalności identyfikatorów.
 func (a *adapterTlumaczenia) korektaVale(ctx context.Context,
-	katalog, tresc string) ([]ustalenieSilnika, error) {
+	katalog, tresc string) ([]ustalenieDostawcy, error) {
 
 	konfiguracja := filepath.Join(katalog, nazwaKonfiguracjiVale)
 	if err := os.WriteFile(konfiguracja, []byte(konfiguracjaVale), 0o600); err != nil {
@@ -489,14 +489,14 @@ func (a *adapterTlumaczenia) korektaVale(ctx context.Context,
 		return nil, bladKorektyZewnetrznej("vale oddał wynik, którego nie da się rozłożyć " +
 			"jako JSON: " + err.Error())
 	}
-	ustalenia := []ustalenieSilnika{}
+	ustalenia := []ustalenieDostawcy{}
 	for _, zgloszenia := range wedlugPliku {
 		for _, zgloszenie := range zgloszenia {
 			if strings.EqualFold(zgloszenie.Check, "vale.spelling") {
 				// Reguła wyłączona konfiguracją nie wejdzie do ustaleń mimo to.
 				continue
 			}
-			ustalenia = append(ustalenia, ustalenieSilnika{
+			ustalenia = append(ustalenia, ustalenieDostawcy{
 				rodzaj:   shared.ProofreadCheckKindStyle,
 				waga:     shared.ProofreadSeverityHint,
 				segment:  zgloszenie.Match,

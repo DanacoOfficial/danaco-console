@@ -701,7 +701,7 @@ postawMowe() {
 }
 
 # pobierzWagiMowy ściąga wagi modelu z góry. Parametry ładowania (procesor, int8)
-# są te same, którymi pracuje pomocnik (pomocniki/transkrypcja/silnik.py) — wagi
+# są te same, którymi pracuje pomocnik (pomocniki/transkrypcja/transcriber.py) — wagi
 # mają zostać pobrane w tej postaci, w której zostaną potem użyte.
 pobierzWagiMowy() {
 	local model="$1"

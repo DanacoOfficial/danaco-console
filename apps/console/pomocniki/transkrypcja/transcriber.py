@@ -29,13 +29,13 @@ PRZYJMOWANE_ROZSZERZENIA = (".wav", ".ogg", ".m4a", ".webm")
 _SZABLON_KATALOGU = "models--Systran--faster-whisper-{}"
 
 
-def silnik_obecny() -> bool:
+def program_obecny() -> bool:
     """Czy moduł faster_whisper da się w ogóle zaimportować."""
     # Sprawdzenie idzie przez find_spec, nie import: import ciągnie ciężką bibliotekę natywną.
     return importlib.util.find_spec("faster_whisper") is not None
 
 
-def wersja_silnika() -> str:
+def wersja_programu() -> str:
     """Wersja zainstalowanego pakietu faster-whisper albo pusty napis."""
     try:
         from importlib.metadata import version
@@ -82,7 +82,7 @@ def opis_python() -> str:
     return platform.python_version()
 
 
-def powod_braku_silnika() -> str:
+def powod_braku_programu() -> str:
     """Odmowa trójczęściowa dla przypadku: nie ma modułu faster_whisper."""
     # Zdanie rozpoznawcze jest dosłowne i niezmienne: Operator trafia po nim do właściwego akapitu README.
     return (

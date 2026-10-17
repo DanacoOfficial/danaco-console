@@ -52,7 +52,7 @@ func (a *adapterPrzegladarki) ZbadajDostepnosc(ctx context.Context,
 	if err != nil {
 		return shared.BrowserAccessibilityAuditResponse{}, err
 	}
-	if a.silnik == nil || a.silnik.launcher == nil {
+	if a.sterownik == nil || a.sterownik.launcher == nil {
 		return shared.BrowserAccessibilityAuditResponse{}, protocol.JakoError(
 			protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 				"moduł Browser: serwer nie ma uruchamiacza procesów — audyt dostępności nie ma "+
@@ -127,7 +127,7 @@ func (a *adapterPrzegladarki) ZbadajDostepnosc(ctx context.Context,
 		ErrorCount:   naruszen,
 		WarningCount: ostrzezen,
 		NoticeCount:  uwag,
-		ToolVersion:  wersjaProgramuAudytu(ctx, a.silnik),
+		ToolVersion:  wersjaProgramuAudytu(ctx, a.sterownik),
 		AuditedAt:    time.Now().UnixMilli(),
 	}, nil
 }
@@ -140,7 +140,7 @@ func (a *adapterPrzegladarki) wolajAudytDostepnosci(ctx context.Context, adres, 
 	przegladarka := narzedzieChromium()
 	sciezkaPrzegladarki, jest := zewnetrzne.Odnajdz(przegladarka)
 	if !jest {
-		return zewnetrzne.Wynik{}, bladSilnikaPrzegladarki("browser.accessibility.audit",
+		return zewnetrzne.Wynik{}, bladSterownikaPrzegladarki("browser.accessibility.audit",
 			&zewnetrzne.BrakNarzedzia{Narzedzie: przegladarka})
 	}
 
@@ -197,11 +197,11 @@ func (a *adapterPrzegladarki) wolajAudytDostepnosci(ctx context.Context, adres, 
 	}
 	argumenty = append(argumenty, adres)
 
-	okno, zasady, obszar := a.silnik.zasiegSilnika(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.silnik.launcher, okno, zasady, obszar,
+	okno, zasady, obszar := a.sterownik.zasiegSterownika(ctx)
+	wynik, err := zewnetrzne.Wolaj(ctx, a.sterownik.launcher, okno, zasady, obszar,
 		narzedziePa11y, argumenty, obszar.KatalogRoboczy, granica+granicaZapasuAudytu)
 	if err != nil {
-		return zewnetrzne.Wynik{}, bladSilnikaPrzegladarki("browser.accessibility.audit", err)
+		return zewnetrzne.Wynik{}, bladSterownikaPrzegladarki("browser.accessibility.audit", err)
 	}
 	return wynik, nil
 }
@@ -243,12 +243,12 @@ func poziomDostepnosci(nazwa string) string {
 
 // wersjaProgramuAudytu pyta program o jego własną wersję. Odpowiedź wchodzi do
 // wyniku, bo wykaz naruszeń zależy od wydania reguł programu audytującego.
-func wersjaProgramuAudytu(ctx context.Context, silnik *silnikPrzegladarki) string {
-	if silnik == nil || silnik.launcher == nil {
+func wersjaProgramuAudytu(ctx context.Context, sterownik *sterownikPrzegladarki) string {
+	if sterownik == nil || sterownik.launcher == nil {
 		return ""
 	}
-	okno, zasady, obszar := silnik.zasiegSilnika(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, silnik.launcher, okno, zasady, obszar,
+	okno, zasady, obszar := sterownik.zasiegSterownika(ctx)
+	wynik, err := zewnetrzne.Wolaj(ctx, sterownik.launcher, okno, zasady, obszar,
 		narzedziePa11y, []string{"--version"}, obszar.KatalogRoboczy, granicaSondyWersji)
 	if err != nil {
 		return ""

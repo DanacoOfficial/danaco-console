@@ -51,7 +51,7 @@ func (a *adapterDevelopera) UstawPolaczenieDanych(ctx context.Context,
 		return shared.DeveloperDataConnectionSetResponse{}, bladZadaniaDevelopera(
 			"połączenie wymaga wskazania bazy")
 	}
-	if !znanySilnikDanych(z.Engine) {
+	if !znanySystemBazy(z.Engine) {
 		return shared.DeveloperDataConnectionSetResponse{}, bladZadaniaDevelopera(
 			"nieznany silnik bazy danych: " + string(z.Engine))
 	}
@@ -72,7 +72,7 @@ func (a *adapterDevelopera) UstawPolaczenieDanych(ctx context.Context,
 		Kod:           kod,
 		OknoKod:       okno.Id,
 		Nazwa:         nazwa,
-		Silnik:        z.Engine,
+		SystemBazy:    z.Engine,
 		Host:          z.Host,
 		Baza:          baza,
 		Uzytkownik:    z.User,
@@ -126,7 +126,7 @@ func polaczenieKontraktu(wiersz dane.PolaczenieDanych) shared.DataConnection {
 	opis := shared.DataConnection{
 		Id:            wiersz.Kod,
 		Name:          wiersz.Nazwa,
-		Engine:        wiersz.Silnik,
+		Engine:        wiersz.SystemBazy,
 		Host:          wiersz.Host,
 		Database:      wiersz.Baza,
 		User:          wiersz.Uzytkownik,
@@ -140,8 +140,8 @@ func polaczenieKontraktu(wiersz dane.PolaczenieDanych) shared.DataConnection {
 	return opis
 }
 
-func znanySilnikDanych(silnik shared.DataEngine) bool {
-	switch silnik {
+func znanySystemBazy(systemBazy shared.DataEngine) bool {
+	switch systemBazy {
 	case shared.DataEnginePostgres, shared.DataEngineMysql, shared.DataEngineSqlite:
 		return true
 	default:
@@ -181,7 +181,7 @@ func wezlySchematu(ctx context.Context, baza *sql.DB, polaczenie dane.Polaczenie
 	wskazanie string, glebokosc int) ([]shared.DataSchemaNode, error) {
 
 	wezly := make([]shared.DataSchemaNode, 0, 64)
-	zapytanie, argumenty := zapytanieOSchemat(polaczenie.Silnik, wskazanie)
+	zapytanie, argumenty := zapytanieOSchemat(polaczenie.SystemBazy, wskazanie)
 	wiersze, err := baza.QueryContext(ctx, zapytanie, argumenty...)
 	if err != nil {
 		return nil, err
@@ -223,8 +223,8 @@ func wezlySchematu(ctx context.Context, baza *sql.DB, polaczenie dane.Polaczenie
 }
 
 // Wskazanie tabeli wchodzi parametrem: nazwa wklejona do polecenia jest wstrzyknięciem SQL.
-func zapytanieOSchemat(silnik shared.DataEngine, wskazanie string) (string, []any) {
-	switch silnik {
+func zapytanieOSchemat(systemBazy shared.DataEngine, wskazanie string) (string, []any) {
+	switch systemBazy {
 	case shared.DataEnginePostgres:
 		return `SELECT table_name, column_name, data_type, is_nullable
 		        FROM information_schema.columns
@@ -271,7 +271,7 @@ func (a *adapterDevelopera) WykonajZapytanieDanych(ctx context.Context,
 				"z opisu połączenia")
 	}
 	if z.Explain != nil && *z.Explain {
-		polecenie = przedrostekPlanu(polaczenie.Silnik) + " " + polecenie
+		polecenie = przedrostekPlanu(polaczenie.SystemBazy) + " " + polecenie
 		zmieniajace = false
 	}
 
@@ -308,8 +308,8 @@ func poleceniZmieniajace(polecenie string) bool {
 	}
 }
 
-func przedrostekPlanu(silnik shared.DataEngine) string {
-	switch silnik {
+func przedrostekPlanu(systemBazy shared.DataEngine) string {
+	switch systemBazy {
 	case shared.DataEnginePostgres:
 		return "EXPLAIN (ANALYZE false, VERBOSE true)"
 	case shared.DataEngineSqlite:
@@ -659,7 +659,7 @@ func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, er
 		host = strings.TrimSpace(*polaczenie.Host)
 	}
 
-	switch polaczenie.Silnik {
+	switch polaczenie.SystemBazy {
 	case shared.DataEnginePostgres:
 		port := int64(5432)
 		if polaczenie.Port != nil {
@@ -690,7 +690,7 @@ func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, er
 
 	default:
 		return "", "", bladZadaniaDevelopera(
-			"nieznany silnik bazy danych: " + string(polaczenie.Silnik))
+			"nieznany silnik bazy danych: " + string(polaczenie.SystemBazy))
 	}
 }
 

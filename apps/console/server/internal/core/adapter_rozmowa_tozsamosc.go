@@ -79,6 +79,6 @@ func overlayZapytania(wynik shared.IdentityEffectiveGetResponse) models.Overlay 
 		Konstytucja: strings.Join(warstwy[shared.IdentityLayerConstitution], spoinaWarstw),
 		ProfilRoli:  strings.Join(warstwy[shared.IdentityLayerProfile], spoinaWarstw),
 		Ekspertyza:  strings.Join(warstwy[shared.IdentityLayerExpertise], spoinaWarstw),
-		Tryb:        OverlaySilnika(wynik).Tryb,
+		Tryb:        OverlayInjection(wynik).Tryb,
 	}
 }

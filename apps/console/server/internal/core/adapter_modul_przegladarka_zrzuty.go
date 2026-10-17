@@ -38,7 +38,7 @@ func (a *adapterPrzegladarki) WykonajZrzut(ctx context.Context,
 		wartoscLiczby(z.X), wartoscLiczby(z.Y), wartoscLiczby(z.Width), wartoscLiczby(z.Height),
 		[2]int{wynik.Szerokosc, wynik.Wysokosc})
 	if err != nil {
-		return shared.BrowserScreenshotCaptureResponse{}, bladSilnikaPrzegladarki("browser.screenshot.capture", err)
+		return shared.BrowserScreenshotCaptureResponse{}, bladSterownikaPrzegladarki("browser.screenshot.capture", err)
 	}
 	bajty, err := base64.StdEncoding.DecodeString(zapis)
 	if err != nil {

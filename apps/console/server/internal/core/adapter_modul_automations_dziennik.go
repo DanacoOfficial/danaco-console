@@ -297,7 +297,7 @@ func (a *adapterAutomatyk) ruszKolejkePrzebiegu(ctx context.Context, przebieg da
 	dzialanie shared.QueueAction) (shared.Queue, error) {
 
 	if a.kolejki == nil {
-		return shared.Queue{}, errBrakSilnikaKolejek
+		return shared.Queue{}, errBrakWykonawcyKolejek
 	}
 	if przebieg.KolejkaID == nil {
 		return shared.Queue{}, bladWskazaniaAutomatyki(

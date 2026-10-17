@@ -38,7 +38,7 @@ type PolaczenieDanych struct {
 	Kod           string
 	OknoKod       string
 	Nazwa         string
-	Silnik        shared.DataEngine
+	SystemBazy    shared.DataEngine
 	Host          *string
 	Port          *int64
 	Baza          string

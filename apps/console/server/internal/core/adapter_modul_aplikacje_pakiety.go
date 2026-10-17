@@ -481,7 +481,7 @@ func (a *adapterAplikacji) artefaktPakowaniaApp(ctx context.Context, okno string
 }
 
 // wpisyArtefaktuApp rozpakowuje archiwum artefaktu do par ścieżka→treść.
-// Silnik wdrożenia składa artefakt zawsze jako archiwum `zip`, więc pakowanie
+// Program wdrożenia składa artefakt zawsze jako archiwum `zip`, więc pakowanie
 // czyta tę postać wprost, bez zgadywania formatu.
 func (a *adapterAplikacji) wpisyArtefaktuApp(artefakt dane.ArtefaktApp) (map[string][]byte, error) {
 	bajty, err := os.ReadFile(sciezkaWMagazynieApp(a.katalogDanych, artefakt.Sciezka))

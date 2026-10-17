@@ -831,7 +831,7 @@ roboczego NIE nalezy do tego terenu.
 |---|---|
 | **Galaz** | `teren/silnik-twarzy` z `main` |
 | **Drzewo** | `~/robocze/silnik-twarzy` |
-| **Wykaz plikow** | `apps/console/server/internal/core/adapter_narzedzia_obraz_model_twarze.go` wraz ze sprawdzianami; `apps/console/server/internal/core/adapter_narzedzia_obraz_model_silniki.go`; pomocnik pythonowy `apps/console/server/internal/core/adapter_narzedzia_obraz_pomocnik_twarzy.py` |
+| **Wykaz plikow** | `apps/console/server/internal/core/adapter_narzedzia_obraz_model_twarze.go` wraz ze sprawdzianami; `apps/console/server/internal/core/adapter_image_model_programs.go`; pomocnik pythonowy `apps/console/server/internal/core/adapter_narzedzia_obraz_pomocnik_twarzy.py` |
 | **Poza terenem** | kontrakt, migracje, `internal/wiedza/`, `docs/management/` |
 
 **Przedmiot.** Pole `faces` komendy `image.upscale` istnieje w kontrakcie, wagi
@@ -1293,7 +1293,7 @@ Po domknieciu: 5,2 GB w `~/.cache/huggingface` staje sie zbedne.
 
 ### Transkrypcja pyta siec o metadane przy kazdym przebiegu
 
-`silnik.transkrybuj` (`apps/console/pomocniki/transkrypcja/silnik.py`) wola
+`transcriber.transkrybuj` (`apps/console/pomocniki/transkrypcja/transcriber.py`) wola
 `WhisperModel(..., download_root=...)` **bez `local_files_only=True`**, choc
 droga `--wersja` ten argument ma. Zmierzone: **13 polaczen poza DNS** do
 huggingface.co przy zerowym pobraniu wag; z `HF_HUB_OFFLINE=1` przebieg jest
@@ -1303,7 +1303,7 @@ identyczny i bezsieciowy.
 wszystko lezy na dysku.
 
 **Domkniete 28.08.** `local_files_only=True` wchodzi takze do drogi transkrypcji.
-Powstal `test_silnik.py` z atrapa biblioteki: pod `pytest` przechodzi, a po usunieciu
+Powstal `test_transcriber.py` z atrapa biblioteki: pod `pytest` przechodzi, a po usunieciu
 argumentu pada. Uwaga do drabiny weryfikacji: repozytorium nie ma skryptu drabiny, wiec
 `pytest` nie biegnie nigdzie z urzedu — sprawdzian trzeba do niej wpiac, gdy powstanie.
 

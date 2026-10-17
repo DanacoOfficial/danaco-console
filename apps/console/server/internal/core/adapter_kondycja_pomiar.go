@@ -27,7 +27,7 @@ const (
 	granicaSondyProgramu = 60 * time.Second
 
 	// Zapytanie sondy modelCall jest krótkie z zamysłu: Operator płaci za każdy przebieg.
-	trescSondySilnika = "ping"
+	trescSondyModelu = "ping"
 )
 
 func (a *adapterKondycji) zmierz(ctx context.Context, sonda dane.SondaKondycji) dane.WynikSondyKondycji {
@@ -247,7 +247,7 @@ func (a *adapterKondycji) zmierzKanal(ctx context.Context, sonda dane.SondaKondy
 			"kanału „"+kod+"” nie ma w rejestrze kanałów serwera")
 		return
 	}
-	tresc := trescSondySilnika
+	tresc := trescSondyModelu
 	if sonda.TrescWysylana != nil && strings.TrimSpace(*sonda.TrescWysylana) != "" {
 		tresc = *sonda.TrescWysylana
 	}

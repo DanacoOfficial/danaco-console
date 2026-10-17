@@ -26,10 +26,10 @@ const (
 	wielkoscPartii = 256
 )
 
-// Silnik liczy osadzenia pomocnikiem lokalnym. Ustawienia trzymane są
+// Usluga liczy osadzenia pomocnikiem lokalnym. Ustawienia trzymane są
 // w silniku, a nie odczytywane przy każdym zleceniu: wołający składa je
 // z konfiguracji zasięgu i podaje gotowe.
-type Silnik struct {
+type Usluga struct {
 	// uruchamiacz — jedyna droga startu procesu w drzewie.
 	launcher session.Launcher
 	// katalogDanych — ten sam katalog, w którym leżą baza i magazyn biblioteki.
@@ -38,10 +38,10 @@ type Silnik struct {
 	ustawienia Ustawienia
 }
 
-// NowySilnik zakłada silnik na uruchamiaczu procesów i katalogu danych,
+// NowaUsluga zakłada silnik na uruchamiaczu procesów i katalogu danych,
 // z domyślnym modelem i domyślnymi limitami czasu, gotowy do użycia.
-func NowySilnik(launcher session.Launcher, katalogDanych string) *Silnik {
-	return &Silnik{
+func NowaUsluga(launcher session.Launcher, katalogDanych string) *Usluga {
+	return &Usluga{
 		launcher:      launcher,
 		katalogDanych: katalogDanych,
 		ustawienia:    UstawieniaDomyslne(),
@@ -50,21 +50,21 @@ func NowySilnik(launcher session.Launcher, katalogDanych string) *Silnik {
 
 // ZUstawieniami oddaje silnikowi komplet nastaw złożony z konfiguracji,
 // zastępując wartości domyślne modelu i limitów czasu.
-func (s *Silnik) ZUstawieniami(u Ustawienia) *Silnik {
+func (s *Usluga) ZUstawieniami(u Ustawienia) *Usluga {
 	s.ustawienia = u
 	return s
 }
 
 // Ustawienia oddaje nastawy, którymi silnik dziś pracuje: model i limity
 // czasu, tak jak zostały mu ustawione przy montażu albo domyślnie założone.
-func (s *Silnik) Ustawienia() Ustawienia {
+func (s *Usluga) Ustawienia() Ustawienia {
 	return s.ustawienia
 }
 
 // Model oddaje nazwę modelu, którym liczone są wektory. Wchodzi do odpowiedzi
 // `knowledge.index` i do wiersza wskaźnika — wektor bez nazwy modelu jest
 // liczbami, o których nie wiadomo, z czym wolno je porównywać.
-func (s *Silnik) Model() string {
+func (s *Usluga) Model() string {
 	return s.ustawienia.Model
 }
 
@@ -90,7 +90,7 @@ type odpowiedz struct {
 
 // Gotowy sprawdza, czy silnik ma czym liczyć, nie licząc niczego naprawdę.
 // Kosztuje jedno uruchomienie pomocnika z pustym wykazem tekstów.
-func (s *Silnik) Gotowy(ctx context.Context, okno session.Okno,
+func (s *Usluga) Gotowy(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar, limit time.Duration) error {
 
 	_, err := s.wolaj(ctx, okno, zasady, obszar, nil, limit)
@@ -100,7 +100,7 @@ func (s *Silnik) Gotowy(ctx context.Context, okno session.Okno,
 // Osadz zamienia teksty na wektory, zachowując ich kolejność. Idzie
 // partiami, nie wszystko naraz. Wykaz pusty oddaje wykaz pusty bez
 // uruchamiania procesu.
-func (s *Silnik) Osadz(ctx context.Context, okno session.Okno,
+func (s *Usluga) Osadz(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,
 	teksty []string, limit time.Duration) ([][]float32, error) {
 
@@ -130,7 +130,7 @@ func (s *Silnik) Osadz(ctx context.Context, okno session.Okno,
 
 // wolaj przeprowadza jedno uruchomienie pomocnika i czyta jego odpowiedź,
 // z granicą czasu wskazaną wołaniem, nigdy bez niej.
-func (s *Silnik) wolaj(ctx context.Context, okno session.Okno,
+func (s *Usluga) wolaj(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,
 	teksty []string, limit time.Duration) ([][]float32, error) {
 
@@ -165,7 +165,7 @@ func (s *Silnik) wolaj(ctx context.Context, okno session.Okno,
 	if err != nil {
 		var brakNarzedzia *zewnetrzne.BrakNarzedzia
 		if errors.As(err, &brakNarzedzia) {
-			return nil, &BrakSilnika{Rodzaj: BrakInterpretera, Model: s.ustawienia.Model,
+			return nil, &BrakUslugi{Rodzaj: BrakInterpretera, Model: s.ustawienia.Model,
 				WagaMb: WagaModeluMb, Powod: err.Error()}
 		}
 		return nil, errors.New("wskaźnik znaczenia: " + err.Error())
@@ -176,7 +176,7 @@ func (s *Silnik) wolaj(ctx context.Context, okno session.Okno,
 // odczytaj rozbiera odpowiedź pomocnika i zamienia nazwany brak na typowaną
 // odmowę. Odpowiedź nieczytelna jest usterką, a nie brakiem: brak pomocnik umie
 // nazwać sam, więc nieczytelność znaczy, że coś innego niż on pisało na wyjście.
-func (s *Silnik) odczytaj(wynik zewnetrzne.Wynik) ([][]float32, error) {
+func (s *Usluga) odczytaj(wynik zewnetrzne.Wynik) ([][]float32, error) {
 	var wczytana odpowiedz
 	if err := json.Unmarshal(wynik.Wyjscie, &wczytana); err != nil {
 		return nil, errors.New("wskaźnik znaczenia: odpowiedź pomocnika osadzeń " +
@@ -185,7 +185,7 @@ func (s *Silnik) odczytaj(wynik zewnetrzne.Wynik) ([][]float32, error) {
 			"; naprawa: zgłosić usterkę pomocnika osadzeń")
 	}
 	if !wczytana.Ok {
-		return nil, &BrakSilnika{
+		return nil, &BrakUslugi{
 			Rodzaj: wczytana.Brak,
 			Model:  s.ustawienia.Model,
 			WagaMb: wczytana.WagaMb,

@@ -37,16 +37,16 @@ type repozytoriumWybudzen interface {
 	ZapiszPrzebieg(ctx context.Context, przebieg dane.Przebieg) (dane.Przebieg, error)
 }
 
-// silnikWybudzen prowadzi oczekiwania biegów: zakłada je, doręcza sygnały i pilnuje terminów zegara pętli.
-type silnikWybudzen struct {
+// koordynatorWybudzen prowadzi oczekiwania biegów: zakłada je, doręcza sygnały i pilnuje terminów zegara pętli.
+type koordynatorWybudzen struct {
 	repozytorium repozytoriumWybudzen
 	dziennik     *log.Logger
 }
 
-// nowySilnikWybudzen wiąże silnik z repozytorium adaptera Automations.
+// nowyKoordynatorWybudzen wiąże silnik z repozytorium adaptera Automations.
 // Repozytorium, które nie niesie bytów pętli, daje silnik pusty zamiast awarii:
 // rdzeń wstaje, automatyka pracuje, a wybudzeń po prostu nie ma.
-func nowySilnikWybudzen(automatyki *adapterAutomatyk, dziennik *log.Logger) *silnikWybudzen {
+func nowyKoordynatorWybudzen(automatyki *adapterAutomatyk, dziennik *log.Logger) *koordynatorWybudzen {
 	if automatyki == nil || automatyki.repozytorium == nil {
 		return nil
 	}
@@ -54,18 +54,18 @@ func nowySilnikWybudzen(automatyki *adapterAutomatyk, dziennik *log.Logger) *sil
 	if !spelnia {
 		return nil
 	}
-	return &silnikWybudzen{repozytorium: petla, dziennik: dziennik}
+	return &koordynatorWybudzen{repozytorium: petla, dziennik: dziennik}
 }
 
 // Uruchom wpina silnik w cykl życia rdzenia; pierwsze sprawdzenie idzie od razu po starcie, żeby terminy minione w czasie postoju rdzenia zostały rozstrzygnięte bez czekania na pełny takt.
-func (s *silnikWybudzen) Uruchom(zycie context.Context) {
+func (s *koordynatorWybudzen) Uruchom(zycie context.Context) {
 	if s == nil {
 		return
 	}
 	go s.petla(zycie)
 }
 
-func (s *silnikWybudzen) petla(zycie context.Context) {
+func (s *koordynatorWybudzen) petla(zycie context.Context) {
 	zegar := time.NewTicker(interwalWybudzen)
 	defer zegar.Stop()
 	s.sprawdzTerminy(zycie, time.Now().UTC())
@@ -80,7 +80,7 @@ func (s *silnikWybudzen) petla(zycie context.Context) {
 }
 
 // Zawies zatrzymuje bieg na sygnał ze świata i przestawia go w stan oczekuje; kolejność ma znaczenie, najpierw wiersz oczekiwania, potem stan biegu, żeby awaria między nimi nie zostawiła biegu bez oczekiwania.
-func (s *silnikWybudzen) Zawies(ctx context.Context, przebiegKod, krok, sygnal string,
+func (s *koordynatorWybudzen) Zawies(ctx context.Context, przebiegKod, krok, sygnal string,
 	termin *string, poTerminie string) (dane.OczekiwanieBiegu, error) {
 
 	if s == nil {
@@ -110,7 +110,7 @@ func (s *silnikWybudzen) Zawies(ctx context.Context, przebiegKod, krok, sygnal s
 // Wybudz doręcza sygnał wszystkim biegom, które na niego czekają, i zwraca
 // liczbę wybudzonych. Sygnał bez adresata nie jest błędem: świat zewnętrzny nie
 // wie, które biegi czekają, więc zero wybudzonych to poprawna odpowiedź.
-func (s *silnikWybudzen) Wybudz(ctx context.Context, sygnal string, tresc *string) (int, error) {
+func (s *koordynatorWybudzen) Wybudz(ctx context.Context, sygnal string, tresc *string) (int, error) {
 	if s == nil {
 		return 0, errors.New("silnik wybudzeń niewpięty")
 	}
@@ -132,7 +132,7 @@ func (s *silnikWybudzen) Wybudz(ctx context.Context, sygnal string, tresc *strin
 // ZamknijRecznie wybudza bieg na żądanie operatora, bez czekania na sygnał ani
 // na termin. Jest to trzecia — obok sygnału i terminu — droga wyjścia biegu ze
 // stanu oczekiwania.
-func (s *silnikWybudzen) ZamknijRecznie(ctx context.Context, przebiegID int64) error {
+func (s *koordynatorWybudzen) ZamknijRecznie(ctx context.Context, przebiegID int64) error {
 	if s == nil {
 		return errors.New("silnik wybudzeń niewpięty")
 	}
@@ -147,7 +147,7 @@ func (s *silnikWybudzen) ZamknijRecznie(ctx context.Context, przebiegID int64) e
 }
 
 // sprawdzTerminy rozstrzyga oczekiwania, którym minął już termin zegara pętli automatyki tego rdzenia.
-func (s *silnikWybudzen) sprawdzTerminy(ctx context.Context, teraz time.Time) {
+func (s *koordynatorWybudzen) sprawdzTerminy(ctx context.Context, teraz time.Time) {
 	spoznione, err := s.repozytorium.OczekiwaniaPoTerminie(ctx, teraz.Format(formatZnacznikaBazy))
 	if err != nil {
 		s.zapisz("silnik wybudzeń: nie można odczytać oczekiwań po terminie: %v", err)
@@ -163,7 +163,7 @@ func (s *silnikWybudzen) sprawdzTerminy(ctx context.Context, teraz time.Time) {
 
 // rozstrzygnijTermin stosuje politykę zapisaną przy zakładaniu oczekiwania.
 // Awaria jednego biegu nie zatrzymuje zegara — pętla idzie dalej.
-func (s *silnikWybudzen) rozstrzygnijTermin(ctx context.Context, o dane.OczekiwanieBiegu) error {
+func (s *koordynatorWybudzen) rozstrzygnijTermin(ctx context.Context, o dane.OczekiwanieBiegu) error {
 	switch o.PoTerminie {
 	case poTerminiePrzerwij:
 		return s.przerwij(ctx, o)
@@ -180,7 +180,7 @@ func (s *silnikWybudzen) rozstrzygnijTermin(ctx context.Context, o dane.Oczekiwa
 }
 
 // wznow zamyka oczekiwanie i przywraca bieg do pracy — tak, jak gdyby oczekiwany sygnał właśnie przyszedł.
-func (s *silnikWybudzen) wznow(ctx context.Context, o dane.OczekiwanieBiegu,
+func (s *koordynatorWybudzen) wznow(ctx context.Context, o dane.OczekiwanieBiegu,
 	powod string, tresc *string) error {
 
 	return s.zamknijIZapisz(ctx, o, powod, tresc, func(przebieg *dane.Przebieg) {
@@ -191,7 +191,7 @@ func (s *silnikWybudzen) wznow(ctx context.Context, o dane.OczekiwanieBiegu,
 
 // wznowZProba wznawia bieg, licząc próbę. `proba` nie ma górnej granicy:
 // licznik rośnie i jest widoczny, ale sam nie zatrzymuje pracy.
-func (s *silnikWybudzen) wznowZProba(ctx context.Context, o dane.OczekiwanieBiegu) error {
+func (s *koordynatorWybudzen) wznowZProba(ctx context.Context, o dane.OczekiwanieBiegu) error {
 	return s.zamknijIZapisz(ctx, o, powodTermin, nil, func(przebieg *dane.Przebieg) {
 		przebieg.Stan = "running"
 		przebieg.Proba++
@@ -200,7 +200,7 @@ func (s *silnikWybudzen) wznowZProba(ctx context.Context, o dane.OczekiwanieBieg
 
 // przerwij kończy bieg, zostawiając powód. Komunikat nazywa sygnał i krok —
 // bez tego Operator zobaczyłby bieg przerwany bez przyczyny.
-func (s *silnikWybudzen) przerwij(ctx context.Context, o dane.OczekiwanieBiegu) error {
+func (s *koordynatorWybudzen) przerwij(ctx context.Context, o dane.OczekiwanieBiegu) error {
 	powod := "bieg czekał na sygnał " + o.Sygnal + " w kroku " + o.KrokZewnetrzny +
 		"; termin minął, a rozstrzygnięcie oczekiwania brzmi „przerwij”"
 	return s.zamknijIZapisz(ctx, o, powodTermin, nil, func(przebieg *dane.Przebieg) {
@@ -215,7 +215,7 @@ func (s *silnikWybudzen) przerwij(ctx context.Context, o dane.OczekiwanieBiegu) 
 }
 
 // zamknijIZapisz domyka oczekiwanie i nanosi zmianę na przebieg; zamknięcie idzie pierwsze i jest idempotentne, dzięki czemu sygnał doręczony dwa razy wybudza bieg raz.
-func (s *silnikWybudzen) zamknijIZapisz(ctx context.Context, o dane.OczekiwanieBiegu,
+func (s *koordynatorWybudzen) zamknijIZapisz(ctx context.Context, o dane.OczekiwanieBiegu,
 	powod string, tresc *string, zmiana func(*dane.Przebieg)) error {
 
 	if err := s.repozytorium.ZamknijOczekiwanie(ctx, o.ID, powod, tresc); err != nil {
@@ -231,7 +231,7 @@ func (s *silnikWybudzen) zamknijIZapisz(ctx context.Context, o dane.OczekiwanieB
 }
 
 // zapisz nanosi wiersz do dziennika rdzenia, znosząc dziennik pusty milczącym pominięciem samego zapisu.
-func (s *silnikWybudzen) zapisz(wzorzec string, argumenty ...any) {
+func (s *koordynatorWybudzen) zapisz(wzorzec string, argumenty ...any) {
 	if s == nil || s.dziennik == nil {
 		return
 	}

@@ -127,11 +127,11 @@ func (a *adapterNarzedziObrazuModelu) Powieksz(ctx context.Context,
 		"-m", katalogModeliPowiekszenia(),
 		"-f", "png",
 	}
-	if err := a.wolajSilnik(ctx, narzedziePowiekszenia(), argumenty, granicaPowiekszenia); err != nil {
+	if err := a.wolajProgram(ctx, narzedziePowiekszenia(), argumenty, granicaPowiekszenia); err != nil {
 		return shared.ImageUpscaleResponse{}, err
 	}
 
-	bajty, err := odczytajWynikSilnika(pracownia.wyjscie, "Real-ESRGAN")
+	bajty, err := odczytajWynikProgramu(pracownia.wyjscie, "Real-ESRGAN")
 	if err != nil {
 		return shared.ImageUpscaleResponse{}, err
 	}
@@ -201,11 +201,11 @@ func (a *adapterNarzedziObrazuModelu) UsunTlo(ctx context.Context,
 
 	// Podpolecenie i jest trybem jeden plik na jeden plik; tryby p i s są tu niepotrzebne.
 	argumenty := []string{"i", "-m", nazwaModelu, pracownia.wejscie, pracownia.wyjscie}
-	if err := a.wolajSilnik(ctx, narzedzieWycinaniaTla(), argumenty, granicaWycinaniaTla); err != nil {
+	if err := a.wolajProgram(ctx, narzedzieWycinaniaTla(), argumenty, granicaWycinaniaTla); err != nil {
 		return shared.ImageBackgroundRemoveResponse{}, err
 	}
 
-	bajty, err := odczytajWynikSilnika(pracownia.wyjscie, "rembg")
+	bajty, err := odczytajWynikProgramu(pracownia.wyjscie, "rembg")
 	if err != nil {
 		return shared.ImageBackgroundRemoveResponse{}, err
 	}

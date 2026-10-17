@@ -1,4 +1,4 @@
-// Silnik kolejki powiadomień prowadzi cztery wejścia od faktu, o którym operator ma wiedzieć, do doręczenia.
+// Program kolejki powiadomień prowadzi cztery wejścia od faktu, o którym operator ma wiedzieć, do doręczenia.
 package zdalne
 
 import (

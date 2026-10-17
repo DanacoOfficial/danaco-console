@@ -114,9 +114,9 @@ type RepozytoriumTlumaczen interface {
 	KwestieNapisow(ctx context.Context, oknoID, panelID int64) ([]KwestiaNapisow, error)
 
 	// --- silniki i wymiana zewnętrzna (`tlumaczenie_wymiana_zewnetrzna.go`) ---
-	ProfileSilnikow(ctx context.Context, zasieg, zasiegID string) ([]ProfilSilnika, error)
-	ProfilSilnikaPoKodzie(ctx context.Context, kod string) (ProfilSilnika, error)
-	ZapiszProfilSilnika(ctx context.Context, profil ProfilSilnika) (ProfilSilnika, error)
+	ProfileDostawcow(ctx context.Context, zasieg, zasiegID string) ([]ProfilDostawcy, error)
+	ProfilDostawcyPoKodzie(ctx context.Context, kod string) (ProfilDostawcy, error)
+	ZapiszProfilDostawcy(ctx context.Context, profil ProfilDostawcy) (ProfilDostawcy, error)
 	PolitykaPivotaZasiegu(ctx context.Context, zasieg, zasiegID string) (PolitykaPivota, error)
 	ZapiszPolitykePivota(ctx context.Context, polityka PolitykaPivota) (PolitykaPivota, error)
 	ZapiszPakietPrzekazania(ctx context.Context, pakiet PakietPrzekazania) (PakietPrzekazania, error)

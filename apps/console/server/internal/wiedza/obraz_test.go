@@ -58,15 +58,15 @@ func skladnicaSprawdzianuObrazu(t *testing.T) *Skladnica {
 	return NowaSkladnica(baza.DB)
 }
 
-func silnikObrazuSprawdzianu(t *testing.T, model string,
-	odpowiedzi ...string) (*SilnikObrazu, *mockPomocnikaObrazu) {
+func uslugaObrazuSprawdzianu(t *testing.T, model string,
+	odpowiedzi ...string) (*UslugaObrazu, *mockPomocnikaObrazu) {
 
 	t.Helper()
 	mock := &mockPomocnikaObrazu{odpowiedzi: odpowiedzi}
-	silnik := NowySilnikObrazu(mock, t.TempDir()).
+	usluga := NowaUslugaObrazu(mock, t.TempDir()).
 		ZUstawieniami(Ustawienia{Program: "/bin/sh", ModelObrazu: model}).
 		ZeSkladnica(skladnicaSprawdzianuObrazu(t))
-	return silnik, mock
+	return usluga, mock
 }
 
 func plikSprawdzianu(t *testing.T, nazwa, tresc string) string {
@@ -80,13 +80,13 @@ func plikSprawdzianu(t *testing.T, nazwa, tresc string) string {
 
 // Przed naprawą sprawdzian pada: Dopasuj wołało pomocnika przy każdym wywołaniu.
 func TestDopasujDrugieZapytanieOTenSamObrazNieWolaPomocnika(t *testing.T) {
-	silnik, mock := silnikObrazuSprawdzianu(t, "model-sprawdzianu",
+	usluga, mock := uslugaObrazuSprawdzianu(t, "model-sprawdzianu",
 		`{"ok":true,"model":"model-sprawdzianu","oceny":[0.42],"pominiete":[]}`)
 	sciezka := plikSprawdzianu(t, "obraz.png", "treść obrazu")
 	okno, zasady, obszar := zasiegSprawdzianu()
 	ctx := context.Background()
 
-	oceny1, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, "czerwone koło",
+	oceny1, _, err := usluga.Dopasuj(ctx, okno, zasady, obszar, "czerwone koło",
 		[]string{sciezka}, time.Minute)
 	if err != nil {
 		t.Fatalf("pierwsze zapytanie odmówiło: %v", err)
@@ -98,7 +98,7 @@ func TestDopasujDrugieZapytanieOTenSamObrazNieWolaPomocnika(t *testing.T) {
 		t.Fatalf("pierwsze zapytanie wywołało pomocnika %d razy zamiast raz", mock.wolania)
 	}
 
-	oceny2, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, "czerwone koło",
+	oceny2, _, err := usluga.Dopasuj(ctx, okno, zasady, obszar, "czerwone koło",
 		[]string{sciezka}, time.Minute)
 	if err != nil {
 		t.Fatalf("drugie zapytanie odmówiło: %v", err)
@@ -114,20 +114,20 @@ func TestDopasujDrugieZapytanieOTenSamObrazNieWolaPomocnika(t *testing.T) {
 
 // Kryterium 2: wynik innego modelu opisuje inną przestrzeń, więc zmiana wiedza_model_obrazu unieważnia zapis.
 func TestZmianaModeluObrazuWymuszaPonowneLiczenie(t *testing.T) {
-	silnik, mock := silnikObrazuSprawdzianu(t, "pierwszy-model",
+	usluga, mock := uslugaObrazuSprawdzianu(t, "pierwszy-model",
 		`{"ok":true,"model":"pierwszy-model","oceny":[0.3],"pominiete":[]}`,
 		`{"ok":true,"model":"drugi-model","oceny":[0.9],"pominiete":[]}`)
 	sciezka := plikSprawdzianu(t, "obraz.png", "treść obrazu")
 	okno, zasady, obszar := zasiegSprawdzianu()
 	ctx := context.Background()
 
-	if _, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
+	if _, _, err := usluga.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
 		[]string{sciezka}, time.Minute); err != nil {
 		t.Fatalf("pierwsze zapytanie odmówiło: %v", err)
 	}
 
-	silnik.ZUstawieniami(Ustawienia{Program: "/bin/sh", ModelObrazu: "drugi-model"})
-	oceny, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
+	usluga.ZUstawieniami(Ustawienia{Program: "/bin/sh", ModelObrazu: "drugi-model"})
+	oceny, _, err := usluga.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
 		[]string{sciezka}, time.Minute)
 	if err != nil {
 		t.Fatalf("zapytanie po zmianie modelu odmówiło: %v", err)
@@ -143,14 +143,14 @@ func TestZmianaModeluObrazuWymuszaPonowneLiczenie(t *testing.T) {
 }
 
 func TestZmianaObrazuWymuszaPonowneLiczenie(t *testing.T) {
-	silnik, mock := silnikObrazuSprawdzianu(t, "model-sprawdzianu",
+	usluga, mock := uslugaObrazuSprawdzianu(t, "model-sprawdzianu",
 		`{"ok":true,"model":"model-sprawdzianu","oceny":[0.1],"pominiete":[]}`,
 		`{"ok":true,"model":"model-sprawdzianu","oceny":[0.8],"pominiete":[]}`)
 	sciezka := plikSprawdzianu(t, "obraz.png", "treść pierwsza")
 	okno, zasady, obszar := zasiegSprawdzianu()
 	ctx := context.Background()
 
-	if _, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
+	if _, _, err := usluga.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
 		[]string{sciezka}, time.Minute); err != nil {
 		t.Fatalf("pierwsze zapytanie odmówiło: %v", err)
 	}
@@ -159,7 +159,7 @@ func TestZmianaObrazuWymuszaPonowneLiczenie(t *testing.T) {
 		t.Fatalf("nie można nadpisać pliku sprawdzianu: %v", err)
 	}
 
-	oceny, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
+	oceny, _, err := usluga.Dopasuj(ctx, okno, zasady, obszar, "pytanie",
 		[]string{sciezka}, time.Minute)
 	if err != nil {
 		t.Fatalf("zapytanie po zmianie obrazu odmówiło: %v", err)

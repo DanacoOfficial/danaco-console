@@ -188,7 +188,7 @@ func zlozPorty(s skladPortow) Porty {
 			ZBiblioteka(s.repozytoria.Biblioteka),
 		Przegladarka: nowyAdapterPrzegladarki(s.repozytoria.Przegladanie).
 			ZMagazynem(katalogDanych).
-			ZSilnikiem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
+			ZeSterownikiem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Design: nowyAdapterDesignu(s.repozytoria.Design).ZKanalami(s.kanaly, s.repozytoria.Kanaly).
 			ZKatalogiemDanych(katalogDanych).ZMagazynemPoswiadczen(magazynPoswiadczen).
 			ZOdczytemPisma(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),

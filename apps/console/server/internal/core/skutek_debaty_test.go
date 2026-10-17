@@ -996,7 +996,7 @@ func TestPrzekazanieStanowiskaZakladaArtefakt(t *testing.T) {
 // w nagłówku. Pomija się, gdy brak silnika mowy widoczny w sondzie
 // zależności, nie jako czerwony sprawdzian.
 func TestOdsluchDebatyDajeNagranieOMierzalnejDlugosci(t *testing.T) {
-	if !czyStoiSilnikMowy() {
+	if !czyStoiProgramMowy() {
 		t.Skip("silnik mowy espeak-ng nie stoi na tej maszynie")
 	}
 	zmontowany, zycie, katalog, _, _ := zlozDebateSprawdzianu(t)
@@ -1024,9 +1024,9 @@ func TestOdsluchDebatyDajeNagranieOMierzalnejDlugosci(t *testing.T) {
 	}
 }
 
-// czyStoiSilnikMowy sprawdza obecność programu syntezy mowy na maszynie
+// czyStoiProgramMowy sprawdza obecność programu syntezy mowy na maszynie
 // budującej, bez jego uruchamiania ani odczytu wersji.
-func czyStoiSilnikMowy() bool {
+func czyStoiProgramMowy() bool {
 	for _, pozycja := range ZaleznosciZewnetrzne() {
 		if pozycja.Narzedzie.Program == narzedzieSyntezyMowy.Program {
 			return pozycja.Stoi

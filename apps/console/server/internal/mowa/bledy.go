@@ -77,12 +77,12 @@ func (b *BrakInterpretera) Unwrap() error { return b.Powod }
 func odmowaUruchomienia(program string, err error, wynik Wynik) error {
 	var brak *zewnetrzne.BrakNarzedzia
 	if errors.As(err, &brak) && brak.Przyczyna != nil {
-		return &BrakSilnika{Powod: brak.Error(), NaSerwerzeProgramow: true}
+		return &BrakUslugi{Powod: brak.Error(), NaSerwerzeProgramow: true}
 	}
 	if czyBrakInterpretera(err) {
 		return &BrakInterpretera{Program: program, Powod: err}
 	}
-	return &BrakSilnika{Powod: powodZUruchomienia(err, wynik)}
+	return &BrakUslugi{Powod: powodZUruchomienia(err, wynik)}
 }
 
 // czyBrakInterpretera rozpoznaje brak programu na ścieżce wyszukiwania po
@@ -97,9 +97,9 @@ func czyBrakInterpretera(err error) bool {
 	return strings.Contains(err.Error(), "executable file not found")
 }
 
-// BrakSilnika jest odmową: interpreter Pythona jest, ale nie ma w nim
+// BrakUslugi jest odmową: interpreter Pythona jest, ale nie ma w nim
 // modułu faster-whisper; odrębny przypadek od BrakPomocnika.
-type BrakSilnika struct {
+type BrakUslugi struct {
 	// Powod niesie to, co pomocnik powiedział na wyjściu diagnostycznym.
 	Powod string
 	// NaSerwerzeProgramow oznacza, że silnika nie dało się wywołać na serwerze programów, a nie że brakuje biblioteki.
@@ -108,7 +108,7 @@ type BrakSilnika struct {
 
 // Error nazywa brakujący moduł i podaje polecenie, którym Operator go
 // dołoży, bez twierdzenia o interpreterze, którego nie sprawdzono.
-func (b *BrakSilnika) Error() string {
+func (b *BrakUslugi) Error() string {
 	if b.NaSerwerzeProgramow {
 		return "Silnik rozpoznawania mowy niedostępny: " + strings.TrimSpace(b.Powod)
 	}
@@ -125,7 +125,7 @@ func (b *BrakSilnika) Error() string {
 
 // Unwrap nie ma czego oddać: powód przychodzi z wyjścia diagnostycznego
 // cudzego procesu jako tekst, nie jako błąd Go.
-func (b *BrakSilnika) Unwrap() error { return nil }
+func (b *BrakUslugi) Unwrap() error { return nil }
 
 // BrakNagrania jest odmową: odnośnik nie wskazuje na plik, który da się
 // przepisać; jedyna z trzech odmów wywołana daną przysłaną przez klienta.

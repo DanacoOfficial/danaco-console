@@ -1,7 +1,7 @@
 // Ten plik obsługuje dwanaście czynności Queue Managera dla zleceń kolejki,
 // polityki, zadań martwych i głębokości w czasie: `queue.item.*`,
 // `queue.policy.set`, `queue.dead.list`, `queue.depth.get`. Cykl życia
-// kolejki prowadzi `kolejka_silnik.go`.
+// kolejki prowadzi `queue_executor.go`.
 package core
 
 import (

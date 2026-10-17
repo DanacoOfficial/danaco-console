@@ -14,7 +14,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// Silnikiem wyszukiwania i zamiany jest regexp biblioteki standardowej, nie
+// Programem wyszukiwania i zamiany jest regexp biblioteki standardowej, nie
 // ripgrep; pliki ignorowane przez repozytorium są pomijane.
 //
 // ZadanieSzukania opisuje, czego i gdzie szukać: wzorzec, tryb dopasowania,

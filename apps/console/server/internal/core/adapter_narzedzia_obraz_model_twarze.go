@@ -197,7 +197,7 @@ func (a *adapterNarzedziObrazuModelu) poprawTwarze(ctx context.Context,
 		return nil, 0, bladZapleczaNiedostepnegoModeluObrazu(
 			"przebieg poprawiania twarzy nie doszedł do skutku: " + odpowiedz.Powod)
 	}
-	bajty, err := odczytajWynikSilnika(wyjscie, "GFPGAN")
+	bajty, err := odczytajWynikProgramu(wyjscie, "GFPGAN")
 	if err != nil {
 		return nil, 0, err
 	}

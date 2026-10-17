@@ -67,10 +67,10 @@ func TestWydrukNiesiePolskiPakietTesseractu(t *testing.T) {
 	}
 }
 
-// TestSilnikKontenerowStoiWWarstwieDecyzyjnej pilnuje, że wstrzymany silnik
+// TestSrodowiskoKontenerowStoiWWarstwieDecyzyjnej pilnuje, że wstrzymany silnik
 // kontenerów nie wchodzi do warstwy, którą prowizjonowanie stawia bez pytania:
 // obie jego deklaracje muszą trafić do warstwy decyzyjnej.
-func TestSilnikKontenerowStoiWWarstwieDecyzyjnej(t *testing.T) {
+func TestSrodowiskoKontenerowStoiWWarstwieDecyzyjnej(t *testing.T) {
 	policzone := 0
 	for _, pozycja := range ZaleznosciZewnetrzne() {
 		if pozycja.Narzedzie.Program != "docker" && pozycja.Narzedzie.Program != "podman" {
@@ -272,7 +272,7 @@ func TestWykazMowyNiesieRozmiarModeluIMiejscaArsenalu(t *testing.T) {
 	if wartosci["synteza.piper-glosy"] != glosyPiperaArsenalu {
 		t.Error("wykaz mowy nie wskazuje katalogu głosów pipera")
 	}
-	if wartosci["synteza.espeak-program"] != silnikEspeak {
+	if wartosci["synteza.espeak-program"] != programEspeak {
 		t.Error("wykaz mowy nie nazywa syntezatora zapasowego")
 	}
 }

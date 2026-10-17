@@ -126,12 +126,12 @@ func TestZlecenieJsonDostajeSciezkiWzgledneAObrazyJadaZNim(t *testing.T) {
 func TestSkryptPythonaJedzieZRodzenstwem(t *testing.T) {
 	katalog := t.TempDir()
 	zapiszPlik(t, filepath.Join(katalog, "transkrypcja.py"), "import silnik")
-	zapiszPlik(t, filepath.Join(katalog, "silnik.py"), "x = 1")
+	zapiszPlik(t, filepath.Join(katalog, "transcriber.py"), "x = 1")
 	zapiszPlik(t, filepath.Join(katalog, "notatki.txt"), "nie")
 
 	plan := planTestowy(t, "python-mowa", []string{"-X", "utf8", filepath.Join(katalog, "transkrypcja.py")}, "")
 	numer := strings.Split(strings.TrimPrefix(plan.argumenty[2], znacznikWe+"/we/"), "/")[0]
-	if _, err := os.Stat(filepath.Join(plan.korzen, "we", numer, "silnik.py")); err != nil {
+	if _, err := os.Stat(filepath.Join(plan.korzen, "we", numer, "transcriber.py")); err != nil {
 		t.Fatalf("rodzeństwo .py powinno jechać ze skryptem: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(plan.korzen, "we", numer, "notatki.txt")); err == nil {

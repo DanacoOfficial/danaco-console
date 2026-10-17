@@ -177,7 +177,7 @@ func promptDoZapisuDesignu(p shared.DesignPrompt, okno, kanal string) dane.Promp
 		Wykluczenia: p.Exclusions,
 		Ziarno:      p.Seed,
 		Warianty:    p.Variants,
-		Silnik:      p.Engine,
+		Model:       p.Engine,
 		Kreatywnosc: p.Creativity,
 		Okno:        okno,
 		Kanal:       kanalWiersza,

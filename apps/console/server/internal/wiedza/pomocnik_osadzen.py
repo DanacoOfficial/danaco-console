@@ -117,7 +117,7 @@ def ksztaltWag(katalog):
     return sposob, normalizacja, wymiar
 
 
-def silnikNaWagachStojacych(model, katalog, ukladWag):
+def osadzarkaNaWagachStojacych(model, katalog, ukladWag):
     """Składa silnik na wagach, które już leżą w katalogu, bez pobierania.
 
     Nazwa modelu zostaje ta z nastawy, bo pod nią rdzeń zapisuje każdą pozycję
@@ -145,7 +145,7 @@ def silnikNaWagachStojacych(model, katalog, ukladWag):
                          specific_model_path=katalog)
 
 
-def zbudujSilnik(model, katalog):
+def zbudujOsadzarke(model, katalog):
     """Oddaje silnik osadzeń: na wagach stojących albo pobierający własne."""
     try:
         from fastembed import TextEmbedding
@@ -157,7 +157,7 @@ def zbudujSilnik(model, katalog):
     if ukladWag:
         # Odmowa tutaj jest innym brakiem niż przy pobieraniu: wagi już są na dysku.
         try:
-            return silnikNaWagachStojacych(model, katalog, ukladWag)
+            return osadzarkaNaWagachStojacych(model, katalog, ukladWag)
         except Brak:
             raise
         except Exception as blad:
@@ -185,7 +185,7 @@ def main():
     wagaMb = int(zlecenie.get("wagaMb") or 0)
 
     try:
-        silnik = zbudujSilnik(model, katalog)
+        osadzarka = zbudujOsadzarke(model, katalog)
     except Brak as nazwany:
         brak(nazwany.rodzaj, nazwany.powod, wagaMb)
 
@@ -194,7 +194,7 @@ def main():
         odpowiedz({"ok": True, "model": model, "wymiar": 0, "wektory": []})
 
     try:
-        wektory = [[float(x) for x in w] for w in silnik.embed(teksty)]
+        wektory = [[float(x) for x in w] for w in osadzarka.embed(teksty)]
     except Exception as blad:  # noqa: BLE001
         brak("liczenie", "osadzanie nie powiodło się: " + str(blad), wagaMb)
 

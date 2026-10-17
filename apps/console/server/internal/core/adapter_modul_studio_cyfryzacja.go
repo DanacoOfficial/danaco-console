@@ -37,7 +37,7 @@ const (
 // jedzie tu przez JSON, bo pozycja pamięta je po to, żeby ponowienie po poprawce obrazu
 // poszło tymi samymi nastawami, którymi szło pierwsze rozpoznanie.
 type nastawyRozpoznania struct {
-	Silnik                string   `json:"silnik,omitempty"`
+	Program               string   `json:"silnik,omitempty"`
 	Jezyki                []string `json:"jezyki,omitempty"`
 	MinPewnosc            *float64 `json:"minPewnosc,omitempty"`
 	Prostowanie           bool     `json:"prostowanie,omitempty"`
@@ -805,7 +805,7 @@ func złóżNastawy(z *shared.StudioRecognitionSettings) nastawyRozpoznania {
 		MinPewnosc: z.MinConfidence,
 	}
 	if z.Engine != nil {
-		nastawy.Silnik = string(*z.Engine)
+		nastawy.Program = string(*z.Engine)
 	}
 	nastawy.Prostowanie = wartoscLogicznaZeWskaznika(z.Deskew)
 	nastawy.Odszumianie = wartoscLogicznaZeWskaznika(z.Denoise)

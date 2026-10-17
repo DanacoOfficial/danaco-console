@@ -319,7 +319,7 @@ func odczytajPolaczenieDanychDevelopera(
 	var polaczenie PolaczenieDanych
 	var tylkoOdczyt int64
 	err := wiersz.Scan(&polaczenie.Kod, &polaczenie.OknoKod, &polaczenie.Nazwa,
-		&polaczenie.Silnik, &polaczenie.Host, &polaczenie.Port, &polaczenie.Baza,
+		&polaczenie.SystemBazy, &polaczenie.Host, &polaczenie.Port, &polaczenie.Baza,
 		&polaczenie.Uzytkownik, &polaczenie.Poswiadczenie, &tylkoOdczyt)
 	polaczenie.TylkoOdczyt = tylkoOdczyt != 0
 	return polaczenie, err

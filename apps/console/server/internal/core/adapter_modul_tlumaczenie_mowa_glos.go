@@ -1,4 +1,4 @@
-// Plik obsługuje moduł Translate: dobór syntezatora i odnalezienie głosu dla panelu. Uruchomienie, plik wyjściowy i przekład odmów należą do adapter_modul_tlumaczenie_mowa_silnik.go.
+// Plik obsługuje moduł Translate: dobór syntezatora i odnalezienie głosu dla panelu. Uruchomienie, plik wyjściowy i przekład odmów należą do adapter_translation_speech_program.go.
 package core
 
 import (
@@ -27,7 +27,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 	default:
 		glos, znaleziony := glosPipera(jezyk)
 		if znaleziony {
-			return wyborSyntezatora{silnik: silnikPiper, narzedzie: piper, glos: glos}, nil
+			return wyborSyntezatora{program: programPiper, narzedzie: piper, glos: glos}, nil
 		}
 		// Brak głosu przy stojącym binarium ma osobny powód i osobną naprawę.
 		powodPipera = "binarium " + piper.Program + " stoi, ale w katalogu głosów " + katalogGlosow() +
@@ -43,7 +43,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 		Nexus:   "espeak-ng",
 	}
 	if zewnetrzne.Stoi(espeak) {
-		return wyborSyntezatora{silnik: silnikEspeak, narzedzie: espeak, glos: jezyk}, nil
+		return wyborSyntezatora{program: programEspeak, narzedzie: espeak, glos: jezyk}, nil
 	}
 
 	// Odmowa wymienia obie przyczyny; sama druga wskazywałaby espeaka, choć głos pipera bywa bliższy.
@@ -60,8 +60,8 @@ func programPipera() string {
 	if wskazane := strings.TrimSpace(os.Getenv(zmiennaPipera)); wskazane != "" {
 		return wskazane
 	}
-	if zewnetrzne.Stoi(zewnetrzne.Narzedzie{Program: silnikPiper}) {
-		return silnikPiper
+	if zewnetrzne.Stoi(zewnetrzne.Narzedzie{Program: programPiper}) {
+		return programPiper
 	}
 	return piperArsenalu
 }
@@ -73,7 +73,7 @@ func programEspeaka() string {
 	if wskazane := strings.TrimSpace(os.Getenv(zmiennaEspeaka)); wskazane != "" {
 		return wskazane
 	}
-	return silnikEspeak
+	return programEspeak
 }
 
 // katalogGlosow wskazuje katalog z plikami `.onnx` — ze zmiennej środowiska albo katalog arsenału syntezy mowy.

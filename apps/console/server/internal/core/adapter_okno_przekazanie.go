@@ -83,7 +83,7 @@ func (a *adapterPrzekazaniaOkna) Przekaz(ctx context.Context,
 	z shared.WindowHandoffRequest) (shared.WindowHandoffResponse, error) {
 
 	if a.kolejki == nil {
-		return shared.WindowHandoffResponse{}, errBrakSilnikaKolejekPrzekazania
+		return shared.WindowHandoffResponse{}, errBrakWykonawcyKolejekPrzekazania
 	}
 	zrodlowe, docelowe, sesja, err := a.rozwiazBytyZadania(ctx, z)
 	if err != nil {
@@ -259,9 +259,9 @@ func bladNieznanejSesjiPrzekazania(idSesji string, err error) error {
 	return bladPrzekazania(err)
 }
 
-// errBrakSilnikaKolejekPrzekazania nazywa brak wykonawcy pozycji kolejki.
+// errBrakWykonawcyKolejekPrzekazania nazywa brak wykonawcy pozycji kolejki.
 // Kontrakt nie ma kodu domena niewpięta, więc odmowa idzie kodem
 // `channel_unavailable`, ponawialnym po wpięciu silnika.
-var errBrakSilnikaKolejekPrzekazania = protocol.JakoError(protocol.NowyBlad(
+var errBrakWykonawcyKolejekPrzekazania = protocol.JakoError(protocol.NowyBlad(
 	shared.ErrorCodeChannelUnavailable,
 	"window.handoff: silnik kolejek nie jest wpięty — przekazania nie ma kto wykonać"))

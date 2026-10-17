@@ -223,7 +223,7 @@ func (a *adapterKolejek) ZdecydujOKroku(ctx context.Context,
 		return odpowiedzDecyzjiKroku{}, err
 	}
 
-	poZmianie := a.silnik.Pozycje(ctx, kolejkaID)
+	poZmianie := a.wykonawca.Pozycje(ctx, kolejkaID)
 	stanKolejki := stanKolejkiPoDzialaniu(shared.QueueActionResume, poZmianie)
 	if err := a.repozytorium.ZmienStanKolejki(ctx, kolejkaID, stanKolejki, shared.QueueActionResume); err != nil {
 		return odpowiedzDecyzjiKroku{}, err
@@ -310,14 +310,14 @@ func (a *adapterKolejek) zastosujDecyzje(ctx context.Context, pozycja dane.Pozyc
 		// Krok zatwierdzony po weryfikacji jest zamknięty przyjęciem wyniku, bez wykonawcy.
 		return false, doreczenieNiepotrzebne, nil
 	}
-	if a.silnik.wykonawca == nil {
+	if a.wykonawca.wykonawca == nil {
 		return false, doreczenieBezWykonawcy, nil
 	}
 	// Treść zlecenia niesie rozstrzygnięcie Operatora do wykonawcy tą samą drogą co zawsze.
 	zPolecenia := pozycja
 	zPolecenia.Stan = stanPozycjiWykonywana
 	zPolecenia.TrescZlecenia = trescZDecyzja(pozycja.TrescZlecenia, wstrzymanie)
-	return true, "", a.silnik.wykonaj(ctx, zPolecenia)
+	return true, "", a.wykonawca.wykonaj(ctx, zPolecenia)
 }
 
 // trescZDecyzja dokleja rozstrzygnięcie Operatora do treści zlecenia kroku, wyłącznie

@@ -12,7 +12,7 @@ import (
 	"danacoconsole/server/internal/zewnetrzne"
 )
 
-func TestSilnikMowyNaSerwerzeProgramow(t *testing.T) {
+func TestUslugaMowyNaSerwerzeProgramow(t *testing.T) {
 	nagranie := os.Getenv("DANACO_MOWA_NAGRANIE")
 	if os.Getenv(zewnetrzne.ZmiennaSerwerProgramow) == "" || nagranie == "" {
 		t.Skip("próba na żywo wymaga serwera programów i nagrania")
@@ -22,15 +22,15 @@ func TestSilnikMowyNaSerwerzeProgramow(t *testing.T) {
 	}
 	t.Cleanup(zewnetrzne.WylaczTor)
 	t.Chdir("../../..")
-	silnik := NowySilnik(nil)
+	usluga := NowaUsluga(nil)
 
-	gotowosc, err := silnik.Dostepnosc(context.Background(), session.Okno{}, session.Zasady{}, session.Obszar{})
+	gotowosc, err := usluga.Dostepnosc(context.Background(), session.Okno{}, session.Zasady{}, session.Obszar{})
 	if err != nil || !gotowosc.Gotowy {
 		t.Fatalf("gotowość silnika: %+v %v", gotowosc, err)
 	}
 	t.Logf("gotowość: %+v", gotowosc)
 
-	transkrypcja, err := silnik.Transkrybuj(context.Background(), Zlecenie{Odnosnik: nagranie})
+	transkrypcja, err := usluga.Transkrybuj(context.Background(), Zlecenie{Odnosnik: nagranie})
 	if err != nil {
 		t.Fatalf("transkrypcja: %v", err)
 	}

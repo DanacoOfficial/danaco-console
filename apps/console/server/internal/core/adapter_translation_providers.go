@@ -1,4 +1,4 @@
-// Silniki przekladu i przebieg pakietowy modulu Translate: profile silnikow,
+// Dostawcy przekladu i przebieg pakietowy modulu Translate: profile silnikow,
 // porownanie kanalow, polityka pivota oraz uruchomienie zlecenia pakietowego
 // translate.batch.run.
 package core
@@ -12,37 +12,37 @@ import (
 )
 
 const (
-	// przedrostekProfiluSilnika znakuje identyfikator profilu silnika nadany
+	// przedrostekProfiluDostawcy znakuje identyfikator profilu silnika nadany
 	// przez rdzen przy jego zapisie.
-	przedrostekProfiluSilnika = "sil-"
+	przedrostekProfiluDostawcy = "sil-"
 	// przedrostekZleceniaPakietu znakuje identyfikator przebiegu pakietowego
 	// nadany przez rdzen przy zapisie.
 	przedrostekZleceniaPakietu = "pak-"
 )
 
-// WykazProfiliSilnikow obsluguje komende translate.engine.profile.list, oddajac
+// WykazProfiliDostawcow obsluguje komende translate.engine.profile.list, oddajac
 // wykaz profili zapisanych w repozytorium.
-func (a *adapterTlumaczenia) WykazProfiliSilnikow(ctx context.Context,
+func (a *adapterTlumaczenia) WykazProfiliDostawcow(ctx context.Context,
 	z shared.TranslateEngineProfileListRequest) (shared.TranslateEngineProfileListResponse, error) {
 
 	zasieg := ""
 	if z.Scope != nil {
 		zasieg = string(*z.Scope)
 	}
-	profile, err := a.repozytorium.ProfileSilnikow(ctx, zasieg, napisZeWskaznika(z.ScopeId))
+	profile, err := a.repozytorium.ProfileDostawcow(ctx, zasieg, napisZeWskaznika(z.ScopeId))
 	if err != nil {
 		return shared.TranslateEngineProfileListResponse{}, bladTlumaczenia(err)
 	}
 	wykaz := make([]shared.EngineProfile, 0, len(profile))
 	for _, profil := range profile {
-		wykaz = append(wykaz, zlozProfilSilnika(profil))
+		wykaz = append(wykaz, zlozProfilDostawcy(profil))
 	}
 	return shared.TranslateEngineProfileListResponse{Profiles: wykaz}, nil
 }
 
-// UstawProfilSilnika obsluguje komende translate.engine.profile.set, zapisujaca
+// UstawProfilDostawcy obsluguje komende translate.engine.profile.set, zapisujaca
 // profil silnika w repozytorium.
-func (a *adapterTlumaczenia) UstawProfilSilnika(ctx context.Context,
+func (a *adapterTlumaczenia) UstawProfilDostawcy(ctx context.Context,
 	z shared.TranslateEngineProfileSetRequest) (shared.TranslateEngineProfileSetResponse, error) {
 
 	if strings.TrimSpace(z.Name) == "" {
@@ -51,9 +51,9 @@ func (a *adapterTlumaczenia) UstawProfilSilnika(ctx context.Context,
 	}
 	kod := napisZeWskaznika(z.ProfileId)
 	if strings.TrimSpace(kod) == "" {
-		kod = nowyIdentyfikator(przedrostekProfiluSilnika)
+		kod = nowyIdentyfikator(przedrostekProfiluDostawcy)
 	}
-	profil := dane.ProfilSilnika{
+	profil := dane.ProfilDostawcy{
 		Kod:         kod,
 		Nazwa:       z.Name,
 		Dziedzina:   z.Domain,
@@ -72,16 +72,16 @@ func (a *adapterTlumaczenia) UstawProfilSilnika(ctx context.Context,
 		zasieg := string(*z.MemoryScope)
 		profil.ZasiegPamieci = &zasieg
 	}
-	zapisany, err := a.repozytorium.ZapiszProfilSilnika(ctx, profil)
+	zapisany, err := a.repozytorium.ZapiszProfilDostawcy(ctx, profil)
 	if err != nil {
 		return shared.TranslateEngineProfileSetResponse{}, bladTlumaczenia(err)
 	}
-	return shared.TranslateEngineProfileSetResponse{Profile: zlozProfilSilnika(zapisany)}, nil
+	return shared.TranslateEngineProfileSetResponse{Profile: zlozProfilDostawcy(zapisany)}, nil
 }
 
-// zlozProfilSilnika przeklada wiersz profilu z repozytorium na byt kontraktu
+// zlozProfilDostawcy przeklada wiersz profilu z repozytorium na byt kontraktu
 // oddawany w odpowiedzi komendy.
-func zlozProfilSilnika(profil dane.ProfilSilnika) shared.EngineProfile {
+func zlozProfilDostawcy(profil dane.ProfilDostawcy) shared.EngineProfile {
 	byt := shared.EngineProfile{
 		Id:          profil.Kod,
 		Name:        profil.Nazwa,
@@ -103,10 +103,10 @@ func zlozProfilSilnika(profil dane.ProfilSilnika) shared.EngineProfile {
 	return byt
 }
 
-// PorownajSilniki obsługuje `translate.engine.compare`. Każdy wskazany kanał
+// PorownajDostawcow obsługuje `translate.engine.compare`. Każdy wskazany kanał
 // dostaje ten sam segment i to samo polecenie; różnice między wariantami są
 // wtedy różnicami między modelami, a nie między poleceniami.
-func (a *adapterTlumaczenia) PorownajSilniki(ctx context.Context,
+func (a *adapterTlumaczenia) PorownajDostawcow(ctx context.Context,
 	z shared.TranslateEngineCompareRequest) (shared.TranslateEngineCompareResponse, error) {
 
 	if len(z.ChannelIds) == 0 {

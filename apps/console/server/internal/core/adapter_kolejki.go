@@ -13,7 +13,7 @@ import (
 // adapterKolejek wypełnia port Kolejki repozytorium kolejek jednym silnikiem pętli sesyjnej i MultitaskingAI. Kolejka bez wiersza sesji zapisuje się bez dowiązania — nie jest to błąd.
 type adapterKolejek struct {
 	repozytorium dane.RepozytoriumKolejek
-	silnik       silnikKolejki
+	wykonawca    wykonawcaKolejki
 	sesje        dane.RepozytoriumSesji
 	telemetria   *telemetriaPostepu
 	sesjeKolejek *pamiecSesjiKolejek
@@ -22,12 +22,12 @@ type adapterKolejek struct {
 }
 
 // nowyAdapterKolejek wiąże port z repozytorium kolejek i z silnikiem wykonania
-// pozycji (kolejka_silnik.go). Adapter przekłada kontrakt; cykl życia zlecenia
+// pozycji (queue_executor.go). Adapter przekłada kontrakt; cykl życia zlecenia
 // prowadzi silnik i nikt poza nim.
 func nowyAdapterKolejek(repozytorium dane.RepozytoriumKolejek) *adapterKolejek {
 	return &adapterKolejek{
 		repozytorium: repozytorium,
-		silnik:       silnikKolejki{repozytorium: repozytorium},
+		wykonawca:    wykonawcaKolejki{repozytorium: repozytorium},
 		sesjeKolejek: nowaPamiecSesjiKolejek(),
 	}
 }
@@ -43,13 +43,13 @@ func (a *adapterKolejek) ZSesjami(repozytorium dane.RepozytoriumSesji) *adapterK
 // ZWykonawcaModelu wpina wykonawcę kroku, który pozycję wchodzącą w stan wykonywana uruchamia turą kanału modelu; bez tej metody silnik zostaje czystą maszyną stanów.
 func (a *adapterKolejek) ZWykonawcaModelu(kanaly *models.Rejestr, nadajnik Nadajnik) *adapterKolejek {
 	a.kanaly = kanaly
-	a.silnik = a.silnik.ZWykonawca(nowyWykonawcaModelu(kanaly, nadajnik, a.rozwiazKanalPozycji))
+	a.wykonawca = a.wykonawca.ZWykonawca(nowyWykonawcaModelu(kanaly, nadajnik, a.rozwiazKanalPozycji))
 	return a
 }
 
-// UstawUjscieWyniku wpina odbiorcę zebranej treści tury pozycji. Silnik jest jeden, więc ujście dostaje każdą pozycję z treścią; pozycja nienależąca do podagenta kończy się zapisem donikąd.
+// UstawUjscieWyniku wpina odbiorcę zebranej treści tury pozycji. Wykonawca jest jeden, więc ujście dostaje każdą pozycję z treścią; pozycja nienależąca do podagenta kończy się zapisem donikąd.
 func (a *adapterKolejek) UstawUjscieWyniku(ujscie func(ctx context.Context, pozycjaID int64, tresc string)) {
-	a.silnik = a.silnik.ZUjsciemWyniku(ujscie)
+	a.wykonawca = a.wykonawca.ZUjsciemWyniku(ujscie)
 }
 
 // rozwiazKanalPozycji ustala kanał modelu i zasięgi wykonania pozycji kolejki; pozycja nie niesie kanału, więc krok jedzie domyślnym czynnym kanałem rejestru — pierwszym wierszem gotowym do pracy.
@@ -91,7 +91,7 @@ func (a *adapterKolejek) Utworz(ctx context.Context, z shared.QueueCreateRequest
 	if err != nil {
 		return shared.QueueCreateResponse{}, err
 	}
-	if err := a.silnik.Zasil(ctx, id, pozycje); err != nil {
+	if err := a.wykonawca.Zasil(ctx, id, pozycje); err != nil {
 		return shared.QueueCreateResponse{}, err
 	}
 	a.sesjeKolejek.Zapamietaj(id, z.SessionId, z.WindowIds)
@@ -153,7 +153,7 @@ func (a *adapterKolejek) Wykonaj(ctx context.Context, z shared.QueueActionReques
 		return shared.QueueActionResponse{}, protocol.JakoError(
 			protocol.NowyBlad(shared.ErrorCodeNotFound, "kolejka nie istnieje: "+z.QueueId))
 	}
-	stan, err := a.silnik.Wykonaj(ctx, id, z.Action, z.ItemId)
+	stan, err := a.wykonawca.Wykonaj(ctx, id, z.Action, z.ItemId)
 	if err != nil {
 		return shared.QueueActionResponse{}, err
 	}
@@ -184,7 +184,7 @@ func (a *adapterKolejek) kolejkaKontraktu(ctx context.Context, k dane.Kolejka) s
 	}
 	kolejka := shared.Queue{
 		Id: strconv.FormatInt(k.ID, 10), SessionId: idSesji, Status: k.Stan,
-		WindowIds: okna, Cycle: a.silnik.Cykl(a.silnik.Pozycje(ctx, k.ID)),
+		WindowIds: okna, Cycle: a.wykonawca.Cykl(a.wykonawca.Pozycje(ctx, k.ID)),
 		CreatedAt: chwilaBazy(k.Utworzono), UpdatedAt: chwilaBazy(k.Zaktualizowano),
 	}
 	if k.Nazwa != "" {

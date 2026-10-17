@@ -29,8 +29,8 @@ type Dostepnosc struct {
 	Gotowy bool `json:"gotowy"`
 	// Python — wersja interpretera, który odpowiedział.
 	Python string `json:"python"`
-	// Silnik — nazwa i wersja biblioteki rozpoznawania; pusta, gdy jej nie ma.
-	Silnik string `json:"silnik"`
+	// Usluga — nazwa i wersja biblioteki rozpoznawania; pusta, gdy jej nie ma.
+	Usluga string `json:"silnik"`
 	// Model — rozmiar modelu zastanego na dysku; pusty, gdy go nie pobrano.
 	Model string `json:"model"`
 	// Powod — trójczęściowa odmowa; wypełniony wyłącznie przy Gotowy fałszywym.
@@ -40,7 +40,7 @@ type Dostepnosc struct {
 // Dostepnosc pyta pomocnika o gotowość i oddaje jego odpowiedź; odmowa
 // uruchomienia pomocnika jest zamieniana na odpowiedź `Gotowy` fałszywe
 // z powodem, a nie na błąd.
-func (s *Silnik) Dostepnosc(ctx context.Context, okno session.Okno,
+func (s *Usluga) Dostepnosc(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar) (Dostepnosc, error) {
 
 	pomocnik, err := OdnajdzPomocnika(s.ustawienia.Program)
@@ -74,14 +74,14 @@ func argumentyGotowosci(model, katalogModeli string) []string {
 func odczytajDostepnosc(wynik Wynik) (Dostepnosc, error) {
 	tresc := strings.TrimSpace(string(wynik.Wyjscie))
 	if tresc == "" {
-		return Dostepnosc{}, &BrakSilnika{Powod: "pomocnik transkrypcji nie oddał odpowiedzi" +
+		return Dostepnosc{}, &BrakUslugi{Powod: "pomocnik transkrypcji nie oddał odpowiedzi" +
 			" o gotowości" + ogonDiagnostyki(wynik.Diagnostyka) +
 			"; naprawa: uruchomić pomocnika ręcznie z przełącznikiem " + przelacznikWersji}
 	}
 
 	var odpowiedz Dostepnosc
 	if err := json.Unmarshal([]byte(tresc), &odpowiedz); err != nil {
-		return Dostepnosc{}, &BrakSilnika{Powod: "odpowiedź pomocnika transkrypcji" +
+		return Dostepnosc{}, &BrakUslugi{Powod: "odpowiedź pomocnika transkrypcji" +
 			" jest nieczytelna (" + err.Error() + ")" + ogonDiagnostyki(wynik.Diagnostyka) +
 			"; naprawa: zgłosić usterkę pomocnika — serwer oczekuje odpowiedzi w JSON"}
 	}

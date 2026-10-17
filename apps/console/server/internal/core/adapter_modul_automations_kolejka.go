@@ -17,7 +17,7 @@ func (a *adapterAutomatyk) DzialanieKolejki(ctx context.Context,
 	z shared.AutomationQueueActionRequest) (shared.AutomationQueueActionResponse, error) {
 
 	if a.kolejki == nil {
-		return shared.AutomationQueueActionResponse{}, errBrakSilnikaKolejek
+		return shared.AutomationQueueActionResponse{}, errBrakWykonawcyKolejek
 	}
 	id, err := strconv.ParseInt(z.QueueId, 10, 64)
 	if err != nil {
@@ -60,7 +60,7 @@ func (a *adapterAutomatyk) UruchomAutomatyke(ctx context.Context,
 	automatyka dane.Automatyka) (shared.Queue, error) {
 
 	if a.kolejki == nil {
-		return shared.Queue{}, errBrakSilnikaKolejek
+		return shared.Queue{}, errBrakWykonawcyKolejek
 	}
 	id, err := a.kolejki.repozytorium.UtworzKolejke(ctx, dane.Kolejka{
 		Nazwa: automatyka.Kod, Rodzaj: rodzajKolejkiHarmonogramu, Stan: shared.QueueStatusIdle,

@@ -27,21 +27,21 @@ const (
 	GranicaKandydatow = 200
 )
 
-// SilnikPrzesiewu ocenia pary pytanie–fragment pomocnikiem lokalnym.
+// UslugaPrzesiewu ocenia pary pytanie–fragment pomocnikiem lokalnym.
 //
 // Nastawy trzymane są w silniku, a nie odczytywane przy każdym zleceniu — z tego
 // samego powodu co w silniku osadzeń: dwie drogi do tej samej wartości byłyby
 // dwiema prawdami.
-type SilnikPrzesiewu struct {
+type UslugaPrzesiewu struct {
 	launcher      session.Launcher
 	katalogDanych string
 	ustawienia    Ustawienia
 }
 
-// NowySilnikPrzesiewu zakłada silnik na uruchamiaczu procesów i katalogu
+// NowaUslugaPrzesiewu zakłada silnik na uruchamiaczu procesów i katalogu
 // danych, z nastawami domyślnymi.
-func NowySilnikPrzesiewu(launcher session.Launcher, katalogDanych string) *SilnikPrzesiewu {
-	return &SilnikPrzesiewu{
+func NowaUslugaPrzesiewu(launcher session.Launcher, katalogDanych string) *UslugaPrzesiewu {
+	return &UslugaPrzesiewu{
 		launcher:      launcher,
 		katalogDanych: katalogDanych,
 		ustawienia:    UstawieniaDomyslne(),
@@ -50,7 +50,7 @@ func NowySilnikPrzesiewu(launcher session.Launcher, katalogDanych string) *Silni
 
 // ZUstawieniami oddaje silnikowi komplet nastaw złożony z konfiguracji
 // poziomu okna, zamiast domyślnych.
-func (s *SilnikPrzesiewu) ZUstawieniami(u Ustawienia) *SilnikPrzesiewu {
+func (s *UslugaPrzesiewu) ZUstawieniami(u Ustawienia) *UslugaPrzesiewu {
 	s.ustawienia = u
 	return s
 }
@@ -58,7 +58,7 @@ func (s *SilnikPrzesiewu) ZUstawieniami(u Ustawienia) *SilnikPrzesiewu {
 // Model oddaje nazwę krzyżowego kodera, którym liczone są oceny. Wchodzi do
 // treści odmowy — „nie ma czym przesiać" bez nazwy modelu nie mówi, czego
 // brakuje.
-func (s *SilnikPrzesiewu) Model() string {
+func (s *UslugaPrzesiewu) Model() string {
 	return s.ustawienia.ModelPrzesiewu
 }
 
@@ -86,7 +86,7 @@ type odpowiedzPrzesiewu struct {
 // Gotowy sprawdza, czy jest czym przesiewać, nie oceniając niczego. Osobne
 // pytanie, tak samo jak w silniku osadzeń: odmowa „nie ma czym" jest dla
 // Operatora czymś innym niż „liczyło i się wywróciło".
-func (s *SilnikPrzesiewu) Gotowy(ctx context.Context, okno session.Okno,
+func (s *UslugaPrzesiewu) Gotowy(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar, limit time.Duration) error {
 
 	_, err := s.wolaj(ctx, okno, zasady, obszar, "", nil, limit)
@@ -95,7 +95,7 @@ func (s *SilnikPrzesiewu) Gotowy(ctx context.Context, okno session.Okno,
 
 // Przesiej oddaje po jednej ocenie na tekst, w kolejności tekstów. Kolejność
 // jest warunkiem: wołający wiąże ocenę z kandydatem pozycją, a nie treścią.
-func (s *SilnikPrzesiewu) Przesiej(ctx context.Context, okno session.Okno,
+func (s *UslugaPrzesiewu) Przesiej(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,
 	pytanie string, teksty []string, limit time.Duration) ([]float32, error) {
 
@@ -117,7 +117,7 @@ func (s *SilnikPrzesiewu) Przesiej(ctx context.Context, okno session.Okno,
 
 // wolaj przeprowadza jedno uruchomienie pomocnika i czyta jego odpowiedź,
 // zwracając oceny albo błąd wywołania.
-func (s *SilnikPrzesiewu) wolaj(ctx context.Context, okno session.Okno,
+func (s *UslugaPrzesiewu) wolaj(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar,
 	pytanie string, teksty []string, limit time.Duration) ([]float32, error) {
 
@@ -156,7 +156,7 @@ func (s *SilnikPrzesiewu) wolaj(ctx context.Context, okno session.Okno,
 	if err != nil {
 		var brakNarzedzia *zewnetrzne.BrakNarzedzia
 		if errors.As(err, &brakNarzedzia) {
-			return nil, &BrakSilnika{Silnik: SilnikDlaPrzesiewu, Rodzaj: BrakInterpretera,
+			return nil, &BrakUslugi{Usluga: UslugaDlaPrzesiewu, Rodzaj: BrakInterpretera,
 				Model: s.ustawienia.ModelPrzesiewu, WagaMb: WagaPrzesiewuMb, Powod: err.Error()}
 		}
 		return nil, errors.New("wskaźnik znaczenia: " + err.Error())
@@ -167,7 +167,7 @@ func (s *SilnikPrzesiewu) wolaj(ctx context.Context, okno session.Okno,
 // odczytaj rozbiera odpowiedź pomocnika i zamienia nazwany brak na typowaną
 // odmowę. Odpowiedź nieczytelna jest usterką, a nie brakiem — tak samo jak
 // w silniku osadzeń.
-func (s *SilnikPrzesiewu) odczytaj(wynik zewnetrzne.Wynik) ([]float32, error) {
+func (s *UslugaPrzesiewu) odczytaj(wynik zewnetrzne.Wynik) ([]float32, error) {
 	var wczytana odpowiedzPrzesiewu
 	if err := json.Unmarshal(wynik.Wyjscie, &wczytana); err != nil {
 		return nil, errors.New("wskaźnik znaczenia: odpowiedź pomocnika przesiewu " +
@@ -176,8 +176,8 @@ func (s *SilnikPrzesiewu) odczytaj(wynik zewnetrzne.Wynik) ([]float32, error) {
 			"; naprawa: zgłosić usterkę pomocnika przesiewu")
 	}
 	if !wczytana.Ok {
-		return nil, &BrakSilnika{
-			Silnik: SilnikDlaPrzesiewu,
+		return nil, &BrakUslugi{
+			Usluga: UslugaDlaPrzesiewu,
 			Rodzaj: wczytana.Brak,
 			Model:  s.ustawienia.ModelPrzesiewu,
 			WagaMb: wczytana.WagaMb,

@@ -130,26 +130,26 @@ func (p pracowniaObrazu) sprzatnij() {
 	}
 }
 
-// odczytajWynikSilnika bierze bajty pliku, który silnik miał wytworzyć; plik nieobecny albo
+// odczytajWynikProgramu bierze bajty pliku, który silnik miał wytworzyć; plik nieobecny albo
 // pusty jest odmową mimo zerowego kodu wyjścia, bo oba silniki potrafią zakończyć się
 // powodzeniem bez wyniku.
-func odczytajWynikSilnika(sciezka, silnik string) ([]byte, error) {
+func odczytajWynikProgramu(sciezka, program string) ([]byte, error) {
 	bajty, err := os.ReadFile(sciezka)
 	if err != nil {
-		return nil, bladPrzetwarzaniaModeluObrazu(silnik +
+		return nil, bladPrzetwarzaniaModeluObrazu(program +
 			" zakończył się powodzeniem, ale nie zostawił pliku wyniku: " + err.Error())
 	}
 	if len(bajty) == 0 {
-		return nil, bladPrzetwarzaniaModeluObrazu(silnik +
+		return nil, bladPrzetwarzaniaModeluObrazu(program +
 			" zakończył się powodzeniem, ale plik wyniku jest pusty")
 	}
 	return bajty, nil
 }
 
-// wolajSilnik przeprowadza jedno uruchomienie silnika neuronowego wspólną drogą wołania
+// wolajProgram przeprowadza jedno uruchomienie silnika neuronowego wspólną drogą wołania
 // binarium, przez port uruchamiacza, bramę izolacji okna i objęcie drzewa procesów; zasięg
 // bierze z rodziny `image.*`.
-func (a *adapterNarzedziObrazuModelu) wolajSilnik(ctx context.Context,
+func (a *adapterNarzedziObrazuModelu) wolajProgram(ctx context.Context,
 	narzedzie zewnetrzne.Narzedzie, argumenty []string, limit time.Duration) error {
 
 	if a.wspolne == nil || a.wspolne.launcher == nil {

@@ -36,7 +36,7 @@ var (
 		Nazwa: "Prettier", Program: "prettier", Pakiet: "npm i -g prettier"}
 	narzedzieEslint = zewnetrzne.Narzedzie{
 		Nazwa: "ESLint", Program: "eslint", Pakiet: "npm i -g eslint"}
-	narzedzieSilnikaKontenerow = zewnetrzne.Narzedzie{
+	narzedzieSrodowiskaKontenerow = zewnetrzne.Narzedzie{
 		Nazwa: "Docker", Program: "docker", Pakiet: "docker.io albo podman"}
 	narzedzieRuff = zewnetrzne.Narzedzie{
 		Nazwa: "Ruff", Program: "ruff", Pakiet: "pip install ruff"}
@@ -75,7 +75,7 @@ func narzedziaWarsztatuDevelopera() []zewnetrzne.Narzedzie {
 		narzedzieRuff,
 		narzedzieSemgrep,
 		narzedzieSerweraTypeScript,
-		narzedzieSilnikaKontenerow,
+		narzedzieSrodowiskaKontenerow,
 		narzedzieStaticcheck,
 		narzedzieStylelint,
 		narzedzieTypos,

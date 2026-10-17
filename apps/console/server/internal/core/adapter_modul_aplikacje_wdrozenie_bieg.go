@@ -1,4 +1,4 @@
-// Silnik wykonania przebiegu wdrożenia modułu Apps: przesuwa przebieg założony przez apps.deployment.run ze stanu pending przez running do succeeded albo failed i rozgłasza każde przejście zdarzeniem apps.build.changed.
+// Program wykonania przebiegu wdrożenia modułu Apps: przesuwa przebieg założony przez apps.deployment.run ze stanu pending przez running do succeeded albo failed i rozgłasza każde przejście zdarzeniem apps.build.changed.
 package core
 
 import (

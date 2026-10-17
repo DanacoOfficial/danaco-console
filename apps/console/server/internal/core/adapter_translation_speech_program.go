@@ -22,8 +22,8 @@ import (
 const (
 	// Nazwy silników. Wchodzą do nazwy pliku nagrania, więc Operator czyta
 	// z `path`, którym silnikiem powstało to, czego słucha.
-	silnikPiper  = "piper"
-	silnikEspeak = "espeak-ng"
+	programPiper  = "piper"
+	programEspeak = "espeak-ng"
 
 	// Wskazania Operatora. Zmienna środowiska ma pierwszeństwo przed wykryciem
 	// w miejscach typowych — uzasadnienie w nagłówku pliku.
@@ -80,7 +80,7 @@ func (a *adapterTlumaczenia) zsyntezujDoPliku(ctx context.Context,
 	if err != nil {
 		return "", err
 	}
-	sciezka := filepath.Join(katalog, nazwaNagrania(kodPanelu, wybor.silnik))
+	sciezka := filepath.Join(katalog, nazwaNagrania(kodPanelu, wybor.program))
 
 	// Tekst idzie plikiem, nie argumentem — port procesu nie wystawia
 	// wejścia, a argument ma granicę.
@@ -108,12 +108,12 @@ func (a *adapterTlumaczenia) zsyntezujDoPliku(ctx context.Context,
 	// piper bywa zerem bez nagrania.
 	opis, err := os.Stat(sciezka)
 	if err != nil {
-		return "", bladSyntezyMowy(wybor.silnik + " zakończył się powodzeniem, ale nie zostawił nagrania pod " +
+		return "", bladSyntezyMowy(wybor.program + " zakończył się powodzeniem, ale nie zostawił nagrania pod " +
 			sciezka + " (" + err.Error() + ")" + ogonSyntezatora(wynik.Diagnostyka))
 	}
 	if opis.Size() == 0 {
 		_ = os.Remove(sciezka)
-		return "", bladSyntezyMowy(wybor.silnik + " zostawił nagranie puste (0 bajtów) pod " + sciezka +
+		return "", bladSyntezyMowy(wybor.program + " zostawił nagranie puste (0 bajtów) pod " + sciezka +
 			ogonSyntezatora(wynik.Diagnostyka))
 	}
 	return sciezka, nil
@@ -122,7 +122,7 @@ func (a *adapterTlumaczenia) zsyntezujDoPliku(ctx context.Context,
 // wyborSyntezatora niesie rozstrzygnięcie „czym jest czytane": nazwę silnika (idzie
 // w nazwę pliku), narzędzie dla `zewnetrzne.Wolaj` i głos, gdy silnik go używa.
 type wyborSyntezatora struct {
-	silnik    string
+	program   string
 	narzedzie zewnetrzne.Narzedzie
 	glos      string
 }
@@ -131,7 +131,7 @@ type wyborSyntezatora struct {
 // wiersze, bo różnica między silnikami sprowadza się właśnie do nich — reszta
 // drogi (plik tekstu, plik wyjścia, granica czasu, brama izolacji) jest wspólna.
 func (w wyborSyntezatora) argumenty(sciezkaTekstu, sciezkaNagrania string) []string {
-	if w.silnik == silnikPiper {
+	if w.program == programPiper {
 		return []string{"-m", w.glos, "-i", sciezkaTekstu, "-f", sciezkaNagrania}
 	}
 	// Espeak dostaje język w -v bez podmiany na domyślny, żeby nie czytać
@@ -156,11 +156,11 @@ func (a *adapterTlumaczenia) katalogNagran() (string, error) {
 }
 
 // nazwaNagrania składa nazwę pliku z kodu panelu, nazwy silnika i chwili
-// syntezy. Silnik jest w nazwie, bo kontrakt jej nie niesie. Chwila jest
+// syntezy. Program jest w nazwie, bo kontrakt jej nie niesie. Chwila jest
 // w nazwie, bo odsłuch bywa powtarzany po korekcie — nadpisanie skasowałoby
 // plik wcześniejszego śladu.
-func nazwaNagrania(kodPanelu, silnik string) string {
-	return kodPanelu + "-" + silnik + "-" + strconv.FormatInt(time.Now().UTC().UnixMilli(), 10) + ".wav"
+func nazwaNagrania(kodPanelu, program string) string {
+	return kodPanelu + "-" + program + "-" + strconv.FormatInt(time.Now().UTC().UnixMilli(), 10) + ".wav"
 }
 
 // zasiegProgramowTlumaczenia składa trójkę okno-zasady-obszar zasięgu

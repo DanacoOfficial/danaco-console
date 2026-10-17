@@ -84,11 +84,11 @@ func TestPomocnikTwarzyStoiWWykazieZaleznosci(t *testing.T) {
 	t.Fatalf("programu %s nie ma w wykazie zależności zewnętrznych", szukany)
 }
 
-// wymagajSilnikaTwarzowego zatrzymuje bieg odmową, nie pominięciem: katalogWagTwarzy
+// wymagajProgramuTwarzowego zatrzymuje bieg odmową, nie pominięciem: katalogWagTwarzy
 // wskazuje drzewo modeli ze zmiennej DANACO_MODELE albo stały katalog wdrożeniowy,
 // więc maszyna drabiny odbioru ma na nim nosić wagi — ich brak jest awarią środowiska,
 // którą sprawdzian zgłasza głośno, zamiast świecić zielono bez zmierzenia kryterium.
-func wymagajSilnikaTwarzowego(t *testing.T) {
+func wymagajProgramuTwarzowego(t *testing.T) {
 	t.Helper()
 
 	if err := sprawdzWagiTwarzy(katalogWagTwarzy()); err != nil {
@@ -161,7 +161,7 @@ func TestPrzebiegTwarzowyZmieniaPikseleTwarzyNaPrawdziwymZdjeciu(t *testing.T) {
 	if testing.Short() {
 		t.Skip("przebieg twarzowy sięga silników zewnętrznych; bieg pełny: go test bez -short")
 	}
-	wymagajSilnikaTwarzowego(t)
+	wymagajProgramuTwarzowego(t)
 
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 

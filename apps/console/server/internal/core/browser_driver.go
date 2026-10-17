@@ -1,4 +1,4 @@
-// Silnik przeglądarki modułu Browser: Chromium bez okna i rozmowa z nim protokołem Chrome DevTools.
+// Sterownik przeglądarki modułu Browser: Chromium bez okna i rozmowa z nim protokołem Chrome DevTools.
 package core
 
 import (
@@ -38,8 +38,8 @@ const (
 	granicaOtwarciaStrony = 90 * time.Second
 	// granicaWywolaniaCdp jest granicą jednej odpowiedzi protokołu.
 	granicaWywolaniaCdp = 45 * time.Second
-	// granicaStartuSilnika jest czasem na zgłoszenie punktu diagnostycznego przeglądarki.
-	granicaStartuSilnika = 30 * time.Second
+	// granicaStartuSterownika jest czasem na zgłoszenie punktu diagnostycznego przeglądarki.
+	granicaStartuSterownika = 30 * time.Second
 	// granicaOdczytuCdp jest górnym rozmiarem jednej odpowiedzi protokołu; zrzut PNG długiej strony idzie w megabajty.
 	granicaOdczytuCdp = 256 << 20
 )
@@ -72,7 +72,7 @@ type zdarzenieCdp struct {
 	Odnotowano time.Time
 }
 
-type silnikPrzegladarki struct {
+type sterownikPrzegladarki struct {
 	launcher     session.Launcher
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
@@ -96,7 +96,7 @@ type sesjaStrony struct {
 	czytanieSkonczone chan struct{}
 }
 
-func (s *silnikPrzegladarki) dostepny() error {
+func (s *sterownikPrzegladarki) dostepny() error {
 	if s == nil || s.launcher == nil {
 		return errors.New("serwer nie ma uruchamiacza procesów — silnik przeglądarki nie ma czym wystartować; " +
 			"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
@@ -108,7 +108,7 @@ func (s *silnikPrzegladarki) dostepny() error {
 	return nil
 }
 
-func (s *silnikPrzegladarki) zasiegSilnika(ctx context.Context) (session.Okno,
+func (s *sterownikPrzegladarki) zasiegSterownika(ctx context.Context) (session.Okno,
 	session.Zasady, session.Obszar) {
 
 	okno := session.Okno{Ustawienia: session.Ustawienia{
@@ -127,7 +127,7 @@ func (s *silnikPrzegladarki) zasiegSilnika(ctx context.Context) (session.Okno,
 }
 
 // otworz oddaje sesję, którą wołający zawsze zamyka; inaczej proces przeglądarki zostaje na maszynie.
-func (s *silnikPrzegladarki) otworz(ctx context.Context, nastawy nastawyStrony) (*sesjaStrony, wynikOtwarcia, error) {
+func (s *sterownikPrzegladarki) otworz(ctx context.Context, nastawy nastawyStrony) (*sesjaStrony, wynikOtwarcia, error) {
 	if err := s.dostepny(); err != nil {
 		return nil, wynikOtwarcia{}, err
 	}
@@ -170,7 +170,7 @@ func (s *silnikPrzegladarki) otworz(ctx context.Context, nastawy nastawyStrony) 
 		argumenty = append([]string{"--user-agent=" + agent}, argumenty...)
 	}
 
-	okno, zasady, obszar := s.zasiegSilnika(ctx)
+	okno, zasady, obszar := s.zasiegSterownika(ctx)
 	sciezka, jest := zewnetrzne.Odnajdz(narzedzieChromium())
 	if !jest {
 		_ = os.RemoveAll(profil)
@@ -206,7 +206,7 @@ func (s *silnikPrzegladarki) otworz(ctx context.Context, nastawy nastawyStrony) 
 	}
 
 	adresPunktu := "http://127.0.0.1:" + strconv.Itoa(port)
-	if err := poczekajNaSilnik(ctx, adresPunktu, granicaStartuSilnika); err != nil {
+	if err := poczekajNaSterownik(ctx, adresPunktu, granicaStartuSterownika); err != nil {
 		sprzatanie()
 		return nil, wynikOtwarcia{}, err
 	}
@@ -268,7 +268,7 @@ func pochlonStrumien(uchwyt session.UchwytProcesu) {
 	czytaj(uchwyt.Diagnostyka())
 }
 
-func poczekajNaSilnik(ctx context.Context, adresPunktu string, limit time.Duration) error {
+func poczekajNaSterownik(ctx context.Context, adresPunktu string, limit time.Duration) error {
 	koniec := time.Now().Add(limit)
 	for {
 		zadanie, err := http.NewRequestWithContext(ctx, http.MethodGet, adresPunktu+"/json/version", nil)

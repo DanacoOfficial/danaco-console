@@ -82,9 +82,9 @@ type Tlumaczenie interface {
 	ZlozScenariuszDubbingu(ctx context.Context, z shared.TranslateDubbingScriptBuildRequest) (shared.TranslateDubbingScriptBuildResponse, error)
 
 	// --- silniki, pivot i przebieg pakietowy (`*_silniki.go`) ---
-	WykazProfiliSilnikow(ctx context.Context, z shared.TranslateEngineProfileListRequest) (shared.TranslateEngineProfileListResponse, error)
-	UstawProfilSilnika(ctx context.Context, z shared.TranslateEngineProfileSetRequest) (shared.TranslateEngineProfileSetResponse, error)
-	PorownajSilniki(ctx context.Context, z shared.TranslateEngineCompareRequest) (shared.TranslateEngineCompareResponse, error)
+	WykazProfiliDostawcow(ctx context.Context, z shared.TranslateEngineProfileListRequest) (shared.TranslateEngineProfileListResponse, error)
+	UstawProfilDostawcy(ctx context.Context, z shared.TranslateEngineProfileSetRequest) (shared.TranslateEngineProfileSetResponse, error)
+	PorownajDostawcow(ctx context.Context, z shared.TranslateEngineCompareRequest) (shared.TranslateEngineCompareResponse, error)
 	PolitykaPivota(ctx context.Context, z shared.TranslatePivotPolicyGetRequest) (shared.TranslatePivotPolicyGetResponse, error)
 	UstawPolitykePivota(ctx context.Context, z shared.TranslatePivotPolicySetRequest) (shared.TranslatePivotPolicySetResponse, error)
 	UruchomPakiet(ctx context.Context, z shared.TranslateBatchRunRequest) (shared.TranslateBatchRunResponse, error)
@@ -186,9 +186,9 @@ func zarejestrujTlumaczenie(r *Rejestr, m Tlumaczenie, e *emiter) {
 	r.Zarejestruj(shared.CommandTranslateDubbingScriptBuild, obsluz(m.ZlozScenariuszDubbingu))
 
 	// silniki, pivot i przebieg pakietowy
-	r.Zarejestruj(shared.CommandTranslateEngineProfileList, obsluz(m.WykazProfiliSilnikow))
-	r.Zarejestruj(shared.CommandTranslateEngineProfileSet, obsluz(m.UstawProfilSilnika))
-	r.Zarejestruj(shared.CommandTranslateEngineCompare, obsluz(m.PorownajSilniki))
+	r.Zarejestruj(shared.CommandTranslateEngineProfileList, obsluz(m.WykazProfiliDostawcow))
+	r.Zarejestruj(shared.CommandTranslateEngineProfileSet, obsluz(m.UstawProfilDostawcy))
+	r.Zarejestruj(shared.CommandTranslateEngineCompare, obsluz(m.PorownajDostawcow))
 	r.Zarejestruj(shared.CommandTranslatePivotPolicyGet, obsluz(m.PolitykaPivota))
 	r.Zarejestruj(shared.CommandTranslatePivotPolicySet, obsluz(m.UstawPolitykePivota))
 	r.Zarejestruj(shared.CommandTranslateBatchRun, obsluz(m.UruchomPakiet))

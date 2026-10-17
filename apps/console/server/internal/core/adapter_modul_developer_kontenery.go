@@ -28,9 +28,9 @@ import (
 )
 
 const (
-	// czasSilnikaKontenerow jest granicą jednej rozmowy z silnikiem kontenerów,
+	// czasSrodowiskaKontenerow jest granicą jednej rozmowy z silnikiem kontenerów,
 	// wspólną wszystkim czynnościom poza budowaniem obrazu.
-	czasSilnikaKontenerow = 60 * time.Second
+	czasSrodowiskaKontenerow = 60 * time.Second
 	// czasBudowaniaObrazu jest granicą budowania obrazu. Budowanie bywa długie,
 	// lecz nie nieskończone — obraz budujący się godzinę trzyma połączenie okna.
 	czasBudowaniaObrazu = 30 * time.Minute
@@ -39,24 +39,24 @@ const (
 	najwiecejWierszyLoguKontenera = 500
 )
 
-// silnikKontenerow otwiera rozmowę z silnikiem kontenerów.
+// srodowiskoKontenerow otwiera rozmowę z silnikiem kontenerów.
 //
 // Wskazanie gniazda bierze się ze środowiska serwera (`DOCKER_HOST`), a przy
 // jego braku — z miejsca domyślnego. Dzięki temu Podman podpina się nastawą
 // serwera, bez zmiany w kodzie.
-func silnikKontenerow() (*client.Client, error) {
-	silnik, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
+func srodowiskoKontenerow() (*client.Client, error) {
+	srodowisko, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
 	if err != nil {
 		return nil, err
 	}
-	return silnik, nil
+	return srodowisko, nil
 }
 
-// brakSilnikaKontenerow rozpoznaje odmowę „silnika nie ma”.
+// brakSrodowiskaKontenerow rozpoznaje odmowę „silnika nie ma”.
 //
 // Odróżnienie jest istotne, bo naprawa jest inna: brak silnika usuwa się
 // instalacją po stronie serwera, a odmowa silnika — poprawką żądania.
-func brakSilnikaKontenerow(err error) bool {
+func brakSrodowiskaKontenerow(err error) bool {
 	if err == nil {
 		return false
 	}
@@ -70,12 +70,12 @@ func brakSilnikaKontenerow(err error) bool {
 		strings.Contains(tresc, "permission denied")
 }
 
-// bladSilnikaKontenerow składa zdanie odmowy dla braku silnika kontenerów,
+// bladSrodowiskaKontenerow składa zdanie odmowy dla braku silnika kontenerów,
 // z nazwą czynności, której silnik zabrakło.
-func bladSilnikaKontenerow(czynnosc string) error {
+func bladSrodowiskaKontenerow(czynnosc string) error {
 	return bladZasobuDevelopera("na serwerze nie odpowiada żaden silnik kontenerów " +
 		"(Docker ani Podman), więc " + czynnosc + " nie ma czym się wykonać; " +
-		"naprawa po stronie serwera: " + narzedzieSilnikaKontenerow.Pakiet)
+		"naprawa po stronie serwera: " + narzedzieSrodowiskaKontenerow.Pakiet)
 }
 
 // WykazKontenerow obsługuje `developer.container.list`: wykaz kontenerów
@@ -91,20 +91,20 @@ func (a *adapterDevelopera) WykazKontenerow(ctx context.Context,
 		EngineAvailable: false,
 	}
 
-	silnik, err := silnikKontenerow()
+	srodowisko, err := srodowiskoKontenerow()
 	if err != nil {
 		return pusta, nil
 	}
-	defer silnik.Close()
+	defer srodowisko.Close()
 
-	kontekst, przerwij := context.WithTimeout(ctx, czasSilnikaKontenerow)
+	kontekst, przerwij := context.WithTimeout(ctx, czasSrodowiskaKontenerow)
 	defer przerwij()
 
-	wykaz, err := silnik.ContainerList(kontekst, container.ListOptions{
+	wykaz, err := srodowisko.ContainerList(kontekst, container.ListOptions{
 		All: z.All != nil && *z.All,
 	})
 	if err != nil {
-		if brakSilnikaKontenerow(err) {
+		if brakSrodowiskaKontenerow(err) {
 			return pusta, nil
 		}
 		return shared.DeveloperContainerListResponse{}, bladWykonaniaDevelopera(
@@ -122,7 +122,7 @@ func (a *adapterDevelopera) WykazKontenerow(ctx context.Context,
 		EngineAvailable: true,
 	}
 	if z.IncludeImages != nil && *z.IncludeImages {
-		obrazy, err := silnik.ImageList(kontekst, image.ListOptions{})
+		obrazy, err := srodowisko.ImageList(kontekst, image.ListOptions{})
 		if err == nil {
 			wykazObrazow := make([]shared.ImageInfo, 0, len(obrazy))
 			for _, obraz := range obrazy {
@@ -213,35 +213,35 @@ func (a *adapterDevelopera) CzynnoscKontenera(ctx context.Context,
 		return shared.DeveloperContainerActionResponse{}, bladZadaniaDevelopera(
 			"czynność wymaga wskazania kontenera")
 	}
-	silnik, err := silnikKontenerow()
+	srodowisko, err := srodowiskoKontenerow()
 	if err != nil {
-		return shared.DeveloperContainerActionResponse{}, bladSilnikaKontenerow(
+		return shared.DeveloperContainerActionResponse{}, bladSrodowiskaKontenerow(
 			"czynność na kontenerze")
 	}
-	defer silnik.Close()
+	defer srodowisko.Close()
 
-	kontekst, przerwij := context.WithTimeout(ctx, czasSilnikaKontenerow)
+	kontekst, przerwij := context.WithTimeout(ctx, czasSrodowiskaKontenerow)
 	defer przerwij()
 
 	wyjscie := ""
 	switch z.Action {
 	case shared.ContainerActionKindStart:
-		err = silnik.ContainerStart(kontekst, identyfikator, container.StartOptions{})
+		err = srodowisko.ContainerStart(kontekst, identyfikator, container.StartOptions{})
 	case shared.ContainerActionKindStop:
-		err = silnik.ContainerStop(kontekst, identyfikator, container.StopOptions{})
+		err = srodowisko.ContainerStop(kontekst, identyfikator, container.StopOptions{})
 	case shared.ContainerActionKindRestart:
-		err = silnik.ContainerRestart(kontekst, identyfikator, container.StopOptions{})
+		err = srodowisko.ContainerRestart(kontekst, identyfikator, container.StopOptions{})
 	case shared.ContainerActionKindRemove:
-		err = silnik.ContainerRemove(kontekst, identyfikator, container.RemoveOptions{Force: true})
+		err = srodowisko.ContainerRemove(kontekst, identyfikator, container.RemoveOptions{Force: true})
 	case shared.ContainerActionKindLogs:
-		wyjscie, err = logKontenera(kontekst, silnik, identyfikator, z.Tail)
+		wyjscie, err = logKontenera(kontekst, srodowisko, identyfikator, z.Tail)
 	default:
 		return shared.DeveloperContainerActionResponse{}, bladZadaniaDevelopera(
 			"nieznana czynność na kontenerze: " + string(z.Action))
 	}
 	if err != nil {
-		if brakSilnikaKontenerow(err) {
-			return shared.DeveloperContainerActionResponse{}, bladSilnikaKontenerow(
+		if brakSrodowiskaKontenerow(err) {
+			return shared.DeveloperContainerActionResponse{}, bladSrodowiskaKontenerow(
 				"czynność na kontenerze")
 		}
 		return shared.DeveloperContainerActionResponse{}, bladWykonaniaDevelopera(
@@ -261,16 +261,16 @@ func (a *adapterDevelopera) CzynnoscKontenera(ctx context.Context,
 		}
 		return odpowiedz, nil
 	}
-	odpowiedz.Container = opisKontenera(kontekst, silnik, identyfikator)
+	odpowiedz.Container = opisKontenera(kontekst, srodowisko, identyfikator)
 	return odpowiedz, nil
 }
 
 // opisKontenera odczytuje stan kontenera po wykonanej czynności, do złożenia
 // odpowiedzi bieżącym opisem, nie samą deklaracją sukcesu.
-func opisKontenera(ctx context.Context, silnik *client.Client,
+func opisKontenera(ctx context.Context, srodowisko *client.Client,
 	identyfikator string) shared.ContainerInfo {
 
-	wykaz, err := silnik.ContainerList(ctx, container.ListOptions{
+	wykaz, err := srodowisko.ContainerList(ctx, container.ListOptions{
 		All:     true,
 		Filters: filters.NewArgs(filters.Arg("id", identyfikator)),
 	})
@@ -286,14 +286,14 @@ func opisKontenera(ctx context.Context, silnik *client.Client,
 
 // logKontenera czyta ogon logu kontenera o żądanej głębokości wierszy,
 // oczyszczony z nagłówków multipleksowania strumieni silnika.
-func logKontenera(ctx context.Context, silnik *client.Client, identyfikator string,
+func logKontenera(ctx context.Context, srodowisko *client.Client, identyfikator string,
 	ogon *int) (string, error) {
 
 	ile := najwiecejWierszyLoguKontenera
 	if ogon != nil && *ogon > 0 {
 		ile = *ogon
 	}
-	strumien, err := silnik.ContainerLogs(ctx, identyfikator, container.LogsOptions{
+	strumien, err := srodowisko.ContainerLogs(ctx, identyfikator, container.LogsOptions{
 		ShowStdout: true,
 		ShowStderr: true,
 		Tail:       itoa(ile),
@@ -357,11 +357,11 @@ func (a *adapterDevelopera) BudujObraz(ctx context.Context,
 				"idzie osobną drogą")
 	}
 
-	silnik, err := silnikKontenerow()
+	srodowisko, err := srodowiskoKontenerow()
 	if err != nil {
-		return shared.DeveloperImageBuildResponse{}, bladSilnikaKontenerow("budowanie obrazu")
+		return shared.DeveloperImageBuildResponse{}, bladSrodowiskaKontenerow("budowanie obrazu")
 	}
-	defer silnik.Close()
+	defer srodowisko.Close()
 
 	kontekst, przerwij := context.WithTimeout(ctx, czasBudowaniaObrazu)
 	defer przerwij()
@@ -374,10 +374,10 @@ func (a *adapterDevelopera) BudujObraz(ctx context.Context,
 	defer archiwum.Close()
 
 	nastawy := dockerBuildOptions(filepath.Base(sciezka), znacznik, z.BuildArgs)
-	odpowiedz, err := silnik.ImageBuild(kontekst, archiwum, nastawy)
+	odpowiedz, err := srodowisko.ImageBuild(kontekst, archiwum, nastawy)
 	if err != nil {
-		if brakSilnikaKontenerow(err) {
-			return shared.DeveloperImageBuildResponse{}, bladSilnikaKontenerow("budowanie obrazu")
+		if brakSrodowiskaKontenerow(err) {
+			return shared.DeveloperImageBuildResponse{}, bladSrodowiskaKontenerow("budowanie obrazu")
 		}
 		return shared.DeveloperImageBuildResponse{}, bladWykonaniaDevelopera(
 			"silnik kontenerów odmówił budowania: " + err.Error())
@@ -450,20 +450,20 @@ func (a *adapterDevelopera) KompozycjaKontenerow(ctx context.Context,
 			"plik " + z.File + " nie opisuje ani jednej usługi do uruchomienia")
 	}
 
-	silnik, err := silnikKontenerow()
+	srodowisko, err := srodowiskoKontenerow()
 	if err != nil {
-		return shared.DeveloperComposeUpResponse{}, bladSilnikaKontenerow("uruchomienie stosu")
+		return shared.DeveloperComposeUpResponse{}, bladSrodowiskaKontenerow("uruchomienie stosu")
 	}
-	defer silnik.Close()
+	defer srodowisko.Close()
 
 	kontekst, przerwij := context.WithTimeout(ctx, czasBudowaniaObrazu)
 	defer przerwij()
 
 	stos := nazwaStosu(sciezka)
 	if z.Down != nil && *z.Down {
-		return a.zatrzymajStos(kontekst, silnik, stos, wybrane)
+		return a.zatrzymajStos(kontekst, srodowisko, stos, wybrane)
 	}
-	return a.podniesStos(kontekst, silnik, stos, wybrane, opis)
+	return a.podniesStos(kontekst, srodowisko, stos, wybrane, opis)
 }
 
 // opisKompozycji jest odczytanym plikiem `docker-compose.yml` w zakresie pól,
@@ -543,7 +543,7 @@ const etykietaStosu = "com.docker.compose.project"
 
 // podniesStos zakłada i startuje kontenery usług wybranych z opisu stosu,
 // budując najpierw obrazy usług, które opis wskazuje budowaniem.
-func (a *adapterDevelopera) podniesStos(ctx context.Context, silnik *client.Client,
+func (a *adapterDevelopera) podniesStos(ctx context.Context, srodowisko *client.Client,
 	stos string, usluigi []string, opis opisKompozycji) (shared.DeveloperComposeUpResponse, error) {
 
 	zapis := strings.Builder{}
@@ -560,7 +560,7 @@ func (a *adapterDevelopera) podniesStos(ctx context.Context, silnik *client.Clie
 		kontener := stos + "-" + nazwa
 
 		// Kontener o tej nazwie z poprzedniego biegu zostaje usunięty przed startem.
-		_ = silnik.ContainerRemove(ctx, kontener, container.RemoveOptions{Force: true})
+		_ = srodowisko.ContainerRemove(ctx, kontener, container.RemoveOptions{Force: true})
 
 		nastawy := &container.Config{
 			Image:  usluga.Image,
@@ -580,18 +580,18 @@ func (a *adapterDevelopera) podniesStos(ctx context.Context, silnik *client.Clie
 			continue
 		}
 
-		zalozony, err := silnik.ContainerCreate(ctx, nastawy, gospodarz,
+		zalozony, err := srodowisko.ContainerCreate(ctx, nastawy, gospodarz,
 			&network.NetworkingConfig{}, nil, kontener)
 		if err != nil {
 			zapis.WriteString(nazwa + ": nie można założyć kontenera — " + err.Error() + "\n")
 			continue
 		}
-		if err := silnik.ContainerStart(ctx, zalozony.ID, container.StartOptions{}); err != nil {
+		if err := srodowisko.ContainerStart(ctx, zalozony.ID, container.StartOptions{}); err != nil {
 			zapis.WriteString(nazwa + ": nie można uruchomić kontenera — " + err.Error() + "\n")
 			continue
 		}
 		zapis.WriteString(nazwa + ": uruchomiona\n")
-		uruchomione = append(uruchomione, opisKontenera(ctx, silnik, zalozony.ID))
+		uruchomione = append(uruchomione, opisKontenera(ctx, srodowisko, zalozony.ID))
 	}
 
 	odpowiedz := shared.DeveloperComposeUpResponse{Services: uruchomione}
@@ -603,15 +603,15 @@ func (a *adapterDevelopera) podniesStos(ctx context.Context, silnik *client.Clie
 
 // zatrzymajStos zatrzymuje i usuwa kontenery stosu rozpoznane etykietą stosu,
 // bez względu na to, które usługi opis stosu dziś wymienia.
-func (a *adapterDevelopera) zatrzymajStos(ctx context.Context, silnik *client.Client,
+func (a *adapterDevelopera) zatrzymajStos(ctx context.Context, srodowisko *client.Client,
 	stos string, usluigi []string) (shared.DeveloperComposeUpResponse, error) {
 
 	zapis := strings.Builder{}
 	zatrzymane := make([]shared.ContainerInfo, 0, len(usluigi))
 	for _, nazwa := range usluigi {
 		kontener := stos + "-" + nazwa
-		opis := opisKontenera(ctx, silnik, kontener)
-		if err := silnik.ContainerRemove(ctx, kontener,
+		opis := opisKontenera(ctx, srodowisko, kontener)
+		if err := srodowisko.ContainerRemove(ctx, kontener,
 			container.RemoveOptions{Force: true}); err != nil {
 			zapis.WriteString(nazwa + ": " + err.Error() + "\n")
 			continue

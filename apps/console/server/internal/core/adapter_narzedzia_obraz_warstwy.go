@@ -59,7 +59,7 @@ func (a *adapterNarzedziObrazuModelu) RozlozNaWarstwy(ctx context.Context,
 	defer pracownia.sprzatnij()
 
 	argumenty := []string{"i", "-m", nazwaModelu, pracownia.wejscie, pracownia.wyjscie}
-	if err := a.wolajSilnik(ctx, narzedzieWycinaniaTla(), argumenty, granicaWycinaniaTla); err != nil {
+	if err := a.wolajProgram(ctx, narzedzieWycinaniaTla(), argumenty, granicaWycinaniaTla); err != nil {
 		return shared.ImageLayersSplitResponse{}, err
 	}
 

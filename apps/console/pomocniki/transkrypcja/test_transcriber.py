@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Sprawdziany silnik.py — mock faster_whisper zamiast prawdziwej biblioteki."""
+"""Sprawdziany transcriber.py — mock faster_whisper zamiast prawdziwej biblioteki."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import silnik  # noqa: E402
+import transcriber  # noqa: E402
 
 
 class _MockModel:
@@ -33,7 +33,7 @@ def test_transkrybuj_woła_whispermodel_z_local_files_only(monkeypatch):
     mock.WhisperModel = _MockModel
     monkeypatch.setitem(sys.modules, "faster_whisper", mock)
 
-    silnik.transkrybuj(Path("nagranie.wav"), "small", "pl")
+    transcriber.transkrybuj(Path("nagranie.wav"), "small", "pl")
 
     assert _MockModel.ostatnie_kwargs.get("local_files_only") is True
 
@@ -48,7 +48,7 @@ def test_katalog_z_model_bin_laduje_sie_jako_gotowy_model(monkeypatch, tmp_path)
     _wstaw_mock(monkeypatch)
     (tmp_path / "model.bin").write_bytes(b"wagi")
 
-    silnik.transkrybuj(Path("nagranie.wav"), "small", "pl", str(tmp_path))
+    transcriber.transkrybuj(Path("nagranie.wav"), "small", "pl", str(tmp_path))
 
     assert _MockModel.ostatni_model == str(tmp_path)
     assert _MockModel.ostatnie_kwargs.get("download_root") is None
@@ -58,7 +58,7 @@ def test_katalog_z_model_bin_laduje_sie_jako_gotowy_model(monkeypatch, tmp_path)
 def test_katalog_bez_model_bin_zostaje_pamiecia_podreczna_modelu(monkeypatch, tmp_path):
     _wstaw_mock(monkeypatch)
 
-    silnik.transkrybuj(Path("nagranie.wav"), "small", "pl", str(tmp_path))
+    transcriber.transkrybuj(Path("nagranie.wav"), "small", "pl", str(tmp_path))
 
     assert _MockModel.ostatni_model == "small"
     assert _MockModel.ostatnie_kwargs.get("download_root") == str(tmp_path)
