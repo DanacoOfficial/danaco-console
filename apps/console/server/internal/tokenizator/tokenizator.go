@@ -44,6 +44,9 @@ var slownikiModeli = []struct {
 	Kodowanie   tokenizer.Encoding
 }{
 	{"gpt-4o", tokenizer.O200kBase},
+	{"gpt-4.1", tokenizer.O200kBase},
+	{"gpt-5", tokenizer.O200kBase},
+	{"o4", tokenizer.O200kBase},
 	{"o1", tokenizer.O200kBase},
 	{"o3", tokenizer.O200kBase},
 	{"gpt-4", tokenizer.Cl100kBase},
