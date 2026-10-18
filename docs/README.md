@@ -23,7 +23,7 @@
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md) · [Instalacja i konfiguracja](INSTALACJA-I-KONFIGURACJA.md) · [Licencja produktu](LICENSE.md) · [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
 | **Prototypy odniesienia** | nie dotyczy — dokument klasy Stan wdrożenia opisuje kod zbudowany, nie projekt okna; prototypy przywołują opracowania klasy Specyfikacja docelowa |
-| **Źródła normatywne** | `budowa/shared/contract.json` · `budowa/core/` · `budowa/client/src/` · `budowa/rdzen/dane/migracje/` · `design/zasoby/zetony/zetony.css` |
+| **Źródła normatywne** | `apps/console/shared/contract.json` · `budowa/core/` · `budowa/client/src/` · `budowa/rdzen/dane/migracje/` · `design/zasoby/zetony/zetony.css` |
 | **Zasada nadrzędna** | Żadna funkcja o stanie ATRAPA, NIEZINTEGROWANE albo BRAK nie jest przedstawiana jako działająca. |
 
 **Nawigacja zbioru:** [Spis opracowań](SPIS-OPRACOWAN.md) ·
@@ -447,7 +447,7 @@ Odpowiedzialności powłoki:
 - **Uruchomienie rdzenia w tle** wraz z odnalezieniem binarki. Kolejność miejsc
   poszukiwania: ścieżka wskazana zmienną `DANACO_RDZEN` → katalog obok pliku
   wykonywalnego powłoki (oraz jego podkatalog `rdzen`) → miejsca w drzewie budowy
-  (`budowa/`, `budowa/bin/`, `budowa/server/`) → `C:\DanacoConsole_App`. Brak binarki
+  (`budowa/`, `budowa/bin/`, `apps/console/server/`) → `C:\DanacoConsole_App`. Brak binarki
   **nie wstrzymuje** otwarcia okna, a przyczyna trafia do opisu stanu
   rdzenia.
 - **Rozstrzygnięcie źródła interfejsu**: adres wskazany zmienną
@@ -527,7 +527,7 @@ w rozdziałach [5](#5-moduły) i [6](#6-środowiska).
 
 ### 3.5 Kontrakt `shared/`
 
-**Decyzja.** Katalog `budowa/shared/` jest **jedynym źródłem prawdy** nazw
+**Decyzja.** Katalog `apps/console/shared/` jest **jedynym źródłem prawdy** nazw
 komend, zdarzeń, kształtów ładunków i koperty. Źródłem jest plik `contract.json`;
 generator w Node (`shared/gen/generate.mjs`) emituje z niego dwa artefakty:
 
@@ -545,7 +545,7 @@ Zakres kontraktu wykonawczego w wersji v2.0:
 
 Powyższe liczby opisują **zakres wykonawczy** wersji v2.0 — komendy, zdarzenia
 i deklaracje obsłużone po obu stronach kontraktu. Nie są to liczby całej deklaracji
-pliku `budowa/shared/contract.json`, która niesie 1119 komend, 68 obszarów,
+pliku `apps/console/shared/contract.json`, która niesie 1119 komend, 68 obszarów,
 552 struktury, 377 wyliczeń, 78 zdarzeń i 8 kodów błędów; pełną deklarację przywołuje
 rozdział [19](#19-pozostała-dokumentacja) i opracowanie
 [Kontrakty komunikacji](architektura/kontrakty-komunikacji.md).
@@ -726,7 +726,7 @@ Progi modularności:
 Wyłączone jawnie: pliki generowane (`contract.ts`, `contract.go`), migracje SQL,
 pliki zasobów. Zakazane są nazwy `utils`, `helpers`, `common`, `misc`.
 
-Bramę realizuje **piętnaście skryptów** w `budowa/scripts/` oraz podkatalog
+Bramę realizuje **piętnaście skryptów** w `apps/console/scripts/` oraz podkatalog
 `haki/`. Pełny wykaz, w podziale na role:
 
 | Skrypt | Rola |
@@ -774,7 +774,7 @@ plików-wysypisk, zgodność `.env.example` z kodem co do joty. Pokrycie sprawdz
 ### 4.1 Pakiety rdzenia
 
 Rdzeń dzieli się na dziesięć pakietów wewnętrznych o rozłącznych
-odpowiedzialnościach (`budowa/server/internal/`):
+odpowiedzialnościach (`apps/console/server/internal/`):
 
 | Pakiet | Odpowiedzialność |
 |---|---|
@@ -1230,7 +1230,7 @@ Osiem kategorii katalogu:
 | `personalizacja` | Personalizacja | wygląd interfejsu Operatora |
 
 Kolumna „Nazwa” podaje **dosłowne brzmienie** zapisane w katalogu ustawień
-(`budowa/server/internal/store/migracja_012_katalog_ustawien.sql`), nie tłumaczenie
+(`apps/console/server/internal/store/migracja_012_katalog_ustawien.sql`), nie tłumaczenie
 redakcyjne. Dwie z ośmiu nazw są w tym zaczynie angielskie — „Harness” i „Security” —
 i tak też wyświetla je interfejs **[DO DECYZJI OPERATORA]**: czy zaczyn katalogu ma
 zostać ujednolicony do polszczyzny pozostałych sześciu kategorii.
@@ -1355,7 +1355,7 @@ jednej komendy, ani jednego zdarzenia, a interfejs nie ma dla niej widoku.
 
 Konfiguracja startu procesu jest warstwowa: **wartość domyślna → zmienna środowiska
 → argument wywołania** (argument wygrywa ze zmienną, zmienna z wartością domyślną).
-Wykaz nazw zmiennych prowadzi jedna funkcja w kodzie, a `budowa/.env.example` jest
+Wykaz nazw zmiennych prowadzi jedna funkcja w kodzie, a `apps/console/.env.example` jest
 z nią zgodny co do joty — deklarowana jest wyłącznie zmienna, którą rdzeń
 rzeczywiście czyta.
 
@@ -1568,7 +1568,7 @@ idempotentne wstawienia zaczynu (`ON CONFLICT DO NOTHING`), test stosujący cał
 **68 tabel** docelowego modelu opisanego w [Model danych](architektura/model-danych.md).
 
 **Źródło pomiaru.** Liczba pochodzi ze zliczenia poleceń `CREATE TABLE`
-w `budowa/server/internal/store/*.sql`: migracje 001–015 niosą **36 takich poleceń**,
+w `apps/console/server/internal/store/*.sql`: migracje 001–015 niosą **36 takich poleceń**,
 z czego jedno tworzy tabelę przejściową `ustawienie_z_osia` — migracja 012 usuwa
 starą tabelę `ustawienie` i przemianowuje na nią tabelę przejściową, więc do stanu
 końcowego schematu wchodzi **35 tabel odrębnych**. Docelowy model danych opisany
@@ -1994,7 +1994,7 @@ wymienione w [8.4](#84-które-klucze-realnie-sterują-wykonaniem).
 | Interfejs | Node.js z `npm`; TypeScript 5.8, Vite 6.3, Vitest 3.2 (`npm run build`, `npm run typy`, `npm run testy`) |
 | Powłoka | łańcuch narzędzi Rust wraz z `cargo` i `cargo tauri` (Tauri 2, pakiet NSIS) |
 | Kontrakt | Node do uruchomienia generatora `shared/gen/generate.mjs` |
-| Brama | powłoka zgodna z POSIX do uruchomienia skryptów `budowa/scripts/*.sh` |
+| Brama | powłoka zgodna z POSIX do uruchomienia skryptów `apps/console/scripts/*.sh` |
 
 Instalacja narzędzi i bibliotek, które aplikacja ma mieć wbudowane, jest objęta
 odrębnym upoważnieniem; nie obejmuje ono zmian w środowiskach produkcyjnych ani
@@ -2016,12 +2016,12 @@ opis pracy z gotową instalacją — w **[INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-
    przełączników rdzeń przyjmuje rolę `all`, port `17870` i katalog danych
    `%LOCALAPPDATA%\DanacoConsole`. Migracje stosują się same przy starcie.
    Ścieżka punktu wejścia jest **względna wobec katalogu `budowa`**, a nie wobec
-   `budowa/server` — odpowiada drzewu z [13.2](#132-drzewo-repozytorium-budowy),
+   `apps/console/server` — odpowiada drzewu z [13.2](#132-drzewo-repozytorium-budowy),
    krokowi 3 skryptu wydania oraz rozdz. 2.2 [INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md).
 2. **Interfejs.** Z katalogu `budowa/client`: `npm install`, a następnie
    `npm run dev` (serwer rozwojowy) albo `npm run build` (pakiet `client/dist`
    serwowany przez rdzeń).
-3. **Powłoka.** Z katalogu `budowa/desktop/src-tauri`: `cargo tauri dev`. Powłoka
+3. **Powłoka.** Z katalogu `apps/console/desktop/src-tauri`: `cargo tauri dev`. Powłoka
    sama odnajduje i uruchamia rdzeń w tle oraz otwiera okno interfejsu.
 
 ### 17.2 Doprowadzenie świeżej instalacji do pracy — czynność obowiązkowa
@@ -2200,7 +2200,7 @@ korzenia repozytorium (nie w `budowa\` — rozdz. 13.2 wyżej):
 
 | Dokument | Zawartość |
 |---|---|
-| [Kontrakty komunikacji](architektura/kontrakty-komunikacji.md) | pełny opis kontraktu komunikacyjnego: komendy, zdarzenia, ładunki, narzędzia modelu — źródło normatywne `budowa/shared/contract.json` (1119 komend, 68 obszarów, 552 struktury, 377 wyliczeń, 78 zdarzeń, 8 kodów błędów) |
+| [Kontrakty komunikacji](architektura/kontrakty-komunikacji.md) | pełny opis kontraktu komunikacyjnego: komendy, zdarzenia, ładunki, narzędzia modelu — źródło normatywne `apps/console/shared/contract.json` (1119 komend, 68 obszarów, 552 struktury, 377 wyliczeń, 78 zdarzeń, 8 kodów błędów) |
 | [Model danych](architektura/model-danych.md) | model danych: 68 tabel docelowych (Załącznik B) wobec 35 tabel wdrożonych w bieżącym schemacie |
 | [Izolacja i zależności](architektura/izolacja-i-zaleznosci.md) | mechanizm izolacji: jedenaście punktów, osiem poziomów |
 | [Opracowania modułów](SPIS-OPRACOWAN.md#15-moduly) | katalog `moduly/` — piętnaście opracowań, jedno na moduł platformy |

@@ -23,7 +23,7 @@
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Opis produktu](README.md) · [Instalacja i konfiguracja](INSTALACJA-I-KONFIGURACJA.md) · [Licencja produktu](LICENSE.md) · [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
 | **Prototypy odniesienia** | nie dotyczy — dokument klasy Stan wdrożenia opisuje interfejs zbudowany, nie projektowany; prototypy przywołują opracowania klasy Specyfikacja docelowa |
-| **Źródła normatywne** | `budowa/shared/contract.json` · `budowa/client/src/` · `budowa/server/internal/store/` · `budowa/scripts/` |
+| **Źródła normatywne** | `apps/console/shared/contract.json` · `budowa/client/src/` · `apps/console/server/internal/store/` · `apps/console/scripts/` |
 | **Zasada nadrzędna** | Instrukcja opisuje wyłącznie to, co Operator może dziś wykonać; funkcja nieosiągalna z interfejsu jest oznaczona, nie przemilczana. |
 
 ---
@@ -362,7 +362,7 @@ Klient wylicza adres gniazda WebSocket z lokalizacji dokumentu: schemat (`ws:` a
 
 > **Ograniczenie znane — pakiet osadzony w powłoce nie zestawia połączenia.** Klient wylicza nazwę hosta gniazda z lokalizacji dokumentu. Strona podana przez rdzeń ma nazwę hosta `127.0.0.1` i trafia w gniazdo poprawnie. Strona pobrana z zasobu **osadzonego w pliku wykonywalnym powłoki** ma natomiast nazwę hosta `tauri.localhost`, więc wyliczony adres gniazda nie wskazuje rdzenia i **połączenie nie zostaje zestawione**. Stan ten jest **luką produktu**, a nie rozwiązaniem zamierzonym: [README.md](README.md) (rozdz. 3.3 oraz zestawienie ograniczeń w rozdz. 18) klasyfikuje go jako **DZIAŁA CZĘŚCIOWO** i nazywa **luką nazwy hosta zasobu osadzonego**. Pierwszeństwo, jakie powłoka daje pakietowi serwowanemu przez rdzeń, jest **obejściem tej luki**, nie decyzją projektową — dzięki niemu okno działa mimo wady, dopóki rdzeń nasłuchuje i serwuje pakiet. Praktyczny wniosek: pakiet osadzony w powłoce nie jest dziś drogą sprawną i nie należy na nim opierać wdrożenia.
 
-Repozytorium zawiera również skrypt `budowa/scripts/pokaz.sh`, który wykonuje powyższe czynności jednym poleceniem: sprawdza kontrolę typów, buduje pakiet klienta, podnosi serwer rozwojowy i rdzeń, po czym otwiera przeglądarkę. Zatrzymanie: `bash budowa/scripts/pokaz.sh --stop`. Skrypt jest narzędziem podglądu stanu prac, nie procedurą wdrożeniową.
+Repozytorium zawiera również skrypt `apps/console/scripts/pokaz.sh`, który wykonuje powyższe czynności jednym poleceniem: sprawdza kontrolę typów, buduje pakiet klienta, podnosi serwer rozwojowy i rdzeń, po czym otwiera przeglądarkę. Zatrzymanie: `bash apps/console/scripts/pokaz.sh --stop`. Skrypt jest narzędziem podglądu stanu prac, nie procedurą wdrożeniową.
 
 ### 2.5 Wydanie produktu do `C:\DanacoConsole_App`
 
@@ -463,7 +463,7 @@ Powłoka odczytuje trzy zmienne:
 
 Klient przyjmuje wartości w chwili budowania (przedrostek `VITE_`): `VITE_ADRES_RDZENIA`, `VITE_PROJEKT`, `VITE_TYTUL_OKNA`, `VITE_MODUL`, `VITE_KANAL_MODELU` oraz `VITE_KATALOGI_ROBOCZE` (lista rozdzielona średnikiem). Zmienne te należą do katalogu `client`, nie do pliku `.env` rdzenia.
 
-Wzorzec `budowa/.env.example` zawiera wyłącznie zmienne rzeczywiście odczytywane przez kod. Nie ma w nim ani ścieżki programu `claude`, ani kluczy dostawców API — te ostatnie z założenia nie żyją w środowisku, lecz w rejestrze kanałów i w katalogu kont.
+Wzorzec `apps/console/.env.example` zawiera wyłącznie zmienne rzeczywiście odczytywane przez kod. Nie ma w nim ani ścieżki programu `claude`, ani kluczy dostawców API — te ostatnie z założenia nie żyją w środowisku, lecz w rejestrze kanałów i w katalogu kont.
 
 Osobno stoi jedna zmienna, która nie należy ani do rdzenia, ani do powłoki, ani do klienta, lecz do **procedury wydania**: `DANACO_BEZ_POWLOKI`. Ustawiona na `1` przed wywołaniem skryptu wydania pomija budowanie powłoki natywnej i daje wariant „rdzeń + klient” (rozdział [2.5](#25-wydanie-produktu-do-cdanacoconsole_app)). Nie ma ona żadnego wpływu na działanie już zbudowanego produktu.
 

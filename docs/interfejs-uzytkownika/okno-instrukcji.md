@@ -1172,7 +1172,7 @@ przeoczenie.
 
 ## 26. Komendy kontraktu — nie dotyczy
 
-Przegląd `budowa/shared/contract.json` (1119 komend w 68 obszarach) nie ujawnia obszaru właściwego
+Przegląd `apps/console/shared/contract.json` (1119 komend w 68 obszarach) nie ujawnia obszaru właściwego
 treści pomocy, dokumentacji ani wersji — nie istnieje rodzina komend `help.*`, `docs.*`, `manual.*` ani
 `version.*`. Okno instrukcji jest widokiem w całości **statycznym wobec rdzenia platformy**: treść
 dziewięciu rozdziałów jest częścią pakietu klienckiego, nie odpowiedzią serwera na zapytanie. Otwarcie
