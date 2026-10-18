@@ -74,6 +74,7 @@ func (s *Serwer) Uruchom(kontekst context.Context) error {
 		return fmt.Errorf("transport: nasłuch %s: %w", s.ustawienia.adresNasluchu(), err)
 	}
 	s.nasluch = nasluch
+	ustawAdresGniazdaRdzenia(nasluch.Addr(), s.ustawienia.zTLS(), s.ustawienia.SciezkaGniazda)
 	// Czas odczytu całego żądania granicy nie ma: gniazdo czyta przez całą sesję.
 	s.serwerHttp = &http.Server{
 		Handler:           s.trasy(),
