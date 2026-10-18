@@ -203,7 +203,7 @@ const PROTOTYPY = join(WYJSCIE, 'prototypy');
 const DO_SKOPIOWANIA = ['05-okna', 'zasoby'];
 // Witryna jest publiczna: kopiujemy pliki wyświetlane (lista dozwolona rozszerzeń),
 // bez wewnętrznej dokumentacji (.md) i skryptów (.py) leżących obok prototypów.
-const DOZWOLONE_ROZSZERZENIA = new Set(['.html', '.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.json', '.mp4', '.webm']);
+const DOZWOLONE_ROZSZERZENIA = new Set(['.html', '.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.json', '.mp4', '.webm', '.webmanifest', '.txt']);
 const tylkoPubliczne = (zrodlo) => {
   const rozszerzenie = extname(zrodlo).toLowerCase();
   return rozszerzenie === '' || DOZWOLONE_ROZSZERZENIA.has(rozszerzenie);

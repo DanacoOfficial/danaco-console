@@ -408,7 +408,7 @@ await mkdir(join(PACZKA, 'prototypy'), { recursive: true });
 await writeFile(join(PACZKA, 'danaco-console.html'), strona, 'utf8');
 
 // Lista dozwolona rozszerzeń: bez wewnętrznej dokumentacji (.md) i skryptów (.py).
-const DOZWOLONE_ROZSZERZENIA = new Set(['.html', '.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.json', '.mp4', '.webm']);
+const DOZWOLONE_ROZSZERZENIA = new Set(['.html', '.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.json', '.mp4', '.webm', '.webmanifest', '.txt']);
 const tylkoPubliczne = (zrodlo) => {
   const rozszerzenie = extname(zrodlo).toLowerCase();
   return rozszerzenie === '' || DOZWOLONE_ROZSZERZENIA.has(rozszerzenie);

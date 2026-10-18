@@ -27,7 +27,8 @@ pub struct Wskazanie {
 #[derive(Clone, Debug, Serialize)]
 pub struct Odmowa {
     /// Kod powodu: `wskazanie-puste`, `port-niepoprawny`, `schemat-nieznany`,
-    /// `schemat-niezgodny`, `rdzen-nieosiagalny`, `zapis-nieudany`.
+    /// `schemat-niezgodny`, `host-niepoprawny`, `http-poza-petla-zwrotna`,
+    /// `rdzen-nieosiagalny`, `zapis-nieudany`.
     pub powod: String,
     /// Zdanie dla Operatora: co się stało i co może zrobić.
     pub zdanie: String,
@@ -81,7 +82,19 @@ pub fn wskaz(ustawienia: &Ustawienia, adres: &str) -> Result<Wskazanie, Odmowa> 
     }
 
     let obowiazujacy = ustawienia.schemat();
-    let schemat = schemat_podany.unwrap_or(obowiazujacy);
+    // Host bez przedrostka spoza tego urządzenia dostaje szyfrowane łącze, o ile
+    // schematu nie przypięto zmienną środowiska — typowe „samo-nazwa-serwera"
+    // nie kończy się odmową dla domyślnego, jawnego http.
+    let schemat = schemat_podany.unwrap_or_else(|| {
+        if obowiazujacy == Schemat::Http
+            && !petla_zwrotna(&host)
+            && ustawienia.schemat_ze_srodowiska().is_none()
+        {
+            Schemat::Https
+        } else {
+            obowiazujacy
+        }
+    });
     // Port bez wskazania: przy zmianie schematu port domyślny nowego schematu,
     // bo port poprzedniego (17870 albo 443) nie ma z nowym nic wspólnego.
     let port = port_podany.unwrap_or_else(|| {
