@@ -128,14 +128,9 @@ func sprawdzAdresKanaluModelu(ctx context.Context, klucz, adres string) error {
 	return nil
 }
 
-// adresPubliczny odpowiada, czy adres leży w globalnie routowalnej sieci.
+// adresPubliczny odpowiada, czy adres leży w globalnie routowalnej sieci; wykaz adresów wewnętrznych jest wspólny z klientem pobrań (adresWewnetrzny w klient_http_zewnetrzny.go).
 func adresPubliczny(ip netip.Addr) bool {
-	ip = ip.Unmap()
-	if !ip.IsValid() || ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() ||
-		ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() || ip.IsInterfaceLocalMulticast() {
-		return false
-	}
-	return !siecCGNAT.Contains(ip)
+	return ip.IsValid() && !adresWewnetrzny(ip)
 }
 
 // zachowajParametryOperatora przenosi do nowej konfiguracji parametry zastrzeżone Operatorowi ze starej, żeby zmiana kanału przez model nie skasowała siły ani zgody doradcy.
