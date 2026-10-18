@@ -55,6 +55,11 @@ func Otworz(sciezka string) (*Baza, error) {
 	if strings.TrimSpace(sciezka) == "" {
 		return nil, fmt.Errorf("store: pusta ścieżka pliku bazy")
 	}
+	// DSN dzieli ścieżkę od pragm na pierwszym znaku zapytania; ścieżka z „?”
+	// otworzyłaby inny plik niż wskazany, więc jest odrzucana wprost.
+	if strings.Contains(sciezka, "?") {
+		return nil, fmt.Errorf("store: ścieżka pliku bazy %q zawiera znak „?”, którego DSN nie przenosi", sciezka)
+	}
 	if katalog := filepath.Dir(sciezka); katalog != "" && katalog != "." {
 		if err := os.MkdirAll(katalog, prawaKatalogu); err != nil {
 			return nil, fmt.Errorf("store: nie można założyć katalogu %q: %w", katalog, err)

@@ -46,7 +46,11 @@ type Envelope struct {
 
 // Content to wartości podstawiane w szablonie.
 type Content struct {
-	// Values pochodzą z rdzenia i są podstawiane bez zmian.
+	// Values pochodzą z rdzenia i są podstawiane bez zmian w części tekstowej i
+	// w temacie; w części HTML przechodzą ucieczkę znaczników (wartość może nieść
+	// dane spoza rdzenia, np. kod urządzenia z żądania, a HTML listu
+	// bezpieczeństwa nie wolno wstrzykiwać). Kod HTML w szablonie pochodzi
+	// wyłącznie z szablonu, nigdy z wartości.
 	Values map[string]string
 	// Untrusted pochodzą spoza rdzenia (temat wiadomości nadesłanej, nazwa
 	// automatyki nadana przez Operatora) i przechodzą sanityzację.
@@ -151,7 +155,7 @@ func prepareValues(content Content) (text, html, subject map[string]string, err 
 	subject = make(map[string]string, len(content.Values)+len(content.Untrusted))
 
 	for k, v := range content.Values {
-		text[k], html[k], subject[k] = v, v, v
+		text[k], html[k], subject[k] = v, escapeForHTML(v), v
 	}
 	for k, v := range content.Untrusted {
 		if _, dup := content.Values[k]; dup {

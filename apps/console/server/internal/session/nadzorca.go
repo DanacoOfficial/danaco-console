@@ -56,12 +56,19 @@ func (n *Nadzorca) OtworzOkno(idSesji string, u Ustawienia) (Okno, error) {
 // ZamknijOkno ubija proces okna wraz z drzewem potomstwa i zamyka okno.
 // Pozostałe okna sesji pracują dalej bez zakłócenia.
 func (n *Nadzorca) ZamknijOkno(idOkna string) (Okno, error) {
+	// Wpis procesu znika z rejestru już w Zatrzymaj, a Ubij oznacza proces jako
+	// zakończony także przy błędzie — okno zamyka się więc ZAWSZE, inaczej
+	// zostałoby otwarte bez procesu, którego nikt już nie zatrzyma. Usterka
+	// ubicia wraca do wołającego razem z zamkniętym oknem.
+	var bladUbicia error
 	if _, jest := n.procesy.Proces(idOkna); jest {
-		if err := n.procesy.Zatrzymaj(idOkna); err != nil {
-			return Okno{}, err
-		}
+		bladUbicia = n.procesy.Zatrzymaj(idOkna)
 	}
-	return n.rejestr.ZamknijOkno(idOkna)
+	okno, err := n.rejestr.ZamknijOkno(idOkna)
+	if err != nil {
+		return Okno{}, err
+	}
+	return okno, bladUbicia
 }
 
 // ZamknijSesje zamyka wszystkie okna sesji i ubija ich procesy wraz z całym

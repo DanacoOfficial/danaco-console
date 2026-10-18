@@ -13,6 +13,10 @@ import (
 	"github.com/emersion/go-imap/v2"
 )
 
+// MaksRozmiarListu to największy list (RFC822.SIZE), jaki Pobierz ściąga do
+// pamięci; większy kończy się odmową z nazwanym powodem.
+const MaksRozmiarListu = 25 << 20
+
 // dlugoscZapowiedzi to ile bajtów treści wystarcza, żeby rozpoznać sprawę,
 // bez ściągania całej wiadomości z serwera.
 const dlugoscZapowiedzi = 512
@@ -30,6 +34,7 @@ func sekcjaZapowiedzi() *imap.FetchItemBodySection {
 // Foldery oddaje wszystkie foldery skrzynki — obsługuje mail.folder.list,
 // bez zawężenia po przeznaczeniu ani po zawartości.
 func (k *Klient) Foldery() ([]string, error) {
+	defer k.pilnuj(limitKomendyIMAP)()
 	wykaz, err := k.imap.List("", "*", nil).Collect()
 	if err != nil {
 		return nil, fmt.Errorf("serwer poczty nie oddał wykazu folderów: %w", err)
@@ -45,6 +50,7 @@ func (k *Klient) Foldery() ([]string, error) {
 // Wykaz oddaje nagłówki listów pasujących do zawężenia, od najnowszego,
 // wraz z liczbą wszystkich pasujących — obsługuje mail.message.list.
 func (k *Klient) Wykaz(z Zawezenie) ([]Naglowek, int, error) {
+	defer k.pilnuj(limitKomendyIMAP)()
 	folder := nazwaFolderu(z.Folder, FolderOdebranych)
 	if _, err := k.imap.Select(folder, &imap.SelectOptions{ReadOnly: true}).Wait(); err != nil {
 		return nil, 0, fmt.Errorf("skrzynka nie ma folderu %q albo nie daje do niego dostępu: %w", folder, err)
@@ -112,12 +118,26 @@ func (k *Klient) Wykaz(z Zawezenie) ([]Naglowek, int, error) {
 // Pobierz ściąga jeden list w całości — treść i bajty załączników; obsługuje
 // mail.message.get, krok przeanalizuj ten list.
 func (k *Klient) Pobierz(identyfikator string, zZalacznikami bool) (List, error) {
+	defer k.pilnuj(limitKomendyIMAP)()
 	folder, uid, err := rozbierzIdentyfikator(identyfikator)
 	if err != nil {
 		return List{}, err
 	}
 	if _, err := k.imap.Select(folder, &imap.SelectOptions{ReadOnly: true}).Wait(); err != nil {
 		return List{}, fmt.Errorf("skrzynka nie ma folderu %q albo nie daje do niego dostępu: %w", folder, err)
+	}
+
+	// Rozmiar sprawdzany PRZED ściągnięciem treści: list większy od progu
+	// nie trafia do pamięci rdzenia.
+	rozmiary, err := k.imap.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{
+		UID: true, RFC822Size: true,
+	}).Collect()
+	if err != nil {
+		return List{}, fmt.Errorf("serwer poczty nie podał rozmiaru wiadomości %s: %w", identyfikator, err)
+	}
+	if len(rozmiary) > 0 && rozmiary[0].RFC822Size > MaksRozmiarListu {
+		return List{}, fmt.Errorf("wiadomość %s ma %d bajtów — ponad limit %d bajtów; "+
+			"otwórz ją w kliencie poczty Operatora", identyfikator, rozmiary[0].RFC822Size, MaksRozmiarListu)
 	}
 
 	wiadomosci, err := k.imap.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{
