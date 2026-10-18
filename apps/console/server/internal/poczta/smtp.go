@@ -95,7 +95,7 @@ func (k *Klient) nadaj(adresaci []string, dokument []byte) error {
 			}
 		} else if !k.nastawy.jawnyTekstDozwolony(k.nastawy.HostWysylki) {
 			return fmt.Errorf("serwer poczty wychodzącej %s nie oferuje STARTTLS — "+
-				"serwer poczty nie nadaje listów jawnym tekstem bez zgody Operatora", adres)
+				"serwer poczty nie nadaje listów jawnym tekstem; włącz STARTTLS na serwerze albo użyj portu szyfrowanego (465)", adres)
 		}
 	}
 	odswiez()
