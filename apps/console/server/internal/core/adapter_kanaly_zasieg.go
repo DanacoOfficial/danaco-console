@@ -128,8 +128,6 @@ func sprawdzAdresKanaluModelu(ctx context.Context, klucz, adres string) error {
 	return nil
 }
 
-var siecCGNAT = netip.MustParsePrefix("100.64.0.0/10")
-
 // adresPubliczny odpowiada, czy adres leży w globalnie routowalnej sieci.
 func adresPubliczny(ip netip.Addr) bool {
 	ip = ip.Unmap()
