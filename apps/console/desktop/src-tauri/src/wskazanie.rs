@@ -61,6 +61,7 @@ pub fn biezace(ustawienia: &Ustawienia) -> Wskazanie {
 /// wskazanie, które nie działa.
 pub fn wskaz(ustawienia: &Ustawienia, adres: &str) -> Result<Wskazanie, Odmowa> {
     let (schemat_podany, host, port_podany) = rozbierz(adres)?;
+    sprawdz_host(&host)?;
 
     // Zmienna środowiska stoi nad nastawami zapisanymi, więc schemat inny niż
     // przypięty nią nie wszedłby w życie — odmowa zamiast zapisu bez skutku.
@@ -91,6 +92,17 @@ pub fn wskaz(ustawienia: &Ustawienia, adres: &str) -> Result<Wskazanie, Odmowa> 
         }
     });
 
+    // Hasło i token nie mogą iść jawnym tekstem poza urządzenie Operatora.
+    if schemat == Schemat::Http && !petla_zwrotna(&host) {
+        return Err(Odmowa::nowa(
+            "http-poza-petla-zwrotna",
+            format!(
+                "Adres {host} leży poza tym urządzeniem, a „http://” nie szyfruje łącza. \
+                 Podaj adres z przedrostkiem „https://”."
+            ),
+        ));
+    }
+
     if !nasluch::odpowiada_pod(schemat, &host, port) {
         return Err(Odmowa::nowa(
             "rdzen-nieosiagalny",
@@ -107,6 +119,31 @@ pub fn wskaz(ustawienia: &Ustawienia, adres: &str) -> Result<Wskazanie, Odmowa> 
         .map_err(|zdanie| Odmowa::nowa("zapis-nieudany", zdanie))?;
 
     Ok(biezace(ustawienia))
+}
+
+/// Host ma być nazwą DNS albo adresem IP: bez znaków rozdzielających części
+/// adresu (`@`, `/`, `#`, `?`, spacji), które zmieniłyby sens adresu w URL.
+fn sprawdz_host(host: &str) -> Result<(), Odmowa> {
+    let poprawny = !host.is_empty()
+        && host.len() <= 253
+        && host
+            .chars()
+            .all(|z| z.is_ascii_alphanumeric() || matches!(z, '.' | '-' | '_' | ':' | '%'));
+    if poprawny {
+        Ok(())
+    } else {
+        Err(Odmowa::nowa(
+            "host-niepoprawny",
+            format!("„{host}” nie jest nazwą serwera ani adresem IP. Podaj samą nazwę, bez znaków „@”, „/” i spacji."),
+        ))
+    }
+}
+
+/// Czy host to pętla zwrotna tego urządzenia (`localhost`, 127.0.0.0/8, `::1`).
+fn petla_zwrotna(host: &str) -> bool {
+    let h = host.to_ascii_lowercase();
+    h == "localhost"
+        || h.parse::<std::net::IpAddr>().map(|ip| ip.is_loopback()).unwrap_or(false)
 }
 
 /// Rozbiera wskazanie Operatora na schemat, host i port, przyjmując też adres
@@ -255,5 +292,23 @@ mod testy {
             rozbierz("danaco-system:70000").unwrap_err().powod,
             "port-niepoprawny"
         );
+    }
+
+    #[test]
+    fn host_ze_znakami_rozdzielajacymi_jest_odmowa() {
+        for zly in ["a@b", "a/b", "a b", "a#b", "a?b", ""] {
+            assert_eq!(sprawdz_host(zly).unwrap_err().powod, "host-niepoprawny", "{zly:?}");
+        }
+        assert!(sprawdz_host("danaco-system.example").is_ok());
+        assert!(sprawdz_host("2001:db8::7").is_ok());
+    }
+
+    #[test]
+    fn petla_zwrotna_rozpoznana() {
+        assert!(petla_zwrotna("localhost"));
+        assert!(petla_zwrotna("127.0.0.1"));
+        assert!(petla_zwrotna("::1"));
+        assert!(!petla_zwrotna("10.0.0.5"));
+        assert!(!petla_zwrotna("danaco-system"));
     }
 }
