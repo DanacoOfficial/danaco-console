@@ -11,6 +11,9 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	// Sprawdziany pobierania stawiają serwery próbne na loopback; blokadę
+	// adresów lokalnych sprawdzają osobne testy (t.Setenv z pustą wartością).
+	_ = os.Setenv(zmiennaAdresyLokalnePobran, "1")
 	wlaczono, err := zewnetrzne.WlaczZeSrodowiska()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "tor programów:", err)

@@ -93,7 +93,7 @@ func (a *adapterTerminala) ZalozObserwacje(ctx context.Context,
 		return shared.TerminalWatchStartResponse{}, err
 	}
 	// Uprawnienie sprawdza się przy zakładaniu, nie wyzwoleniu, by odmowa nie przyszła bez czytelnika.
-	if err := sprawdzUprawnienie(okno.TrybUprawnien, shared.ProcessInitiatorOperator); err != nil {
+	if err := sprawdzUprawnienie(okno.TrybUprawnien, inicjatorZKontekstu(ctx)); err != nil {
 		return shared.TerminalWatchStartResponse{}, err
 	}
 	korzen, err := a.sciezkaWObszarze(karta, okno, korzenWzorca(wzorzec))

@@ -74,7 +74,10 @@ func (a *adapterDebaty) Uruchom(ctx context.Context,
 	kontrakt := turaKontraktu(tura)
 	a.rozglos(ctx, shared.ChangeKindCreated, kontrakt, nil)
 
-	go a.prowadzTure(kontekst, tura, czynni, pytanie)
+	go func() {
+		defer odzyskajPanikeTla("tura debaty")
+		a.prowadzTure(kontekst, tura, czynni, pytanie)
+	}()
 
 	return shared.RoundtableDebateStartResponse{Turn: kontrakt, ParticipantIds: kodyUczestnikow(czynni)}, nil
 }
@@ -112,6 +115,7 @@ func (a *adapterDebaty) prowadzRownolegle(kontekst context.Context, tura dane.Tu
 		czekanie.Add(1)
 		go func(u dane.UczestnikDebaty) {
 			defer czekanie.Done()
+			defer odzyskajPanikeTla("wypowiedź uczestnika debaty")
 			a.wypowiedz(kontekst, tura, u, pytanie, "")
 		}(uczestnik)
 	}
