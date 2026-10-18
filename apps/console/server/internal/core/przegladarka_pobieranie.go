@@ -90,7 +90,7 @@ func pobierzPlik(ctx context.Context, adres string) (plikZeStrony, error) {
 	}
 	zadanie.Header.Set("User-Agent", znacznikRdzenia)
 
-	klient := &http.Client{Timeout: czasPobrania, CheckRedirect: pilnujPrzekierowan}
+	klient := &http.Client{Timeout: czasPobrania, Transport: transportZewnetrzny(), CheckRedirect: pilnujPrzekierowan}
 	odpowiedz, err := klient.Do(zadanie)
 	if err != nil {
 		var bladOtoczki *url.Error
@@ -170,7 +170,7 @@ func pobierzStrone(ctx context.Context, adres string) (trescStrony, error) {
 	zadanie.Header.Set("Accept",
 		"text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8")
 
-	klient := &http.Client{Timeout: czasPobrania, CheckRedirect: pilnujPrzekierowan}
+	klient := &http.Client{Timeout: czasPobrania, Transport: transportZewnetrzny(), CheckRedirect: pilnujPrzekierowan}
 	odpowiedz, err := klient.Do(zadanie)
 	if err != nil {
 		// Rozwija się `*url.Error`, żeby zdanie odmowy niosło samą przyczynę.
@@ -257,6 +257,9 @@ func sprawdzProtokol(adres string) error {
 	if rozlozony.Host == "" {
 		return bladAdresuStrony{Zdanie: "adres nie wskazuje gospodarza, spod którego pobrać stronę"}
 	}
+	if err := sprawdzHostPobrania(rozlozony.Hostname()); err != nil {
+		return bladAdresuStrony{Zdanie: "adres " + rozlozony.Hostname() + ": " + err.Error()}
+	}
 	return nil
 }
 
@@ -293,7 +296,7 @@ func typTekstowy(typ string) bool {
 // wydobadzTytul zdejmuje zawartość znacznika <title>. Brak znacznika daje
 // napis pusty — tytuł jest opcjonalny, jego brak nie jest błędem.
 func wydobadzTytul(html string) string {
-	dolne := strings.ToLower(html)
+	dolne := maleASCII(html)
 	poczatek := strings.Index(dolne, "<title")
 	if poczatek < 0 {
 		return ""
@@ -338,7 +341,7 @@ func wydobadzTekst(html string) string {
 // Blok bez zamknięcia znaczy resztę strony jako swoją treść — pomija się ją,
 // zamiast wypuszczać surowy skrypt do tekstu.
 func usunBloki(html, znacznik string) string {
-	dolne := strings.ToLower(html)
+	dolne := maleASCII(html)
 	otw := "<" + znacznik
 	zam := "</" + znacznik + ">"
 

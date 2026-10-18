@@ -165,6 +165,7 @@ func (a *adapterPodagentow) puscWTle(ctx context.Context, podagent dane.Podagent
 	go func() {
 		// Odwołanie zwalnia się zawsze, inaczej wykaz prac rósłby z każdym powołaniem.
 		defer odwolaj()
+		defer odzyskajPanikeTla("praca podagenta " + podagent.Kod)
 		defer a.zapomnijPrace(podagent.Kod)
 		if err := a.wykonaj(zycie, podagent, okno); err != nil {
 			a.zapisz("subagent.spawn: praca podagenta %s nie doszła do skutku: %v", podagent.Kod, err)

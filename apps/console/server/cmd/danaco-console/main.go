@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -23,11 +24,19 @@ import (
 func main() {
 	// Dziennik idzie na wyjście diagnostyczne, bo wyjście standardowe niesie kontrakt roli agent.
 	dziennik := log.New(os.Stderr, "danaco-console ", log.LstdFlags)
+	// Jedno wyjście z błędem: log.Fatalf pomijałby zarejestrowane defer
+	// (zamknięcie bazy, wyłączenie toru programów), więc kończy dopiero main.
+	if err := uruchom(dziennik); err != nil {
+		dziennik.Fatalf("%v", err)
+	}
+}
+
+func uruchom(dziennik *log.Logger) error {
 
 	// Tor programów wchodzi przed wykazem zależności, bo wykaz pyta o programy na serwerze programów.
 	wlaczono, err := zewnetrzne.WlaczZeSrodowiska()
 	if err != nil {
-		dziennik.Fatalf("tor programów: %v", err)
+		return fmt.Errorf("tor programów: %w", err)
 	}
 	if wlaczono {
 		defer zewnetrzne.WylaczTor()
@@ -37,37 +46,37 @@ func main() {
 	// Tryb wypisania wykazu zależności stoi przed odczytem konfiguracji, bo wykaz nie potrzebuje bazy.
 	if core.ZadanoWykazZaleznosci(os.Args[1:]) {
 		if err := core.WypiszWykazZaleznosci(os.Stdout); err != nil {
-			dziennik.Fatalf("wykaz zależności: %v", err)
+			return fmt.Errorf("wykaz zależności: %w", err)
 		}
-		return
+		return nil
 	}
 	if core.ZadanoWykazMowy(os.Args[1:]) {
 		if err := core.WypiszWykazMowy(os.Stdout); err != nil {
-			dziennik.Fatalf("wykaz mowy: %v", err)
+			return fmt.Errorf("wykaz mowy: %w", err)
 		}
-		return
+		return nil
 	}
 
 	kon, err := konfiguracja.Wczytaj(os.Args[1:], os.Getenv)
 	if errors.Is(err, flag.ErrHelp) {
-		return
+		return nil
 	}
 	if err != nil {
-		dziennik.Fatalf("konfiguracja: %v", err)
+		return fmt.Errorf("konfiguracja: %w", err)
 	}
 	if err := konfiguracja.PrzygotujKatalogDanych(kon.KatalogDanych); err != nil {
-		dziennik.Fatalf("katalog danych: %v", err)
+		return fmt.Errorf("katalog danych: %w", err)
 	}
 
 	baza, err := store.Otworz(kon.SciezkaBazy())
 	if err != nil {
-		dziennik.Fatalf("trwałość: %v", err)
+		return fmt.Errorf("trwałość: %w", err)
 	}
 	defer baza.Zamknij()
 
 	// Kontrola spójności zaraz po otwarciu: uszkodzona baza nie może nieść rdzenia, więc zatrzymuje start.
 	if err := baza.SprawdzSpojnosc(); err != nil {
-		dziennik.Fatalf("spójność bazy: %v", err)
+		return fmt.Errorf("spójność bazy: %w", err)
 	}
 
 	// Wpięcie toru do hosta zdalnego następuje tutaj, bo plik SQLite ma jedną pulę połączeń w procesie.
@@ -84,7 +93,7 @@ func main() {
 		KatalogProfili: kon.KatalogProfili,
 	})
 	if err != nil {
-		dziennik.Fatalf("montaż rdzenia: %v", err)
+		return fmt.Errorf("montaż rdzenia: %w", err)
 	}
 	defer zmontowany.Zamknij()
 
@@ -94,4 +103,5 @@ func main() {
 		dziennik.Printf("zatrzymanie: %v", err)
 	}
 	dziennik.Print("zatrzymanie: rdzeń zamknięty")
+	return nil
 }

@@ -16,7 +16,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -502,7 +501,7 @@ func (a *adapterAplikacji) wpisyArtefaktuApp(artefakt dane.ArtefaktApp) (map[str
 			return nil, fmt.Errorf("moduł Apps: nieczytelny wpis %s artefaktu %s: %w",
 				plik.Name, artefakt.Kod, err)
 		}
-		tresc, err := io.ReadAll(strumien)
+		tresc, err := czytajZLimitem(strumien)
 		_ = strumien.Close()
 		if err != nil {
 			return nil, fmt.Errorf("moduł Apps: przerwany odczyt wpisu %s artefaktu %s: %w",
