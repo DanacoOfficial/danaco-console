@@ -36,7 +36,9 @@
          ścieżkę o jeden poziom głębiej rozwiązuje adresy paczek względem niej
          i wywraca okno. W przeglądarce pas sterowania oknem jest ukryty, więc
          ta gałąź jest wyłącznie zaporą na wypadek wywołania z klawiatury. */
-      if (D.documentElement.dataset.powloka === 'przegladarka') return;
+      /* W powłoce natywnej zamknięcie obsługuje belka klienta (okno.close() -> schowanie
+         do zasobnika); tu nie wolno nawigować, bo okno ładuje wyłącznie stronę produktu. */
+      if (D.documentElement.dataset.powloka === 'przegladarka' || D.documentElement.dataset.powloka === 'natywna') return;
       if (window.opener && !window.opener.closed) { window.close(); return; }
       if (D.referrer && history.length > 1) { history.back(); return; }
       var dom = oknoZestawu('przeplyw/centrum-dowodzenia.html');
