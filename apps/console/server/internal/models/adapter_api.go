@@ -3,11 +3,14 @@ package models
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"time"
+
+	"danacoconsole/server/internal/zewnetrzne"
 )
 
 // KanalAPI jest generycznym kanałem sieciowym, nieznającym żadnego
@@ -25,7 +28,25 @@ func NowyKanalAPI(d Definicja) (Kanal, error) {
 	if strings.TrimSpace(d.Parametr("base_url")) == "" {
 		return nil, fmt.Errorf("models: kanał %q bez parametru base_url", d.Kod)
 	}
-	return &KanalAPI{def: d, klient: &http.Client{Timeout: limitCzasu(d)}}, nil
+	return &KanalAPI{def: d, klient: klientKanalu(d)}, nil
+}
+
+// klientKanalu składa klienta HTTP kanału. Przekierowanie na inny host nie jest
+// podejmowane: Go zdejmuje przy nim tylko Authorization, a klucz w nagłówku
+// niestandardowym (np. x-api-key) pojechałby do obcego hosta (C-21).
+func klientKanalu(d Definicja) *http.Client {
+	return &http.Client{
+		Timeout: limitCzasu(d),
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 10 {
+				return errors.New("models: zbyt wiele przekierowań")
+			}
+			if req.URL.Host != via[0].URL.Host {
+				return http.ErrUseLastResponse
+			}
+			return nil
+		},
+	}
 }
 
 // limitCzasu odczytuje czas oczekiwania na odpowiedź; brak parametru daje
@@ -136,5 +157,8 @@ func bladOdpowiedzi(d Definicja, odpowiedz *http.Response) error {
 			komunikat = wyjete
 		}
 	}
+	// Dostawca bywa, że odbija nagłówek z kluczem w treści błędu; klucz nie wychodzi dalej (C-08).
+	sekret := zewnetrzne.SekretZOdpowiedzi(odpowiedz, d.ParametrLub("naglowek_klucza", "Authorization"))
+	komunikat = zewnetrzne.BezSekretu(komunikat, sekret)
 	return fmt.Errorf("models: kanał %s: odpowiedź %d: %s", d.Kod, odpowiedz.StatusCode, komunikat)
 }
