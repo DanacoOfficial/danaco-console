@@ -17,6 +17,15 @@ var parametryKanaluTylkoOperatora = []string{"program", "sila", "doradca"}
 // Adresy punktu końcowego, które model może wskazać wyłącznie publicznym hostem po https.
 var parametryAdresowKanalu = []string{"base_url", "adres_edycji"}
 
+// kluczProgramuTylkoOperatora wskazuje ustawienia rodzaju ścieżka, które nazywają program uruchamiany przez rdzeń (interpreter wiedzy i mowy, program kanału głównego). Model, ustawiając je przez config.set, ominąłby bramkę procesów terminala (C-N02).
+func kluczProgramuTylkoOperatora(klucz string) bool {
+	switch strings.TrimSpace(klucz) {
+	case "wiedza_program", "mowa_program", "harness.program_claude":
+		return true
+	}
+	return false
+}
+
 // przedrostekOdwolaniaModelu jest jedyną postacią odwołania do poświadczenia, jaką ustawia model: wpis sejfu w przestrzeni kanałów. Nazwa zmiennej środowiskowej i wpisy sejfu innych modułów (konta, poczta) są dla modelu poza zasięgiem.
 const przedrostekOdwolaniaModelu = "sejf:kanal-"
 

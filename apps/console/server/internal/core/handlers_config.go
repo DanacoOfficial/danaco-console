@@ -22,6 +22,10 @@ func zarejestrujUstawienia(r *Rejestr, ustawienia Ustawienia, e *emiter) {
 
 	r.Zarejestruj(shared.CommandConfigSet,
 		obsluz(func(ctx context.Context, z shared.ConfigSetRequest) (shared.ConfigSetResponse, error) {
+			if zNarzedzi(ctx) && kluczProgramuTylkoOperatora(z.Key) {
+				return shared.ConfigSetResponse{}, bladWskazaniaKanalu(
+					"ustawienie `" + z.Key + "` wskazuje program do uruchomienia — zmienia je Operator w oknie interfejsu, nie model")
+			}
 			w, err := ustawienia.Zapisz(ctx, z)
 			if err == nil {
 				e.ustawienie(ctx, shared.ChangeKindUpdated, w.Entry)

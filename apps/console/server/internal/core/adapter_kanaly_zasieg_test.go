@@ -90,6 +90,17 @@ func TestOperatorBezGniazdaNarzedziNieJestModelem(t *testing.T) {
 	}
 }
 
+func TestKluczProgramuTylkoOperatora(t *testing.T) {
+	for _, k := range []string{"wiedza_program", "mowa_program", " harness.program_claude "} {
+		if !kluczProgramuTylkoOperatora(k) {
+			t.Errorf("klucz %q powinien być zastrzeżony Operatorowi", k)
+		}
+	}
+	if kluczProgramuTylkoOperatora("mowa_jezyk") {
+		t.Error("zwykłe ustawienie nie jest zastrzeżone")
+	}
+}
+
 func TestZachowajParametryOperatora(t *testing.T) {
 	wynik := zachowajParametryOperatora(json.RawMessage(`{"base_url":"https://a.example"}`),
 		`{"sila":5,"doradca":true,"base_url":"https://b.example"}`)
