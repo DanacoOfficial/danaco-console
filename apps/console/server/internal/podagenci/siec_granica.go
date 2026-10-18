@@ -3,6 +3,10 @@
 // żądania.
 package podagenci
 
+// UWAGA (audyt C-11/C-N04): PrzydzialOkna, MiejscaWSieci, GranicaSieci i Czynni nie mają wywołań
+// produkcyjnych — granica jednoczesności podagentów nie jest dziś egzekwowana; orkiestracja
+// przycina tylko liczbę podagentów na jedno wywołanie. Do wpięcia albo usunięcia przez właściciela pakietu.
+
 import (
 	"context"
 	"fmt"

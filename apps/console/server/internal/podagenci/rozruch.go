@@ -2,6 +2,11 @@
 // SQLite szeregowane w kolejce nie rywalizowały o blokadę i nie zawodziły.
 package podagenci
 
+// UWAGA (audyt C-N04): NowaBramka i NowaBramkaRozruchu nie mają wywołań produkcyjnych, więc
+// założenie pracy podagentów nie jest dziś serializowane. Uwaga C-N08: funkcja zwalniająca z Wpusc
+// nie jest bezpieczna współbieżnie (zmienna zwolniono bez synchronizacji) — dopóki kod jest
+// martwy, nie ma skutku; przy wpinaniu zabezpieczyć sync.Once.
+
 import "context"
 
 // MiejscRozruchu to liczba założeń pracy, które mogą iść jednocześnie: jedno,
