@@ -124,8 +124,8 @@ jobs:
           go-version-file: apps/console/go.mod
           cache: false
 
-      # Wersja przypieta; suma modulu jest weryfikowana przez sumdb.
+      # Wersja przypieta (>= 8.19, bo od niej istnieje podpolecenie `git`); suma modulu jest weryfikowana przez sumdb.
       - name: Gitleaks
         run: |
-          go install github.com/zricethezav/gitleaks/v8@v8.18.4
+          go install github.com/zricethezav/gitleaks/v8@v8.21.2
           "$(go env GOPATH)/bin/gitleaks" git --no-banner --redact --config .gitleaks.toml .
