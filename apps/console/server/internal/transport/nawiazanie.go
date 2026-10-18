@@ -52,6 +52,11 @@ func (s *Serwer) nawiaz(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "sekret nawiązania niezgodny", http.StatusForbidden)
 		return
 	}
+	if !s.hostZadaniaDozwolony(r, poswiadczone) {
+		s.ustawienia.Dziennik.Printf("transport: nawiązanie z %s odrzucone — host %q spoza wykazu (przepięcie DNS?); domenę za serwerem pośredniczącym wskazuje wykaz pochodzeń dozwolonych", adresZdalny(r), r.Host)
+		http.Error(w, "host żądania niedozwolony", http.StatusForbidden)
+		return
+	}
 	if powod, pelno := s.brakMiejscaWRejestrze(); pelno {
 		s.ustawienia.Dziennik.Printf("transport: nawiązanie z %s odrzucone — %s", adresZdalny(r), powod)
 		http.Error(w, powod, http.StatusServiceUnavailable)
