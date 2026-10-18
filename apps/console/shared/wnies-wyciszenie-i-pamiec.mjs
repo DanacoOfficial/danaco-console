@@ -6,8 +6,10 @@
 // wprost. Kopia `shared/contract.json` sprzed zmiany powstaje przed pierwszym
 // zapisem, wzorem poprzednich dobudów.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const SCIEZKA = '/home/ubuntu/DanacoConsole/budowa/shared/contract.json';
+const SCIEZKA = join(dirname(fileURLToPath(import.meta.url)), 'contract.json');
 const KOPIA = SCIEZKA + '.przed-wyciszeniem-i-pamiecia';
 
 const kontrakt = JSON.parse(readFileSync(SCIEZKA, 'utf8'));

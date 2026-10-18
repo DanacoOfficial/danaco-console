@@ -25,16 +25,17 @@
 // opracowań w `docs/moduly/`. Metryka — z `design/KANON.md`, rozdz. 0. Nic tu nie
 // jest dopisane z głowy wykonawcy: kanon tego zabrania, a strona wizerunkowa
 // grupy kapitałowej jest ostatnim miejscem, w którym wolno coś zmyślić.
-import { mkdir, writeFile, readFile, readdir, rm, cp } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { mkdir, writeFile, readFile, readdir, rm, cp, stat } from 'node:fs/promises';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { katalogPrototypow } from './tresc/prototypy.mjs';
 
 const KATALOG = dirname(fileURLToPath(import.meta.url));
-const DOSTAWA = join(KATALOG, '..', '..', 'design');
-const OPRACOWANIA = join(KATALOG, '..', '..', 'docs');
-const PACZKA = join(KATALOG, '..', '..', '..', 'DanacoConsole.git', 'DO-WGRANIA-DANACO-GROUP');
+const DOSTAWA = join(KATALOG, '..', 'design');
+const OPRACOWANIA = join(KATALOG, '..', '..', '..', 'docs');
+// Paczka wychodzi do `dist/` (ignorowanego), a nie do nieśledzonego katalogu w korzeniu repozytorium.
+const PACZKA = join(KATALOG, 'dist', 'DO-WGRANIA-DANACO-GROUP');
 const KANAL = 'https://pobierz.danaco-group.pl';
 
 function tekst(wartosc) {
@@ -391,12 +392,29 @@ const strona = szablon
   .replace('{{STYL}}', STYL)
   .replace('{{TRESC}}', TRESC);
 
+// Źródła sprawdzamy PRZED kasowaniem poprzedniej paczki, żeby błąd nie zostawiał
+// niekompletnego wyniku (D-N04).
+const CZLONY = ['05-okna', 'zasoby'];
+for (const czlon of CZLONY) {
+  try {
+    await stat(join(DOSTAWA, czlon));
+  } catch (powod) {
+    console.error(`BŁĄD: brak katalogu prototypów „${czlon}" (${powod.message}) — paczki nie złożono.`);
+    process.exit(1);
+  }
+}
 await rm(PACZKA, { recursive: true, force: true });
 await mkdir(join(PACZKA, 'prototypy'), { recursive: true });
 await writeFile(join(PACZKA, 'danaco-console.html'), strona, 'utf8');
 
-for (const czlon of ['05-okna', '_samodzielne', 'zasoby']) {
-  await cp(join(DOSTAWA, czlon), join(PACZKA, 'prototypy', czlon), { recursive: true });
+// Lista dozwolona rozszerzeń: bez wewnętrznej dokumentacji (.md) i skryptów (.py).
+const DOZWOLONE_ROZSZERZENIA = new Set(['.html', '.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.json', '.mp4', '.webm']);
+const tylkoPubliczne = (zrodlo) => {
+  const rozszerzenie = extname(zrodlo).toLowerCase();
+  return rozszerzenie === '' || DOZWOLONE_ROZSZERZENIA.has(rozszerzenie);
+};
+for (const czlon of CZLONY) {
+  await cp(join(DOSTAWA, czlon), join(PACZKA, 'prototypy', czlon), { recursive: true, filter: tylkoPubliczne });
 }
 
 // Fragmenty menu — osobno, bo wkleja się je w DWA różne miejsca i w KAŻDYM
