@@ -210,8 +210,8 @@ func polaczJawnymGniazdem(adres string, opcje *imapclient.Options, dopuscJawny b
 	}
 	if !dopuscJawny {
 		return nil, fmt.Errorf("serwer nie podniósł połączenia do TLS (STARTTLS): %w — "+
-			"serwer poczty nie schodzi po cichu na jawny tekst; użyj portu szyfrowanego "+
-			"albo zezwól na jawny tekst wprost", err)
+			"serwer poczty nie schodzi po cichu na jawny tekst; włącz STARTTLS na serwerze "+
+			"albo użyj portu szyfrowanego (993)", err)
 	}
 	return imapclient.DialInsecure(adres, opcje)
 }
