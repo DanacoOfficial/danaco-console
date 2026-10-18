@@ -6,9 +6,10 @@ SRV=$1/services/console/server
 [ -x "$SRV/danaco-console" ] && [ -s "$SRV/klient/dist/index.html" ] || { echo "smoke danaco-console: brak rdzenia albo klienta" >&2; exit 1; }
 D=$(mktemp -d "${TMPDIR:-/tmp}/smoke-console.XXXXXX")
 PORT=$(( 20000 + RANDOM % 9000 ))
+while (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; do PORT=$(( 20000 + RANDOM % 9000 )); done
 ( cd "$SRV" && exec ./danaco-console -port "$PORT" -dane "$D/dane" -klient "$SRV/klient/dist" ) >"$D/rdzen.log" 2>&1 &
 PID=$!
-trap 'kill $PID 2>/dev/null; wait $PID 2>/dev/null' EXIT
+trap 'kill $PID 2>/dev/null; wait $PID 2>/dev/null; rm -rf "$D"' EXIT
 for _ in $(seq 40); do curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:$PORT/health" && break; sleep 0.5; done
 curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$PORT/health" || { tail -20 "$D/rdzen.log" >&2; exit 1; }
 kod=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$PORT/")

@@ -6,6 +6,10 @@ Documentation=file:///usr/share/doc/danaco-console/INSTALACJA-I-KONFIGURACJA.md
 # czeka na sieć zestawioną, żeby Caddy miał do czego przekierować od startu.
 Wants=network-online.target
 After=network-online.target
+# Nieudany start w pętli nie ma się kręcić bez końca — pięć prób w minucie
+# (klucze StartLimit* należą do [Unit]; w [Service] bywają ignorowane).
+StartLimitIntervalSec=60s
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -47,9 +51,6 @@ LogsDirectory=danaco-console
 
 Restart=on-failure
 RestartSec=5s
-# Nieudany start w pętli nie ma się kręcić bez końca — pięć prób w minucie.
-StartLimitBurst=5
-StartLimitIntervalSec=60s
 TimeoutStopSec=30s
 KillMode=mixed
 

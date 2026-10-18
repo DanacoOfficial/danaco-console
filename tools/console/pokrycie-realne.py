@@ -2,7 +2,7 @@
 # OSIĄGALNYM z klient/src/aplikacja.ts, z pominięciem pliku definicji kontraktu.
 import json, pathlib, re, sys
 korzen = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path('.')
-b = korzen / 'budowa'
+b = korzen / 'apps/console'
 wszystkie = {x['typ'] for x in json.loads((b/'shared/contract.json').read_text(encoding='utf-8'))['komendy']}
 stale = dict(re.findall(r"^\s*(\w+):\s*'([\w.]+)',", (b/'shared/contract.ts').read_text(encoding='utf-8'), re.M))
 src = b/'klient/src'

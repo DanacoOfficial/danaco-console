@@ -7,8 +7,8 @@
 // nie rozjeżdża się ze stanem faktycznym.
 //
 // Użycie:
-//   node budowa/pomocniki/odprawa.mjs client/src/moduly/wiedza
-//   node budowa/pomocniki/odprawa.mjs server/internal/poczta server/internal/wiedza
+//   node apps/console/pomocniki/odprawa.mjs apps/console/klient/src/moduly/wiedza
+//   node apps/console/pomocniki/odprawa.mjs apps/console/server/internal/poczta apps/console/server/internal/wiedza
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
@@ -18,7 +18,7 @@ const KORZEN = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const KOD = new Set(['.ts', '.go', '.rs', '.mjs', '.js']);
 
 // Pliki pochodne i zależności zewnętrzne — nie należą do żadnego terytorium.
-const POMIJANE = /node_modules|\/dist\/|\/target\/|\.przejazd|\/gen\/|\.min\./;
+const POMIJANE = /node_modules|[\\/]dist[\\/]|[\\/]target[\\/]|\.przejazd|[\\/]gen[\\/]|\.min\./;
 
 function pliki(katalog) {
   const wynik = [];
@@ -92,7 +92,7 @@ function rodziny(trafione, wszystkie) {
 
 const cele = process.argv.slice(2);
 if (!cele.length) {
-  console.error('Podaj terytorium, np.: node budowa/pomocniki/odprawa.mjs client/src/moduly/wiedza');
+  console.error('Podaj terytorium, np.: node apps/console/pomocniki/odprawa.mjs apps/console/klient/src/moduly/wiedza');
   process.exit(2);
 }
 

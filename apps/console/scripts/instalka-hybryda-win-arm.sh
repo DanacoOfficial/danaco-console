@@ -4,15 +4,15 @@
 # rdzeń działa na serwerze wdrożenia, a u operatora staje wyłącznie okno.
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-POWLOKA="$KORZEN/budowa/desktop/src-tauri"
-KLIENT="$KORZEN/budowa/klient"
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+POWLOKA="$KORZEN/apps/console/desktop/src-tauri"
+KLIENT="$KORZEN/apps/console/klient"
 CEL="aarch64-pc-windows-msvc"
 LLVM_MINGW="${LLVM_MINGW:-/opt/llvm-mingw}"
 WERSJA="2.0.0"
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w kreatorze i pakiecie
 # serwera: złożenie próbne nie ma odkładać pliku między wydania.
-WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/budowa/wydania/$WERSJA-$(date +%Y-%m-%d)}"
+WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
 NAZWA_WYDANIA="Danaco Console_${WERSJA}_hybryda_arm64-setup.exe"
 
 export PATH="$LLVM_MINGW/bin:$PATH"
@@ -61,8 +61,8 @@ zglos "Sprawdzenie artefaktów wejściowych"
 # Powłoka niesie własne okno, więc zbudowany klient jest jej jedynym artefaktem
 # wejściowym. Rdzenia nie jest sprawdzany — w tej instalce go nie ma.
 [ -e "$KLIENT/dist/index.html" ] \
-  || padnij "brak artefaktu: budowa/klient/dist/index.html (zbuduj: npm run budowanie w budowa/klient)"
-printf '  jest: budowa/klient/dist/index.html\n'
+  || padnij "brak artefaktu: apps/console/klient/dist/index.html (zbuduj: npm run budowanie w apps/console/klient)"
+printf '  jest: apps/console/klient/dist/index.html\n'
 
 zglos "Sprawdzenie wskazania serwera wdrożenia i żądania podpisu"
 # Schemat, adres i port serwera wdrożenia wchodzą do binarium przy KOMPILACJI,
@@ -131,7 +131,7 @@ zglos "Zapora: osadzone zasoby interfejsu"
 # z sumą treści w nazwie, odczytana z katalogu, a nie wpisana na sztywno.
 SONDA="$(find "$KLIENT/dist/assets" -maxdepth 1 -name 'index-*.js' -printf '%f\n' 2>/dev/null | head -1)"
 [ -n "$SONDA" ] \
-  || padnij "nie ma z czego zrobić sondy: brak budowa/klient/dist/assets/index-*.js — bez niej nie da się sprawdzić, czy zasoby są osadzone"
+  || padnij "nie ma z czego zrobić sondy: brak apps/console/klient/dist/assets/index-*.js — bez niej nie da się sprawdzić, czy zasoby są osadzone"
 printf '  sonda: %s\n' "$SONDA"
 # Liczenie trafień w podstawieniu polecenia zamiast w potoku z grep -q omija
 # pułapkę tego trybu powłoki: grep -q kończy się na pierwszym trafieniu i sygnał

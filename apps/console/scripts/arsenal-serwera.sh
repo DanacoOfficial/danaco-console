@@ -120,13 +120,14 @@ odnajdzRdzen() {
 	for kandydat in \
 		"$SKRYPTY/danaco-console" \
 		"$BUDOWA/danaco-console" \
-		"$BUDOWA/wydania/2.0.0/danaco-console"; do
+		$(ls -1d "$BUDOWA"/wydania/*/danaco-console 2>/dev/null | sort -r); do
 		if [ -x "$kandydat" ]; then
 			printf '%s\n' "$kandydat"
 			return
 		fi
 	done
-	if sciezka="$(command -v danaco-console 2>/dev/null)"; then
+	# Jako root nie szukamy rdzenia po PATH: uruchamiałby się to, co ktoś tam podłożył.
+	if [ "$(id -u)" -ne 0 ] && sciezka="$(command -v danaco-console 2>/dev/null)"; then
 		printf '%s\n' "$sciezka"
 		return
 	fi
@@ -592,9 +593,15 @@ trybPostaw() {
 					;;
 				esac
 				printf '  GOBIN=%s %s\n' "$GOBIN_ARSENALU" "$polecenie"
+				# Bez eval: tylko `go install <ścieżka>[@wersja]`, rozbite na słowa.
+				[[ "$polecenie" =~ ^go\ install\ [A-Za-z0-9._/@-]+$ ]] || {
+					printf '  ODRZUCONO (kształt polecenia spoza dozwolonego): %s\n' "$polecenie"
+					continue
+				}
 				(
 					export GOBIN="$GOBIN_ARSENALU"
-					eval "$polecenie"
+					read -r -a slowa <<<"$polecenie"
+					"${slowa[@]}"
 				) || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
@@ -606,7 +613,13 @@ trybPostaw() {
 		printf '%s\n' "$wykaz" | awk -F'\t' '$1=="warsztat-npm" {print $3}' |
 			while read -r polecenie; do
 				printf '  %s\n' "$polecenie"
-				eval "$polecenie" || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
+				# Bez eval: tylko `npm i -g <pakiety>`, rozbite na słowa.
+				[[ "$polecenie" =~ ^npm\ i\ -g\ [A-Za-z0-9._/@\ -]+$ ]] || {
+					printf '  ODRZUCONO (kształt polecenia spoza dozwolonego): %s\n' "$polecenie"
+					continue
+				}
+				read -r -a slowa <<<"$polecenie"
+				"${slowa[@]}" || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
 		printf '  pominięto: brak npm na ścieżce\n'
