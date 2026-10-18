@@ -1,6 +1,7 @@
 package store
 
 import (
+	"database/sql"
 	"fmt"
 	"strings"
 )
@@ -60,12 +61,17 @@ func (b *Baza) sprawdzKluczeObce() ([]naruszenieKluczaObcego, error) {
 
 	naruszenia := []naruszenieKluczaObcego{}
 	for wiersze.Next() {
-		var naruszenie naruszenieKluczaObcego
-		if err := wiersze.Scan(&naruszenie.Tabela, &naruszenie.Wiersz,
-			&naruszenie.TabelaRodzica, &naruszenie.NumerKlucza); err != nil {
+		// rowid bywa NULL dla tabel WITHOUT ROWID, a rodzic i numer klucza
+		// mogą być puste — tak samo czyta to policzNaruszeniaWiezow.
+		var tabela, rodzic sql.NullString
+		var wiersz, numerKlucza sql.NullInt64
+		if err := wiersze.Scan(&tabela, &wiersz, &rodzic, &numerKlucza); err != nil {
 			return nil, fmt.Errorf("store: nieczytelny wynik foreign_key_check: %w", err)
 		}
-		naruszenia = append(naruszenia, naruszenie)
+		naruszenia = append(naruszenia, naruszenieKluczaObcego{
+			Tabela: tabela.String, Wiersz: wiersz.Int64,
+			TabelaRodzica: rodzic.String, NumerKlucza: numerKlucza.Int64,
+		})
 	}
 	if err := wiersze.Err(); err != nil {
 		return nil, fmt.Errorf("store: przerwany odczyt foreign_key_check: %w", err)

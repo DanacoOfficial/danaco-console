@@ -223,7 +223,9 @@ func odmowaRejestracjiBezPoczty() error {
 // cofnięcia trafia do dziennika, nie do odpowiedzi.
 func (a *adapterUwierzytelnienia) cofnijRejestracje(ctx context.Context, kodKotwicy string, kontoId int64) {
 	if kodKotwicy != "" {
-		_, _ = a.repozytorium.UsunMetode(ctx, kodKotwicy)
+		// UsunMetode jest kontowe: rejestracja idzie bez rozpoznanego konta, więc
+		// cofnięcie musi wskazać konto świeżo założonej kotwicy.
+		_, _ = a.repozytorium.UsunMetode(dane.ZKontemOperatora(ctx, kontoId), kodKotwicy)
 		usunPoswiadczenie(ctx, a.sejf, przedrostekBytuSejfu+kodKotwicy)
 	}
 	// Znacznik bramki bez poczty odchodzi z kontem, żeby nie przeżył w sejfie
@@ -365,7 +367,19 @@ func (a *adapterUwierzytelnienia) metodaWejscia(ctx context.Context,
 			return dane.MetodaUwierzytelnienia{}, bladBramki(shared.ErrorCodeValidationFailed,
 				"Wskaż urządzenie — kod PIN obowiązuje na jednym urządzeniu.")
 		}
-		metoda, err := a.repozytorium.MetodaUrzadzenia(ctx, shared.AuthMethodKindPin, urzadzenie)
+		/* Login wskazany w żądaniu zawęża PIN do jego konta; bez loginu metoda sama
+		   wskazuje konto, a przy kilku kontach na urządzeniu wynik jest
+		   przewidywalny (najstarsza metoda), nie losowy. */
+		var (
+			metoda dane.MetodaUwierzytelnienia
+			err    error
+		)
+		if strings.TrimSpace(wartoscTekstu(z.Login)) != "" && konto.Id != 0 {
+			metoda, err = a.repozytorium.MetodaUrzadzenia(dane.ZKontemOperatora(ctx, konto.Id),
+				shared.AuthMethodKindPin, urzadzenie)
+		} else {
+			metoda, err = a.repozytorium.MetodaUrzadzeniaBezKonta(ctx, shared.AuthMethodKindPin, urzadzenie)
+		}
 		if errors.Is(err, dane.ErrBrakWiersza) {
 			return metoda, bladBramki(shared.ErrorCodeNotFound,
 				"PIN urządzenia "+urzadzenie+" nie istnieje")

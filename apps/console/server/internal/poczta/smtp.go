@@ -75,7 +75,8 @@ func (k *Klient) nadaj(adresaci []string, dokument []byte) error {
 	if err != nil {
 		return fmt.Errorf("serwer poczty wychodzącej %s nie odpowiedział: %w", adres, err)
 	}
-	_ = gniazdo.SetDeadline(time.Now().Add(limitRozmowySMTP))
+	odswiez := func() { _ = gniazdo.SetDeadline(time.Now().Add(limitRozmowySMTP)) }
+	odswiez()
 
 	rozmowa, err := smtp.NewClient(gniazdo, k.nastawy.HostWysylki)
 	if err != nil {
@@ -84,14 +85,20 @@ func (k *Klient) nadaj(adresaci []string, dokument []byte) error {
 	}
 	defer func() { _ = rozmowa.Close() }()
 
-	// STARTTLS podnosi połączenie do szyfrowanego tylko, gdy serwer je ogłasza.
+	// STARTTLS jest wymagany, dopóki Operator nie dopuścił jawnego tekstu (ani
+	// host nie jest lokalny): brak rozszerzenia w odpowiedzi to błąd, nie
+	// ciche zejście — atakujący na ścieżce mógłby je obciąć.
 	if !k.nastawy.SzyfrujWysylke {
 		if jest, _ := rozmowa.Extension("STARTTLS"); jest {
 			if err := rozmowa.StartTLS(ustawienia); err != nil {
 				return fmt.Errorf("serwer poczty wychodzącej %s odrzucił szyfrowanie STARTTLS: %w", adres, err)
 			}
+		} else if !k.nastawy.jawnyTekstDozwolony(k.nastawy.HostWysylki) {
+			return fmt.Errorf("serwer poczty wychodzącej %s nie oferuje STARTTLS — "+
+				"serwer poczty nie nadaje listów jawnym tekstem bez zgody Operatora", adres)
 		}
 	}
+	odswiez()
 	if jest, mechanizmy := rozmowa.Extension("AUTH"); jest && strings.TrimSpace(k.nastawy.Sekret) != "" {
 		if err := rozmowa.Auth(sposobUwierzytelnienia(k, mechanizmy)); err != nil {
 			return fmt.Errorf("serwer poczty wychodzącej %s odrzucił poświadczenie skrzynki %s: %w",
@@ -99,6 +106,7 @@ func (k *Klient) nadaj(adresaci []string, dokument []byte) error {
 		}
 	}
 
+	odswiez()
 	if err := rozmowa.Mail(k.nastawy.Adres); err != nil {
 		return fmt.Errorf("serwer poczty wychodzącej %s nie przyjął nadawcy %s: %w", adres, k.nastawy.Adres, err)
 	}
@@ -107,13 +115,16 @@ func (k *Klient) nadaj(adresaci []string, dokument []byte) error {
 			return fmt.Errorf("serwer poczty wychodzącej %s nie przyjął odbiorcy %s: %w", adres, odbiorca, err)
 		}
 	}
+	odswiez()
 	strumien, err := rozmowa.Data()
 	if err != nil {
 		return fmt.Errorf("serwer poczty wychodzącej %s nie przyjął treści listu: %w", adres, err)
 	}
+	odswiez()
 	if _, err := strumien.Write(dokument); err != nil {
 		return fmt.Errorf("serwer poczty wychodzącej %s przerwał przyjmowanie treści: %w", adres, err)
 	}
+	odswiez()
 	// Tu list wychodzi w świat: domknięcie strumienia jest kropką po `DATA`.
 	if err := strumien.Close(); err != nil {
 		return fmt.Errorf("serwer poczty wychodzącej %s nie potwierdził przyjęcia listu: %w", adres, err)

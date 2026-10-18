@@ -37,8 +37,11 @@ const (
 	// systemowe: potwierdzenie adresu przy rejestracji i droga odzyskania
 	// konta. Jest osobne od skrzynki operatora, aby utrata dostępu do niej
 	// nie odcinała drogi odzyskania.
-	zmiennaNadawcaHost       = "DANACO_NADAWCA_HOST"
-	zmiennaNadawcaPort       = "DANACO_SENDER_PORT"
+	zmiennaNadawcaHost = "DANACO_NADAWCA_HOST"
+	zmiennaNadawcaPort = "DANACO_SENDER_PORT"
+	// Alias zgodny z resztą zmiennych nadawcy (DANACO_NADAWCA_*); nazwą
+	// udokumentowaną w .env.example pozostaje DANACO_SENDER_PORT, ona ma pierwszeństwo.
+	zmiennaNadawcaPortAlias  = "DANACO_NADAWCA_PORT"
 	zmiennaNadawcaUzytkownik = "DANACO_NADAWCA_UZYTKOWNIK"
 	zmiennaNadawcaSekret     = "DANACO_NADAWCA_SEKRET"
 	zmiennaNadawcaAdres      = "DANACO_NADAWCA_ADRES"
@@ -102,10 +105,18 @@ func zastosujSrodowisko(kon *Konfiguracja, odczyt func(string) string) error {
 	if host := odczyt(zmiennaNadawcaHost); host != "" {
 		kon.NadawcaHost = host
 	}
-	if tekst := odczyt(zmiennaNadawcaPort); tekst != "" {
-		port, err := strconv.Atoi(tekst)
+	nazwaPortuNadawcy := zmiennaNadawcaPort
+	tekstPortuNadawcy := odczyt(zmiennaNadawcaPort)
+	if tekstPortuNadawcy == "" {
+		nazwaPortuNadawcy, tekstPortuNadawcy = zmiennaNadawcaPortAlias, odczyt(zmiennaNadawcaPortAlias)
+	}
+	if tekstPortuNadawcy != "" {
+		port, err := strconv.Atoi(tekstPortuNadawcy)
 		if err != nil {
-			return fmt.Errorf("%s: wartość %q nie jest liczbą", zmiennaNadawcaPort, tekst)
+			return fmt.Errorf("%s: wartość %q nie jest liczbą", nazwaPortuNadawcy, tekstPortuNadawcy)
+		}
+		if port < 1 || port > 65535 {
+			return fmt.Errorf("%s: port %d poza zakresem 1-65535", nazwaPortuNadawcy, port)
 		}
 		kon.NadawcaPort = port
 	}

@@ -289,6 +289,17 @@ func (b *Baza) zastosujMigracje(krok migracja, zastaneNaruszenia map[kluczNarusz
 	}
 	defer transakcja.Rollback()
 
+	// Transakcja trzyma już blokadę zapisu (BEGIN IMMEDIATE): jeśli drugi proces
+	// zastosował ten krok, zanim blokadę dostaliśmy, rejestr to pokazuje i krok
+	// się pomija, zamiast wykonywać DDL drugi raz.
+	var juz int
+	if err := transakcja.QueryRow("SELECT COUNT(*) FROM migracja WHERE wersja = ?", krok.Wersja).Scan(&juz); err != nil {
+		return nil, fmt.Errorf("store: nie można sprawdzić rejestru przed migracją %03d: %w", krok.Wersja, err)
+	}
+	if juz > 0 {
+		return zastaneNaruszenia, nil
+	}
+
 	if _, err := transakcja.Exec(krok.Tresc); err != nil {
 		return nil, fmt.Errorf("store: migracja %03d (%s) nie powiodła się: %w", krok.Wersja, krok.Nazwa, err)
 	}
