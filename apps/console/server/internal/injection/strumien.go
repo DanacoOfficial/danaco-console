@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"strings"
 
@@ -84,9 +85,23 @@ func czytajStrumien(kontekst context.Context, zrodlo io.Reader, z Zapytanie, na 
 
 // czytajLinie pobiera jedną linię dowolnej długości; zwraca też błąd końca
 // strumienia razem z ostatnią, niedomkniętą linią.
+// granicaLiniiStrumienia chroni pamięć rdzenia przed procesem piszącym w
+// nieskończoność bez końca wiersza.
+const granicaLiniiStrumienia = 64 << 20
+
 func czytajLinie(czytnik *bufio.Reader) (string, error) {
-	linia, err := czytnik.ReadString('\n')
-	return strings.TrimSpace(linia), err
+	var linia []byte
+	for {
+		kawalek, err := czytnik.ReadSlice('\n')
+		linia = append(linia, kawalek...)
+		if err == bufio.ErrBufferFull {
+			if len(linia) > granicaLiniiStrumienia {
+				return "", fmt.Errorf("injection: wiersz strumienia przekroczył %d bajtów", granicaLiniiStrumienia)
+			}
+			continue
+		}
+		return strings.TrimSpace(string(linia)), err
+	}
 }
 
 func odczytaj(linia string) (zdarzenieCLI, error) {

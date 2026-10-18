@@ -133,7 +133,11 @@ func KontaZKatalogu(katalog string) ([]Konto, error) {
 	var konta []Konto
 	for _, wpis := range wpisy {
 		nazwa := wpis.Name()
-		if !wpis.IsDir() || strings.HasPrefix(nazwa, "_") || strings.HasPrefix(nazwa, ".") {
+		if strings.HasPrefix(nazwa, "_") || strings.HasPrefix(nazwa, ".") {
+			continue
+		}
+		// Profil bywa dowiązaniem do katalogu: DirEntry.IsDir() dla niego mówi nie.
+		if opis, err := os.Stat(filepath.Join(katalog, nazwa)); err != nil || !opis.IsDir() {
 			continue
 		}
 		konta = append(konta, Konto{Kod: nazwa, KatalogKonfiguracji: filepath.Join(katalog, nazwa)})
