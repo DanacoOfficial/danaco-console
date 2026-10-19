@@ -28,14 +28,15 @@ pub fn zakoncz_powloke(aplikacja: &AppHandle) {
 
 /// Wygasza rdzeń wystartowany przez powłokę. Rdzeń serwera wdrożenia zostaje —
 /// powłoka go nie stawiała i nie ma nad nim władzy.
-fn wygas_rdzen_poboczny(aplikacja: &AppHandle) {
+pub fn wygas_rdzen_poboczny(aplikacja: &AppHandle) {
     let Some(stan) = aplikacja.try_state::<ProcesRdzenia>() else {
         return;
     };
     let Ok(mut zamek) = stan.0.lock() else {
         return;
     };
-    if let Some(dziecko) = zamek.as_mut() {
-        rdzen::proces::wygas(dziecko);
+    // `take` czyni wygaszenie jednorazowym: menu zasobnika i zdarzenie Exit mogą oba tu trafić.
+    if let Some(mut dziecko) = zamek.take() {
+        rdzen::proces::wygas(&mut dziecko);
     }
 }

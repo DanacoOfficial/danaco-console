@@ -46,6 +46,9 @@
       return;
     }
 
+    /* W powłoce natywnej minimalizację i maksymalizację wykonuje belka klienta;
+       narracja prototypu („w powłoce natywnej okno schodzi…") stałaby obok realnej czynności. */
+    if (D.documentElement.dataset.powloka === 'natywna') return;
     var opis = OKNO[etykieta];
     if (opis) toast(opis[0], opis[1], 'informacja');
   });
@@ -90,6 +93,9 @@
   D.addEventListener('click', function (e) {
     var b = e.target.closest('.dn-nrz-btn[aria-label]');
     if (!b || b.hasAttribute('data-menu') || b.hasAttribute('data-zwin-szyne') || b.hasAttribute('data-przelacz-motyw')) return;
+    /* To opisy prototypu: w produkcie klient nie wiąże tych przycisków z czynnością,
+       więc komunikat „Widok odświeżony" mówiłby nieprawdę. */
+    if (D.documentElement.dataset.powloka === 'natywna') return;
     var c = CZYNNOSCI[b.getAttribute('aria-label')];
     if (c) toast(c[0], c[1], 'informacja');
   });

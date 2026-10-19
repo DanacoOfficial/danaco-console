@@ -4,7 +4,9 @@
 use serde::Serialize;
 
 use crate::rdzen::nasluch;
-use crate::ustawienia::{Schemat, Ustawienia, ZMIENNA_SCHEMAT_RDZENIA};
+use crate::ustawienia::{
+    Schemat, Ustawienia, Warstwa, ZMIENNA_HOST_RDZENIA, ZMIENNA_SCHEMAT_RDZENIA,
+};
 
 /// Stan wskazania oddawany interfejsowi, złożony ze schematu, hosta, portu,
 /// gotowego adresu i warstwy pochodzenia.
@@ -27,7 +29,7 @@ pub struct Wskazanie {
 #[derive(Clone, Debug, Serialize)]
 pub struct Odmowa {
     /// Kod powodu: `wskazanie-puste`, `port-niepoprawny`, `schemat-nieznany`,
-    /// `schemat-niezgodny`, `host-niepoprawny`, `http-poza-petla-zwrotna`,
+    /// `schemat-niezgodny`, `host-przypiety`, `host-niepoprawny`, `http-poza-petla-zwrotna`,
     /// `rdzen-nieosiagalny`, `zapis-nieudany`.
     pub powod: String,
     /// Zdanie dla Operatora: co się stało i co może zrobić.
@@ -36,7 +38,7 @@ pub struct Odmowa {
 
 impl Odmowa {
     /// Składa odmowę z kodu powodu i zdania.
-    fn nowa(powod: &str, zdanie: String) -> Self {
+    pub(crate) fn nowa(powod: &str, zdanie: String) -> Self {
         Self {
             powod: powod.to_string(),
             zdanie,
@@ -63,6 +65,21 @@ pub fn biezace(ustawienia: &Ustawienia) -> Wskazanie {
 pub fn wskaz(ustawienia: &Ustawienia, adres: &str) -> Result<Wskazanie, Odmowa> {
     let (schemat_podany, host, port_podany) = rozbierz(adres)?;
     sprawdz_host(&host)?;
+
+    // Zmienna środowiska bije nastawy także dla hosta: zapis innego hosta nie
+    // wszedłby w życie, a okno dostałoby „sukces" i połączyło się ze starym.
+    if ustawienia.warstwa_wskazania() == Warstwa::Srodowisko {
+        let przypiety = ustawienia.wskazanie().map(|w| w.host.to_ascii_lowercase());
+        if przypiety.as_deref() != Some(host.to_ascii_lowercase().as_str()) {
+            return Err(Odmowa::nowa(
+                "host-przypiety",
+                format!(
+                    "Zmienna środowiska {ZMIENNA_HOST_RDZENIA} przypina serwer rdzenia, więc \
+                     inny serwer nie wejdzie w życie. Zdejmij zmienną i uruchom powłokę ponownie."
+                ),
+            ));
+        }
+    }
 
     // Zmienna środowiska stoi nad nastawami zapisanymi, więc schemat inny niż
     // przypięty nią nie wszedłby w życie — odmowa zamiast zapisu bez skutku.
