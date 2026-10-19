@@ -29,7 +29,10 @@ let zakres: SessionStatus | '' = SessionStatus.Active;
 let sesje: Session[] = [];
 let odpisy: SessionPresence[] = [];
 let nazwyModulow = new Map<string, string>();
-let kodOstatni = '';
+/* Blok przedsionka powstaje na nowo przy każdym wejściu w środowisko, więc o
+   odświeżeniu rozstrzyga jego tożsamość: kod środowiska powtórzony po powrocie z
+   innego widoku zostawiałby w szynie sesje ze znacznika. */
+let blokOstatni: Element | null = null;
 /* Wzorzec wiersza pochodzi ze znacznika i ginie przy pierwszym pustym wykazie,
    więc szyna zapamiętuje go, zanim po raz pierwszy wymieni swoją zawartość. */
 let wzorzecWiersza: HTMLElement | null = null;
@@ -55,8 +58,9 @@ export function zwiazPrzedsionek(kanal: Kanal): void {
 function sledzWidok(kanal: Kanal): void {
   const obserwator = new MutationObserver(() => {
     const kod = kodSrodowiska();
-    if (kod === '' || kod === kodOstatni) return;
-    kodOstatni = kod;
+    const blok = document.querySelector('.cd-tresc--przedsionek')?.firstElementChild ?? null;
+    if (kod === '' || blok === null || blok === blokOstatni) return;
+    blokOstatni = blok;
     void wejdz(kanal, kod);
   });
   obserwator.observe(document.body, { childList: true, subtree: true });

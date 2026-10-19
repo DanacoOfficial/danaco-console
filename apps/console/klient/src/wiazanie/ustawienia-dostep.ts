@@ -275,7 +275,7 @@ async function dolozPunkt(kanal: Kanal, sekcja: Element): Promise<void> {
       { klucz: 'gospodarz', etykieta: 'Gospodarz' },
       { klucz: 'adres', etykieta: 'Adres mostu' },
       { klucz: 'most', etykieta: 'Nazwa mostu' },
-      { klucz: 'poswiadczenie', etykieta: 'Poświadczenie' },
+      { klucz: 'poswiadczenie', etykieta: 'Poświadczenie', tajne: true },
     ],
     wykonanie: 'Dołóż punkt',
   });
@@ -319,7 +319,7 @@ async function poprawPunkt(kanal: Kanal, sekcja: Element, identyfikator: string)
       { klucz: 'gospodarz', etykieta: 'Gospodarz', wartosc: punkt.host ?? '' },
       { klucz: 'adres', etykieta: 'Adres mostu', wartosc: punkt.endpoint ?? '' },
       { klucz: 'most', etykieta: 'Nazwa mostu', wartosc: punkt.bridgeName ?? '' },
-      { klucz: 'poswiadczenie', etykieta: 'Nowe poświadczenie' },
+      { klucz: 'poswiadczenie', etykieta: 'Nowe poświadczenie', tajne: true },
       {
         klucz: 'czynny',
         etykieta: 'Stan punktu',

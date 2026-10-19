@@ -13,6 +13,7 @@ import {
   type LibraryFile,
   type WorkspaceDuplicateGroup,
 } from '../../../shared/contract.ts';
+import { utworzStraznikaOdswiezen } from '../model/ostatnie-wywolanie.ts';
 import type { Kanal } from '../protokol/kanal.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
@@ -46,6 +47,7 @@ export function zwiazBiblioteke(
   const gniazdo = document.createElement('div');
   gniazdo.className = 'dn-wykaz-modulu';
   let znacznik = '';
+  const straznik = utworzStraznikaOdswiezen();
 
   // Żetony widoku prototypu przełączają układ, którego rdzeń nie opisuje.
   for (const zeton of pasek?.querySelectorAll('.sta-chip') ?? []) zeton.remove();
@@ -55,7 +57,10 @@ export function zwiazBiblioteke(
   const odswiez = async (): Promise<void> => {
     const projekt = idProjektu();
     if (projekt === '') return;
+    // Odpowiedź starsza niż ostatnie odświeżenie nie stawia wierszy: wykaz stałby podwojony.
+    const aktualne = straznik.zacznij();
     const odpowiedz = await pobierzPliki(kanal, projekt, znacznik);
+    if (!aktualne()) return;
     const pliki = odpowiedz?.files ?? [];
     wpiszMiarePanelu(panel, odmien(odpowiedz?.total ?? pliki.length, ['plik', 'pliki', 'plików']));
     opiszZnaczniki(pasek, wzorZnacznika, pliki, znacznik, (wybrany) => {
@@ -71,7 +76,7 @@ export function zwiazBiblioteke(
         if (wiersz !== null) gniazdo.appendChild(wiersz);
       }
     }
-    await dolozDuplikaty(kanal, projekt, gniazdo, wzorWiersza);
+    await dolozDuplikaty(kanal, projekt, gniazdo, wzorWiersza, aktualne);
   };
 
   gniazdo.addEventListener('click', (zdarzenie) => {
@@ -200,10 +205,12 @@ async function dolozDuplikaty(
   idProjektu: string,
   gniazdo: HTMLElement,
   wzor: HTMLElement | null,
+  aktualne: () => boolean,
 ): Promise<void> {
   const wynik = await wywolaj(kanal, Command.WorkspaceLibraryDuplicateList, {
     projectId: idProjektu,
   });
+  if (!aktualne()) return;
   if (!wynik.udany || wynik.wynik === undefined) return;
   for (const grupa of wynik.wynik.groups) {
     const wiersz = wierszDuplikatu(wzor, grupa);

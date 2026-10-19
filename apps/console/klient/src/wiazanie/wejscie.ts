@@ -8,7 +8,7 @@ import {
 } from '../../../shared/contract.ts';
 import { zapamietajWskazanieRdzenia } from '../polaczenie/adres-rdzenia.ts';
 import type { Kanal } from '../protokol/kanal.ts';
-import { zadajPowitanie } from '../protokol/powitanie.ts';
+import { zadajPowitanie, zapomnijPowitanie } from '../protokol/powitanie.ts';
 import { tokenSesji, urzadzenieSesji, zapomnijTokenSesji } from '../protokol/token-sesji.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
@@ -301,6 +301,21 @@ function naPonowienie(zdarzenie: MouseEvent): void {
     return;
   }
   most.wznowPolaczenie();
+  ponowPowitanieNaZywymGniezdzie(most);
+}
+
+/* `wznowPolaczenie` nic nie robi, gdy gniazdo stoi: powitanie odrzucone albo
+   niewrócone w terminie (łącze żywe, rdzeń nie odpowiedział) zostawało w pamięci
+   jako wynik ostateczny, a „Ponów" nie robiło niczego. Powitanie jest
+   idempotentne na jednym gnieździe, więc ponowienie składa je od nowa. */
+function ponowPowitanieNaZywymGniezdzie(most: Kanal): void {
+  let stan = 'rozlaczony';
+  most.naStan((biezacy) => {
+    stan = biezacy;
+  })();
+  if (stan !== 'polaczony') return;
+  zapomnijPowitanie();
+  void powitajPonownie(most);
 }
 
 async function przyjmijWskazanie(adres: string): Promise<void> {

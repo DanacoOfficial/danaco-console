@@ -1,6 +1,7 @@
 // Głos w oknie Assistant: gotowość toru mowy, nasłuch, słowo budzące oraz
 // praca na nagraniu — wniesienie, odczyt i spisanie.
 import { Command, ListenMode } from '../../../shared/contract.ts';
+import { liczbaDziesietna } from '../model/liczba.ts';
 import type { Kanal } from '../protokol/kanal.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
@@ -150,7 +151,7 @@ async function ustawBudzenie({ kanal, korzen }: Otoczenie, panel: string): Promi
     wykonanie: 'Ustaw słowo budzące',
   });
   if (wartosci === null) return;
-  const prog = Number.parseFloat(wartosci.prog ?? '');
+  const prog = liczbaDziesietna(wartosci.prog ?? '');
   const wynik = await wywolaj(kanal, Command.SpeechWakeSet, {
     phrase: wartosci.slowo ?? '',
     mode: (wartosci.tryb ?? ListenMode.WakeWord) as ListenMode,
