@@ -88,7 +88,7 @@ func (a *adapterPrzenoszenia) KompletOkna(ctx context.Context, idOkna string,
 	if err != nil {
 		return shared.ContextBundle{}, bladSesji(err)
 	}
-	komplet := uzupelnijZrodlem(a.magazyn.Odczytaj(okno.Id), okno,
+	komplet := uzupelnijZrodlem(a.magazyn.Odczytaj(ctx, okno.Id), okno,
 		a.projekt(okno.IdSesji), a.historiaZGranica(ctx, okno.Id, ograniczenieHistorii))
 	// Granica dotyczy kompletu, nie samego odczytu dziennika.
 	komplet.HistoryMessageIds = ogonOdwolan(komplet.HistoryMessageIds, ograniczenieHistorii)

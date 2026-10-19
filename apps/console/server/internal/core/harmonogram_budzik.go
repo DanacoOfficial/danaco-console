@@ -50,13 +50,13 @@ func (b *budzikHarmonogramu) Uruchom(zycie context.Context) {
 func (b *budzikHarmonogramu) petla(zycie context.Context) {
 	zegar := time.NewTicker(interwalBudzika)
 	defer zegar.Stop()
-	b.wyzwolNalezne(zycie, time.Now().UTC())
+	bezPaniki("budzik harmonogramu", func() { b.wyzwolNalezne(zycie, time.Now().UTC()) })
 	for {
 		select {
 		case <-zycie.Done():
 			return
 		case teraz := <-zegar.C:
-			b.wyzwolNalezne(zycie, teraz.UTC())
+			bezPaniki("budzik harmonogramu", func() { b.wyzwolNalezne(zycie, teraz.UTC()) })
 		}
 	}
 }

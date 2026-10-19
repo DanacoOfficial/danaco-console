@@ -34,6 +34,13 @@ func odzyskajPanikeTla(opis string) {
 	}
 }
 
+// bezPaniki wykonuje jeden obrót pętli pracy w tle tak, żeby panika w nim nie zabiła procesu rdzenia
+// ani samej pętli: następny obrót rusza normalnie.
+func bezPaniki(opis string, praca func()) {
+	defer odzyskajPanikeTla(opis)
+	praca()
+}
+
 // zalogujBladTrwalosci odnotowuje błąd zapisu stanu, którego wołający nie może
 // naprawić na miejscu (praca w tle, domknięcie procesu): stan w bazie bywa wtedy
 // nieaktualny i Operator ma mieć ślad w dzienniku zamiast ciszy.

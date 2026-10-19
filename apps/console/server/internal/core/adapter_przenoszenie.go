@@ -55,14 +55,14 @@ func (a *adapterPrzenoszenia) Przenies(ctx context.Context, z shared.ContextTran
 	if err != nil {
 		return shared.ContextTransferResponse{}, bladSesji(err)
 	}
-	a.magazyn.Zapisz(cel.Id, komplet)
+	a.magazyn.Zapisz(ctx, cel.Id, komplet)
 	return shared.ContextTransferResponse{Window: oknoKontraktu(cel), Transferred: true}, nil
 }
 
 // komplet składa przenoszony komplet kontekstu okna źródłowego z żądania,
 // zapisanego kompletu i realnego stanu tego okna.
 func (a *adapterPrzenoszenia) komplet(ctx context.Context, zrodlo session.Okno, z shared.ContextTransferRequest) shared.ContextBundle {
-	komplet := polaczKomplety(z.Bundle, a.magazyn.Odczytaj(zrodlo.Id))
+	komplet := polaczKomplety(z.Bundle, a.magazyn.Odczytaj(ctx, zrodlo.Id))
 	return uzupelnijZrodlem(komplet, zrodlo, a.projekt(zrodlo.IdSesji), a.historiaOkna(ctx, zrodlo.Id))
 }
 

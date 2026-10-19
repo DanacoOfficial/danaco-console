@@ -68,13 +68,13 @@ func (s *silnikWybudzen) Uruchom(zycie context.Context) {
 func (s *silnikWybudzen) petla(zycie context.Context) {
 	zegar := time.NewTicker(interwalWybudzen)
 	defer zegar.Stop()
-	s.sprawdzTerminy(zycie, time.Now().UTC())
+	bezPaniki("silnik wybudzeń", func() { s.sprawdzTerminy(zycie, time.Now().UTC()) })
 	for {
 		select {
 		case <-zycie.Done():
 			return
 		case teraz := <-zegar.C:
-			s.sprawdzTerminy(zycie, teraz.UTC())
+			bezPaniki("silnik wybudzeń", func() { s.sprawdzTerminy(zycie, teraz.UTC()) })
 		}
 	}
 }

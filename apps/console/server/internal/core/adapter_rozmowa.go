@@ -137,6 +137,11 @@ func (a *adapterRozmowy) prowadzTure(kontekst context.Context, okno session.Okno
 	}()
 
 	defer a.zapomnijBieg(okno.Id, bieg)
+	// Kontekst tury wisi na kontekście życia rdzenia, który go trzyma do własnego zamknięcia: bez odwołania po
+	// zakończeniu tury każda wiadomość zostawiałaby w nim wpis aż do zatrzymania serwera.
+	if bieg != nil {
+		defer bieg.anuluj()
+	}
 
 	strumien := nowyNadawcaStrumienia(a.nadajnik, kontoAdresata(kontekst), idZadania, okno.IdSesji)
 	defer strumien.DomknijAwaryjnie(okno.Id, odpowiedz.Id)

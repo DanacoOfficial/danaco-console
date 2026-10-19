@@ -13,7 +13,10 @@ func (a *adapterAsystenta) ZDomknieciemZastanych() *adapterAsystenta {
 	if a.nadzorca == nil || a.zycie == nil {
 		return a
 	}
-	go a.domknijZastaneZlecenia(a.zycie)
+	go func() {
+		defer odzyskajPanikeTla("przegląd startowy zleceń asystenta")
+		a.domknijZastaneZlecenia(a.zycie)
+	}()
 	return a
 }
 

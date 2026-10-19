@@ -134,6 +134,27 @@ func TestBudowanieKontaDrugiegoDomykaSieWBazie(t *testing.T) {
 	}
 }
 
+// TestKompletKontekstuOknaKontaDrugiegoLeziNaJegoKoncie mierzy skutek w bazie: komplet kontekstu
+// zapisany przy oknie konta drugiego jest ustawieniem tego konta, a nie konta najstarszego.
+func TestKompletKontekstuOknaKontaDrugiegoLeziNaJegoKoncie(t *testing.T) {
+	repozytoria, pierwsze, drugie := zalozDwaKontaWBazie(t)
+	zycie := context.Background()
+	kontekstDrugiego := dane.ZKontemOperatora(zycie, drugie)
+	kontekstPierwszego := dane.ZKontemOperatora(zycie, pierwsze)
+
+	magazyn := nowyMagazynKontekstu(zycie, repozytoria.Konfiguracja, nil)
+	magazyn.Zapisz(kontekstDrugiego, "okno-konta-drugiego", shared.ContextBundle{Prompt: wskaznik("tajny prompt drugiego")})
+
+	if _, jest, err := repozytoria.Konfiguracja.Odczytaj(kontekstDrugiego, shared.ConfigScopeWindow,
+		"okno-konta-drugiego", kluczKompletuKontekstu); err != nil || !jest {
+		t.Errorf("konto drugie nie czyta własnego kompletu kontekstu: jest=%v err=%v", jest, err)
+	}
+	if _, jest, err := repozytoria.Konfiguracja.Odczytaj(kontekstPierwszego, shared.ConfigScopeWindow,
+		"okno-konta-drugiego", kluczKompletuKontekstu); err != nil || jest {
+		t.Errorf("konto pierwsze czyta komplet kontekstu okna konta drugiego: jest=%v err=%v", jest, err)
+	}
+}
+
 // TestZaczepKontaDrugiegoTrafiaDoJegoDziennika mierzy skutek w bazie: zdarzenie zaczepu z tury
 // konta drugiego ma leżeć na koncie drugim i nie pokazać się kontu pierwszemu.
 func TestZaczepKontaDrugiegoTrafiaDoJegoDziennika(t *testing.T) {
