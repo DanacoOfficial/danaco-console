@@ -303,11 +303,11 @@ Powłoka jest wariantem zalecanym, ponieważ sama stawia rdzeń w tle i sama roz
 
 **Co robi powłoka przy starcie:**
 
-- odczytuje ustawienia ze zmiennych środowiska (`DANACO_PORT`, `DANACO_RDZEN`, `DANACO_ADRES_INTERFEJSU`);
+- odczytuje ustawienia ze zmiennych środowiska (`DANACO_PORT`, `DANACO_HOST_RDZENIA`, `DANACO_SCHEMAT_RDZENIA`, `DANACO_SEKRET_NAWIAZANIA`);
 - sprawdza, czy pod portem rdzenia ktoś już nasłuchuje; **jeżeli tak — nie stawia drugiego procesu**, tylko dołącza do zastanego;
 - w przeciwnym razie stawia rdzeń jako proces potomny z przełącznikami `--role all --port <port>`, bez okna konsoli i we własnej grupie procesów, po czym czeka na nasłuch do dziesięciu sekund;
 - kieruje wyjście rdzenia do pliku `rdzen-powloki.log` w katalogu danych;
-- rozstrzyga źródło interfejsu w kolejności: adres wskazany zmienną → tryb deweloperski → pakiet serwowany przez rdzeń pod `http://127.0.0.1:<port>` → pakiet osadzony w powłoce;
+- rozstrzyga źródło interfejsu w kolejności: tryb deweloperski → pakiet serwowany przez rdzeń pod `http://127.0.0.1:<port>` → pakiet osadzony w powłoce;
 - otwiera okno o rozmiarze początkowym 1440 × 900 (minimalny 960 × 640) i stawia ikonę w zasobniku systemowym.
 
 Brak binarki rdzenia, odmowa startu albo minięcie czasu oczekiwania **nie wstrzymują otwarcia okna**. Okno pojawia się mimo to, a przyczyna trafia do opisu stanu rdzenia dostępnego z menu zasobnika.
@@ -421,12 +421,9 @@ Układ ten odpowiada kolejności poszukiwań stosowanej przez powłokę (rozdzia
 
 **Wariant pełny** — rdzeń, pakiet interfejsu i powłoka natywna. Wymaga zainstalowanych narzędzi Go, Node.js wraz z npm, Rust wraz z cargo oraz `tauri-cli`.
 
-**Wariant „rdzeń + klient”** — bez powłoki natywnej. Powstaje w dwóch przypadkach:
+**Wariant „rdzeń + klient”** — bez powłoki natywnej. Powstaje **samoczynnie**, gdy w systemie nie ma `cargo` albo `tauri-cli`; skrypt zgłasza wtedy pominięcie kroku wraz z poleceniem instalacji narzędzia i **kontynuuje pracę**, zamiast przerywać wydanie.
 
-1. **na żądanie**, przez ustawienie zmiennej `DANACO_BEZ_POWLOKI=1` przed wywołaniem skryptu;
-2. **samoczynnie**, gdy w systemie nie ma `cargo` albo `tauri-cli`; skrypt zgłasza wtedy pominięcie kroku wraz z poleceniem instalacji narzędzia i **kontynuuje pracę**, zamiast przerywać wydanie.
-
-Zachowanie z punktu drugiego jest zastosowaniem zasady fail-open: brak narzędzia opcjonalnego nie unieważnia wydania, lecz zawęża jego wynik. Wynik wariantu „rdzeń + klient” uruchamia się plikiem `danaco-console.exe`, a interfejs otwiera się w przeglądarce pod adresem `http://127.0.0.1:17870/`. Skrypt wypisuje na końcu, który wariant powstał i jak go uruchomić.
+Zachowanie to jest zastosowaniem zasady fail-open: brak narzędzia opcjonalnego nie unieważnia wydania, lecz zawęża jego wynik. Wynik wariantu „rdzeń + klient” uruchamia się plikiem `danaco-console.exe`, a interfejs otwiera się w przeglądarce pod adresem `http://127.0.0.1:17870/`. Skrypt wypisuje na końcu, który wariant powstał i jak go uruchomić.
 
 **Powtórka budowania pakietu klienta jest zamierzona.** Krok 2 buduje pakiet klienta, a krok 4 uruchamia `cargo tauri build`, które przez `beforeBuildCommand` buduje ten pakiet ponownie. Powtórzenie jest tanie i celowe: dzięki niemu wariant bez powłoki również dostaje świeży pakiet interfejsu.
 
@@ -448,7 +445,7 @@ Aby uniknąć nieporozumienia co do dojrzałości procedury, poniżej wprost to,
 
 ### 2.6 Zmienne środowiska i przełączniki wiersza poleceń
 
-Rdzeń odczytuje dwadzieścia dwie zmienne środowiska, które wymienia funkcja `ZmienneSrodowiska` (`server/internal/konfiguracja/srodowisko.go`); pełną tabelę z odpowiednikami w wierszu poleceń i wartościami domyślnymi podaje [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) (rozdział 12.1). Warstwy ustalania wartości: **wartość domyślna → zmienna środowiska → argument wywołania**; argument wygrywa ze zmienną, zmienna z wartością domyślną. Zmienna pusta lub nieustawiona pozostawia wartość dotychczasową.
+Rdzeń odczytuje dwadzieścia trzy zmienne środowiska, które wymienia funkcja `ZmienneSrodowiska` (`server/internal/konfiguracja/srodowisko.go`); pełną tabelę z odpowiednikami w wierszu poleceń i wartościami domyślnymi podaje [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) (rozdział 12.1). Warstwy ustalania wartości: **wartość domyślna → zmienna środowiska → argument wywołania**; argument wygrywa ze zmienną, zmienna z wartością domyślną. Zmienna pusta lub nieustawiona pozostawia wartość dotychczasową.
 
 | Zmienna | Odpowiednik w wierszu poleceń | Znaczenie |
 |---|---|---|
@@ -464,20 +461,17 @@ Rdzeń odczytuje dwadzieścia dwie zmienne środowiska, które wymienia funkcja 
 | `DANACO_NADAWCA_HOST`, `DANACO_SENDER_PORT`, `DANACO_NADAWCA_UZYTKOWNIK`, `DANACO_NADAWCA_SEKRET`, `DANACO_NADAWCA_ADRES`, `DANACO_NADAWCA_NAZWA`, `DANACO_NADAWCA_STARTTLS` | brak | konto nadawcze platformy (listy systemowe) |
 | `DANACO_POCZTA_JAWNY_TEKST` | brak | globalna zgoda na jawny tekst (bez STARTTLS) dla IMAP i SMTP skrzynek Operatorów; domyślnie wyłączona, szczegóły i ostrzeżenie w `docs/INSTALACJA-I-KONFIGURACJA.md` |
 
-Powłoka odczytuje pięć zmiennych:
+Powłoka odczytuje cztery zmienne:
 
 | Zmienna | Znaczenie |
 |---|---|
 | `DANACO_PORT` | port, pod którym powłoka szuka rdzenia |
 | `DANACO_HOST_RDZENIA`, `DANACO_SCHEMAT_RDZENIA` | serwer wdrożenia i schemat łącza (`http`/`https`) |
 | `DANACO_SEKRET_NAWIAZANIA` | sekret nawiązania gniazda |
-| `DANACO_ADRES_INTERFEJSU` | jawny adres, spod którego okno pobiera interfejs |
 
 Klient przyjmuje wartości w chwili budowania (przedrostek `VITE_`): `VITE_ADRES_RDZENIA`, `VITE_PROJEKT`, `VITE_TYTUL_OKNA`, `VITE_MODUL`, `VITE_KANAL_MODELU` oraz `VITE_KATALOGI_ROBOCZE` (lista rozdzielona średnikiem). Zmienne te należą do katalogu `client`, nie do pliku `.env` rdzenia.
 
 Wzorzec `apps/console/.env.example` zawiera wyłącznie zmienne rzeczywiście odczytywane przez kod. Nie ma w nim ani ścieżki programu `claude`, ani kluczy dostawców API — te ostatnie z założenia nie żyją w środowisku, lecz w rejestrze kanałów i w katalogu kont.
-
-Osobno stoi jedna zmienna, która nie należy ani do rdzenia, ani do powłoki, ani do klienta, lecz do **procedury wydania**: `DANACO_BEZ_POWLOKI`. Ustawiona na `1` przed wywołaniem skryptu wydania pomija budowanie powłoki natywnej i daje wariant „rdzeń + klient” (rozdział [2.5](#25-wydanie-produktu-do-cdanacoconsole_app)). Nie ma ona żadnego wpływu na działanie już zbudowanego produktu.
 
 Pełny, rozstrzygający wykaz zmiennych środowiska wraz z ich zastosowaniem w scenariuszach wdrożeniowych zawiera dokument [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) (rozdział 12).
 
@@ -1767,7 +1761,7 @@ Zestawienie służy szybkiej orientacji przed rozpoczęciem pracy. Kolumna „St
 |---|---|---|
 | Uruchamianie | powłoka Tauri stawia rdzeń w tle i otwiera okno | DZIAŁA CZĘŚCIOWO (drzewo deweloperskie) |
 | Uruchamianie | rdzeń samodzielnie, z migracjami bazy | DZIAŁA |
-| Uruchamianie | skrypt wydania składający rdzeń, klienta i powłokę w `C:\DanacoConsole_App` | DZIAŁA (`wydanie.sh` + `pakowanie.sh`; wariant bez powłoki przez `DANACO_BEZ_POWLOKI=1`) |
+| Uruchamianie | skrypt wydania składający rdzeń, klienta i powłokę w `C:\DanacoConsole_App` | DZIAŁA (`wydanie.sh` + `pakowanie.sh`; wariant bez powłoki powstaje samoczynnie przy braku `cargo` albo `tauri-cli`) |
 | Uruchamianie | budowanie pakietu klienta wywoływane przez powłokę | DZIAŁA (`beforeBuildCommand` i `beforeDevCommand` w konfiguracji powłoki) |
 | Uruchamianie | instalator NSIS | BRAK — cel `nsis` jest zadeklarowany w konfiguracji powłoki, lecz wydanie wywołuje `cargo tauri build --no-bundle` i instalator nie powstaje; zgodnie z rozdz. 1.3 pkt 1, [README.md](README.md) rozdz. 17.3 i [LICENSE.md](LICENSE.md) rozdz. 10.3 |
 | Uruchamianie | instalacja, aktualizacja przyrostowa, deinstalacja, podpis plików wykonywalnych | BRAK |

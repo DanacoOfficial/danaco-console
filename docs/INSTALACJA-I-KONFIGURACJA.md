@@ -555,12 +555,8 @@ argumentem pozycyjnym:
 bash budowa/scripts/wydanie.sh D:/Danaco/Produkt
 ```
 
-Zachowanie skryptu modyfikuje jedna zmienna środowiskowa: `DANACO_BEZ_POWLOKI=1` pomija budowę powłoki
-natywnej i kończy wydanie w wariancie rdzeń+klient.
-
-```bash
-DANACO_BEZ_POWLOKI=1 bash budowa/scripts/wydanie.sh
-```
+Wariant rdzeń+klient (bez powłoki natywnej) skrypt wybiera samoczynnie, gdy stacja nie ma łańcucha narzędzi
+Rust (rozdz. 5.3 pkt 4 i 5.4).
 
 Skrypt pracuje w trybie `set -euo pipefail`: pierwsze niepowodzenie któregokolwiek kroku przerywa całość
 i pozostawia katalog wyjściowy w stanie sprzed nieudanego kroku.
@@ -577,8 +573,8 @@ Skrypt przechodzi pięć ponumerowanych kroków, wypisując nagłówek każdego 
 3. **Rdzeń.** Wraca do `budowa/` i wykonuje `go build -o "$STAGING/danaco-console.exe"
 ./server/cmd/danaco-console`, gdzie `$STAGING` to katalog przejściowy `danaco-wydanie` w katalogu
    tymczasowym systemu (`$TEMP`, a przy jego braku `/tmp`).
-4. **Powłoka natywna.** Krok warunkowy. Skrypt pomija go, gdy ustawiono `DANACO_BEZ_POWLOKI=1` albo gdy
-   `cargo` bądź `cargo tauri --version` nie są dostępne — w obu wypadkach wypisuje powód i podpowiada
+4. **Powłoka natywna.** Krok warunkowy. Skrypt pomija go, gdy
+   `cargo` bądź `cargo tauri --version` nie są dostępne — wypisuje wtedy powód i podpowiada
    `cargo install tauri-cli`. W przeciwnym razie wykonuje w `apps/console/desktop/src-tauri` polecenie
    `cargo tauri build --no-bundle` i oczekuje pliku
    `desktop/src-tauri/target/release/danaco-console-powloka.exe`. Brak tego pliku po zgłoszonym powodzeniu
@@ -605,7 +601,7 @@ wskazanie na `danaco-console.exe` i adres `http://127.0.0.1:17870/`; przy warian
 
 ### 5.4 Wariant rdzeń + klient (bez powłoki)
 
-Wariant ten powstaje w dwóch sytuacjach: na żądanie (`DANACO_BEZ_POWLOKI=1`) albo samoczynnie, gdy stacja
+Wariant ten powstaje samoczynnie, gdy stacja
 nie ma łańcucha narzędzi Rust. Katalog produktu zawiera wtedy `danaco-console.exe` i `client/dist`,
 lecz **nie** `Danaco Console.exe`.
 
@@ -935,7 +931,7 @@ Dwie reguły uzupełniające, obie potwierdzone w kodzie:
 
 Danaco Console **nie posiada pliku konfiguracyjnego rdzenia**. Nie istnieje żaden `config.yaml`,
 `ustawienia.json` ani równoważny plik czytany przy starcie: całość konfiguracji startowej opisują
-jedenaście przełączników i dwadzieścia dwie zmienne środowiska. Konfiguracja dziedzinowa (kategorie, definicje, opcje
+jedenaście przełączników i dwadzieścia trzy zmienne środowiska. Konfiguracja dziedzinowa (kategorie, definicje, opcje
 okna konfiguracji) mieszka w bazie, nie w plikach — opisuje ją rozdział 17.
 
 ### 8.2 Przełączniki wiersza poleceń
@@ -1532,7 +1528,7 @@ wiersza. Zmiana kategorii i dokumentów **nie wymaga restartu rdzenia** — inac
 
 ### 12.1 Wykaz zupełny
 
-Rdzeń czyta dwadzieścia dwie zmienne środowiskowe, które wymienia funkcja `ZmienneSrodowiska` w
+Rdzeń czyta dwadzieścia trzy zmienne środowiskowe, które wymienia funkcja `ZmienneSrodowiska` w
 `server/internal/konfiguracja/srodowisko.go` (do nich dochodzi alias `DANACO_NADAWCA_PORT`). Ta sama funkcja
 zasila pomoc wiersza poleceń, a test `wzorzec_srodowiska_test.go` pilnuje jej zgodności ze wzorcem
 `apps/console/.env.example`, więc trzy rzeczy — kod, pomoc i wzorzec — nie mogą się rozjechać. Kilka zmiennych
@@ -1577,7 +1573,6 @@ trafia rdzeń, i nigdy nie rozstrzyga ich za rdzeń.
 | `DANACO_HOST_RDZENIA` | serwer wdrożenia, na którym stoi rdzeń; stoi wyżej niż wskazanie złożone w oknie | nastawy zapisane, a w ostateczności wskazanie wpisane w instalkę (rozdz. 12.6) |
 | `DANACO_SCHEMAT_RDZENIA` | schemat łącza do rdzenia (`http` albo `https`) | schemat wpisany w instalkę; wartość inna niż `http`/`https` zostaje pominięta z wpisem w dzienniku powłoki |
 | `DANACO_SEKRET_NAWIAZANIA` | sekret nawiązania gniazda przedstawiany rdzeniowi (rozdz. 12.6) | bez sekretu |
-| `DANACO_ADRES_INTERFEJSU` | jawnie wskazany adres interfejsu (serwer deweloperski albo rdzeń) | rozstrzygnięcie wewnętrzne powłoki |
 
 Powłoka traktuje wartość pustą (także złożoną z samych spacji) jak brak ustawienia.
 
