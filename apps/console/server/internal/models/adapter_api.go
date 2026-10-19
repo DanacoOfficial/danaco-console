@@ -125,16 +125,40 @@ func (k *KanalAPI) nadajStrumien(ctx context.Context, z Zapytanie, u Ujscie, tre
 		}
 		porcja, jest := WartoscZeSciezki(zdarzenie, sciezka)
 		if !jest {
+			// Zdarzenie błędu w środku strumienia nie jest sukcesem (C-20).
+			if komunikat, blad := bladZeZdarzenia(zdarzenie); blad {
+				return fmt.Errorf("models: kanał %s: dostawca zgłosił błąd w strumieniu: %s", k.def.Kod, komunikat)
+			}
 			return nil
 		}
 		return NadajTekst(ctx, u, z, porcja)
 	})
 }
 
+// granicaOdpowiedziCalosciowej chroni pamięć rdzenia przed odpowiedzią bez końca.
+const granicaOdpowiedziCalosciowej = 64 << 20
+
+// bladZeZdarzenia rozpoznaje zdarzenie strumienia z polem error na najwyższym poziomie
+// i oddaje jego komunikat (albo surową postać pola).
+func bladZeZdarzenia(zdarzenie []byte) (string, bool) {
+	var obiekt map[string]json.RawMessage
+	if json.Unmarshal(zdarzenie, &obiekt) != nil {
+		return "", false
+	}
+	surowy, jest := obiekt["error"]
+	if !jest || string(surowy) == "null" {
+		return "", false
+	}
+	if komunikat, ok := WartoscZeSciezki(surowy, "message"); ok && komunikat != "" {
+		return komunikat, true
+	}
+	return strings.TrimSpace(string(surowy)), true
+}
+
 // nadajCalosc przenosi odpowiedź bez strumienia na jeden fragment tekstu,
 // oddany wołającemu kanału od razu.
 func (k *KanalAPI) nadajCalosc(ctx context.Context, z Zapytanie, u Ujscie, tresc io.Reader) error {
-	surowe, err := io.ReadAll(tresc)
+	surowe, err := io.ReadAll(io.LimitReader(tresc, granicaOdpowiedziCalosciowej))
 	if err != nil {
 		return fmt.Errorf("models: kanał %s: odczyt odpowiedzi: %w", k.def.Kod, err)
 	}

@@ -15,6 +15,7 @@ import (
 	"net/netip"
 	"os"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 )
@@ -85,8 +86,10 @@ func kontrolaPolaczenia(_, adres string, _ syscall.RawConn) error {
 	return nil
 }
 
-// transportZewnetrzny składa transport HTTP z kontrolą adresu docelowego.
-func transportZewnetrzny() *http.Transport {
+// transportZewnetrzny oddaje transport HTTP z kontrolą adresu docelowego.
+// Transport jest jeden na proces: klient składany na każde pobranie z własnym
+// transportem gubiłby pulę połączeń i zostawiał bezczynne połączenia bez właściciela.
+var transportZewnetrzny = sync.OnceValue(func() *http.Transport {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.DialContext = (&net.Dialer{
 		Timeout:   30 * time.Second,
@@ -94,7 +97,7 @@ func transportZewnetrzny() *http.Transport {
 		Control:   kontrolaPolaczenia,
 	}).DialContext
 	return transport
-}
+})
 
 // przekierowaniaZewnetrzne ogranicza liczbę skoków i sprawdza host każdego
 // z nich.
