@@ -1,7 +1,7 @@
 //! Moduł udostępnia interfejsowi wyłącznie polecenia, których przeglądarka wykonać
 //! nie może: wybór katalogu, wskazanie serwera i podmianę pliku aplikacji.
 
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::aktualizacja::{self, Odmowa, Przebieg};
 use crate::dialog_katalogu;
@@ -20,10 +20,21 @@ pub async fn wybierz_katalog_roboczy(
 }
 
 /// Zwraca zdanie opisujące bieżący stan rdzenia: czy odpowiada pod wskazanym adresem
-/// i pod jakim adresem stoi obecnie.
+/// i pod jakim adresem stoi obecnie. Sonda łączności (DNS, TCP, TLS) idzie na wątku
+/// roboczym — polecenie synchroniczne zamroziłoby okno na czas rozwiązywania nazwy.
 #[tauri::command]
-pub fn stan_rdzenia(ustawienia: State<'_, Ustawienia>) -> OpisRdzenia {
-    rdzen::opisz(&ustawienia)
+pub async fn stan_rdzenia(aplikacja: AppHandle) -> OpisRdzenia {
+    tauri::async_runtime::spawn_blocking(move || {
+        let ustawienia = aplikacja.state::<Ustawienia>();
+        rdzen::opisz(&ustawienia)
+    })
+    .await
+    .unwrap_or_else(|blad| OpisRdzenia {
+        pracuje: false,
+        adres: None,
+        dziennik: String::new(),
+        opis: format!("Sprawdzenie stanu rdzenia przerwało się nieoczekiwanie ({blad})."),
+    })
 }
 
 /// Zwraca adres rdzenia obowiązujący aktualnie dla powłoki — wraz ze schematem, z którego
@@ -41,13 +52,26 @@ pub fn wskazanie_rdzenia(ustawienia: State<'_, Ustawienia>) -> Wskazanie {
 }
 
 /// Przyjmuje wskazanie Operatora, na którym serwerze wdrożenia stoi rdzeń, sprawdza
-/// łączność i zapisuje wskazanie trwale.
+/// łączność i zapisuje wskazanie trwale. Próba łączności idzie na wątku roboczym,
+/// by nie zamrażać okna.
 #[tauri::command]
-pub fn wskaz_rdzen(
-    ustawienia: State<'_, Ustawienia>,
+pub async fn wskaz_rdzen(
+    aplikacja: AppHandle,
     adres: Option<String>,
 ) -> Result<Wskazanie, wskazanie::Odmowa> {
-    wskazanie::wskaz(&ustawienia, adres.as_deref().unwrap_or_default())
+    tauri::async_runtime::spawn_blocking(move || {
+        let ustawienia = aplikacja.state::<Ustawienia>();
+        wskazanie::wskaz(&ustawienia, adres.as_deref().unwrap_or_default())
+    })
+    .await
+    .unwrap_or_else(|blad| {
+        Err(wskazanie::Odmowa::nowa(
+            "przebieg-przerwany",
+            format!(
+                "Sprawdzenie wskazania przerwało się nieoczekiwanie ({blad}). Spróbuj ponownie."
+            ),
+        ))
+    })
 }
 
 /// Pobiera wskazane wydanie aplikacji, sprawdza jego sumę kontrolną, zakłada je na dysku

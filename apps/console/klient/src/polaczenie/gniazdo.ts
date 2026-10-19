@@ -212,9 +212,11 @@ class Gniazdo implements Transport {
   private sprawdzPuls(): void {
     const teraz = Date.now();
     const przerwa = teraz - this.ostatniPuls;
-    this.ostatniPuls = teraz;
     // W karcie ukrytej przeglądarka dławi licznik do jednego tyknięcia na minutę.
+    // Znacznika nie odświeżamy w stanie ukrytym, bo zatarłby przerwę po uśpieniu
+    // maszyny przy oknie schowanym do zasobnika; rozstrzyga dopiero pokazanie okna.
     if (document.visibilityState === 'hidden') return;
+    this.ostatniPuls = teraz;
     if (przerwa < PROG_USPIENIA_MS) return;
     this.polaczOdNowa();
   }

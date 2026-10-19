@@ -404,6 +404,21 @@ pub async fn pobierz_skladniki(
     })
 }
 
+/// Kasuje plik roboczy przy każdym wyjściu z pobrania, które nie doszło do końca
+/// (błąd odczytu, zapisu, niezgodna suma) — niepełny plik nie zostaje na dysku.
+struct StrazPlikuRoboczego<'a> {
+    sciezka: &'a Path,
+    zachowaj: bool,
+}
+
+impl Drop for StrazPlikuRoboczego<'_> {
+    fn drop(&mut self) {
+        if !self.zachowaj {
+            let _ = std::fs::remove_file(self.sciezka);
+        }
+    }
+}
+
 fn wykonaj_pobranie(
     aplikacja: &AppHandle,
     architektura: &str,
@@ -439,6 +454,12 @@ fn wykonaj_pobranie(
         return Err(odmowa_serwera(&pozycja.plik, status, &odpowiedz));
     }
 
+    // Straż deklarowana przed uchwytem pliku, więc przy wyjściu uchwyt zamyka się pierwszy,
+    // a dopiero potem plik niepełny jest kasowany (E-29).
+    let mut straz = StrazPlikuRoboczego {
+        sciezka: &plik_roboczy,
+        zachowaj: false,
+    };
     let mut plik = std::fs::File::create(&plik_roboczy).map_err(|blad| {
         Odmowa::nowa(
             "brak-prawa-zapisu",
@@ -481,7 +502,8 @@ fn wykonaj_pobranie(
     }
 
     let suma_policzona = format!("{:x}", haszujacy.finalize());
-    if suma_policzona != pozycja.suma {
+    // Suma szesnastkowa nie zależy od wielkości liter w wykazie.
+    if !suma_policzona.eq_ignore_ascii_case(&pozycja.suma) {
         let _ = std::fs::remove_file(&plik_roboczy);
         return Err(Odmowa::nowa(
             "suma-niezgodna",
@@ -493,6 +515,7 @@ fn wykonaj_pobranie(
         ));
     }
 
+    straz.zachowaj = true;
     Ok(WynikPobrania {
         plik_instalki: plik_roboczy.display().to_string(),
         nazwa_pliku: pozycja.nazwa_pliku,
