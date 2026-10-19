@@ -45,25 +45,25 @@ func (a *adapterPrzenoszenia) ZHistoria(zrodlo zrodloHistorii) *adapterPrzenosze
 
 // Przenies wykonuje przeniesienie kompletu kontekstu z okna źródłowego na
 // okno docelowe, wskazane w żądaniu albo świeżo założone.
-func (a *adapterPrzenoszenia) Przenies(_ context.Context, z shared.ContextTransferRequest) (shared.ContextTransferResponse, error) {
+func (a *adapterPrzenoszenia) Przenies(ctx context.Context, z shared.ContextTransferRequest) (shared.ContextTransferResponse, error) {
 	zrodlo, err := a.nadzorca.Rejestr().Okno(z.SourceWindowId)
 	if err != nil {
 		return shared.ContextTransferResponse{}, bladSesji(err)
 	}
-	komplet := a.komplet(zrodlo, z)
+	komplet := a.komplet(ctx, zrodlo, z)
 	cel, err := a.oknoDocelowe(zrodlo, z, komplet)
 	if err != nil {
 		return shared.ContextTransferResponse{}, bladSesji(err)
 	}
-	a.magazyn.Zapisz(cel.Id, komplet)
+	a.magazyn.Zapisz(ctx, cel.Id, komplet)
 	return shared.ContextTransferResponse{Window: oknoKontraktu(cel), Transferred: true}, nil
 }
 
 // komplet składa przenoszony komplet kontekstu okna źródłowego z żądania,
 // zapisanego kompletu i realnego stanu tego okna.
-func (a *adapterPrzenoszenia) komplet(zrodlo session.Okno, z shared.ContextTransferRequest) shared.ContextBundle {
-	komplet := polaczKomplety(z.Bundle, a.magazyn.Odczytaj(zrodlo.Id))
-	return uzupelnijZrodlem(komplet, zrodlo, a.projekt(zrodlo.IdSesji), a.historiaOkna(zrodlo.Id))
+func (a *adapterPrzenoszenia) komplet(ctx context.Context, zrodlo session.Okno, z shared.ContextTransferRequest) shared.ContextBundle {
+	komplet := polaczKomplety(z.Bundle, a.magazyn.Odczytaj(ctx, zrodlo.Id))
+	return uzupelnijZrodlem(komplet, zrodlo, a.projekt(zrodlo.IdSesji), a.historiaOkna(ctx, zrodlo.Id))
 }
 
 // oknoDocelowe wskazuje okno, do którego trafia komplet: wskazane w żądaniu
@@ -91,11 +91,11 @@ func (a *adapterPrzenoszenia) projekt(idSesji string) string {
 
 // historiaOkna odczytuje identyfikatory wiadomości okna źródłowego, przenoszone
 // razem z kompletem kontekstu.
-func (a *adapterPrzenoszenia) historiaOkna(idOkna string) []string {
+func (a *adapterPrzenoszenia) historiaOkna(ctx context.Context, idOkna string) []string {
 	if a.historia == nil {
 		return nil
 	}
-	wiadomosci, _ := a.historia.Wykaz(idOkna, nil, nil)
+	wiadomosci, _ := a.historia.Wykaz(ctx, idOkna, nil, nil)
 	return identyfikatoryWiadomosci(wiadomosci)
 }
 

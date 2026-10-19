@@ -133,7 +133,11 @@ func (a *adapterStudia) wejscieBajtyZrodla(ctx context.Context,
 	}
 
 	if sciezka := strings.TrimSpace(wartoscTekstu(wskazanie.Sciezka)); sciezka != "" {
-		bajty, err := os.ReadFile(sciezka)
+		bajty, err := odczytajPlikZwykly(sciezka, granicaPlikuWejsciowego+1)
+		if errors.Is(err, errPlikPrzekraczaGranice) {
+			return nil, "", bladWskazaniaStudio(czynnosc + ": plik " + sciezka +
+				" jest większy niż granica wniesienia (128 MB)")
+		}
 		if err != nil {
 			return nil, "", wejscieBladBraku(czynnosc + ": pliku " + sciezka +
 				" nie da się odczytać na maszynie serwera: " + err.Error())

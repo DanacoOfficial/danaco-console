@@ -471,6 +471,76 @@ func TestSkutekKonsoliDanych(t *testing.T) {
 	}
 }
 
+// TestPolaczenieTylkoDoOdczytuNieZapisujeObjeteOdczytem sprawdza, że nastawa „tylko do odczytu”
+// obowiązuje w silniku, a nie tylko w rozpoznaniu pierwszego słowa polecenia: wyrażenie
+// tablicowe z kasowaniem i zapis przez PRAGMA zaczynają się od słów odczytu.
+func TestPolaczenieTylkoDoOdczytuNieZapisujeObjeteOdczytem(t *testing.T) {
+	warsztat := zlozWarsztatDevelopera(t)
+
+	sciezkaOperatora := filepath.Join(warsztat.repozytnik, "ksiegarnia.sqlite")
+	operator, err := sql.Open("sqlite", filepath.ToSlash(sciezkaOperatora))
+	if err != nil {
+		t.Fatalf("nie można założyć bazy Operatora: %v", err)
+	}
+	defer operator.Close()
+	if _, err := operator.Exec(`CREATE TABLE ksiazka (id INTEGER PRIMARY KEY, tytul TEXT NOT NULL);
+		INSERT INTO ksiazka (tytul) VALUES ('Pan Tadeusz'), ('Lalka')`); err != nil {
+		t.Fatalf("nie można założyć tabeli sprawdzianu: %v", err)
+	}
+
+	polaczenie, err := warsztat.adapter.UstawPolaczenieDanych(context.Background(),
+		shared.DeveloperDataConnectionSetRequest{
+			WindowId: warsztat.okno.Id,
+			Name:     "ksiegarnia",
+			Engine:   shared.DataEngineSqlite,
+			Database: "ksiegarnia.sqlite",
+			// Pominięte pole znaczy tylko do odczytu.
+		})
+	if err != nil {
+		t.Fatalf("opis połączenia odmówił: %v", err)
+	}
+
+	for _, polecenie := range []string{
+		`WITH wszystkie AS (SELECT id FROM ksiazka) DELETE FROM ksiazka WHERE id IN (SELECT id FROM wszystkie)`,
+		`PRAGMA user_version = 7`,
+	} {
+		if _, err := warsztat.adapter.WykonajZapytanieDanych(context.Background(),
+			shared.DeveloperDataQueryRunRequest{
+				ConnectionId: polaczenie.Connection.Id,
+				Sql:          polecenie,
+			}); err == nil {
+			t.Errorf("połączenie tylko do odczytu przepuściło zapis: %s", polecenie)
+		}
+	}
+
+	var ile, wersja int64
+	if err := operator.QueryRow(`SELECT COUNT(*) FROM ksiazka`).Scan(&ile); err != nil {
+		t.Fatalf("nie można zmierzyć bazy Operatora: %v", err)
+	}
+	if ile != 2 {
+		t.Errorf("mimo nastawy tylko do odczytu w bazie Operatora zostało %d wierszy zamiast dwóch", ile)
+	}
+	if err := operator.QueryRow(`PRAGMA user_version`).Scan(&wersja); err != nil {
+		t.Fatalf("nie można zmierzyć wersji bazy Operatora: %v", err)
+	}
+	if wersja != 0 {
+		t.Errorf("mimo nastawy tylko do odczytu wersja bazy Operatora zmieniła się na %d", wersja)
+	}
+
+	// Zwykły odczyt przez to samo połączenie ma dalej działać.
+	odczyt, err := warsztat.adapter.WykonajZapytanieDanych(context.Background(),
+		shared.DeveloperDataQueryRunRequest{
+			ConnectionId: polaczenie.Connection.Id,
+			Sql:          `WITH k AS (SELECT tytul FROM ksiazka) SELECT tytul FROM k ORDER BY tytul`,
+		})
+	if err != nil {
+		t.Fatalf("odczyt przez połączenie tylko do odczytu odmówił: %v", err)
+	}
+	if odczyt.Result.RowCount != 2 {
+		t.Errorf("odczyt oddał %d wierszy zamiast dwóch", odczyt.Result.RowCount)
+	}
+}
+
 // TestSkutekMigracjiDanych sprawdza, że migracja naprawdę zmienia SCHEMAT bazy
 // Operatora i że drugie uruchomienie jej nie powtarza.
 func TestSkutekMigracjiDanych(t *testing.T) {

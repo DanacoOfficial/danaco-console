@@ -4,6 +4,7 @@
 package core
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 	"time"
@@ -35,7 +36,7 @@ type kontekstZaczepu struct {
 // przekazDiagnostyce oddaje zdarzenie zaczepu diagnostyce. Czynność jest
 // bezzwrotna jak ZapiszNiepowodzenie: tura nie czeka na diagnostykę, a jej
 // niepowodzenie nie zmienia przebiegu rozmowy.
-func (o *zdarzeniaWykonawcze) przekazDiagnostyce(okno string, e injection.ZdarzenieZaczepu) {
+func (o *zdarzeniaWykonawcze) przekazDiagnostyce(ctx context.Context, okno string, e injection.ZdarzenieZaczepu) {
 	o.mu.RLock()
 	d := o.diagnostyka
 	o.mu.RUnlock()
@@ -53,7 +54,7 @@ func (o *zdarzeniaWykonawcze) przekazDiagnostyce(okno string, e injection.Zdarze
 	if e.Niepowodzenie() {
 		poziom = shared.LogLevelWarn
 	}
-	d.zakolejkuj(dane.WpisDiagnostyki{
+	d.zakolejkuj(ctx, dane.WpisDiagnostyki{
 		Kod:     nowyIdentyfikator(przedrostekWpisuDziennika),
 		Chwila:  chwila,
 		Poziom:  poziom,
@@ -87,7 +88,7 @@ func (o *zdarzeniaWykonawcze) przekazDiagnostyce(okno string, e injection.Zdarze
 		Pierwsze:  chwila,
 		Ostatnie:  chwila,
 	}
-	if _, err := d.repozytorium.ZapiszBlad(o.zycie, blad); err != nil {
+	if _, err := d.repozytorium.ZapiszBlad(ctx, blad); err != nil {
 		d.niezapisane.Add(1)
 	}
 }

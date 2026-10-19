@@ -39,7 +39,7 @@ func (a *adapterMonitora) ZWarstwaMobilna(rozmowa Rozmowa, kolejki Kolejki) *ada
 func (a *adapterMobilny) StanMobilny(ctx context.Context,
 	z shared.MobileStatusGetRequest) (shared.MobileStatusGetResponse, error) {
 
-	odpisy, err := a.odpisyProcesow()
+	odpisy, err := a.odpisyProcesow(ctx)
 	if err != nil {
 		return shared.MobileStatusGetResponse{}, err
 	}
@@ -131,7 +131,7 @@ func (a *adapterMobilny) ProcesyMobilne(ctx context.Context,
 				"stan " + strconv.Quote(string(*z.Status)) + " nie należy do słownika ProgressStatus")
 		}
 	}
-	odpisy, err := a.odpisyProcesow()
+	odpisy, err := a.odpisyProcesow(ctx)
 	if err != nil {
 		return shared.MobileProcessListResponse{}, err
 	}
@@ -176,7 +176,7 @@ func (a *adapterMobilny) SterujProcesemMobilnym(ctx context.Context,
 			"sterowanie " + strconv.Quote(string(z.Control)) +
 				" nie należy do słownika MobileProcessControl")
 	}
-	odpisy, err := a.odpisyProcesow()
+	odpisy, err := a.odpisyProcesow(ctx)
 	if err != nil {
 		return shared.MobileProcessControlResponse{}, err
 	}
@@ -199,7 +199,7 @@ func (a *adapterMobilny) SterujProcesemMobilnym(ctx context.Context,
 	if err != nil {
 		return shared.MobileProcessControlResponse{}, err
 	}
-	poSterowaniu, err := a.odpisyProcesow()
+	poSterowaniu, err := a.odpisyProcesow(ctx)
 	if err != nil {
 		return shared.MobileProcessControlResponse{}, err
 	}

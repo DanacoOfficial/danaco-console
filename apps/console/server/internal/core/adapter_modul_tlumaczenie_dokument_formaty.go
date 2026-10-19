@@ -49,7 +49,7 @@ func formatDokumentuZeSciezki(sciezka string) (shared.TranslationDocumentFormat,
 func segmentyZDokumentu(sciezka string,
 	format shared.TranslationDocumentFormat) ([]dane.SegmentDokumentu, int64, error) {
 
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return nil, 0, bladPlikuTlumaczenia(sciezka, err)
 	}

@@ -1,6 +1,8 @@
 package core
 
 import (
+	"context"
+
 	"danacoconsole/server/internal/session"
 	"danacoconsole/shared"
 )
@@ -11,7 +13,7 @@ import (
 // naprawdę używa: wykazem wiadomości okna. Dziennik rozmowy wypełnia
 // ten kształt bez żadnej zmiany.
 type zrodloHistorii interface {
-	Wykaz(idOkna string, przed *string, ograniczenie *int) ([]shared.Message, bool)
+	Wykaz(ctx context.Context, idOkna string, przed *string, ograniczenie *int) ([]shared.Message, bool)
 }
 
 // Zgodność dziennika rozmowy z tym kształtem sprawdzana jest przy kompilacji,

@@ -14,7 +14,7 @@ import (
 func (a *adapterTerminala) ZamknijKarte(ctx context.Context,
 	z shared.TerminalSessionCloseRequest) (shared.TerminalSessionCloseResponse, error) {
 
-	karta, err := a.kartaZadania(z.SessionId)
+	karta, err := a.kartaZadania(ctx, z.SessionId)
 	if err != nil {
 		return shared.TerminalSessionCloseResponse{}, err
 	}
@@ -68,7 +68,7 @@ func (a *adapterTerminala) WykazKart(ctx context.Context,
 	widziane := make(map[string]struct{}, 8)
 	for _, karta := range a.rejestr.Karty() {
 		widok := kartaKontraktu(karta)
-		if !kartaPrzepuszczona(widok, oknoKod, stan, zZakonczonymi) {
+		if !kartaPrzepuszczona(widok, oknoKod, stan, zZakonczonymi) || a.cudzy(ctx, karta.idSesji, karta.oknoKod) {
 			continue
 		}
 		widziane[widok.Id] = struct{}{}

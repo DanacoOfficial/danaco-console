@@ -22,6 +22,9 @@ func (a *adapterTerminala) WstrzymajProces(ctx context.Context,
 			"wstrzymanie procesu wymaga jego wskazania")
 	}
 	proces, jest := a.rejestr.Proces(kod)
+	if jest && a.cudzy(ctx, proces.idSesji, proces.oknoKod) {
+		jest = false
+	}
 	if !jest {
 		return shared.TerminalProcessSuspendResponse{}, a.procesZDziennika(ctx, kod)
 	}

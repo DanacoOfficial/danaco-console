@@ -114,7 +114,10 @@ func (a *adapterDebaty) ukierunkuj(ctx context.Context, tura dane.TuraDebaty,
 	kontekst, anuluj := context.WithCancel(zKontemZadania(a.zycie, ctx))
 	// Ukierunkowanie dyskusji jest aktem przerwania: treścią komendy, nie skutkiem ubocznym.
 	a.przejmijBieg(tura.Okno, anuluj)
-	go a.prowadzTure(kontekst, tura, adresaci, tresc)
+	go func() {
+		defer odzyskajPanikeTla("interwencja moderatora debaty")
+		a.prowadzTure(kontekst, anuluj, tura, adresaci, tresc)
+	}()
 	return tura, nil
 }
 

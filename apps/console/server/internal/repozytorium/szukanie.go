@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/go-git/go-git/v5/plumbing/format/gitignore"
 
@@ -306,23 +307,77 @@ func przechodziGloby(wzgledna string, wlacz, wylacz []string) bool {
 	return false
 }
 
-// pasujeGlob dopasowuje wzorzec do ścieżki albo do samej nazwy pliku,
-// dwutorowo, z obsługą podwójnej gwiazdki.
+// pasujeGlob dopasowuje wzorzec do ścieżki względnej albo, gdy wzorzec nie ma
+// ukośnika, do samej nazwy pliku. Podwójna gwiazdka obejmuje dowolną liczbę
+// katalogów, a to, co po niej, też rozstrzyga: `**/*.go` bierze pliki .go,
+// a nie wszystkie pliki.
 func pasujeGlob(wzgledna, wzorzec string) bool {
 	wzorzec = strings.TrimSpace(wzorzec)
 	if wzorzec == "" {
 		return false
 	}
-	if gwiazdki := strings.Index(wzorzec, "**"); gwiazdki >= 0 {
-		przedrostek := strings.TrimSuffix(wzorzec[:gwiazdki], "/")
-		return przedrostek == "" || wzgledna == przedrostek ||
-			strings.HasPrefix(wzgledna, przedrostek+"/")
+	wyrazenie, err := globNaWyrazenie(wzorzec)
+	if err != nil {
+		return false
 	}
-	if pasuje, err := filepath.Match(wzorzec, wzgledna); err == nil && pasuje {
+	if wyrazenie.MatchString(wzgledna) {
 		return true
 	}
-	pasuje, err := filepath.Match(wzorzec, filepath.Base(wzgledna))
-	return err == nil && pasuje
+	return !strings.Contains(wzorzec, "/") && wyrazenie.MatchString(filepath.Base(wzgledna))
+}
+
+// wyrazeniaGlobow trzyma skompilowane wzorce ścieżek: przejście po drzewie pyta o ten sam wzorzec dla każdego pliku.
+var wyrazeniaGlobow sync.Map
+
+// globNaWyrazenie przekłada wzorzec ścieżki na wyrażenie regularne zakotwiczone na całej ścieżce:
+// `*` i `?` nie przekraczają ukośnika, `**/` obejmuje dowolną liczbę katalogów (także zero),
+// a `**` na końcu dowolny ogon; klasy znaków `[abc]` i `[!abc]` są przenoszone.
+func globNaWyrazenie(wzorzec string) (*regexp.Regexp, error) {
+	if zapamietane, jest := wyrazeniaGlobow.Load(wzorzec); jest {
+		return zapamietane.(*regexp.Regexp), nil
+	}
+	var tresc strings.Builder
+	tresc.WriteByte('^')
+	for i := 0; i < len(wzorzec); i++ {
+		znak := wzorzec[i]
+		switch znak {
+		case '*':
+			if i+1 < len(wzorzec) && wzorzec[i+1] == '*' {
+				i++
+				if i+1 < len(wzorzec) && wzorzec[i+1] == '/' {
+					i++
+					tresc.WriteString("(?:.*/)?")
+				} else {
+					tresc.WriteString(".*")
+				}
+			} else {
+				tresc.WriteString("[^/]*")
+			}
+		case '?':
+			tresc.WriteString("[^/]")
+		case '[':
+			koniec := strings.IndexByte(wzorzec[i+1:], ']')
+			if koniec <= 0 {
+				tresc.WriteString(`\[`)
+				continue
+			}
+			klasa := wzorzec[i+1 : i+1+koniec]
+			if strings.HasPrefix(klasa, "!") {
+				klasa = "^" + klasa[1:]
+			}
+			tresc.WriteString("[" + strings.ReplaceAll(klasa, `\`, `\\`) + "]")
+			i += koniec + 1
+		default:
+			tresc.WriteString(regexp.QuoteMeta(string(znak)))
+		}
+	}
+	tresc.WriteByte('$')
+	wyrazenie, err := regexp.Compile(tresc.String())
+	if err != nil {
+		return nil, err
+	}
+	wyrazeniaGlobow.Store(wzorzec, wyrazenie)
+	return wyrazenie, nil
 }
 
 // PlikiDoPrzejrzenia oddaje ścieżki bezwzględne plików tekstowych obszaru,

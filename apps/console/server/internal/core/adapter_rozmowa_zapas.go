@@ -56,7 +56,7 @@ func (a *adapterRozmowy) pojedzZapasem(kontekst context.Context, zapytanie model
 	}
 	// Noga druga: ślad trwały w tabeli `przelaczenie_kanalu`.
 	if a.zdarzenia != nil {
-		a.zdarzenia.ZanotujPrzelaczenie(zapytanie.Okno(), zapytanie.Wiadomosc,
+		a.zdarzenia.ZanotujPrzelaczenie(kontekst, zapytanie.Okno(), zapytanie.Wiadomosc,
 			zapytanie.Kanal, zapas, powod)
 	}
 	// Noga trzecia: prowenancję drugiego wywołania nadaje kanał zapasowy sam.

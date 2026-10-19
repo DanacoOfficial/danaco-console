@@ -26,6 +26,12 @@ const wielkoscPartii = 64
 // partii, a Logs Viewer pokazywałby dziennik z opóźnieniem.
 const odstepZapisu = 250 * time.Millisecond
 
+// wpisZKontem niesie wpis dziennika wraz z kontem zamawiającego. Pisarz zapisuje partie w tle, na kontekście życia rdzenia, który konta nie niesie, więc konto musi dojechać razem z wpisem; zero znaczy wpis procesu, bez zamawiającego.
+type wpisZKontem struct {
+	wpis  dane.WpisDiagnostyki
+	konto int64
+}
+
 // PodepnijDziennik wpina moduł w wyjście dziennika rdzenia jako drugiego odbiorcę linii; przekazany `*log.Logger` pozostaje tym samym dziennikiem.
 func (a *adapterDiagnostyki) PodepnijDziennik(dziennik *log.Logger) {
 	if a == nil || dziennik == nil {
@@ -55,7 +61,7 @@ func (r rozgalezienie) Write(dane []byte) (int, error) {
 func (a *adapterDiagnostyki) Write(linia []byte) (int, error) {
 	tresc := obetnijNaglowekDziennika(string(linia), a.przedrostek, a.flagi)
 	if tresc != "" {
-		a.zakolejkuj(dane.WpisDiagnostyki{
+		a.zakolejkuj(nil, dane.WpisDiagnostyki{
 			Kod:    nowyIdentyfikator(przedrostekWpisuDziennika),
 			Chwila: time.Now().UnixMilli(),
 			Poziom: shared.LogLevelInfo,
@@ -69,12 +75,16 @@ func (a *adapterDiagnostyki) Write(linia []byte) (int, error) {
 
 // zakolejkuj oddaje wpis pisarzowi. Kolejka pełna oznacza stratę wpisu, a nie
 // wstrzymanie rdzenia; strata jest liczona i wychodzi do podsumowania analizy.
-func (a *adapterDiagnostyki) zakolejkuj(wpis dane.WpisDiagnostyki) {
+func (a *adapterDiagnostyki) zakolejkuj(ctx context.Context, wpis dane.WpisDiagnostyki) {
 	if a == nil || a.repozytorium == nil {
 		return
 	}
+	var konto int64
+	if ctx != nil {
+		konto = dane.KontoOperatora(ctx)
+	}
 	select {
-	case a.wpisy <- wpis:
+	case a.wpisy <- wpisZKontem{wpis: wpis, konto: konto}:
 	default:
 		a.odrzucone.Add(1)
 	}
@@ -86,7 +96,7 @@ func (a *adapterDiagnostyki) pisz(ctx context.Context) {
 	zegar := time.NewTicker(odstepZapisu)
 	defer zegar.Stop()
 
-	partia := make([]dane.WpisDiagnostyki, 0, wielkoscPartii)
+	partia := make([]wpisZKontem, 0, wielkoscPartii)
 	for {
 		select {
 		case wpis, otwarta := <-a.wpisy:
@@ -114,12 +124,27 @@ func (a *adapterDiagnostyki) pisz(ctx context.Context) {
 // zapiszPartie utrwala partię. Niepowodzenie nie idzie do dziennika rdzenia, bo
 // zapis dziennika wywołany niepowodzeniem zapisu dziennika kręciłby się w kółko;
 // zamiast tego rośnie licznik widoczny w podsumowaniu analizy.
-func (a *adapterDiagnostyki) zapiszPartie(ctx context.Context, partia []dane.WpisDiagnostyki) {
+func (a *adapterDiagnostyki) zapiszPartie(ctx context.Context, partia []wpisZKontem) {
 	if len(partia) == 0 || a.repozytorium == nil {
 		return
 	}
-	if err := a.repozytorium.DopiszWpisy(ctx, partia); err != nil {
-		a.niezapisane.Add(int64(len(partia)))
+	// Wiersz niesie konto z kontekstu zapisu, więc partia rozpada się na grupy jednego konta; kolejność wpisów w grupie zostaje.
+	grupy := map[int64][]dane.WpisDiagnostyki{}
+	kolejnosc := make([]int64, 0, 2)
+	for _, p := range partia {
+		if _, jest := grupy[p.konto]; !jest {
+			kolejnosc = append(kolejnosc, p.konto)
+		}
+		grupy[p.konto] = append(grupy[p.konto], p.wpis)
+	}
+	for _, konto := range kolejnosc {
+		kontekstKonta := ctx
+		if konto != 0 {
+			kontekstKonta = dane.ZKontemOperatora(ctx, konto)
+		}
+		if err := a.repozytorium.DopiszWpisy(kontekstKonta, grupy[konto]); err != nil {
+			a.niezapisane.Add(int64(len(grupy[konto])))
+		}
 	}
 }
 

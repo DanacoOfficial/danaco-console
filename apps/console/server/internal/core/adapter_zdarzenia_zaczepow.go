@@ -44,6 +44,14 @@ func nowyOdbiorZdarzenWykonawczych(zycie context.Context, repozytoria *dane.Zest
 	return odbior
 }
 
+// kontekstPracy daje kontekst zapisu śladu: życie rdzenia, żeby zapis dobiegł końca mimo zerwanego żądania, ale z kontem zamawiającego. Wiersze dziennika zdarzeń leżą za granicą konta, a kontekst życia konta nie niesie.
+func (o *zdarzeniaWykonawcze) kontekstPracy(ctx context.Context) context.Context {
+	if ctx == nil {
+		return o.zycie
+	}
+	return zKontemZadania(o.zycie, ctx)
+}
+
 // PodepnijDiagnostyke wpina odbiorcę odmów, dzięki czemu zdarzenia zaczepów
 // trafiają do diagnostyki zamiast ginąć bez śladu.
 func (o *zdarzeniaWykonawcze) PodepnijDiagnostyke(d *adapterDiagnostyki) {
@@ -58,11 +66,13 @@ func (o *zdarzeniaWykonawcze) PodepnijDiagnostyke(d *adapterDiagnostyki) {
 // HaczykZaczepow oddaje haczyk dla jednego okna i jednej wiadomości — kanał
 // woła go przy każdym zdarzeniu zaczepu na strumieniu. Odbiornik pusty daje
 // haczyk pusty, a kanał pusty haczyk pomija.
-func (o *zdarzeniaWykonawcze) HaczykZaczepow(okno, wiadomosc string) func(injection.ZdarzenieZaczepu) {
+func (o *zdarzeniaWykonawcze) HaczykZaczepow(ctx context.Context, okno, wiadomosc string) func(injection.ZdarzenieZaczepu) {
 	if o == nil {
 		return nil
 	}
-	return func(e injection.ZdarzenieZaczepu) { o.zanotujZaczep(okno, wiadomosc, e) }
+	// Haczyk żyje tyle, co tura, i woła się z gorutyn kanału, więc konto zamawiającego bierze się tu, nie przy zdarzeniu.
+	kontekst := o.kontekstPracy(ctx)
+	return func(e injection.ZdarzenieZaczepu) { o.zanotujZaczep(kontekst, okno, wiadomosc, e) }
 }
 
 // rodzaje wierszy dziennika zdarzeń — słownik kolumny dziennik_zdarzen.rodzaj — zaczep
@@ -75,7 +85,7 @@ const (
 // zanotujZaczep zapisuje zdarzenie zaczepu w dzienniku zdarzeń i przekazuje
 // je diagnostyce. Niepowodzenie zapisu nie przerywa tury — zostaje
 // wpis w dzienniku procesu, żeby strata śladu nie była cicha.
-func (o *zdarzeniaWykonawcze) zanotujZaczep(okno, wiadomosc string, e injection.ZdarzenieZaczepu) {
+func (o *zdarzeniaWykonawcze) zanotujZaczep(ctx context.Context, okno, wiadomosc string, e injection.ZdarzenieZaczepu) {
 	if o == nil {
 		return
 	}
@@ -95,16 +105,16 @@ func (o *zdarzeniaWykonawcze) zanotujZaczep(okno, wiadomosc string, e injection.
 			Zdarzenie: e.Zdarzenie, Wynik: e.Wynik, KodWyjscia: kodWyjscia,
 			Tresc: trescZaczepu(e), Ladunek: string(e.Surowe), SesjaCLI: e.IdSesjiCLI,
 		}
-		if err := o.repo.ZapiszZaczep(o.zycie, wiersz); err != nil && o.dziennik != nil {
+		if err := o.repo.ZapiszZaczep(ctx, wiersz); err != nil && o.dziennik != nil {
 			o.dziennik.Printf("dziennik zdarzeń: zapis zaczepu %q nie powiódł się: %v", e.Nazwa, err)
 		}
 	}
-	o.przekazDiagnostyce(okno, e)
+	o.przekazDiagnostyce(ctx, okno, e)
 }
 
 // ZanotujZamkniecie utrwala zamknięcie tury razem ze stanem wiadomości wyprowadzonym ze
 // zdarzenia zamknięcia tury.
-func (o *zdarzeniaWykonawcze) ZanotujZamkniecie(okno, wiadomosc string, z *zamkniecieTury, stan shared.MessageStatus) {
+func (o *zdarzeniaWykonawcze) ZanotujZamkniecie(ctx context.Context, okno, wiadomosc string, z *zamkniecieTury, stan shared.MessageStatus) {
 	if o == nil || o.repo == nil || z == nil {
 		return
 	}
@@ -115,7 +125,7 @@ func (o *zdarzeniaWykonawcze) ZanotujZamkniecie(okno, wiadomosc string, z *zamkn
 		SesjaCLI: z.IdRozmowyCLI, TypyZdarzen: strings.Join(z.TypyZdarzen, ","),
 		LinieNierozpoznane: z.LinieNierozpoznane,
 	}
-	if err := o.repo.ZapiszZamkniecie(o.zycie, wiersz); err != nil && o.dziennik != nil {
+	if err := o.repo.ZapiszZamkniecie(o.kontekstPracy(ctx), wiersz); err != nil && o.dziennik != nil {
 		o.dziennik.Printf("zamknięcie tury: zapis dla wiadomości %q nie powiódł się: %v", wiadomosc, err)
 	}
 }
@@ -123,7 +133,7 @@ func (o *zdarzeniaWykonawcze) ZanotujZamkniecie(okno, wiadomosc string, z *zamkn
 // ZanotujPrzelaczenie utrwala wykonane przełączenie kanału. Zapis następuje
 // po przełączeniu; w samym strumieniu przełączenie widać po fragmencie
 // metadanych konta i po prowenancji drugiego wywołania.
-func (o *zdarzeniaWykonawcze) ZanotujPrzelaczenie(okno, wiadomosc, zKanalu, naKanal, powod string) {
+func (o *zdarzeniaWykonawcze) ZanotujPrzelaczenie(ctx context.Context, okno, wiadomosc, zKanalu, naKanal, powod string) {
 	if o == nil || o.repo == nil {
 		return
 	}
@@ -131,7 +141,7 @@ func (o *zdarzeniaWykonawcze) ZanotujPrzelaczenie(okno, wiadomosc, zKanalu, naKa
 		Chwila: time.Now().UnixMilli(), OknoKod: okno, WiadomoscKod: wiadomosc,
 		ZKanalu: zKanalu, NaKanal: naKanal, Powod: powod,
 	}
-	if err := o.repo.ZapiszPrzelaczenie(o.zycie, wiersz); err != nil && o.dziennik != nil {
+	if err := o.repo.ZapiszPrzelaczenie(o.kontekstPracy(ctx), wiersz); err != nil && o.dziennik != nil {
 		o.dziennik.Printf("przełączenie kanału: zapis %s→%s nie powiódł się: %v", zKanalu, naKanal, err)
 	}
 }

@@ -307,11 +307,17 @@ func (a *adapterTerminala) celTunelu(ctx context.Context,
 			"tunel wymaga celu — podaj wpis książki hostów polem hostId albo adres polem remoteTarget")
 	}
 	if kodHosta == "" {
+		if err := celBezPrzelacznika("adres celu", cel); err != nil {
+			return "", "", "", 0, bladZadaniaTerminala(err.Error())
+		}
 		return cel, "", "", 0, nil
 	}
 	pomocnicza := &kartaTerminala{}
 	if err := a.celZWpisuKsiazki(ctx, pomocnicza, kodHosta); err != nil {
 		return "", "", "", 0, err
+	}
+	if err := celBezPrzelacznika("adres celu wpisu książki hostów", pomocnicza.celZdalny); err != nil {
+		return "", "", "", 0, bladZadaniaTerminala(err.Error())
 	}
 	return pomocnicza.celZdalny, pomocnicza.hostKod, pomocnicza.kluczSciezka, pomocnicza.portZdalny, nil
 }

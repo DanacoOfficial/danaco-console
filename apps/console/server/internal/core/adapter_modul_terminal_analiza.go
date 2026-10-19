@@ -416,5 +416,5 @@ func bladWykonaniaTerminala(powod string) error {
 // apostrofy w środku (inaczej ścieżka z apostrofem psuje polecenie albo
 // wstrzykuje do niego obce).
 func cudzyslowPowerShell(napis string) string {
-	return "'" + strings.ReplaceAll(napis, "'", "''") + "'"
+	return napisPowerShell(napis)
 }
