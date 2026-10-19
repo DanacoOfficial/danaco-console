@@ -818,7 +818,13 @@ async function wczytajDokumentDoKanwy(
      wpisuje łamanie jako znak, a `pre-wrap` pokazuje je tak, jak zostanie zapisane. */
   wezly.kanwa.style.whiteSpace = 'pre-wrap';
   // Kanwa prototypu stoi zamknięta na edycję, bo niosła dokument przykładowy.
-  wezly.kanwa.contentEditable = 'plaintext-only';
+  /* Silniki bez `plaintext-only` (starsze Firefoksy) rzucają przy przypisaniu
+     SyntaxError zamiast je pominąć: wtedy edycja bogata, jak dotąd. */
+  try {
+    wezly.kanwa.contentEditable = 'plaintext-only';
+  } catch {
+    wezly.kanwa.contentEditable = 'true';
+  }
   if (wezly.kanwa.contentEditable !== 'plaintext-only') wezly.kanwa.contentEditable = 'true';
   odswiezPasStanu(wezly, dokument);
   return dokument;
