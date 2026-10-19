@@ -55,9 +55,14 @@ const znacznikPostaci = "danaco-sejf-aes256gcm-v1\n"
 // port core.SejfPoswiadczen strukturalnie (metody Zapisz/Usun) — pakiet dane
 // nie importuje pakietu core.
 type SejfPlikowy struct {
-	mu      sync.Mutex
 	sciezka string
 }
+
+// zamekSejfow jest wspólny dla wszystkich instancji: rdzeń składa kilka sejfów
+// nad jednym plikiem (konta, rozszerzenia, aplikacje), a odczyt-zmiana-zapis
+// chroniony zamkiem pojedynczej instancji gubił wpisy sąsiedniej i zderzał się
+// z nią na wspólnej nazwie pliku tymczasowego.
+var zamekSejfow sync.Mutex
 
 // NowySejfPlikowy składa sejf nad plikiem w podanym katalogu danych. Katalog nie
 // musi jeszcze istnieć — powstanie przy pierwszym zapisie.
@@ -75,8 +80,8 @@ func (s *SejfPlikowy) Zapisz(_ context.Context, byt, poswiadczenie string) (stri
 	if byt == "" {
 		return "", fmt.Errorf("dane: sejf: zapis bez wskazania bytu")
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	zamekSejfow.Lock()
+	defer zamekSejfow.Unlock()
 	wpisy, err := s.wczytaj()
 	if err != nil {
 		return "", err
@@ -94,8 +99,8 @@ func (s *SejfPlikowy) Odczytaj(_ context.Context, byt string) (string, bool) {
 	if byt == "" {
 		return "", false
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	zamekSejfow.Lock()
+	defer zamekSejfow.Unlock()
 	wpisy, err := s.wczytaj()
 	if err != nil {
 		// Port zwraca tylko (wartość, jest) — przyczynę (zły klucz, złe prawa
@@ -113,8 +118,8 @@ func (s *SejfPlikowy) Usun(_ context.Context, byt string) error {
 	if byt == "" {
 		return nil
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	zamekSejfow.Lock()
+	defer zamekSejfow.Unlock()
 	wpisy, err := s.wczytaj()
 	if err != nil {
 		return err
