@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -83,6 +84,7 @@ func (a *adapterBiblioteki) zglosNasluchom(ctx context.Context, zdarzenie shared
 		return
 	}
 	go func() {
+		defer odzyskajPanikeTla("zgłoszenia webhooków Biblioteki")
 		tlo, przerwij := context.WithTimeout(
 			dane.ZKontemOperatora(context.Background(), dane.KontoOperatora(ctx)),
 			granicaZgloszeniaNasluchu)
@@ -122,9 +124,9 @@ func (a *adapterBiblioteki) wyslijZgloszenie(ctx context.Context, nasluch dane.W
 	if err != nil {
 		return
 	}
-	zadanie, err := http.NewRequestWithContext(ctx, http.MethodPost, nasluch.Adres,
-		bytes.NewReader(tresc))
+	zadanie, err := zadanieZewnetrzne(ctx, http.MethodPost, nasluch.Adres, bytes.NewReader(tresc))
 	if err != nil {
+		log.Printf("biblioteka: webhook %s: nie można złożyć zgłoszenia: %v", nasluch.Adres, err)
 		return
 	}
 	zadanie.Header.Set("Content-Type", "application/json")
@@ -133,16 +135,24 @@ func (a *adapterBiblioteki) wyslijZgloszenie(ctx context.Context, nasluch dane.W
 		podpis.Write(tresc)
 		zadanie.Header.Set("X-Danaco-Podpis", hex.EncodeToString(podpis.Sum(nil)))
 	}
-	odpowiedz, err := http.DefaultClient.Do(zadanie)
+	odpowiedz, err := klientZewnetrzny(granicaZgloszeniaNasluchu).Do(zadanie)
 	if err != nil {
+		log.Printf("biblioteka: webhook %s: wysyłka nie powiodła się: %v", nasluch.Adres, err)
 		return
 	}
 	_ = odpowiedz.Body.Close()
+	// Dolot to odpowiedź 2xx; 4xx/5xx znaczy, że odbiorca zgłoszenia nie przyjął.
+	if odpowiedz.StatusCode < 200 || odpowiedz.StatusCode > 299 {
+		log.Printf("biblioteka: webhook %s: odbiorca odpowiedział kodem %d", nasluch.Adres, odpowiedz.StatusCode)
+		return
+	}
 
 	// Kolumna ostatnie_zgloszenie mówi o dolocie, nie o próbie.
 	chwila := time.Now().UTC().Format(formatZnacznikaBazy)
 	nasluch.OstatnieZgloszenie = &chwila
-	_, _ = a.repozytorium.ZapiszWebhook(ctx, nasluch)
+	if _, err := a.repozytorium.ZapiszWebhook(ctx, nasluch); err != nil {
+		log.Printf("biblioteka: webhook %s: zapis dolotu nie powiódł się: %v", nasluch.Adres, err)
+	}
 }
 
 func znacznikBibliotekiZChwili(milisekundy int64) string {

@@ -28,6 +28,9 @@ import (
 // rozszerzeń.
 const czasPiaskownicyRozszerzenia = 30 * time.Second
 
+// granicaCzasuPiaskownicyRozszerzenia to górny limit czasu przebiegu, jakikolwiek TimeoutMs zażąda.
+const granicaCzasuPiaskownicyRozszerzenia = 10 * time.Minute
+
 // UstawTransport obsługuje `extension.transport.set`. Pole `probe` włącza
 // próbne powitanie: bez niego zapis jest zapisem nastawy, z nim — nastawą wraz
 // ze sprawdzeniem, czy serwer pod nią stoi.
@@ -235,6 +238,9 @@ func (a *adapterRozszerzen) WywolajNarzedzie(ctx context.Context,
 	if z.TimeoutMs != nil && *z.TimeoutMs > 0 {
 		granica = time.Duration(*z.TimeoutMs) * time.Millisecond
 	}
+	if granica > granicaCzasuPiaskownicyRozszerzenia {
+		granica = granicaCzasuPiaskownicyRozszerzenia
+	}
 	argumenty := json.RawMessage(`{}`)
 	if len(z.Arguments) > 0 && json.Valid(z.Arguments) {
 		argumenty = z.Arguments
@@ -392,8 +398,12 @@ func (a *adapterRozszerzen) UruchomPiaskownice(ctx context.Context,
 		// #nosec G204 — polecenie pochodzi od integracji podłączonej rdzeniowi.
 		proces := exec.CommandContext(przebieg, polecenie[0], polecenie[1:]...)
 		proces.Stdin = strings.NewReader(string(z.Input))
-		wynik, err := proces.CombinedOutput()
-		wyjscie = wynik
+		// Wyjście ograniczone: proces nie dopisze do pamięci rdzenia bez końca.
+		bufor := &buforOgraniczony{granica: int(granicaOdpowiedziMcp)}
+		proces.Stdout = bufor
+		proces.Stderr = bufor
+		err := proces.Run()
+		wyjscie = bufor.bajty
 		if err != nil {
 			powod = "proces rozszerzenia zakończył się niepowodzeniem: " + err.Error()
 		}

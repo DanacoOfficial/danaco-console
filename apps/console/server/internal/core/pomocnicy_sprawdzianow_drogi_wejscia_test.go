@@ -121,8 +121,17 @@ func zmontujDrogeWejscia(t *testing.T, tryb trybPoczty) uprzazWejscia {
 	}
 	t.Cleanup(zmontowany.Zamknij)
 
-	return uprzazWejscia{rdzen: zmontowany, zycie: zycie, baza: baza, poczta: poczta,
+	u := uprzazWejscia{rdzen: zmontowany, zycie: zycie, baza: baza, poczta: poczta,
 		katalog: katalog}
+	if poczta != nil {
+		// Odbiornik testowy nie ogłasza STARTTLS, a nadajnik nie schodzi po cichu
+		// na otwarty tekst (C-13): Operator wybiera go jawnie nastawą aplikacji.
+		wartosc, _ := json.Marshal("false")
+		wykonajUdana(t, zmontowany, zycie, shared.CommandConfigSet, shared.ConfigSetRequest{
+			Key: konfig.KluczNadawcaStartTLS, Value: wartosc, Scope: shared.ConfigScopeApplication,
+		}, nil)
+	}
+	return u
 }
 
 // ── odbiornik listów ─────────────────────────────────────────────────────────

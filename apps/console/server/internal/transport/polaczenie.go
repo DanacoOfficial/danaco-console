@@ -187,6 +187,11 @@ func (p *Polaczenie) oznaczPrzejscieBramki() {
 	p.zamek.Unlock()
 }
 
+// dopuszczoneDoRozglosu mówi, czy gniazdo może odbierać zdarzenia rozgłoszone przy wymogu logowania.
+func (p *Polaczenie) dopuszczoneDoRozglosu() bool {
+	return p.przeszlaPrzezBramke() || p.Tozsamosc().PoswiadczenieSprawdzone || p.Konto() != KontoDomyslne
+}
+
 func (p *Polaczenie) przeszlaPrzezBramke() bool {
 	p.zamek.RLock()
 	defer p.zamek.RUnlock()

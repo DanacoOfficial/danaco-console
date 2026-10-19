@@ -267,6 +267,11 @@ func przejdzPliki(korzen string, pomijaj gitignore.Matcher, wlacz, wylacz []stri
 		if !przechodziGloby(wzgledna, wlacz, wylacz) {
 			return nil
 		}
+		// Dowiązanie może prowadzić poza korzeń (np. z sklonowanego kodu):
+		// ani odczyt, ani zapis przez nie nie wchodzi w grę.
+		if wpis.Type()&fs.ModeSymlink != 0 || !wpis.Type().IsRegular() {
+			return nil
+		}
 		opis, err := wpis.Info()
 		if err != nil || opis.Size() > GranicaPlikuBajtow {
 			return nil

@@ -58,11 +58,47 @@ const HASLO_KANALU: Option<&str> = option_env!("DANACO_KANAL_HASLO");
 /// Składa nagłówek uwierzytelnienia podstawowego, gdy poświadczenia wpisano
 /// przy składaniu. Bez nich żądanie idzie tak jak dotąd — i wraca odmową 401
 /// nazwaną wprost, zamiast cichego niepowodzenia.
-fn naglowek_poswiadczen() -> Option<String> {
+fn naglowek_poswiadczen(adres: &str) -> Option<String> {
+    // Poświadczenia kanału wychodzą wyłącznie do hosta kanału: pozycja z wykazu
+    // (przychodzącego z sieci) nie może ich wyprowadzić pod obcy adres.
+    if !ten_sam_host_co_kanal(adres) {
+        return None;
+    }
     let uzytkownik = UZYTKOWNIK_KANALU?;
     let haslo = HASLO_KANALU?;
     let para = format!("{uzytkownik}:{haslo}");
     Some(format!("Basic {}", base64_podstawowy(para.as_bytes())))
+}
+
+/// Host z adresu `https://host[:port]/...` (małymi literami), bez danych logowania.
+fn host_adresu(adres: &str) -> Option<String> {
+    let reszta = adres.strip_prefix("https://")?;
+    let urzad = reszta.split(['/', '?', '#']).next()?;
+    // „user@host" daje inny host niż widać na początku — bierzemy część po ostatnim '@'.
+    let host_port = urzad.rsplit('@').next()?;
+    let host = host_port.split(':').next()?;
+    if host.is_empty() {
+        None
+    } else {
+        Some(host.to_ascii_lowercase())
+    }
+}
+
+fn ten_sam_host_co_kanal(adres: &str) -> bool {
+    match (host_adresu(adres), host_adresu(ADRES_KANALU)) {
+        (Some(a), Some(k)) => a == k,
+        _ => false,
+    }
+}
+
+/// Nazwa pliku z wykazu ma być samą nazwą: bez separatorów, „..", dysku ani znaków
+/// sterujących — inaczej `join` mógłby wyjść z katalogu roboczego.
+fn nazwa_pliku_poprawna(nazwa: &str) -> bool {
+    !nazwa.is_empty()
+        && nazwa != "."
+        && nazwa != ".."
+        && !nazwa.contains(['/', '\\', ':', '\0'])
+        && !nazwa.chars().any(char::is_control)
 }
 
 /// Zapis base64 bez zależności zewnętrznej: kanał wymaga jednego nagłówka,
@@ -188,7 +224,7 @@ fn wykaz_wkompilowany() -> Result<Wykaz, Odmowa> {
 fn wykaz_z_kanalu() -> Result<Wykaz, Odmowa> {
     let adres = format!("{}/{PLIK_WYKAZU}", ADRES_KANALU.trim_end_matches('/'));
     let zadanie = klient(Some(ZAPORA_CZASU)).get(&adres);
-    let zadanie = match naglowek_poswiadczen() {
+    let zadanie = match naglowek_poswiadczen(&adres) {
         Some(naglowek) => zadanie.header("Authorization", &naglowek),
         None => zadanie,
     };
@@ -279,6 +315,16 @@ fn dobierz_pozycje(wykaz: &Wykaz, architektura_kroku3: &str) -> Result<PozycjaWy
             ),
         ));
     }
+    if !nazwa_pliku_poprawna(&pozycja.nazwa_pliku) {
+        return Err(Odmowa::nowa(
+            "nazwa-pliku-niedozwolona",
+            format!(
+                "Pozycja wykazu niesie niedozwoloną nazwę pliku {:?} — to ma być sama nazwa, \
+                 bez ścieżki.",
+                pozycja.nazwa_pliku
+            ),
+        ));
+    }
     Ok(pozycja)
 }
 
@@ -290,7 +336,7 @@ pub fn sprawdz_wstepnie(architektura: &str) -> Result<(), Odmowa> {
     let pozycja = dobierz_pozycje(&wykaz_biezacy()?, architektura)?;
 
     let zadanie = klient(Some(ZAPORA_CZASU)).get(&pozycja.plik);
-    let zadanie = match naglowek_poswiadczen() {
+    let zadanie = match naglowek_poswiadczen(&pozycja.plik) {
         Some(naglowek) => zadanie.header("Authorization", &naglowek),
         None => zadanie,
     };
@@ -377,7 +423,7 @@ fn wykonaj_pobranie(
     let plik_roboczy: PathBuf = katalog_roboczy.join(&pozycja.nazwa_pliku);
 
     let zadanie = klient(None).get(&pozycja.plik);
-    let zadanie = match naglowek_poswiadczen() {
+    let zadanie = match naglowek_poswiadczen(&pozycja.plik) {
         Some(naglowek) => zadanie.header("Authorization", &naglowek),
         None => zadanie,
     };
@@ -639,4 +685,31 @@ pub fn uruchom_program(sciezka_programu: String) -> Result<(), Odmowa> {
                 format!("Nie udało się uruchomić {sciezka_programu}: {blad}."),
             )
         })
+}
+
+#[cfg(test)]
+mod testy_walidacji {
+    use super::*;
+
+    #[test]
+    fn nazwa_pliku_bez_separatorow_i_kropek() {
+        assert!(nazwa_pliku_poprawna("Danaco-1.2.3-x64.exe"));
+        for zla in ["", ".", "..", "../a.exe", "a/b.exe", "a\\b.exe", "C:\\x.exe", "C:x.exe", "a\0b"] {
+            assert!(!nazwa_pliku_poprawna(zla), "{zla:?}");
+        }
+    }
+
+    #[test]
+    fn poswiadczenia_tylko_dla_hosta_kanalu() {
+        assert_eq!(host_adresu("https://Obcy.example:8443/x"), Some("obcy.example".into()));
+        assert_eq!(
+            host_adresu("https://pobierz.danaco-group.pl@obcy.example/x"),
+            Some("obcy.example".into())
+        );
+        assert!(ten_sam_host_co_kanal("https://pobierz.danaco-group.pl/pliki/a.exe"));
+        assert!(!ten_sam_host_co_kanal("https://obcy.example/pliki/a.exe"));
+        assert!(!ten_sam_host_co_kanal("https://pobierz.danaco-group.pl@obcy.example/a"));
+        assert!(!ten_sam_host_co_kanal("http://pobierz.danaco-group.pl/a"));
+        assert!(naglowek_poswiadczen("https://obcy.example/a").is_none());
+    }
 }

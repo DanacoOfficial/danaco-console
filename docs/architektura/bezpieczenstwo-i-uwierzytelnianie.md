@@ -125,7 +125,7 @@ produktu, nie konta, a konto zakłada w nich własne karty.
 **Zapis wcześniejszy uchylony.** Do 29 sierpnia 2026 ten rozdział stanowił
 „jedno konto, wiele urządzeń" i opisywał platformę jako niewielokontową; schemat
 pilnował tego warunkiem `CHECK (id = 1)` na tabeli konta. Rozstrzygnięcie
-Właściciela z tego dnia (`prowadzenie/decyzje.md`, poz. 22) zniosło tamten model:
+Właściciela z tego dnia (`docs/management/decyzje.md`, poz. 22) zniosło tamten model:
 zamiarem było jedno konto **na adres**, nie jedno konto na instalację. Zmianę
 niosą migracje 406 i 407.
 
@@ -1011,4 +1011,4 @@ Poniższe szablony porządkują pola konfigurowalnych struktur opisanych w dokum
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

@@ -5,11 +5,11 @@
 # instalki pośredniej; powłokę programu kreator ściąga sam z kanału wydań.
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-KREATOR="$KORZEN/budowa/instalator/src-tauri"
-INTERFEJS="$KORZEN/budowa/instalator/interfejs"
-DOSTAWA="$KORZEN/design/zasoby"
-WYKAZ="$KORZEN/budowa/witryna/wydania.json"
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+KREATOR="$KORZEN/apps/console/instalator/src-tauri"
+INTERFEJS="$KORZEN/apps/console/instalator/interfejs"
+DOSTAWA="$KORZEN/apps/console/design/zasoby"
+WYKAZ="$KORZEN/apps/console/witryna/wydania.json"
 # Cel msvc, nie gnu: cel gnu wiąże WebView2Loader.dll importem statycznym, a plik
 # pobrany sam jeden nie ma tej biblioteki obok siebie i nie rusza. Cel msvc
 # wiąże WebView2LoaderStatic.lib, a statyczny CRT zdejmuje zależność od
@@ -18,7 +18,7 @@ CEL="x86_64-pc-windows-msvc"
 WERSJA="2.0.0"
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w pakiecie serwera:
 # złożenie próbne nie ma odkładać pliku między wydania.
-WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/budowa/wydania/$WERSJA-$(date +%Y-%m-%d)}"
+WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
 NAZWA_WYDANIA="Danaco Console — Instalator_${WERSJA}_x64-setup.exe"
 
 zglos() { printf '\n=== %s ===\n' "$1"; }
@@ -66,7 +66,7 @@ printf '  jest: cel %s\n' "$CEL"
 
 zglos "Sprawdzenie artefaktów wejściowych"
 # Okno kreatora jest wydawane z katalogu `interfejs/`, a warstwę projektową
-# wkłada tam skrypt budowania kreatora, kopiując `design/zasoby/`. Brak dostawy
+# wkłada tam skrypt budowania kreatora, kopiując `apps/console/design/zasoby/`. Brak dostawy
 # wywróciłby budowę paniką build.rs, więc sprawdzenie stoi tutaj.
 for artefakt in "$INTERFEJS/index.html" "$INTERFEJS/integracja.js" "$DOSTAWA"; do
   [ -e "$artefakt" ] || padnij "brak artefaktu wejściowego: $artefakt"
@@ -185,8 +185,8 @@ zglos "Odbiór — czego w środku być nie może"
 # uruchomieniu — więc sondą jest treść właściwa tamtym binariom: nazwa paczki
 # interfejsu z sumą treści, którą powłoka osadza z klient/dist, i wiersz
 # dziennika startu, który wypisuje wyłącznie rdzeń.
-SONDA_POWLOKI="$(find "$KORZEN/budowa/klient/dist/assets" -maxdepth 1 -name 'index-*.js' -printf '%f\n' 2>/dev/null | head -1)"
-[ -n "$SONDA_POWLOKI" ] || padnij "brak budowa/klient/dist/assets/index-*.js — bez sondy powłoki nie ma jak sprawdzić, czego kreator nie wiezie"
+SONDA_POWLOKI="$(find "$KORZEN/apps/console/klient/dist/assets" -maxdepth 1 -name 'index-*.js' -printf '%f\n' 2>/dev/null | head -1)"
+[ -n "$SONDA_POWLOKI" ] || padnij "brak apps/console/klient/dist/assets/index-*.js — bez sondy powłoki nie ma jak sprawdzić, czego kreator nie wiezie"
 [ "$(strings -a "$KREATOR_EXE" | grep -cF -- "$SONDA_POWLOKI" || true)" -eq 0 ] \
   || padnij "kreator niesie paczkę interfejsu powłoki ($SONDA_POWLOKI) — powłokę ma pobrać z kanału, nie wieźć ze sobą"
 printf '  nie ma w środku powłoki (sonda %s)\n' "$SONDA_POWLOKI"

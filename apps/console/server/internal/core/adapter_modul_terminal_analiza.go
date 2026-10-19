@@ -87,15 +87,15 @@ var analizatory = map[shared.TerminalShell]analizatorPowloki{
 		rozszerzenie: ".ps1",
 		argumenty: func(sciezka string) []string {
 			return []string{"-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
-				"Invoke-ScriptAnalyzer -Path '" + sciezka +
-					"' | Select-Object Line,Column,Severity,Message,RuleName | ConvertTo-Json -Compress -AsArray"}
+				"Invoke-ScriptAnalyzer -Path " + cudzyslowPowerShell(sciezka) +
+					" | Select-Object Line,Column,Severity,Message,RuleName | ConvertTo-Json -Compress -AsArray"}
 		},
 		czytaj: func(wyjscie, _ string) []shared.TerminalLintFinding {
 			return uwagiPowerShell(wyjscie)
 		},
 		formatowanie: func(sciezka string) (zewnetrzne.Narzedzie, []string) {
 			return narzedziePowerShell, []string{"-NoLogo", "-NoProfile", "-NonInteractive",
-				"-Command", "Invoke-Formatter -ScriptDefinition (Get-Content -Raw '" + sciezka + "')"}
+				"-Command", "Invoke-Formatter -ScriptDefinition (Get-Content -Raw " + cudzyslowPowerShell(sciezka) + ")"}
 		},
 	},
 	shared.TerminalShellNode: {
@@ -410,4 +410,11 @@ func wagaUwagi(poziom string) shared.TerminalLintSeverity {
 // uruchamianiu albo obsłudze programu analizy.
 func bladWykonaniaTerminala(powod string) error {
 	return protocolBladTerminala(shared.ErrorCodeInternalError, powod)
+}
+
+// cudzyslowPowerShell ujmuje napis w apostrofy PowerShella, podwajając
+// apostrofy w środku (inaczej ścieżka z apostrofem psuje polecenie albo
+// wstrzykuje do niego obce).
+func cudzyslowPowerShell(napis string) string {
+	return "'" + strings.ReplaceAll(napis, "'", "''") + "'"
 }

@@ -30,13 +30,16 @@ type Pominiety struct {
 // kanal_modelu. Żaden kanał nie jest wpisany w kod na sztywno: dopisanie kanału
 // to dopisanie wiersza i odświeżenie rejestru.
 type Rejestr struct {
-	mu        sync.RWMutex
-	zrodlo    ZrodloDefinicji
-	fabryki   Fabryki
-	kanaly    map[kluczKanalu]Kanal
-	definicje map[kluczKanalu]Definicja
-	wykaz     []Definicja
-	pominiete []Pominiety
+	// odswiezanie serializuje Odswiez: dwa równoległe biegi startowałyby z tego samego
+	// stanu poprzedniego i zamykały instancje zachowane przez drugi bieg (C-12).
+	odswiezanie sync.Mutex
+	mu          sync.RWMutex
+	zrodlo      ZrodloDefinicji
+	fabryki     Fabryki
+	kanaly      map[kluczKanalu]Kanal
+	definicje   map[kluczKanalu]Definicja
+	wykaz       []Definicja
+	pominiete   []Pominiety
 }
 
 // NowyRejestr składa pusty rejestr nad źródłem wierszy i zestawem fabryk.
@@ -70,6 +73,8 @@ func (r *Rejestr) UstawFabryke(klucz string, fabryka Fabryka) {
 // oraz po zmianie rejestru kanałów. Kanał, którego wiersz się nie zmienił,
 // zachowuje swoją instancję.
 func (r *Rejestr) Odswiez(ctx context.Context) error {
+	r.odswiezanie.Lock()
+	defer r.odswiezanie.Unlock()
 	definicje, err := r.zrodlo.Definicje(ctx)
 	if err != nil {
 		return err

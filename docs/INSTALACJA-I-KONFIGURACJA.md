@@ -23,7 +23,7 @@
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Opis produktu](README.md) · [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md) · [Licencja produktu](LICENSE.md) · [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
 | **Prototypy odniesienia** | nie dotyczy — dokument klasy Stan wdrożenia opisuje instalację produktu zbudowanego, nie projekt okna |
-| **Źródła normatywne** | `budowa/scripts/wydanie.sh` · `budowa/scripts/pakowanie.sh` · `budowa/server/internal/konfiguracja/` · `budowa/server/internal/store/` · `budowa/desktop/src-tauri/` · `budowa/shared/contract.json` |
+| **Źródła normatywne** | `budowa/scripts/wydanie.sh` · `budowa/scripts/pakowanie.sh` · `apps/console/server/internal/konfiguracja/` · `apps/console/server/internal/store/` · `apps/console/desktop/src-tauri/` · `apps/console/shared/contract.json` |
 | **Zasada nadrzędna** | Dokument nie obiecuje zachowań, których nie da się wskazać w kodzie. |
 
 **Zastrzeżenie o statusie wydania.** Status „Deweloperski” nie jest ozdobnikiem. Danaco Console w bieżącej
@@ -202,7 +202,7 @@ pracować, potrzebuje wyłącznie skopiowanego katalogu produktu oraz zewnętrzn
 | Interfejs użytkownika | **klient** / **interfejs** | TypeScript + Vite | katalog `client/dist` |
 | Okno natywne systemu | **powłoka** | Rust + Tauri 2 | `Danaco Console.exe` |
 
-Do tego dochodzi czwarty, niewykonywalny składnik: **kontrakt** (`budowa/shared`) — jedno źródło prawdy
+Do tego dochodzi czwarty, niewykonywalny składnik: **kontrakt** (`apps/console/shared`) — jedno źródło prawdy
 nazw komend, zdarzeń i narzędzi, z którego generowane są `contract.ts` (dla klienta) i `contract.go`
 (dla rdzenia). Kontrakt nie jest osobno instalowany, lecz wkompilowuje się w obie strony; jego rola
 w instalacji sprowadza się do tego, że wszystkie nazwy komend przywoływane w niniejszym dokumencie
@@ -236,7 +236,7 @@ Zestaw sześcioelementowy jest wspólny dla wszystkich opracowań klasy Stan wdr
 [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) rozdz. 2.6, a posługują się nim
 także [Opis produktu](README.md) i [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md).
 
-Ścieżki źródeł podawane są względem katalogu `budowa/` w repozytorium. Ścieżki produktu podawane są
+Ścieżki źródeł podawane są względem korzenia repozytorium (dawny katalog `budowa/` to dziś `apps/console/`; starsze odwołania mogą jeszcze używać dawnego przedrostka). Ścieżki produktu podawane są
 bezwzględnie, w postaci Windows albo w postaci z ukośnikami zwykłymi tam, gdzie trafiają do powłoki Bash.
 Polecenia oznaczone jako niezweryfikowane uruchomieniem są opatrzone wyraźną adnotacją — dokument nie
 składa kategorycznych obietnic co do zachowań, których nie dało się wykonać w toku prac.
@@ -264,7 +264,7 @@ z Windows w sposób praktyczny:
 
 1. Domyślny katalog danych rdzenia rozwiązywany jest do `%LOCALAPPDATA%\DanacoConsole` — droga
    charakterystyczna dla Windows (rozdział 6.3).
-2. Skrypty budowy i wydania (`budowa/scripts/*.sh`) są skryptami powłoki Bash; na Windows wymagają
+2. Skrypty budowy i wydania (`apps/console/scripts/*.sh`) są skryptami powłoki Bash; na Windows wymagają
    Git Bash albo równoważnej powłoki POSIX (rozdział 3.6).
 3. Artefakty produktu noszą rozszerzenie `.exe`, a skrypt pakowania składa je pod nazwami
    `danaco-console.exe` i `Danaco Console.exe`.
@@ -313,7 +313,7 @@ budowie instalatora NSIS.
 
 Na stacji deweloperskiej rdzeń nasłuchuje na pętli zwrotnej i tam zdejmuje wymóg logowania sam z siebie:
 każdy proces tej maszyny jest Operatorem. Nasłuch na interfejsie sieciowym rozstrzyga rozstrzygnięcie 29
-(`prowadzenie/decyzje.md`): rdzeń wdrożenia stoi na `127.0.0.1:17870` z jawnym
+(`docs/management/decyzje.md`): rdzeń wdrożenia stoi na `127.0.0.1:17870` z jawnym
 `DANACO_LOGIN_REQUIRED=true` w jednostce systemd, a na świat wystawia go odwrotne proxy Caddy jako
 `console.danaco-group.pl:443` z TLS z ACME. Port 17870 nie jest otwierany na zaporze;
 `DANACO_WSZYSTKIE_INTERFEJSY=1` nie wchodzi do wdrożenia. Bez jawnego wymogu Caddy wystawiłoby konsolę
@@ -327,12 +327,12 @@ publicznie bez bramki — rdzeń na pętli zwrotnej nie odróżnia proxy od proc
 
 | Składnik | Wersja / źródło ustalenia | Potrzebny do budowy | Potrzebny do pracy |
 | --- | --- | --- | --- |
-| Go | `go 1.26` — deklaracja w `budowa/go.mod` | tak | nie |
+| Go | `go 1.26` — deklaracja w `apps/console/go.mod` | tak | nie |
 | Node.js + npm | wymuszona przez `vite@6.3.5` i `typescript@5.8.3` z `client/package.json` | tak | nie |
 | Rust (toolchain) | `rust-version = "1.77"` — `desktop/src-tauri/Cargo.toml` | tylko dla powłoki | nie |
 | Tauri CLI (`cargo tauri`) | Tauri 2 — `tauri = { version = "2" }`, `"$schema": ".../config/2"` | tylko dla powłoki | nie |
 | Program `claude` (Claude Code CLI) | zewnętrzny; ścieżka z wiersza rejestru kanału albo stała `claude` | nie | **tak**, dla kanału `cli` |
-| Powłoka Bash | Git Bash lub równoważna; skrypty `budowa/scripts/*.sh` | tak | nie |
+| Powłoka Bash | Git Bash lub równoważna; skrypty `apps/console/scripts/*.sh` | tak | nie |
 | Klient `ssh` | wyłącznie jako program mostu MCP, nie jako kanał modelu | nie | opcjonalnie |
 | NSIS | `"targets": ["nsis"]` w `tauri.conf.json` | tylko dla instalatora | nie |
 
@@ -429,7 +429,7 @@ podstawowych narzędzi POSIX — Git Bash je zawiera.
 
 ### 3.8 Zależności biblioteczne rdzenia
 
-Rdzeń jest celowo ubogi w zależności zewnętrzne. `budowa/go.mod` deklaruje trzy zależności bezpośrednie:
+Rdzeń jest celowo ubogi w zależności zewnętrzne. `apps/console/go.mod` deklaruje trzy zależności bezpośrednie:
 
 | Moduł | Wersja | Rola |
 | --- | --- | --- |
@@ -489,7 +489,7 @@ używają znaków diakrytycznych. Wpływa to na dwa ustawienia stacji:
   Git Bash obsługuje UTF-8 domyślnie. W PowerShell warto ustawić `[Console]::OutputEncoding` na UTF-8,
   by komunikaty nie wyświetlały się jako sekwencje zastępcze. Jest to kwestia czytelności, nie poprawności
   działania.
-- **Długie ścieżki.** Drzewo źródeł zawiera głębokie ścieżki (`budowa/server/internal/...`,
+- **Długie ścieżki.** Drzewo źródeł zawiera głębokie ścieżki (`apps/console/server/internal/...`,
   `client/node_modules/...`). Na stacji z wyłączoną obsługą długich ścieżek zalecane jest jej włączenie
   w systemie oraz `git config --system core.longpaths true`. Bez tego operacje na `node_modules` i na
   katalogu `target` Rust mogą zawodzić.
@@ -502,7 +502,7 @@ prywatnej; udostępnianie w sieciach publicznych nie jest potrzebne i nie jest z
 
 Oprogramowanie ochronne bywa źródłem dwóch utrudnień: spowalnia budowę przez skanowanie katalogów
 `node_modules` i `target` w czasie rzeczywistym oraz może kwarantannować świeżo zbudowane, niepodpisane
-pliki wykonywalne. Podpis kodu rozstrzyga rozstrzygnięcie 27 (`prowadzenie/decyzje.md`): certyfikat
+pliki wykonywalne. Podpis kodu rozstrzyga rozstrzygnięcie 27 (`docs/management/decyzje.md`): certyfikat
 OV od Certum, klucz w usłudze SimplySign, podpis przez klienta SimplySign (PKCS#11, `osslsigncode`),
 znacznik czasu `http://time.certum.pl`. Do zakupu certyfikatu (dokumenty spółki, czynność Właściciela)
 wydania idą bez podpisu z jawnym `DANACO_PODPIS=pomijany`, wykaz niesie `podpisany: false`, a strona
@@ -517,7 +517,7 @@ rzeczywistego pozostają nastawą stacji, nie produktu.
 
 Operator pobiera ze strony „Pobierz” kreator instalacji sześciu kroków — pakiet NSIS
 `Danaco Console — Instalator_2.0.0_x64-setup.exe` składany skryptem
-`budowa/scripts/instalka-kreatora-win-x64.sh`. Kreator rozpoznaje architekturę maszyny, czyta wykaz
+`apps/console/scripts/instalka-kreatora-win-x64.sh`. Kreator rozpoznaje architekturę maszyny, czyta wykaz
 wydań z kanału `https://pobierz.danaco-group.pl/` (kopia wkompilowana jest zapasem) i w kroku 5 sam
 ściąga powłokę programu (`Danaco Console_2.0.0_hybryda_x64-setup.exe`, składana
 `instalka-hybryda-win-x64.sh`). Rdzenia w żadnym z tych plików nie ma — stoi na serwerze wdrożenia
@@ -579,7 +579,7 @@ Skrypt przechodzi pięć ponumerowanych kroków, wypisując nagłówek każdego 
    tymczasowym systemu (`$TEMP`, a przy jego braku `/tmp`).
 4. **Powłoka natywna.** Krok warunkowy. Skrypt pomija go, gdy ustawiono `DANACO_BEZ_POWLOKI=1` albo gdy
    `cargo` bądź `cargo tauri --version` nie są dostępne — w obu wypadkach wypisuje powód i podpowiada
-   `cargo install tauri-cli`. W przeciwnym razie wykonuje w `budowa/desktop/src-tauri` polecenie
+   `cargo install tauri-cli`. W przeciwnym razie wykonuje w `apps/console/desktop/src-tauri` polecenie
    `cargo tauri build --no-bundle` i oczekuje pliku
    `desktop/src-tauri/target/release/danaco-console-powloka.exe`. Brak tego pliku po zgłoszonym powodzeniu
    budowy jest traktowany jako błąd i przerywa wydanie.
@@ -631,7 +631,7 @@ go build -o danaco-console.exe ./server/cmd/danaco-console
 npm ci --no-audit --no-fund      # tylko przy pierwszym uruchomieniu
 npm run build                    # tsc --noEmit && vite build → client/dist
 
-# Powłoka — z katalogu budowa/desktop/src-tauri/
+# Powłoka — z katalogu apps/console/desktop/src-tauri/
 cargo tauri build --no-bundle
 ```
 
@@ -654,9 +654,9 @@ wraz z metadanymi producenta (`publisher`: Danaco Holding Group Sp. z o.o., `cop
 DeveloperTool) oraz zestawem ikon. Oznacza to, że projekt jest **przygotowany** do wytworzenia
 instalatora Windows.
 
-Instalatory NSIS składają na Linuksie dwa skrypty wydania: `budowa/scripts/instalka-hybryda-win-x64.sh`
+Instalatory NSIS składają na Linuksie dwa skrypty wydania: `apps/console/scripts/instalka-hybryda-win-x64.sh`
 (powłoka programu, ze wskazaniem rdzenia wdrożenia z rozstrzygnięcia 29 wpisanym przy kompilacji —
-rozdział 12.6) i `budowa/scripts/instalka-kreatora-win-x64.sh` (kreator sześciu kroków). Oba mierzą
+rozdział 12.6) i `apps/console/scripts/instalka-kreatora-win-x64.sh` (kreator sześciu kroków). Oba mierzą
 katalog Security gotowego pliku i przyjmują `DANACO_PODPIS=wymagany|pomijany`.
 
 Instalator NSIS niesie **wyłącznie powłokę** z osadzonym interfejsem — i tak ma być: rdzeń stoi na
@@ -1527,7 +1527,7 @@ wiersza. Zmiana kategorii i dokumentów **nie wymaga restartu rdzenia** — inac
 
 Rdzeń czyta **dokładnie pięć** zmiennych środowiskowych. Wykaz jest zamknięty i prowadzony w jednym
 miejscu — funkcja `ZmienneSrodowiska` w `server/internal/konfiguracja/srodowisko.go`. Ta sama funkcja
-zasila pomoc wiersza poleceń i sprawdzian zgodności ze wzorcem `budowa/.env.example`, więc trzy rzeczy
+zasila pomoc wiersza poleceń i sprawdzian zgodności ze wzorcem `apps/console/.env.example`, więc trzy rzeczy
 — kod, pomoc i wzorzec — nie mogą się rozjechać. Osobny sprawdzian zabrania odczytu zmiennych po nazwie
 dosłownej poza tym pakietem (zabezpieczenie przed nawrotem tej usterki).
 
@@ -1593,7 +1593,7 @@ dotychczasową** (rozdział 8.1). Nie istnieje wartość „wyłącz ustawienie�
 
 ### 12.3 Zmienne świadomie nieobecne
 
-Wzorzec `budowa/.env.example` prowadzi listę ustawień, których **celowo nie ma**, wraz z powodem.
+Wzorzec `apps/console/.env.example` prowadzi listę ustawień, których **celowo nie ma**, wraz z powodem.
 Reguła brzmi: deklarowana jest wyłącznie zmienna, którą rdzeń rzeczywiście czyta — zmienna
 zadeklarowana bez odczytu byłaby atrapą (obowiązuje zakaz atrap). Wpis wraca do wzorca razem z kodem, który go
 odczyta, nie wcześniej.
@@ -1633,7 +1633,7 @@ Skutki praktyczne, warte zapamiętania przy diagnostyce:
 ### 12.5 Plik `.env` i zmienne budowania interfejsu
 
 **Rdzeń nie czyta pliku `.env`.** W kodzie Go nie ma żadnego mechanizmu wczytywania takiego pliku —
-odczyt zmiennych idzie wyłącznie przez `os.Getenv`. Plik `budowa/.env.example` jest **wzorcem
+odczyt zmiennych idzie wyłącznie przez `os.Getenv`. Plik `apps/console/.env.example` jest **wzorcem
 dokumentacyjnym**: opisuje zmienne, ich znaczenie i wartości domyślne. Utworzony z niego
 `budowa/.env` pozostaje poza kontrolą wersji i **nie jest wczytywany samoczynnie** — Operator musi
 ustawić zmienne w środowisku procesu (sesja PowerShell, skrót uruchomieniowy, definicja usługi albo
@@ -1654,7 +1654,7 @@ DANACO_PORT=17870 ./danaco-console.exe
 ustawianiu zmiennych w środowisku procesu i przekazywać je skrótem uruchomieniowym. Dokument opisuje
 stan zastany: plik jest wzorcem, nie źródłem konfiguracji.
 
-**Zmienne budowania interfejsu (`VITE_*`) to osobna rodzina.** Nie należą do `budowa/.env.example`
+**Zmienne budowania interfejsu (`VITE_*`) to osobna rodzina.** Nie należą do `apps/console/.env.example`
 (Vite czyta je z katalogu `client/`), nie są czytane w czasie pracy i **wkompilowują się w pakiet
 w chwili budowy**. Zmiana którejkolwiek z nich wymaga ponownego `npm run build`. Pełny wykaz zmiennych
 odczytywanych przez klienta:
@@ -1676,9 +1676,9 @@ identyfikatorem wiersza — konsekwencje opisują rozdziały 10.3 i 20.
 
 Rozdziały 12.1–12.2 opisują pięć zmiennych stacji Operatora. Wdrożenie serwerowe — pakiet `.deb`
 z `packaging/drzewo/`, jednostka `danaco-console.service`, rozstrzygnięcie 29 rejestru
-`prowadzenie/decyzje.md` — dokłada zmienne czytane przez rdzeń poza tą piątką oraz zmienne czytane
+`docs/management/decyzje.md` — dokłada zmienne czytane przez rdzeń poza tą piątką oraz zmienne czytane
 wyłącznie przy składaniu instalki. Pełny wykaz nazw prowadzi nadal `ZmienneSrodowiska` i wzorzec
-`budowa/.env.example`; poniżej te, bez których wdrożenie nie stanie albo stanie niezabezpieczone.
+`apps/console/.env.example`; poniżej te, bez których wdrożenie nie stanie albo stanie niezabezpieczone.
 
 **`DANACO_ENCRYPTION_KEY`** — ścieżka pliku klucza pieczętującego sejf poświadczeń (hasła IMAP/SMTP,
 klucze API; `server/internal/dane/sejf_poswiadczen.go`). Plik niesie 32 bajty albo 64 znaki
@@ -3111,14 +3111,14 @@ w czasie pracy, czy wyłącznie w czasie budowy.
 
 | Plik | Kiedy czytany | Rola |
 | --- | --- | --- |
-| `budowa/.env.example` | **nigdy przez rdzeń** | wzorzec dokumentacyjny zmiennych środowiskowych (rozdz. 12.5) |
+| `apps/console/.env.example` | **nigdy przez rdzeń** | wzorzec dokumentacyjny zmiennych środowiskowych (rozdz. 12.5) |
 | `budowa/.env` | **nigdy przez rdzeń** | plik Operatora poza kontrolą wersji; zmienne trzeba ustawić w środowisku procesu |
-| `budowa/go.mod` | budowa rdzenia | wersja Go i zależności rdzenia |
+| `apps/console/go.mod` | budowa rdzenia | wersja Go i zależności rdzenia |
 | `budowa/client/package.json` | budowa klienta | zależności i polecenia klienta |
 | `budowa/client/.env*` (jeśli utworzony) | **budowa klienta** | zmienne `VITE_*` wkompilowywane w pakiet (rozdz. 12.5) |
-| `budowa/desktop/src-tauri/tauri.conf.json` | budowa powłoki | `frontendDist`, `devUrl`, `beforeBuildCommand`, pakowanie NSIS |
-| `budowa/desktop/src-tauri/Cargo.toml` | budowa powłoki | wersja Rust, cechy Tauri, profil wydania |
-| `budowa/shared/contract.json` | generowanie kontraktu | jedno źródło nazw komend, zdarzeń i narzędzi |
+| `apps/console/desktop/src-tauri/tauri.conf.json` | budowa powłoki | `frontendDist`, `devUrl`, `beforeBuildCommand`, pakowanie NSIS |
+| `apps/console/desktop/src-tauri/Cargo.toml` | budowa powłoki | wersja Rust, cechy Tauri, profil wydania |
+| `apps/console/shared/contract.json` | generowanie kontraktu | jedno źródło nazw komend, zdarzeń i narzędzi |
 | `%LOCALAPPDATA%\DanacoConsole\danaco-console.db` | **każdy start i praca rdzenia** | **jedyne miejsce konfiguracji dziedzinowej**: kanały, konta, dostępy, ustawienia, tożsamość |
 | `/etc/danaco-console/sejf.klucz` (serwer) | pierwsze użycie sejfu po starcie | klucz sejfu poświadczeń wskazany `DANACO_ENCRYPTION_KEY`; `postinst` zakłada go z prawami `0400`, gdy go nie ma (rozdz. 12.6) |
 | `/etc/danaco-console/srodowisko` (serwer) | start jednostki systemd | nastawy Operatora czytane `EnvironmentFile`: TLS, `DANACO_SEKRET_NAWIAZANIA`, konto nadawcze (rozdz. 12.6) |
@@ -3129,7 +3129,7 @@ konfigurację wyłącznie w chwili budowy albo jako wzorce dokumentacyjne.
 
 ### 23.2 Komendy kontraktu przywołane w dokumencie
 
-Wszystkie nazwy pochodzą z kontraktu (`budowa/shared`). Tabela obejmuje wyłącznie komendy i zdarzenia
+Wszystkie nazwy pochodzą z kontraktu (`apps/console/shared`). Tabela obejmuje wyłącznie komendy i zdarzenia
 przywołane w niniejszym dokumencie — nie jest pełnym katalogiem kontraktu.
 
 | Nazwa | Rola | Rozdział | Stan wg dokumentu |
@@ -3246,7 +3246,7 @@ uruchamiający procesy kanału i nasłuchujący transportu.
 **powłoka** — okno natywne systemu zbudowane w Rust/Tauri (`Danaco Console.exe`); nie zawiera logiki
 dziedzinowej, stawia rdzeń w tle i ładuje interfejs.
 
-**kontrakt** — jedno źródło nazw komend, zdarzeń i narzędzi (`budowa/shared`), z którego generowane są
+**kontrakt** — jedno źródło nazw komend, zdarzeń i narzędzi (`apps/console/shared`), z którego generowane są
 `contract.ts` i `contract.go`; nazwy przywoływane w dokumencie pochodzą stamtąd.
 
 **koperta** — jednostka transportu o kształcie `{ type, id, payload, timestamp }`.

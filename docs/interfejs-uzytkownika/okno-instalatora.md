@@ -183,7 +183,7 @@ jest jeszcze uruchomiony, konto Operatora nie istnieje, żadna sesja ani okno ko
 [Kontraktów komunikacji](../architektura/kontrakty-komunikacji.md) nie zostały jeszcze założone.
 Sześć kroków instalatora (rozdz. 4) operuje wyłącznie na stanie lokalnym procesu instalującego —
 wyborach Operatora zebranych w pamięci procesu i zapisanych na dysku w kroku 5 — bez udziału
-protokołu komunikacji opisanego w `budowa/shared/contract.json`. Wykaz jest tu zapisany z jawną
+protokołu komunikacji opisanego w `apps/console/shared/contract.json`. Wykaz jest tu zapisany z jawną
 adnotacją „nie dotyczy”, zgodnie z wymogiem rozdz. 4.2 standardu redakcyjnego, nie pominięty
 milczeniem.
 
@@ -669,7 +669,7 @@ wyglądem ustalonym w rozdziałach 3–6 niniejszego dokumentu.
 przygotowania: konfiguracja `tauri.conf.json` niesie już `"bundle": { "active": true, "targets":
 ["nsis"] }` wraz z metadanymi wydawcy, prawami autorskimi i kategorią „DeveloperTool”, uruchamiana
 poleceniem `cargo tauri build` (bez przełącznika `--no-bundle`) w katalogu
-`budowa/desktop/src-tauri`. Instalator NSIS wytworzony tą drogą bez dalszych zmian pakuje jednak
+`apps/console/desktop/src-tauri`. Instalator NSIS wytworzony tą drogą bez dalszych zmian pakuje jednak
 wyłącznie powłokę, nie rdzeń (rozdz. 1.3) — droga zgodna z sześcioma krokami niniejszej specyfikacji
 wymaga rozszerzenia konfiguracji o dołączenie rdzenia jako zasobu pakietu, co jest kwestią otwartą
 tego samego rozdziału źródłowego.
@@ -1032,7 +1032,7 @@ zrzuty ekranu), sprawdzone wobec zestawień systemowych tych trzech platform.
 | Stan błędu | `aria-invalid="true"` na kontrolce, nigdy wyłącznie kolor obrysu (rozdz. 6, 11) |
 | Zamknięcie okna | przycisk `.in-belka-zamknij` niesie `aria-label="Zamknij instalator"`, nie polega wyłącznie na ikonie |
 | Ruch ograniczony | animacja tętna godła wyłączana przy `prefers-reduced-motion: reduce` (rozdz. 3.2) |
-| Kontrast | zgodny z progami `budowa/shared/kontrasty-progi.json`, w obu motywach — okno wejściowe jest zbudowane wyłącznie na żetonach `--dn-*`, reagujących na motyw |
+| Kontrast | zgodny z progami `apps/console/shared/kontrasty-progi.json`, w obu motywach — okno wejściowe jest zbudowane wyłącznie na żetonach `--dn-*`, reagujących na motyw |
 | Rola składnika bez opierania się na kolorze | znaczniki „wymagany”, „zalecany”, „opcjonalny” (rozdz. 5) są tekstem plakietki `.in-znacznik`, czytelnym przez czytnik ekranu niezależnie od koloru obrysu |
 | Struktura nagłówków | `.we-tytul` (tytuł kroku) i nagłówek okna `Instalacja programu Danaco Console` tworzą hierarchię odczytywalną narzędziami nawigacji po nagłówkach, bez pomijania poziomów |
 | Powiększenie tekstu | typografia w jednostkach względnych żetonów `--dn-fs-*`, bez wartości pikselowych zaszytych w treści — powiększenie ustawień systemowych skaluje tekst okna |

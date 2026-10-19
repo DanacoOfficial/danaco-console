@@ -9,7 +9,7 @@
 # ── Nasłuch ──────────────────────────────────────────────────────────────────
 # Rozstrzygnięcie 29: rdzeń stoi na pętli zwrotnej, a na świat wystawia go Caddy
 # jako console.danaco-group.pl:443. Inny adres tylko wraz z odpowiednim wpisem
-# w Caddyfile; DANACO_WSZYSTKIE_INTERFEJSY=1 wystawiłoby rdzeń bez Caddy.
+# w Caddyfile; DANACO_WSZYSTKIE_INTERFEJSY=true wystawiłoby rdzeń bez Caddy.
 # DANACO_PORT=17870
 # DANACO_ADRES=127.0.0.1
 
@@ -62,7 +62,7 @@ DANACO_LOGIN_REQUIRED=true
 # DANACO_NADAWCA_ADRES=konsola@firma.pl
 # DANACO_NADAWCA_NAZWA=Danaco Console
 # Zejście do rozmowy otwartym tekstem dla przekaźnika na tej samej maszynie:
-# DANACO_NADAWCA_STARTTLS=nie
+# DANACO_NADAWCA_STARTTLS=false
 
 # ── Arsenał mowy i modeli ────────────────────────────────────────────────────
 # Katalogi, w które skrypt arsenału kładzie wagi modelu i środowisko mowy.

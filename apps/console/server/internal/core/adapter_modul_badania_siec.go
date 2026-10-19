@@ -36,7 +36,7 @@ const (
 // klientSieciBadania jest jednym klientem HTTP modułu. Jeden na moduł, nie jeden
 // na wywołanie: klient własny przy każdym żądaniu porzucałby pulę połączeń
 // i otwierał nowe gniazdo do tego samego dostawcy przy każdej pozycji listy.
-var klientSieciBadania = &http.Client{Timeout: granicaSieciBadania}
+var klientSieciBadania = klientZewnetrzny(granicaSieciBadania)
 
 // pobierzBadania sprowadza treść spod adresu http albo https wraz z jej
 // typem zawartości, ograniczając rozmiar odpowiedzi.
@@ -51,7 +51,7 @@ func pobierzBadania(ctx context.Context, adres string) ([]byte, string, error) {
 			" nie jest adresem http(s) — serwer pobiera wyłącznie zasoby sieciowe")
 	}
 
-	zadanie, err := http.NewRequestWithContext(ctx, http.MethodGet, adres, nil)
+	zadanie, err := zadanieZewnetrzne(ctx, http.MethodGet, adres, nil)
 	if err != nil {
 		return nil, "", bladBadan(err)
 	}

@@ -43,12 +43,14 @@ func wykonajPrzebieg(kontekst context.Context, z Zapytanie, konto Konto, proba i
 		z.NaStartProcesu(wynik.Pid)
 	}
 
+	// Przy błędzie zapisu proces nie zostaje zombie ani z otwartymi potokami:
+	// ubicie i Czekaj domykają go, zanim treść wyjścia diagnostycznego trafi do wyniku.
 	if err := proces.Wyslij(z.Tekst); err != nil {
-		wynik.Bledy = proces.Bledy()
+		wynik.Bledy = domknijPoBledzieZapisu(proces)
 		return wynik, err
 	}
 	if err := proces.ZamknijWejscie(); err != nil {
-		wynik.Bledy = proces.Bledy()
+		wynik.Bledy = domknijPoBledzieZapisu(proces)
 		return wynik, err
 	}
 
@@ -64,6 +66,13 @@ func wykonajPrzebieg(kontekst context.Context, z Zapytanie, konto Konto, proba i
 		return wynik, bladBezTury(bladProcesu, wynik.Bledy)
 	}
 	return wynik, nil
+}
+
+// domknijPoBledzieZapisu kończy proces, któremu nie udało się podać wejścia, czeka na niego i oddaje zebrane wyjście diagnostyczne.
+func domknijPoBledzieZapisu(proces *Proces) string {
+	_ = proces.start.Ubij()
+	_ = proces.Czekaj()
+	return proces.Bledy()
 }
 
 // bladBezTury opisuje przebieg zakończony bez zdarzenia kończącego turę.

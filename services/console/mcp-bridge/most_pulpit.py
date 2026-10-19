@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -50,10 +51,7 @@ def _dozwolona(sciezka: str) -> Path:
     raise PermissionError(f"Ścieżka poza dozwolonym obszarem: {p}")
 
 
-def _powloka(polecenie: str, limit_s: int = 60) -> str:
-    wynik = subprocess.run(
-        polecenie, shell=True, capture_output=True, text=True, timeout=limit_s
-    )
+def _formatuj(wynik) -> str:
     czesci = []
     if wynik.stdout:
         czesci.append(wynik.stdout.rstrip())
@@ -61,6 +59,38 @@ def _powloka(polecenie: str, limit_s: int = 60) -> str:
         czesci.append("[stderr] " + wynik.stderr.rstrip())
     czesci.append(f"[kod wyjścia: {wynik.returncode}]")
     return "\n".join(czesci)
+
+
+def _uruchom(argv: list, limit_s: int = 60) -> str:
+    """Uruchamia program bez powłoki: argumenty nigdy nie są interpretowane jako polecenia."""
+    wynik = subprocess.run(
+        argv, shell=False, capture_output=True, text=True, errors="replace", timeout=limit_s
+    )
+    return _formatuj(wynik)
+
+
+def _powloka(polecenie: str, limit_s: int = 60) -> str:
+    """Polecenie powłoki — WYŁĄCZNIE dla narzędzia „wykonaj" (tryb zapisu, z założenia
+    wykonuje dowolne polecenie). Narzędzia odczytu używają _uruchom (lista argumentów)."""
+    wynik = subprocess.run(
+        ["/bin/sh", "-c", polecenie], shell=False, capture_output=True, text=True,
+        errors="replace", timeout=limit_s,
+    )
+    return _formatuj(wynik)
+
+
+_NAZWA_USLUGI = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.@:-]{0,127}$")
+
+
+def _usluga(nazwa: str) -> str:
+    """Waliduje nazwę jednostki systemd (bez spacji, metaznaków i wiodącego „-")."""
+    if not isinstance(nazwa, str) or not _NAZWA_USLUGI.match(nazwa):
+        raise ValueError(f"Niedozwolona nazwa usługi: {nazwa!r}")
+    return nazwa
+
+
+def _liczba(wartosc, minimum: int, maksimum: int) -> int:
+    return max(minimum, min(maksimum, int(wartosc)))
 
 
 # ── Narzędzia odczytu ────────────────────────────────────────────────────────
@@ -113,24 +143,30 @@ def n_czytaj_plik(sciezka: str, od_linii: int = 1, ile_linii: int = 500) -> str:
 
 def n_ogon_logu(sciezka: str, ile_linii: int = 100) -> str:
     p = _dozwolona(sciezka)
-    return _powloka(f"tail -n {int(ile_linii)} {json.dumps(str(p))}")
+    return _uruchom(["tail", "-n", str(_liczba(ile_linii, 1, 10000)), "--", str(p)])
 
 
 def n_szukaj(wzorzec: str, katalog: str = ".", maks: int = 100) -> str:
+    if not isinstance(wzorzec, str) or not wzorzec:
+        raise ValueError("Pusty wzorzec")
     p = _dozwolona(katalog)
-    return _powloka(
-        f"grep -rn --binary-files=without-match {json.dumps(wzorzec)} {json.dumps(str(p))} | head -n {int(maks)}"
-    )
+    # „-e" wiąże wzorzec jako wzorzec (nie opcję), „--" kończy opcje przed ścieżką.
+    wynik = _uruchom(["grep", "-rn", "--binary-files=without-match", "-e", wzorzec, "--", str(p)])
+    linie = wynik.split("\n")
+    stopka = linie[-1]
+    return "\n".join(linie[:-1][: _liczba(maks, 1, 10000)] + [stopka])
 
 
 def n_stan_uslugi(usluga: str = "") -> str:
     if usluga:
-        return _powloka(f"systemctl status --no-pager --lines=15 {json.dumps(usluga)}")
-    return _powloka("systemctl list-units --type=service --state=running --no-pager --no-legend | head -n 60")
+        return _uruchom(["systemctl", "status", "--no-pager", "--lines=15", "--", _usluga(usluga)])
+    wynik = _uruchom(["systemctl", "list-units", "--type=service", "--state=running", "--no-pager", "--no-legend"])
+    linie = wynik.split("\n")
+    return "\n".join(linie[:60] + ([linie[-1]] if len(linie) > 60 else []))
 
 
 def n_dziennik_uslugi(usluga: str, ile_linii: int = 80) -> str:
-    return _powloka(f"journalctl -u {json.dumps(usluga)} -n {int(ile_linii)} --no-pager")
+    return _uruchom(["journalctl", "-u", _usluga(usluga), "-n", str(_liczba(ile_linii, 1, 10000)), "--no-pager"])
 
 
 # ── Narzędzia zapisu (tylko w trybie „zapis") ────────────────────────────────
@@ -153,7 +189,9 @@ def n_wykonaj(polecenie: str, limit_s: int = 60) -> str:
 
 
 def n_restart_uslugi(usluga: str) -> str:
-    return _powloka(f"sudo systemctl restart {json.dumps(usluga)} && systemctl is-active {json.dumps(usluga)}")
+    u = _usluga(usluga)
+    wynik = _uruchom(["sudo", "systemctl", "restart", "--", u])
+    return wynik + "\n" + _uruchom(["systemctl", "is-active", "--", u])
 
 
 # ── Rejestr narzędzi ─────────────────────────────────────────────────────────

@@ -356,3 +356,27 @@ func czesc(t *testing.T, m *netmail.Message, szukany string) string {
 	t.Fatalf("nie znaleziono części %s", szukany)
 	return ""
 }
+
+// TestBuildWartoscZaufanaMaUcieczkeWHTML pilnuje, że wartość z Values nie
+// wstrzykuje znaczników do części HTML (np. kod urządzenia z żądania).
+func TestBuildWartoscZaufanaMaUcieczkeWHTML(t *testing.T) {
+	set := wczytaj(t)
+	c := wartosci(t, set, KindAddressChangeAlert)
+	c.Values["device"] = `<a href="https://zly.example">kliknij</a>`
+
+	msg, err := set.Build(KindAddressChangeAlert, koperta(), c, znaki())
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	parsed, err := netmail.ReadMessage(strings.NewReader(string(msg.Data)))
+	if err != nil {
+		t.Fatalf("wiadomość nie parsuje się: %v", err)
+	}
+	html := czescHTML(t, parsed)
+	if strings.Contains(html, `<a href="https://zly.example">`) {
+		t.Error("znacznik z wartości trafił do części HTML bez ucieczki")
+	}
+	if !strings.Contains(html, "&lt;a href=") {
+		t.Error("brak ucieczki znaczników w części HTML")
+	}
+}

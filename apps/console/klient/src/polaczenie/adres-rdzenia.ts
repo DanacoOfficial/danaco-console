@@ -42,6 +42,26 @@ export function adresGniazdaRdzenia(adresHttp: string): string | null {
   }
 }
 
+const KLUCZ_WSKAZANIA_SESJI = 'danaco.wskazanie-rdzenia';
+
+function wskazanieZSesji(): string | null {
+  try {
+    const wartosc = globalThis.sessionStorage.getItem(KLUCZ_WSKAZANIA_SESJI);
+    return wartosc !== null && wartosc !== '' ? wartosc : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Zapamiętuje wskazanie przyjęte przez powłokę, by przeładowanie okna łączyło z nowym rdzeniem. */
+export function zapamietajWskazanieRdzenia(adresHttp: string): void {
+  try {
+    globalThis.sessionStorage.setItem(KLUCZ_WSKAZANIA_SESJI, adresHttp);
+  } catch {
+    /* brak magazynu sesji: zostaje zachowanie sprzed zmiany (restart powłoki) */
+  }
+}
+
 /**
  * Wskazanie rdzenia podane przez powłokę desktopową przed wczytaniem strony.
  * Strona z pakietu powłoki ma pochodzenie `tauri://localhost`, z którego nie da
@@ -50,7 +70,9 @@ export function adresGniazdaRdzenia(adresHttp: string): string | null {
  */
 export function adresGniazdaOdPowloki(): string | null {
   const most = globalThis as { DanacoAdresRdzenia?: string };
-  const adres = most.DanacoAdresRdzenia ?? '';
+  // Wskazanie przyjęte w tej sesji okna bije skrypt wstępny, którego treść jest
+  // stała od utworzenia okna — inaczej `location.reload()` wracałby do starego rdzenia.
+  const adres = wskazanieZSesji() ?? most.DanacoAdresRdzenia ?? '';
   return adres === '' ? null : adresGniazdaRdzenia(adres);
 }
 

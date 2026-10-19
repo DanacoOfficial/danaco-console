@@ -4,7 +4,7 @@
 """Buduje INDEKS.html ze skanu drzewa design/. Katalog powstaje z rzeczywistości,
    więc nie może się z nią rozminąć."""
 import os, re, html, sys, subprocess
-D = '/home/ubuntu/robocze/prototypy/design'
+D = os.path.dirname(os.path.abspath(__file__))
 S = os.path.join(D, 'zasoby', 'indeks')   # szablony katalogu
 os.chdir(D)
 

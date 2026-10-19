@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Przygotowanie drzewa roboczego wiąże zależności symbolicznie z drzewa głównego zamiast kopiować je osobno, a wywołuje je narzedzia/nowy-teren.sh.
+# Przygotowanie drzewa roboczego wiąże zależności symbolicznie z drzewa głównego zamiast kopiować je osobno, a wywołuje je tools/console/nowy-teren.sh.
 
 set -euo pipefail
 

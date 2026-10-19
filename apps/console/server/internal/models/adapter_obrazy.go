@@ -29,7 +29,7 @@ func NowyKanalObrazow(d Definicja) (Kanal, error) {
 	if strings.TrimSpace(d.Parametr("base_url")) == "" {
 		return nil, fmt.Errorf("models: kanał %q (adapter %s) bez parametru base_url", d.Kod, AdapterObrazy)
 	}
-	return &kanalObrazow{def: d, klient: &http.Client{Timeout: limitCzasu(d)}}, nil
+	return &kanalObrazow{def: d, klient: klientKanalu(d)}, nil
 }
 
 // Kod zwraca kod kanału zapisany w wierszu rejestru, którym repozytorium

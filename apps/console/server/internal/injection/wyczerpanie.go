@@ -41,8 +41,13 @@ func rozpoznajWyczerpanie(o obserwacja, bledy string) (Wyczerpanie, bool) {
 			return w, true
 		}
 	}
-	if w, jest := wzorzecWTresci(bledy, "wyjście diagnostyczne procesu"); jest {
-		return w, true
+	// Wyjście diagnostyczne wolno czytać tylko przy turze nieudanej: tura udana
+	// z "429" w stderr (np. z narzędzia) nie jest wyczerpaniem limitu i nie może
+	// blokować konta na godzinę ani wywoływać rotacji i ponownego wykonania.
+	if o.Tura == nil || o.Tura.Blad {
+		if w, jest := wzorzecWTresci(bledy, "wyjście diagnostyczne procesu"); jest {
+			return w, true
+		}
 	}
 	return Wyczerpanie{}, false
 }

@@ -43,7 +43,7 @@ func (a *adapterTerminala) WykonajPolecenie(ctx context.Context,
 	if err != nil {
 		return shared.TerminalCommandExecResponse{}, err
 	}
-	inicjator := inicjatorZadania(z.Initiator)
+	inicjator := inicjatorZadania(ctx, z.Initiator)
 	if err := sprawdzUprawnienie(okno.TrybUprawnien, inicjator); err != nil {
 		return shared.TerminalCommandExecResponse{}, err
 	}

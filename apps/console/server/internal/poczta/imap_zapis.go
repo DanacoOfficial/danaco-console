@@ -5,6 +5,7 @@ package poczta
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/emersion/go-imap/v2"
@@ -13,6 +14,7 @@ import (
 // ZapiszSzkic odkłada szkic w folderze szkiców i oddaje go w kształcie
 // nagłówka; wskazanie poprzedni (niepuste) kasuje poprzednią wersję szkicu.
 func (k *Klient) ZapiszSzkic(w Wychodzacy, poprzedni string) (Naglowek, error) {
+	defer k.pilnuj(limitKomendyIMAP)()
 	dokument, err := zlozWychodzacy(w)
 	if err != nil {
 		return Naglowek{}, err
@@ -20,6 +22,14 @@ func (k *Klient) ZapiszSzkic(w Wychodzacy, poprzedni string) (Naglowek, error) {
 	folder, err := k.odnajdzFolder(imap.MailboxAttrDrafts, FolderSzkicow)
 	if err != nil {
 		return Naglowek{}, err
+	}
+	// Poprzednia wersja musi leżeć w folderze szkiców: identyfikator z żądania
+	// nie wolno użyć do skasowania listu z INBOX ani z innego folderu. Błąd
+	// idzie PRZED zapisem, żeby odmowa nie zostawiała osieroconego szkicu.
+	if poprzedni = strings.TrimSpace(poprzedni); poprzedni != "" {
+		if err := sprawdzPoprzedniSzkic(poprzedni, folder); err != nil {
+			return Naglowek{}, err
+		}
 	}
 
 	uid, err := k.dolozDoFolderu(folder, dokument, []imap.Flag{imap.FlagDraft, imap.FlagSeen})
@@ -37,6 +47,7 @@ func (k *Klient) ZapiszSzkic(w Wychodzacy, poprzedni string) (Naglowek, error) {
 // Oznacz zmienia znaczniki listu — obsługuje mail.message.flag; wskazanie
 // puste (nil) zostawia znacznik NIETKNIĘTY, zgodnie z opisem kontraktu.
 func (k *Klient) Oznacz(identyfikator string, nieprzeczytana, wyrozniona *bool) (Naglowek, error) {
+	defer k.pilnuj(limitKomendyIMAP)()
 	folder, uid, err := rozbierzIdentyfikator(identyfikator)
 	if err != nil {
 		return Naglowek{}, err
@@ -64,6 +75,16 @@ func (k *Klient) Oznacz(identyfikator string, nieprzeczytana, wyrozniona *bool) 
 		}
 	}
 	return k.naglowekPo(folder, uid)
+}
+
+// maZnacznik mówi, czy wykaz znaczników zawiera dany znacznik.
+func maZnacznik(znaczniki []imap.Flag, szukany imap.Flag) bool {
+	for _, z := range znaczniki {
+		if strings.EqualFold(string(z), string(szukany)) {
+			return true
+		}
+	}
+	return false
 }
 
 // znacznikiZmiany przekłada żądanie kontraktu na dwie listy znaczników
@@ -109,8 +130,23 @@ func (k *Klient) dolozDoFolderu(folder string, dokument []byte, znaczniki []imap
 	return dane.UID, nil
 }
 
-// usunWiadomosc kasuje wiadomość na dobre: znacznik Deleted plus EXPUNGE,
-// bo sam znacznik zostawiłby wpis widoczny dla Operatora.
+// sprawdzPoprzedniSzkic odmawia, gdy identyfikator nie wskazuje folderu
+// szkiców (B-N01: kasowanie dowolnej wiadomości przez draftId).
+func sprawdzPoprzedniSzkic(identyfikator, folderSzkicow string) error {
+	folder, _, err := rozbierzIdentyfikator(identyfikator)
+	if err != nil {
+		return err
+	}
+	if folder != folderSzkicow {
+		return fmt.Errorf("draftId %q wskazuje folder %q, a szkice leżą w %q — "+
+			"serwer kasuje poprzednią wersję tylko spośród szkiców", identyfikator, folder, folderSzkicow)
+	}
+	return nil
+}
+
+// usunWiadomosc kasuje wiadomość na dobre: znacznik Deleted plus UID EXPUNGE
+// tej jednej wiadomości (cudze listy ze znacznikiem Deleted zostają). Wiadomość
+// bez znacznika Draft nie jest szkicem i nie jest kasowana.
 func (k *Klient) usunWiadomosc(identyfikator string) error {
 	folder, uid, err := rozbierzIdentyfikator(identyfikator)
 	if err != nil {
@@ -119,13 +155,22 @@ func (k *Klient) usunWiadomosc(identyfikator string) error {
 	if _, err := k.imap.Select(folder, nil).Wait(); err != nil {
 		return err
 	}
+	znaczniki, err := k.imap.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{UID: true, Flags: true}).Collect()
+	if err != nil {
+		return err
+	}
+	if len(znaczniki) == 0 || !maZnacznik(znaczniki[0].Flags, imap.FlagDraft) {
+		return fmt.Errorf("wiadomość %s nie jest szkicem (brak znacznika Draft) — nie kasuję", identyfikator)
+	}
 	polecenie := k.imap.Store(imap.UIDSetNum(uid), &imap.StoreFlags{
 		Op: imap.StoreFlagsAdd, Silent: true, Flags: []imap.Flag{imap.FlagDeleted},
 	}, nil)
 	if err := polecenie.Close(); err != nil {
 		return err
 	}
-	return k.imap.Expunge().Close()
+	// UID EXPUNGE (UIDPLUS) usuwa tylko wskazaną wiadomość; bez UIDPLUS
+	// zostawiamy znacznik Deleted zamiast wymiatać cudze listy zwykłym EXPUNGE.
+	return k.imap.UIDExpunge(imap.UIDSetNum(uid)).Close()
 }
 
 // odnajdzFolder pyta serwer o folder o danym przeznaczeniu (Drafts, Sent)

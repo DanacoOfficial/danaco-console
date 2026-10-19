@@ -7,7 +7,7 @@ import re
 import sys
 
 korzen = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path('.')
-b = korzen / 'budowa'
+b = korzen / 'apps/console'
 kontrakt = json.loads((b / 'shared/contract.json').read_text(encoding='utf-8'))
 wszystkie = {x['typ'] for x in kontrakt['komendy']}
 stale = dict(re.findall(

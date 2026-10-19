@@ -6,7 +6,7 @@ set -euo pipefail
 
 SKRYPTY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUDOWA="$(dirname "$SKRYPTY")"
-KORZEN="$(dirname "$BUDOWA")"
+KORZEN="$(cd "$BUDOWA/../.." && pwd)"
 PAKOWANIE="$BUDOWA/packaging"
 SZKIELET="$PAKOWANIE/drzewo"
 ROBOCZY="$PAKOWANIE/roboczy"
@@ -54,24 +54,18 @@ printf '  jednostka systemd i opis pakietu zgodnie wskazują port %s\n' "$PORT_J
 # dla tej samej rodziny maszyn, na której stoi to drzewo.
 if [ "$BEZ_BUDOWY" = "nie" ]; then
 	zglos "budowa rdzenia i serwera narzędzi ($ARCHITEKTURA)"
-	# Hasło skrzynki nadawczej wchodzi przy składaniu, nie ze źródła: repozytorium
-	# go nie niesie, więc kopia drzewa nie daje dostępu do poczty platformy.
-	# Pakiet złożony bez tej zmiennej działa — rdzeń bierze hasło ze środowiska
-	# maszyny wdrożenia, a bez niego wchodzi w drogę bez poczty.
-	WPIS_SEKRETU=""
-	if [ -n "${DANACO_NADAWCA_SEKRET:-}" ]; then
-		WPIS_SEKRETU="-X danacoconsole/server/internal/konfiguracja.NadawcaSekretWbudowany=$DANACO_NADAWCA_SEKRET"
-		printf '  hasło skrzynki nadawczej: wpisane w pakiet\n'
-	else
-		printf '  hasło skrzynki nadawczej: BRAK — pakiet weźmie je ze środowiska maszyny\n'
-	fi
-	(cd "$BUDOWA" && go build -ldflags "$WPIS_SEKRETU" -o "$PAKOWANIE/danaco-console" ./server/cmd/danaco-console) ||
+	# Hasło skrzynki nadawczej NIE jest wbudowywane w binarium (-ldflags trafiłoby do
+	# pakietu czytelnego dla każdego i do buildinfo). Rdzeń bierze je ze środowiska
+	# usługi: DANACO_NADAWCA_SEKRET w /etc/danaco-console/srodowisko (0640, poza pakietem).
+	[ -z "${DANACO_NADAWCA_SEKRET:-}" ] ||
+		printf '  UWAGA: DANACO_NADAWCA_SEKRET jest ignorowane przy składaniu — ustaw je w /etc/danaco-console/srodowisko na maszynie\n' >&2
+	(cd "$BUDOWA" && go build -o "$PAKOWANIE/danaco-console" ./server/cmd/danaco-console) ||
 		padnij "rdzeń się nie zbudował"
 	(cd "$BUDOWA" && go build -o "$PAKOWANIE/danaco-narzedzia" ./server/cmd/danaco-narzedzia) ||
 		padnij "serwer narzędzi się nie zbudował"
 
 	zglos "budowa pakietu interfejsu"
-	(cd "$KORZEN" && npm --prefix budowa/klient run budowanie) ||
+	(cd "$KORZEN" && npm --prefix "$BUDOWA/klient" run budowanie) ||
 		padnij "pakiet interfejsu się nie zbudował"
 else
 	zglos "budowa pominięta (--bez-budowy)"
@@ -122,7 +116,12 @@ fi
 # samo jak serwera narzędzi, a prowizjonowanie stamtąd bierze plik wymagań
 # środowiska rozpoznawania mowy.
 if [ -d "$BUDOWA/pomocniki" ]; then
-	cp -a "$BUDOWA/pomocniki" "$ROBOCZY/opt/danaco-console/pomocniki"
+	# Bez testów pomocników, pamięci podręcznej Pythona i środowisk wirtualnych z drzewa budującego.
+	mkdir -p "$ROBOCZY/opt/danaco-console/pomocniki"
+	tar -C "$BUDOWA/pomocniki" \
+		--exclude='__pycache__' --exclude='*.pyc' --exclude='.venv' --exclude='venv' \
+		--exclude='node_modules' --exclude='test_*.py' --exclude='*_test.py' -cf - . |
+		tar -C "$ROBOCZY/opt/danaco-console/pomocniki" -xf -
 	find "$ROBOCZY/opt/danaco-console/pomocniki" -type d -exec chmod 0755 {} +
 	find "$ROBOCZY/opt/danaco-console/pomocniki" -type f -exec chmod 0644 {} +
 else

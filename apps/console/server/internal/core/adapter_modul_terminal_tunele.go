@@ -90,7 +90,7 @@ func (a *adapterTerminala) OtworzTunel(ctx context.Context,
 		return shared.TerminalTunnelOpenResponse{}, err
 	}
 	// Tunel otwiera połączenie z rdzenia, więc brama trybu uprawnień okna obowiązuje go jak polecenie.
-	if err := sprawdzUprawnienie(okno.TrybUprawnien, shared.ProcessInitiatorOperator); err != nil {
+	if err := sprawdzUprawnienie(okno.TrybUprawnien, inicjatorZKontekstu(ctx)); err != nil {
 		return shared.TerminalTunnelOpenResponse{}, err
 	}
 	if a.uruchamiacz == nil {

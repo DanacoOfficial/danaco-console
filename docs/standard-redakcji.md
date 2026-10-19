@@ -86,4 +86,4 @@ nosi nazwę pliku, którego dotyczy.
 
 Redakcja komentarza nie zmienia kodu. Dowodem jest zgodność strumienia jednostek
 składniowych pliku, pomijającego komentarze, przed redakcją i po niej. Narzędzie
-`narzedzia/redakcja.go` podaje ten strumień oraz mierzy pozostałe wymagania.
+`tools/console/redakcja.go` podaje ten strumień oraz mierzy pozostałe wymagania.

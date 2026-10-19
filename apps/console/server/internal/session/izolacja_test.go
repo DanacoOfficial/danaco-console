@@ -4,6 +4,7 @@ package session
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -246,5 +247,43 @@ func TestOdstepyWokolWartosciNieZmieniajaRozstrzygniecia(t *testing.T) {
 	}
 	if zasady.HistoriaOdrebna {
 		t.Error("odstępy wokół wartości nie zeszły z odrębności historii")
+	}
+}
+
+// TestSciezkaWewnatrzOdrzucaDowiazanieWychodzacePozaKorzen: dowiazanie
+// utworzone wewnatrz obszaru okna, a wskazujace poza niego, nie przechodzi
+// (B-10); sciezka do pliku jeszcze nieistniejacego w obszarze tak.
+func TestSciezkaWewnatrzOdrzucaDowiazanieWychodzacePozaKorzen(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("dowiazania symboliczne wymagaja uprawnien na Windows")
+	}
+	korzen := t.TempDir()
+	poza := t.TempDir()
+	dowiazanie := filepath.Join(korzen, "link")
+	if err := os.Symlink(poza, dowiazanie); err != nil {
+		t.Skipf("nie mozna utworzyc dowiazania: %v", err)
+	}
+	for _, sciezka := range []string{
+		dowiazanie,
+		filepath.Join(dowiazanie, "plik.txt"),
+		filepath.Join(dowiazanie, "nowy", "glebiej.txt"),
+	} {
+		if SciezkaWewnatrz(korzen, sciezka) {
+			t.Errorf("sciezka %q przez dowiazanie wychodzi poza %q, a przeszla", sciezka, korzen)
+		}
+	}
+	if !SciezkaWewnatrz(korzen, filepath.Join(korzen, "nowy", "plik.txt")) {
+		t.Error("sciezka do pliku jeszcze nieistniejacego w obszarze powinna przejsc")
+	}
+	// Dowiazanie prowadzace do wnetrza obszaru jest dozwolone.
+	if err := os.Mkdir(filepath.Join(korzen, "dane"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	wewnetrzne := filepath.Join(korzen, "skrot")
+	if err := os.Symlink(filepath.Join(korzen, "dane"), wewnetrzne); err != nil {
+		t.Fatal(err)
+	}
+	if !SciezkaWewnatrz(korzen, filepath.Join(wewnetrzne, "plik.txt")) {
+		t.Error("dowiazanie do wnetrza obszaru powinno przejsc")
 	}
 }

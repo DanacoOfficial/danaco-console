@@ -241,11 +241,11 @@ func pobierzObrazSpodAdresu(ctx context.Context, adres, typTresci string) ([]byt
 			"moduł Design: kanał oddał adres obrazu zamiast bajtów, a bajtów nie da się wciągnąć ("+
 				powod+") — zasób nie powstanie z samego odsyłacza, bo ten wygasa"))
 	}
-	zadanie, err := http.NewRequestWithContext(ctx, http.MethodGet, adres, nil)
+	zadanie, err := zadanieZewnetrzne(ctx, http.MethodGet, adres, nil)
 	if err != nil {
 		return nil, "", odmowa(err.Error())
 	}
-	klient := &http.Client{Timeout: limitCzasuPobraniaObrazu}
+	klient := klientZewnetrzny(limitCzasuPobraniaObrazu)
 	odpowiedz, err := klient.Do(zadanie)
 	if err != nil {
 		return nil, "", odmowa(err.Error())
