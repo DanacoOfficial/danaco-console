@@ -101,7 +101,14 @@ async function powitajPonownie(most: Kanal): Promise<void> {
     ustawWariant('w-blad');
     return;
   }
-  if (etapLaczeniaAktywny()) odegrajLaczenie();
+  if (!etapLaczeniaAktywny()) return;
+  /* Powitanie, które padło za pierwszym razem, a przy ponowieniu przeszło z
+     ważnym tokenem, prowadzi tą samą drogą co pierwsze udane: bez wejścia okno
+     zostawało na ekranie logowania, choć sesja żyła. Etap łączenia jest tu
+     warunkiem — poza nim wejście już trwa albo Operator loguje się sam. */
+  const zTokenem = wynik.wynik?.authenticated === true;
+  odegrajLaczenie(zTokenem ? 'w-token' : 'w-laczenie');
+  if (zTokenem) await wejdz(most);
 }
 
 function oknoWejsciaStoi(): boolean {
