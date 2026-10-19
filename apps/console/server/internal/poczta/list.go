@@ -19,9 +19,9 @@ import (
 
 // zlozNaglowek przekłada odpowiedź FETCH na nagłówek pakietu, samą kopertę
 // bez treści ani załączników.
-func zlozNaglowek(folder string, w *imapclient.FetchMessageBuffer) Naglowek {
+func zlozNaglowek(folder string, waznosc uint32, w *imapclient.FetchMessageBuffer) Naglowek {
 	n := Naglowek{
-		Identyfikator:  zlozIdentyfikator(folder, w.UID),
+		Identyfikator:  zlozIdentyfikatorZWaznoscia(folder, waznosc, w.UID),
 		Folder:         folder,
 		Chwila:         chwilaListu(w.Envelope, w.InternalDate),
 		Nieprzeczytana: czyNieprzeczytana(w.Flags),
