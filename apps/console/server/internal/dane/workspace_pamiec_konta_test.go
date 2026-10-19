@@ -78,6 +78,15 @@ func TestPamiecProjektuNieWychodziPozaKonto(t *testing.T) {
 		t.Fatalf("konto B widzi pamięć współdzieloną konta A: %+v", wspolneB)
 	}
 
+	// Rachunek wpisów objętych zasadą retencji liczy tylko wpisy konta żądania.
+	granica := "9999-12-31T00:00:00.000Z"
+	if liczba, err := zestaw.KontekstyPamieci.LiczbaWpisowPamieciProfilu(ctxA, granica); err != nil || liczba != 1 {
+		t.Fatalf("konto A: oczekiwano 1 wpisu, jest %d (%v)", liczba, err)
+	}
+	if liczba, err := zestaw.KontekstyPamieci.LiczbaWpisowPamieciProfilu(ctxB, granica); err != nil || liczba != 0 {
+		t.Fatalf("konto B liczy cudze wpisy: %d (%v)", liczba, err)
+	}
+
 	if _, jest, err := pojedynczy.WpisPamieciPoIdentyfikatorze(ctxB, wspolny.Identyfikator); err != nil || jest {
 		t.Fatalf("konto B odczytało cudzy wpis po identyfikatorze: jest=%v err=%v", jest, err)
 	}
