@@ -2,6 +2,8 @@
 // Operatora, tak jak modal zmiany hasła stojący w prototypie Ustawień.
 import type { PoleSzuflady } from './czynnosci-okna.ts';
 
+let licznik = 0;
+
 export interface PytanieModalne {
   tytul: string;
   opis?: string;
@@ -22,6 +24,10 @@ export async function zapytajWOknieModalnym(
 ): Promise<Record<string, string> | null> {
   const dokument = document;
   dokument.querySelector('[data-pytanie-modalne]')?.remove();
+  // Po zamknięciu ognisko wraca tam, skąd Operator wywołał pytanie.
+  const poprzednie = dokument.activeElement instanceof HTMLElement ? dokument.activeElement : null;
+  licznik += 1;
+  const przedrostek = `pytanie-modalne-${String(licznik)}`;
 
   const tlo = dokument.createElement('div');
   tlo.className = 'dn-modal-tlo';
@@ -31,11 +37,13 @@ export async function zapytajWOknieModalnym(
   modal.className = 'dn-modal';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', `${przedrostek}-tytul`);
 
   const naglowek = dokument.createElement('header');
   naglowek.className = 'dn-modal-naglowek';
   const tytul = dokument.createElement('h2');
   tytul.className = 'dn-modal-tytul';
+  tytul.id = `${przedrostek}-tytul`;
   tytul.textContent = pytanie.tytul;
   const zamknij = dokument.createElement('button');
   zamknij.type = 'button';
@@ -56,10 +64,14 @@ export async function zapytajWOknieModalnym(
   for (const pole of pytanie.pola) {
     const opakowanie = dokument.createElement('div');
     opakowanie.className = 'dn-pole';
-    const nazwa = dokument.createElement('span');
+    // Etykieta jest elementem `label` wskazującym kontrolkę: pole bez nazwy
+    // dla czytnika ekranu jest polem, którego nie da się wypełnić po omacku.
+    const nazwa = dokument.createElement('label');
     nazwa.className = 'dn-pole-etykieta';
     nazwa.textContent = pole.etykieta;
+    nazwa.htmlFor = `${przedrostek}-${pole.klucz}`;
     const kontrolka = zbudujKontrolke(dokument, pole);
+    kontrolka.id = nazwa.htmlFor;
     opakowanie.append(nazwa, kontrolka);
     cialo.appendChild(opakowanie);
     kontrolki.set(pole.klucz, kontrolka);
@@ -79,11 +91,12 @@ export async function zapytajWOknieModalnym(
   modal.append(naglowek, cialo, stopka);
   tlo.appendChild(modal);
   dokument.body.appendChild(tlo);
-  kontrolki.values().next().value?.focus();
+  (kontrolki.values().next().value ?? zamknij).focus();
 
   return new Promise((rozwiaz) => {
     const domknij = (wynik: Record<string, string> | null): void => {
       tlo.remove();
+      if (poprzednie?.isConnected === true) poprzednie.focus();
       rozwiaz(wynik);
     };
     zamknij.addEventListener('click', () => {
@@ -93,11 +106,16 @@ export async function zapytajWOknieModalnym(
       if (zdarzenie.target === tlo) domknij(null);
     });
     tlo.addEventListener('keydown', (zdarzenie) => {
-      if (zdarzenie.key === 'Escape') domknij(null);
+      if (zdarzenie.key === 'Escape') {
+        domknij(null);
+        return;
+      }
+      if (zdarzenie.key === 'Tab') zatrzymajOgnisko(modal, zdarzenie);
     });
     wykonanie.addEventListener('click', () => {
       const brakujace = pytanie.pola
-        .filter((pole) => pole.wymagane === true && (kontrolki.get(pole.klucz)?.value ?? '') === '')
+        // Wartości wychodzą przycięte, więc wpis z samych odstępów jest wpisem pustym.
+        .filter((pole) => pole.wymagane === true && (kontrolki.get(pole.klucz)?.value ?? '').trim() === '')
         .map((pole) => pole.etykieta);
       for (const pole of pytanie.pola) {
         kontrolki.get(pole.klucz)?.setAttribute('aria-invalid',
@@ -120,6 +138,25 @@ export async function zapytajWOknieModalnym(
       domknij(wartosci);
     });
   });
+}
+
+/* Tabulator krąży w obrębie okna: tło modalne nie jest `inert`, więc bez tego
+   ognisko uciekałoby za okno, do elementów, których Operator nie widzi spod nakładki. */
+function zatrzymajOgnisko(modal: HTMLElement, zdarzenie: KeyboardEvent): void {
+  const dostepne = [...modal.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])',
+  )].filter((element) => !element.hidden);
+  const pierwszy = dostepne[0];
+  const ostatni = dostepne[dostepne.length - 1];
+  if (pierwszy === undefined || ostatni === undefined) return;
+  const biezacy = modal.ownerDocument.activeElement;
+  if (zdarzenie.shiftKey && biezacy === pierwszy) {
+    zdarzenie.preventDefault();
+    ostatni.focus();
+  } else if (!zdarzenie.shiftKey && biezacy === ostatni) {
+    zdarzenie.preventDefault();
+    pierwszy.focus();
+  }
 }
 
 function zbudujKontrolke(
@@ -147,7 +184,8 @@ function zbudujKontrolke(
     return obszar;
   }
   const wpis = dokument.createElement('input');
-  wpis.type = 'text';
+  wpis.type = pole.tajne === true ? 'password' : 'text';
+  if (pole.tajne === true) wpis.autocomplete = 'new-password';
   wpis.className = 'dn-pole-kontrolka';
   wpis.value = pole.wartosc ?? '';
   if (pole.podpowiedz !== undefined) wpis.placeholder = pole.podpowiedz;

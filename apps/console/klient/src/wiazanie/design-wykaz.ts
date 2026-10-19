@@ -1,6 +1,7 @@
 // Dwa wspólne cele wypełniania: panel „Plan" przyjmuje wykaz roboczy wskazany
 // paskiem kompozycji, panel „Pliki" przyjmuje wytwory wyniesione z rdzenia.
 
+import { oddajPlikPrzegladarce } from './oddanie-pliku.ts';
 import { nieGotowe, panel, tresc, wypelnijWykaz, rozmiar, type Kontekst, type Wiersz } from './design-wspolne.ts';
 
 export interface PlikWytworzony {
@@ -80,7 +81,7 @@ export function odswiezPliki(kontekst: Kontekst): void {
       tekst: plik.fileName,
       meta: opis,
       naKlik: () => {
-        zapisz(kontekst.korzen.ownerDocument, plik);
+        zapisz(plik);
       },
     } satisfies Wiersz;
   });
@@ -95,12 +96,7 @@ function uzgodnijPrzelacznik(korzen: Element, identyfikator: string): void {
   przelacznik?.setAttribute('aria-checked', 'true');
 }
 
-function zapisz(dokument: Document, plik: PlikWytworzony): void {
+function zapisz(plik: PlikWytworzony): void {
   const bajty = Uint8Array.from(atob(plik.contentBase64), (znak) => znak.charCodeAt(0));
-  const adres = URL.createObjectURL(new Blob([bajty], { type: plik.mediaType }));
-  const odsylacz = dokument.createElement('a');
-  odsylacz.href = adres;
-  odsylacz.download = plik.fileName;
-  odsylacz.click();
-  URL.revokeObjectURL(adres);
+  oddajPlikPrzegladarce(plik.fileName, bajty, plik.mediaType);
 }

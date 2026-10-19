@@ -160,7 +160,7 @@ async function dolozKonto(kanal: Kanal, sekcja: Element): Promise<void> {
       { klucz: 'model', etykieta: 'Model domyślny' },
       { klucz: 'katalog', etykieta: 'Katalog profilu' },
       { klucz: 'adres', etykieta: 'Adres usługi' },
-      { klucz: 'poswiadczenie', etykieta: 'Poświadczenie' },
+      { klucz: 'poswiadczenie', etykieta: 'Poświadczenie', tajne: true },
     ],
     wykonanie: 'Dołóż konto',
   });
@@ -199,7 +199,7 @@ async function popraw(kanal: Kanal, sekcja: Element, idKonta: string): Promise<v
       { klucz: 'model', etykieta: 'Model domyślny', wartosc: konto.defaultModel ?? '' },
       { klucz: 'katalog', etykieta: 'Katalog profilu', wartosc: konto.configDir ?? '' },
       { klucz: 'adres', etykieta: 'Adres usługi', wartosc: konto.baseUrl ?? '' },
-      { klucz: 'poswiadczenie', etykieta: 'Nowe poświadczenie' },
+      { klucz: 'poswiadczenie', etykieta: 'Nowe poświadczenie', tajne: true },
       {
         klucz: 'czynne',
         etykieta: 'Stan konta',

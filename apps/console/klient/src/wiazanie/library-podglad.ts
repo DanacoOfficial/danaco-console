@@ -8,6 +8,7 @@ import {
   type LibraryMetadata,
   type LibraryPreview,
 } from '../../../shared/contract.ts';
+import { utworzStraznikaOdswiezen } from '../model/ostatnie-wywolanie.ts';
 import type { Kanal } from '../protokol/kanal.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { panel, pozycja, wartosc, zdejmijDzieci, type Kontekst } from './library-wspolne.ts';
@@ -36,8 +37,11 @@ export function zwiazPodglad(
 
   let znakow = ZNAKI_DOPASOWANE;
   let pola: LibraryFieldDefinition[] = [];
+  const straznik = utworzStraznikaOdswiezen();
 
   async function odswiez(): Promise<void> {
+    // Podgląd pliku wskazanego wcześniej nie nadpisuje podglądu wskazanego później.
+    const aktualne = straznik.zacznij();
     const plik = kontekst.plik();
     if (plik === null) {
       ramka.textContent = 'Wybierz plik w wykazie, aby rdzeń podał jego podgląd.';
@@ -50,6 +54,7 @@ export function zwiazPodglad(
       wywolaj(kanal, Command.LibraryMetadataGet, { fileId: plik.id, includeTechnical: true }),
       wywolaj(kanal, Command.LibrarySchemaGet, {}),
     ]);
+    if (!aktualne()) return;
     naniesPodglad(ramka, wartosc(odpowiedzPodgladu)?.preview ?? null);
     opis.textContent = opiszMetadane(plik, wartosc(odpowiedzMetadanych)?.metadata ?? null);
     pola = wartosc(odpowiedzSchematu)?.fields ?? [];

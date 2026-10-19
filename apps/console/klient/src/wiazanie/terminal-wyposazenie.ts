@@ -43,10 +43,11 @@ export async function zwiazWyposazenieTerminala(
   }, przy);
 }
 
-/* Znacznik niesie nazwy hostów i zestawów wpisane wprost; wypełniacz zostaje
-   w produkcie na zawsze, więc pozycje wzorcowe schodzą przed wypełnieniem. */
+/* Znacznik niesie nazwy hostów i zestawów wpisane wprost wraz z ich nagłówkami;
+   wypełniacz zostaje w produkcie na zawsze, więc schodzą przed wypełnieniem —
+   nagłówek bez pozycji dublowałby ten, który stawia wykaz z rdzenia. */
 function zdejmijPozycjeWzorcowe(szyna: Element): void {
-  for (const pozycja of szyna.querySelectorAll('.pt-pozycja')) pozycja.remove();
+  for (const pozycja of szyna.querySelectorAll('.pt-pozycja, .dn-etyk-mono')) pozycja.remove();
 }
 
 async function postawHosty(kanal: Kanal, szyna: Element): Promise<void> {

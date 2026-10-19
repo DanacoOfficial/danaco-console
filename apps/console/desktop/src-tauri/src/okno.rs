@@ -38,7 +38,7 @@ pub fn otworz(aplikacja: &AppHandle) -> tauri::Result<WebviewWindow> {
     });
     let (poczatkowy, minimalny) = rozmiary_okna(ekran);
     let okno = WebviewWindowBuilder::new(aplikacja, ETYKIETA, WebviewUrl::default())
-        .initialization_script(&format!(
+        .initialization_script(format!(
             "globalThis.DanacoAdresRdzenia = {};\nglobalThis.DanacoSekretNawiazania = {};",
             serde_json::to_string(&wskazanie).unwrap_or_else(|_| "\"\"".to_string()),
             serde_json::to_string(&sekret).unwrap_or_else(|_| "null".to_string())
@@ -100,6 +100,15 @@ fn rozmiary_okna(ekran: Option<(f64, f64)>) -> ((f64, f64), (f64, f64)) {
     }
 }
 
+/// Przywraca okno główne powłoki z ukrycia w zasobniku systemowym i ustawia na nim uwagę systemu okienkowego.
+pub fn pokaz(aplikacja: &AppHandle) {
+    if let Some(okno) = aplikacja.get_webview_window(ETYKIETA) {
+        let _ = okno.show();
+        let _ = okno.unminimize();
+        let _ = okno.set_focus();
+    }
+}
+
 #[cfg(test)]
 mod testy {
     use super::*;
@@ -120,14 +129,5 @@ mod testy {
         assert_eq!(minimalny, (1080.0, 800.0));
         let (_, minimalny) = rozmiary_okna(Some((1280.0, 720.0)));
         assert_eq!(minimalny, (1080.0, 656.0));
-    }
-}
-
-/// Przywraca okno główne powłoki z ukrycia w zasobniku systemowym i ustawia na nim uwagę systemu okienkowego.
-pub fn pokaz(aplikacja: &AppHandle) {
-    if let Some(okno) = aplikacja.get_webview_window(ETYKIETA) {
-        let _ = okno.show();
-        let _ = okno.unminimize();
-        let _ = okno.set_focus();
     }
 }
