@@ -31,6 +31,10 @@
   ; Bez tego warunku aktualizacja wskrzeszałaby skrót, który użytkownik usunął.
   ${If} $UpdateMode = 0
   ${AndIf} $NoShortcutMode = 0
+    ; Windows 10 i 11 nie zakładają katalogu szybkiego uruchamiania, dopóki
+    ; użytkownik nie włączy jego paska; `CreateShortcut` katalogu nie zakłada,
+    ; więc bez tego wiersza skrót nie powstawał nigdy i cicho.
+    CreateDirectory "$QUICKLAUNCH"
     CreateShortcut "$QUICKLAUNCH\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
     !insertmacro SetLnkAppUserModelId "$QUICKLAUNCH\${PRODUCTNAME}.lnk"
     DetailPrint "Skrót w szybkim wybieraniu: $QUICKLAUNCH\${PRODUCTNAME}.lnk"

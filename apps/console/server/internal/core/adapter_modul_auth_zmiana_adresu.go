@@ -47,7 +47,10 @@ func (a *adapterUwierzytelnienia) RozpocznijZmianeAdresu(ctx context.Context,
 		return shared.AuthEmailChangeStartResponse{}, bladBramki(shared.ErrorCodeValidationFailed,
 			"Podaj nowy adres oraz hasło bieżące.")
 	}
-	if _, err := netmail.ParseAddress(adresNowy); err != nil {
+	// Dalej idzie wyłącznie adres wyłuskany z parsowania: surowy tekst mógłby
+	// nieść nazwę wyświetlaną ("<b>x</b>" <a@b.pl>) do koperty i do HTML listu.
+	adresNowy, poprawny := czystyAdresPocztowy(adresNowy)
+	if !poprawny {
 		return shared.AuthEmailChangeStartResponse{}, bladBramki(shared.ErrorCodeValidationFailed,
 			"Podany adres nie jest poprawnym adresem e-mail.")
 	}
@@ -262,6 +265,12 @@ func (a *adapterUwierzytelnienia) PotwierdzZmianeAdresu(ctx context.Context,
 			"Kod jest nieprawidłowy.")
 	}
 	if err := a.konto.UstawAdresKonta(ctx, kontoId, zamowienie.AdresNowy); err != nil {
+		if errors.Is(err, dane.ErrKolizjaWiersza) {
+			// Adres zajęto między zamówieniem a potwierdzeniem; zamówienie nie ma już czego domykać.
+			_ = a.zmianaAdresu.ZamknijZmiane(ctx, zamowienie.KontoId, zamowienie.Utworzono)
+			return shared.AuthEmailChangeConfirmResponse{}, bladBramkiZPowodem(shared.ErrorCodeConflict,
+				PowodKolizjaDanych, "Ten adres należy już do innego konta. Zamów zmianę na inny adres.")
+		}
 		return shared.AuthEmailChangeConfirmResponse{}, err
 	}
 	// Zamknięcie zdejmuje razem z kodem drogę wycofania: zmiany domkniętej nie
@@ -324,4 +333,19 @@ func wartoscAlboMyslnik(v string) string {
 		return "—"
 	}
 	return v
+}
+
+// czystyAdresPocztowy zwraca sam adres (bez nazwy wyświetlanej i nawiasów
+// kątowych); odrzuca zapis z nazwą wyświetlaną oraz znaki sterujące.
+func czystyAdresPocztowy(tekst string) (string, bool) {
+	parsowany, err := netmail.ParseAddress(tekst)
+	if err != nil || parsowany.Name != "" || parsowany.Address == "" {
+		return "", false
+	}
+	for _, znak := range parsowany.Address {
+		if znak < 0x20 || znak == 0x7f {
+			return "", false
+		}
+	}
+	return parsowany.Address, true
 }

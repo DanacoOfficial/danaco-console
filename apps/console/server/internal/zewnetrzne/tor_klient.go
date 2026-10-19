@@ -183,11 +183,32 @@ func (p *polaczenieMcp) zamknij() {
 	}
 }
 
+// granicaWierszaMcp chroni pamięć rdzenia przed serwerem programów piszącym bez końca wiersza (C-25).
+const granicaWierszaMcp = 64 << 20
+
+var errWierszaMcpZaDlugi = errors.New("wiersz serwera programów przekroczył dopuszczalny rozmiar")
+
+// czytajWiersz czyta jeden wiersz (z końcowym '\n'); wiersz dłuższy niż granica kończy się błędem.
+func czytajWiersz(czytnik *bufio.Reader, granica int) ([]byte, error) {
+	var linia []byte
+	for {
+		kawalek, err := czytnik.ReadSlice('\n')
+		linia = append(linia, kawalek...)
+		if err == bufio.ErrBufferFull {
+			if len(linia) > granica {
+				return nil, errWierszaMcpZaDlugi
+			}
+			continue
+		}
+		return linia, err
+	}
+}
+
 func (p *polaczenieMcp) czytaj(zrodlo io.Reader) {
 	czytnik := bufio.NewReaderSize(zrodlo, 1<<20)
 	var powod error = io.EOF
 	for {
-		linia, err := czytnik.ReadBytes('\n')
+		linia, err := czytajWiersz(czytnik, granicaWierszaMcp)
 		if strings.TrimSpace(string(linia)) != "" {
 			p.rozdaj(linia)
 		}
@@ -213,14 +234,21 @@ func (p *polaczenieMcp) czytaj(zrodlo io.Reader) {
 
 func (p *polaczenieMcp) rozdaj(linia []byte) {
 	var wiadomosc struct {
-		Id    *int64          `json:"id"`
-		Wynik json.RawMessage `json:"result"`
-		Blad  *struct {
+		Id     *int64          `json:"id"`
+		Metoda string          `json:"method"`
+		Wynik  json.RawMessage `json:"result"`
+		Blad   *struct {
 			Kod       int    `json:"code"`
 			Komunikat string `json:"message"`
 		} `json:"error"`
 	}
 	if json.Unmarshal(linia, &wiadomosc) != nil || wiadomosc.Id == nil {
+		return
+	}
+	// Żądanie od serwera (ping, roots/list) też niesie id, a jego numeracja jest
+	// własna, więc mogłoby zbiec się z numerem naszego zlecenia i rozstrzygnąć je
+	// pustym wynikiem. Odpowiedź nie ma pola method.
+	if wiadomosc.Metoda != "" {
 		return
 	}
 	p.mu.Lock()

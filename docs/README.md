@@ -1364,16 +1364,23 @@ rzeczywiście czyta.
 | `DANACO_ROLA` | `--role` | rola procesu: `hub` \| `agent` \| `all` | `all` |
 | `DANACO_PORT` | `--port` | port nasłuchu rdzenia | `17870` |
 | `DANACO_DATA_DIR` | `--dane` | katalog danych rdzenia (baza SQLite i pozostała trwałość) | `%LOCALAPPDATA%\DanacoConsole` |
-| `DANACO_KATALOG_KLIENTA` | `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `client\dist` względem katalogu roboczego procesu |
+| `DANACO_KATALOG_KLIENTA` | `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `klient\dist` względem katalogu roboczego procesu |
 | `DANACO_KATALOG_PROFILI` | `--profile` | katalog profili kanału głównego (konta rotacji) | puste — pula kont startuje pusta |
+
+To pięć zmiennych stacji Operatora; rdzeń czyta łącznie dwadzieścia dwie (brzeg transportu: `DANACO_ADRES`,
+`DANACO_WSZYSTKIE_INTERFEJSY`, `DANACO_TLS_CERTYFIKAT`, `DANACO_TLS_KLUCZ`, `DANACO_POCHODZENIA`,
+`DANACO_LOGIN_REQUIRED`, `DANACO_BRAMKA_ZNIESIONA`, `DANACO_SEKRET_NAWIAZANIA`; sejf i adres: `DANACO_ENCRYPTION_KEY`,
+`DANACO_ADRES_KONSOLI`; konto nadawcze: `DANACO_NADAWCA_*` oraz `DANACO_SENDER_PORT`) — pełny wykaz z wartościami
+domyślnymi: INSTALACJA-I-KONFIGURACJA.md, rozdział 12.1.
 
 Zmienne czytane przez **powłokę** (nie przez rdzeń):
 
 | Zmienna | Znaczenie |
 |---|---|
-| `DANACO_RDZEN` | ścieżka binarki rdzenia, gdy leży poza miejscami znanymi powłoce |
+| `DANACO_HOST_RDZENIA`, `DANACO_SCHEMAT_RDZENIA` | serwer wdrożenia, na którym stoi rdzeń, i schemat łącza (`http`/`https`) |
+| `DANACO_SEKRET_NAWIAZANIA` | sekret nawiązania gniazda (ta sama nazwa co po stronie rdzenia; przekazywany procesowi potomnemu) |
 | `DANACO_ADRES_INTERFEJSU` | adres interfejsu (serwer rozwojowy albo rdzeń serwujący pakiet) |
-| `DANACO_PORT` | port rdzenia — powłoka odczytuje wartość należącą do rdzenia i przekazuje procesowi potomnemu |
+| `DANACO_PORT` | port rdzenia — powłoka odczytuje wartość należącą do rdzenia i przekazuje procesowi potomnemu (rdzeń na tej samej maszynie) |
 
 Katalog nieistniejący nie wstrzymuje nasłuchu, wartość nieliczbowa portu nie
 przerywa startu, brak katalogu profili nie blokuje pracy — wszystko zgodnie

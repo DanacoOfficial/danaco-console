@@ -29,16 +29,20 @@ pub fn obsluz(aplikacja: &AppHandle, identyfikator: &str) {
 
 /// Pokazuje opis bieżącego stanu rdzenia w natywnym oknie komunikatu, wraz z adresem i stanem dziennika.
 fn pokaz_stan(aplikacja: &AppHandle) {
-    let ustawienia = aplikacja.state::<Ustawienia>();
-    let stan = rdzen::opisz(&ustawienia);
-    let tresc = format!(
-        "{}\n\nAdres: {}\nOdpowiada: {}\nDziennik: {}",
-        stan.opis,
-        stan.adres.as_deref().unwrap_or("nie wskazano"),
-        if stan.pracuje { "tak" } else { "nie" },
-        stan.dziennik
-    );
-    komunikat(aplikacja, "Stan rdzenia", &tresc, MessageDialogKind::Info);
+    // Sonda łączności (DNS, TCP) idzie poza wątkiem zdarzeń menu, by nie mroziła okna.
+    let aplikacja = aplikacja.clone();
+    std::thread::spawn(move || {
+        let ustawienia = aplikacja.state::<Ustawienia>();
+        let stan = rdzen::opisz(&ustawienia);
+        let tresc = format!(
+            "{}\n\nAdres: {}\nOdpowiada: {}\nDziennik: {}",
+            stan.opis,
+            stan.adres.as_deref().unwrap_or("nie wskazano"),
+            if stan.pracuje { "tak" } else { "nie" },
+            stan.dziennik
+        );
+        komunikat(&aplikacja, "Stan rdzenia", &tresc, MessageDialogKind::Info);
+    });
 }
 
 /// Wyświetla natywny komunikat o podanym tytule, treści i rodzaju, bez wstrzymywania wątku okna powłoki.

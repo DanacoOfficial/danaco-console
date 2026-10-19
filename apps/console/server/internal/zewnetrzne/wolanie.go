@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"danacoconsole/server/internal/session"
 	"danacoconsole/shared"
@@ -193,10 +194,21 @@ func opisDiagnostyki(diagnostyka string) string {
 	if tresc == "" {
 		return ""
 	}
-	if len(tresc) > 400 {
-		tresc = tresc[:400] + "…"
-	}
+	tresc = przytnijDoBajtow(tresc, 400)
 	return "; program powiedział: " + tresc
+}
+
+// przytnijDoBajtow ucina tekst do granicy w bajtach, cofając cięcie do początku
+// znaku UTF-8 (polskie litery zajmują po dwa bajty), i dopisuje wielokropek,
+// gdy coś odcięto.
+func przytnijDoBajtow(tekst string, granica int) string {
+	if len(tekst) <= granica {
+		return tekst
+	}
+	for granica > 0 && !utf8.RuneStart(tekst[granica]) {
+		granica--
+	}
+	return tekst[:granica] + "…"
 }
 
 func czytajCalosc(zrodlo io.Reader) ([]byte, error) {

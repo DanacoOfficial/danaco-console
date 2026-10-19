@@ -29,7 +29,9 @@ const automatykiNaListSQL = `SELECT DISTINCT ` + kolumnyAutomatykiZPrzedrostkiem
 // (automations.go) z przedrostkiem złączenia — wiersz czyta to samo
 // `odczytajAutomatyke`, więc porządek kolumn ma jedną prawdę odczytu.
 const kolumnyAutomatykiZPrzedrostkiem = `a.id, a.identyfikator_zewnetrzny, a.nazwa,
-	a.opis, a.czynna, a.wersja, a.utworzono, a.zaktualizowano`
+	a.opis, a.czynna, a.wersja, a.utworzono, a.zaktualizowano,
+	a.wersja_opublikowana, a.udostepniona, a.budzet_przebiegu_sekundy,
+	a.budzet_kroku_sekundy, a.regula_budzetu`
 
 // AutomatykiNaList zwraca automatyki czynne obserwujące pocztę, których
 // wyzwalacz pasuje do wskazanej skrzynki albo jest wyrażeniem pustym.

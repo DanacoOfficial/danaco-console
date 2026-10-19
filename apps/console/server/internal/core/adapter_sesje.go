@@ -24,7 +24,7 @@ type adapterSesji struct {
 }
 
 type zrodloOstatniejWypowiedzi interface {
-	Wykaz(idOkna string, przed *string, ograniczenie *int) ([]shared.Message, bool)
+	Wykaz(ctx context.Context, idOkna string, przed *string, ograniczenie *int) ([]shared.Message, bool)
 }
 
 func (a *adapterSesji) ZRozmowa(d zrodloOstatniejWypowiedzi) *adapterSesji {
@@ -33,12 +33,12 @@ func (a *adapterSesji) ZRozmowa(d zrodloOstatniejWypowiedzi) *adapterSesji {
 }
 
 // Sesja czeka na Operatora, gdy ostatnia wypowiedź któregoś okna należy do modelu i jest domknięta.
-func (a *adapterSesji) czekaNaReakcje(sesja session.Sesja) bool {
+func (a *adapterSesji) czekaNaReakcje(ctx context.Context, sesja session.Sesja) bool {
 	if a.rozmowa == nil {
 		return false
 	}
 	for _, idOkna := range sesja.IdOkien {
-		wykaz, _ := a.rozmowa.Wykaz(idOkna, nil, nil)
+		wykaz, _ := a.rozmowa.Wykaz(ctx, idOkna, nil, nil)
 		if len(wykaz) == 0 {
 			continue
 		}
@@ -148,7 +148,7 @@ func (a *adapterSesji) Wykaz(ctx context.Context, z shared.SessionListRequest) (
 			continue
 		}
 		opis := sesjaKontraktu(sesja)
-		czeka := a.czekaNaReakcje(sesja)
+		czeka := a.czekaNaReakcje(ctx, sesja)
 		opis.AwaitingReaction = &czeka
 		wybrane = append(wybrane, opis)
 	}

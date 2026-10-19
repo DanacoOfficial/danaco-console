@@ -57,11 +57,44 @@ func (s *Skladnica) Zapisz(ctx context.Context, pozycje []Pozycja, chwila int64)
 	if len(pozycje) == 0 {
 		return 0, nil
 	}
+	return s.wnies(ctx, nil, pozycje, chwila)
+}
+
+// Zastap podmienia fragmenty jednego źródła: kasuje stare i wnosi nowe w tej
+// samej transakcji. Gdyby kasowanie i zapis szły osobno, zapis odrzucony po
+// skasowaniu zostawiłby źródło bez ani jednego fragmentu.
+func (s *Skladnica) Zastap(ctx context.Context, zakres, zrodloKod string,
+	pozycje []Pozycja, chwila int64) (int, error) {
+
+	if s == nil {
+		return 0, brakSkladnicy()
+	}
+	return s.wnies(ctx, &zrodloDoUsuniecia{zakres: zakres, kod: zrodloKod}, pozycje, chwila)
+}
+
+// zrodloDoUsuniecia wskazuje źródło, którego stare fragmenty znikają razem z zapisem nowych.
+type zrodloDoUsuniecia struct {
+	zakres, kod string
+}
+
+// wnies wykonuje zapis pozycji w jednej transakcji, a gdy podano źródło do
+// usunięcia, kasuje je w tej samej transakcji przed zapisem.
+func (s *Skladnica) wnies(ctx context.Context, usun *zrodloDoUsuniecia,
+	pozycje []Pozycja, chwila int64) (int, error) {
+
 	transakcja, err := s.baza.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, fmt.Errorf("wskaźnik znaczenia: otwarcie transakcji: %w", err)
 	}
 	defer transakcja.Rollback()
+
+	if usun != nil {
+		if _, err := transakcja.ExecContext(ctx,
+			`DELETE FROM fragment_wiedzy WHERE zakres = ? AND zrodlo_kod = ? AND `+dane.WarunekKonta,
+			usun.zakres, usun.kod, dane.KontoOperatora(ctx)); err != nil {
+			return 0, fmt.Errorf("wskaźnik znaczenia: usunięcie fragmentów źródła %s: %w", usun.kod, err)
+		}
+	}
 
 	// Więz UNIQUE (zakres, zrodlo_kod, kolejnosc, model) obejmuje całą tabelę: człon DO UPDATE bez zawężenia nadpisałby fragment konta cudzego.
 	polecenie, err := transakcja.PrepareContext(ctx, `

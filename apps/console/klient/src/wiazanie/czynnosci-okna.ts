@@ -27,6 +27,8 @@ export interface PoleSzuflady {
   obszerne?: boolean;
   /** Czy bez tego pola czynność nie ma sensu. */
   wymagane?: boolean;
+  /** Poświadczenie: wpis zasłonięty, bez podpowiedzi przeglądarki. */
+  tajne?: boolean;
 }
 
 /** Treść szuflady pytającej o wartości czynności. */
@@ -216,7 +218,9 @@ export async function zapytajWSzufladzie(
     opakowanie.className = 'sta-konfig-pole';
     const nazwa = dokument.createElement('label');
     nazwa.textContent = pole.etykieta;
-    nazwa.htmlFor = `${panelKod}-${pole.klucz}`;
+    // Dwie karty tego samego modułu niosą ten sam panel; bez rozróżnienia etykieta
+    // wskazywałaby kontrolkę pierwszej z nich.
+    nazwa.htmlFor = `${panelKod}-${korzen.getAttribute('data-karta') ?? 'karta'}-${pole.klucz}`;
     const kontrolka = zbudujKontrolke(dokument, pole);
     kontrolka.id = nazwa.htmlFor;
     opakowanie.append(nazwa, kontrolka);
@@ -252,7 +256,8 @@ export async function zapytajWSzufladzie(
     });
     wykonanie.addEventListener('click', () => {
       const brakujace = pytanie.pola
-        .filter((pole) => pole.wymagane === true && (kontrolki.get(pole.klucz)?.value ?? '') === '')
+        // Wartości wychodzą przycięte, więc wpis z samych odstępów jest wpisem pustym.
+        .filter((pole) => pole.wymagane === true && (kontrolki.get(pole.klucz)?.value ?? '').trim() === '')
         .map((pole) => pole.etykieta);
       for (const pole of pytanie.pola) {
         kontrolki.get(pole.klucz)?.setAttribute('aria-invalid',
@@ -302,7 +307,8 @@ function zbudujKontrolke(
     return obszar;
   }
   const wpis = dokument.createElement('input');
-  wpis.type = 'text';
+  wpis.type = pole.tajne === true ? 'password' : 'text';
+  if (pole.tajne === true) wpis.autocomplete = 'new-password';
   wpis.className = 'dn-pole-kontrolka';
   wpis.value = pole.wartosc ?? '';
   if (pole.podpowiedz !== undefined) wpis.placeholder = pole.podpowiedz;

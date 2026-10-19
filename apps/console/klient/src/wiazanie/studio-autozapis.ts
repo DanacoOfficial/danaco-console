@@ -42,6 +42,8 @@ export function zwiazAutozapis(
   let dokument: StudioDocument | null = null;
   let nastawy: StudioAutosaveSettings | null = null;
   let odliczanie = 0;
+  // Karta zamknięta przed odpowiedzią rdzenia nie dostaje zegara, którego nikt już nie zatrzyma.
+  let zwolnione = false;
 
   const opisz = (): void => {
     wezly.napis.textContent = opisStanu(nastawy);
@@ -87,6 +89,7 @@ export function zwiazAutozapis(
   };
 
   const przyjmijNastawy = (przyjete: StudioAutosaveSettings): void => {
+    if (zwolnione) return;
     nastawy = przyjete;
     opisz();
     ustawOdliczanie();
@@ -133,6 +136,7 @@ export function zwiazAutozapis(
   });
 
   return () => {
+    zwolnione = true;
     sterowanie.abort();
     zatrzymajOdliczanie();
     odlacz();

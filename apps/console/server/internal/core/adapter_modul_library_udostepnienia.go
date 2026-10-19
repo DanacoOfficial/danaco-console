@@ -131,8 +131,14 @@ func (a *adapterBiblioteki) UstawWebhook(ctx context.Context,
 	if kod == "" {
 		kod = nowyIdentyfikator(przedrostekWebhookaBiblioteki)
 	}
+	// Odpowiedzi nie niosą sekretu (A-N07), więc brak pola w żądaniu znaczy
+	// „bez zmiany”; pusty napis go kasuje.
+	sekret := z.Webhook.Secret
+	if sekret == nil {
+		sekret = a.sekretNasluchu(ctx, kod)
+	}
 	zapisany, err := a.repozytorium.ZapiszWebhook(ctx, dane.WebhookBiblioteki{
-		Kod: kod, Adres: adres, Sekret: z.Webhook.Secret,
+		Kod: kod, Adres: adres, Sekret: sekret,
 		Czynny: z.Webhook.Enabled, Zdarzenia: zdarzenia,
 	})
 	if err != nil {
@@ -140,6 +146,21 @@ func (a *adapterBiblioteki) UstawWebhook(ctx context.Context,
 	}
 	a.odnotuj(ctx, shared.LibraryAuditActionChange, nil, "zapis nasłuchu "+kod)
 	return shared.LibraryWebhookSetResponse{Webhook: webhookKontraktuBiblioteki(zapisany)}, nil
+}
+
+// sekretNasluchu odczytuje zapisany sekret nasłuchu o danym kodzie (nil, gdy
+// nasłuchu nie ma albo nie ma sekretu).
+func (a *adapterBiblioteki) sekretNasluchu(ctx context.Context, kod string) *string {
+	nasluchy, err := a.repozytorium.Webhooki(ctx, false)
+	if err != nil {
+		return nil
+	}
+	for _, nasluch := range nasluchy {
+		if nasluch.Kod == kod {
+			return nasluch.Sekret
+		}
+	}
+	return nil
 }
 
 // WykazWebhookow obsługuje `library.webhook.list`, oddając nasłuchy
@@ -231,7 +252,8 @@ func udostepnienieKontraktuBiblioteki(wiersz dane.UdostepnienieBiblioteki) share
 // niesie.
 func webhookKontraktuBiblioteki(wiersz dane.WebhookBiblioteki) shared.LibraryWebhook {
 	nasluch := shared.LibraryWebhook{
-		Id: wiersz.Kod, Url: wiersz.Adres, Secret: wiersz.Sekret, Enabled: wiersz.Czynny,
+		// Sekret podpisu nie wraca w odpowiedziach (A-N07).
+		Id: wiersz.Kod, Url: wiersz.Adres, Enabled: wiersz.Czynny,
 		CreatedAt: chwilaBazy(wiersz.Utworzono),
 	}
 	for _, zdarzenie := range wiersz.Zdarzenia {

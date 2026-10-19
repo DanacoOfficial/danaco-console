@@ -57,7 +57,7 @@ func (a *adapterNakladkiAod) WyslijZNakladki(ctx context.Context,
 // — ten sam, który przenosi `context.transfer` i który zasila Context
 // Panel. Magazyn kompletu jest jeden na cały rdzeń; nakładka czyta z niego,
 // a nie z drugiego, własnego.
-func (a *adapterNakladkiAod) KontekstNakladki(_ context.Context,
+func (a *adapterNakladkiAod) KontekstNakladki(ctx context.Context,
 	z shared.AodContextGetRequest) (shared.AodContextGetResponse, error) {
 
 	if a.komplety == nil {
@@ -68,7 +68,7 @@ func (a *adapterNakladkiAod) KontekstNakladki(_ context.Context,
 	if err != nil {
 		return shared.AodContextGetResponse{}, err
 	}
-	komplet, err := a.komplety.KompletOkna(okno.Id, wartoscLiczby(z.HistoryLimit))
+	komplet, err := a.komplety.KompletOkna(ctx, okno.Id, wartoscLiczby(z.HistoryLimit))
 	if err != nil {
 		return shared.AodContextGetResponse{}, err
 	}
@@ -77,7 +77,7 @@ func (a *adapterNakladkiAod) KontekstNakladki(_ context.Context,
 
 // KompletOkna oddaje komplet kontekstu wskazanego okna wraz z historią rozmowy
 // przyciętą do granicy żądania. Granica niedodatnia nie zawęża niczego.
-func (a *adapterPrzenoszenia) KompletOkna(idOkna string,
+func (a *adapterPrzenoszenia) KompletOkna(ctx context.Context, idOkna string,
 	ograniczenieHistorii int) (shared.ContextBundle, error) {
 
 	if a == nil || a.nadzorca == nil {
@@ -88,8 +88,8 @@ func (a *adapterPrzenoszenia) KompletOkna(idOkna string,
 	if err != nil {
 		return shared.ContextBundle{}, bladSesji(err)
 	}
-	komplet := uzupelnijZrodlem(a.magazyn.Odczytaj(okno.Id), okno,
-		a.projekt(okno.IdSesji), a.historiaZGranica(okno.Id, ograniczenieHistorii))
+	komplet := uzupelnijZrodlem(a.magazyn.Odczytaj(ctx, okno.Id), okno,
+		a.projekt(okno.IdSesji), a.historiaZGranica(ctx, okno.Id, ograniczenieHistorii))
 	// Granica dotyczy kompletu, nie samego odczytu dziennika.
 	komplet.HistoryMessageIds = ogonOdwolan(komplet.HistoryMessageIds, ograniczenieHistorii)
 	return komplet, nil
@@ -97,7 +97,7 @@ func (a *adapterPrzenoszenia) KompletOkna(idOkna string,
 
 // historiaZGranica odczytuje identyfikatory wiadomości okna, najwyżej tyle, ile
 // dopuszcza granica; granica niedodatnia nie zawęża wykazu wiadomości.
-func (a *adapterPrzenoszenia) historiaZGranica(idOkna string, granica int) []string {
+func (a *adapterPrzenoszenia) historiaZGranica(ctx context.Context, idOkna string, granica int) []string {
 	if a.historia == nil {
 		return nil
 	}
@@ -105,7 +105,7 @@ func (a *adapterPrzenoszenia) historiaZGranica(idOkna string, granica int) []str
 	if granica > 0 {
 		ograniczenie = &granica
 	}
-	wiadomosci, _ := a.historia.Wykaz(idOkna, nil, ograniczenie)
+	wiadomosci, _ := a.historia.Wykaz(ctx, idOkna, nil, ograniczenie)
 	return identyfikatoryWiadomosci(wiadomosci)
 }
 

@@ -37,7 +37,9 @@
   var V = document.getElementById('werdykt');
 
   function styl(nazwa) {
-    return getComputedStyle(document.documentElement).getPropertyValue(nazwa) || '—';
+    // Pusty napis zostaje pusty: wołający wybiera odczyt zastępczy, a podstawiony tu myślnik
+    // czyniłby go martwym (zmienna --dvh nie istnieje, więc pomiar 100dvh nigdy by się nie wykonał).
+    return getComputedStyle(document.documentElement).getPropertyValue(nazwa).trim();
   }
 
   function odczyt() {
@@ -58,7 +60,7 @@
       ['(max-width: 640px)', matchMedia('(max-width: 640px)').matches ? 'PASUJE' : 'nie pasuje'],
       ['(pointer: coarse)', matchMedia('(pointer: coarse)').matches ? 'tak' : 'nie'],
       ['(display-mode: standalone)', matchMedia('(display-mode: standalone)').matches ? 'tak — z ekranu głównego' : 'nie — karta przeglądarki'],
-      ['1dvh w pikselach', styl('--dvh') || (function () {
+      ['100dvh w pikselach', styl('--dvh') || (function () {
         var p = document.createElement('div'); p.style.height = '100dvh'; p.style.position = 'absolute'; p.style.visibility = 'hidden';
         document.body.appendChild(p); var h = p.getBoundingClientRect().height; p.remove(); return h;
       })()],

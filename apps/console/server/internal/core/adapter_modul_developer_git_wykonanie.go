@@ -4,6 +4,7 @@ package core
 import (
 	"context"
 	"io"
+	"strconv"
 	"strings"
 	"time"
 
@@ -74,9 +75,11 @@ func (a *adapterDevelopera) uruchomGit(ctx context.Context, okno session.Okno,
 	}
 	defer drzewo.Zwolnij()
 
-	zebrane := make(chan string, 2)
-	go func() { zebrane <- czytajDoKonca(uchwyt.Wyjscie()) }()
-	go func() { zebrane <- czytajDoKonca(uchwyt.Diagnostyka()) }()
+	// Dwa osobne kanały: wynik to zawsze wyjście, potem diagnostyka (nie losowa kolejność).
+	wyjscie := make(chan string, 1)
+	diagnostyka := make(chan string, 1)
+	go func() { wyjscie <- czytajDoKonca(uchwyt.Wyjscie()) }()
+	go func() { diagnostyka <- czytajDoKonca(uchwyt.Diagnostyka()) }()
 
 	zakonczenie := make(chan error, 1)
 	go func() { zakonczenie <- uchwyt.Czekaj() }()
@@ -98,7 +101,7 @@ func (a *adapterDevelopera) uruchomGit(ctx context.Context, okno session.Okno,
 		bladZakonczenia = <-zakonczenie
 	}
 
-	tresc := <-zebrane + <-zebrane
+	tresc := <-wyjscie + <-diagnostyka
 	return wynikGita{udane: bladZakonczenia == nil && powod == "", tresc: tresc, powod: powod}, nil
 }
 
@@ -127,10 +130,20 @@ func (a *adapterDevelopera) polecenieDopuszczoneDevelopera(ctx context.Context, 
 	return dopuszczone, nil
 }
 
+// granicaWyjsciaGita ogranicza zebrane wyjście jednego strumienia polecenia git
+// (duży diff albo log nie wchodzi w całości do pamięci rdzenia).
+const granicaWyjsciaGita = 8 << 20
+
+// czytajDoKonca zbiera strumień do granicy; resztę czyta i odrzuca, żeby proces
+// nie zawisł na pełnym potoku, a obcięcie jest jawnie zaznaczone w treści.
 func czytajDoKonca(zrodlo io.Reader) string {
 	if zrodlo == nil {
 		return ""
 	}
-	bajty, _ := io.ReadAll(zrodlo)
+	bajty, _ := io.ReadAll(io.LimitReader(zrodlo, granicaWyjsciaGita))
+	obcieto, _ := io.Copy(io.Discard, zrodlo)
+	if obcieto > 0 {
+		return string(bajty) + "\n[wyjście obcięte po " + strconv.Itoa(granicaWyjsciaGita>>20) + " MiB]\n"
+	}
 	return string(bajty)
 }

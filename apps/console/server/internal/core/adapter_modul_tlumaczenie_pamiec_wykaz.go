@@ -592,7 +592,7 @@ type tmxWariant struct {
 // nazwy: rdzeń nie zgaduje formatu po zawartości, bo plik wymiany bez rozszerzenia
 // jest brakiem wskazania, nie zagadką do rozwiązania.
 func wczytajParyWymiany(sciezka string) ([]dane.WpisPamieciTlumaczenPelny, error) {
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return nil, bladPlikuTlumaczenia(sciezka, err)
 	}

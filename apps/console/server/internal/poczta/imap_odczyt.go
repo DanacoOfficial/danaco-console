@@ -52,7 +52,8 @@ func (k *Klient) Foldery() ([]string, error) {
 func (k *Klient) Wykaz(z Zawezenie) ([]Naglowek, int, error) {
 	defer k.pilnuj(limitKomendyIMAP)()
 	folder := nazwaFolderu(z.Folder, FolderOdebranych)
-	if _, err := k.imap.Select(folder, &imap.SelectOptions{ReadOnly: true}).Wait(); err != nil {
+	wybrany, err := k.imap.Select(folder, &imap.SelectOptions{ReadOnly: true}).Wait()
+	if err != nil {
 		return nil, 0, fmt.Errorf("skrzynka nie ma folderu %q albo nie daje do niego dostępu: %w", folder, err)
 	}
 
@@ -105,7 +106,7 @@ func (k *Klient) Wykaz(z Zawezenie) ([]Naglowek, int, error) {
 
 	naglowki := make([]Naglowek, 0, len(wiadomosci))
 	for _, w := range wiadomosci {
-		naglowki = append(naglowki, zlozNaglowek(folder, w))
+		naglowki = append(naglowki, zlozNaglowek(folder, wybrany.UIDValidity, w))
 	}
 	// FETCH oddaje wiadomości w porządku numerów, nie zamówionych UID-ów —
 	// porządek wraca ustawiony.
@@ -119,12 +120,16 @@ func (k *Klient) Wykaz(z Zawezenie) ([]Naglowek, int, error) {
 // mail.message.get, krok przeanalizuj ten list.
 func (k *Klient) Pobierz(identyfikator string, zZalacznikami bool) (List, error) {
 	defer k.pilnuj(limitKomendyIMAP)()
-	folder, uid, err := rozbierzIdentyfikator(identyfikator)
+	folder, uid, waznosc, err := rozbierzIdentyfikatorZWaznoscia(identyfikator)
 	if err != nil {
 		return List{}, err
 	}
-	if _, err := k.imap.Select(folder, &imap.SelectOptions{ReadOnly: true}).Wait(); err != nil {
+	wybrany, err := k.imap.Select(folder, &imap.SelectOptions{ReadOnly: true}).Wait()
+	if err != nil {
 		return List{}, fmt.Errorf("skrzynka nie ma folderu %q albo nie daje do niego dostępu: %w", folder, err)
+	}
+	if err := sprawdzWaznoscUID(identyfikator, waznosc, wybrany); err != nil {
+		return List{}, err
 	}
 
 	// Rozmiar sprawdzany PRZED ściągnięciem treści: list większy od progu
@@ -161,7 +166,7 @@ func (k *Klient) Pobierz(identyfikator string, zZalacznikami bool) (List, error)
 	if surowy == nil {
 		surowy = wiadomosci[0].FindBodySection(&imap.FetchItemBodySection{})
 	}
-	list := List{Naglowek: zlozNaglowek(folder, wiadomosci[0])}
+	list := List{Naglowek: zlozNaglowek(folder, wybrany.UIDValidity, wiadomosci[0])}
 	if len(surowy) == 0 {
 		return list, fmt.Errorf("serwer poczty oddał wiadomość %s bez treści", identyfikator)
 	}
@@ -199,20 +204,60 @@ func zlozIdentyfikator(folder string, uid imap.UID) string {
 	return folder + ":" + strconv.FormatUint(uint64(uid), 10)
 }
 
-// rozbierzIdentyfikator rozdziela parę folder:UID po ostatnim dwukropku,
-// bo nazwa folderu ma prawo go zawierać, a UID nigdy.
+// zlozIdentyfikatorZWaznoscia dokłada do identyfikatora UIDVALIDITY folderu
+// (folder:UID@WAŻNOŚĆ). Gdy serwer zmieni UIDVALIDITY, UID-y przestają
+// wskazywać te same listy, a destrukcyjna operacja trafiłaby w inny list;
+// z ważnością w identyfikatorze taka operacja kończy się odmową. Postać
+// starsza (folder:UID) pozostaje przyjmowana, bez kontroli.
+func zlozIdentyfikatorZWaznoscia(folder string, waznosc uint32, uid imap.UID) string {
+	id := zlozIdentyfikator(folder, uid)
+	if waznosc == 0 {
+		return id
+	}
+	return id + "@" + strconv.FormatUint(uint64(waznosc), 10)
+}
+
+// rozbierzIdentyfikator rozdziela parę folder:UID (z opcjonalną ważnością
+// UID-ów) po ostatnim dwukropku, bo nazwa folderu ma prawo go zawierać,
+// a UID nigdy.
 func rozbierzIdentyfikator(identyfikator string) (string, imap.UID, error) {
+	folder, uid, _, err := rozbierzIdentyfikatorZWaznoscia(identyfikator)
+	return folder, uid, err
+}
+
+// rozbierzIdentyfikatorZWaznoscia oddaje także UIDVALIDITY zapisane w
+// identyfikatorze; zero znaczy postać starszą, bez ważności.
+func rozbierzIdentyfikatorZWaznoscia(identyfikator string) (string, imap.UID, uint32, error) {
 	identyfikator = strings.TrimSpace(identyfikator)
 	granica := strings.LastIndex(identyfikator, ":")
 	if granica <= 0 || granica == len(identyfikator)-1 {
-		return "", 0, fmt.Errorf("identyfikator wiadomości %q nie ma postaci folder:UID — "+
+		return "", 0, 0, fmt.Errorf("identyfikator wiadomości %q nie ma postaci folder:UID — "+
 			"weź go z wyniku mail.message.list, serwer go nie zgaduje", identyfikator)
 	}
-	numer, err := strconv.ParseUint(identyfikator[granica+1:], 10, 32)
-	if err != nil {
-		return "", 0, fmt.Errorf("identyfikator wiadomości %q nie niesie liczbowego UID-u: %w", identyfikator, err)
+	reszta := identyfikator[granica+1:]
+	var waznosc uint64
+	if poz := strings.Index(reszta, "@"); poz >= 0 {
+		w, err := strconv.ParseUint(reszta[poz+1:], 10, 32)
+		if err != nil || w == 0 {
+			return "", 0, 0, fmt.Errorf("identyfikator wiadomości %q niesie nieczytelną ważność UID-ów", identyfikator)
+		}
+		waznosc, reszta = w, reszta[:poz]
 	}
-	return identyfikator[:granica], imap.UID(numer), nil
+	numer, err := strconv.ParseUint(reszta, 10, 32)
+	if err != nil {
+		return "", 0, 0, fmt.Errorf("identyfikator wiadomości %q nie niesie liczbowego UID-u: %w", identyfikator, err)
+	}
+	return identyfikator[:granica], imap.UID(numer), uint32(waznosc), nil
+}
+
+// sprawdzWaznoscUID odmawia, gdy ważność UID-ów folderu zmieniła się od
+// wydania identyfikatora: UID wskazywałby wtedy inny list.
+func sprawdzWaznoscUID(identyfikator string, zapisana uint32, wybrany *imap.SelectData) error {
+	if zapisana == 0 || wybrany == nil || wybrany.UIDValidity == 0 || wybrany.UIDValidity == zapisana {
+		return nil
+	}
+	return fmt.Errorf("identyfikator %s jest przestarzały — serwer poczty zmienił numerację listów "+
+		"w folderze (UIDVALIDITY %d, było %d); odśwież wykaz mail.message.list", identyfikator, wybrany.UIDValidity, zapisana)
 }
 
 // nazwaFolderu bierze folder wskazany, a przy jego braku — domyślny dla

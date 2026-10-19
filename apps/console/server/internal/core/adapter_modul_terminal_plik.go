@@ -42,7 +42,7 @@ var narzedzieSSH = zewnetrzne.Narzedzie{
 func (a *adapterTerminala) OdczytajPlik(ctx context.Context,
 	z shared.TerminalFileReadRequest) (shared.TerminalFileReadResponse, error) {
 
-	karta, err := a.kartaZadania(z.SessionId)
+	karta, err := a.kartaZadania(ctx, z.SessionId)
 	if err != nil {
 		return shared.TerminalFileReadResponse{}, err
 	}

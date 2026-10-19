@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"danacoconsole/server/internal/protocol"
+	"danacoconsole/server/internal/session"
 	"danacoconsole/server/internal/zewnetrzne"
 	"danacoconsole/shared"
 )
@@ -93,7 +94,9 @@ func sciezkaWzgledemKatalogu(katalog, zadana string) (string, error) {
 	}
 	pelna := filepath.Clean(filepath.Join(katalog, zadana))
 	wzgledna, err := filepath.Rel(katalog, pelna)
-	if err != nil || wzgledna == ".." || strings.HasPrefix(wzgledna, ".."+string(filepath.Separator)) {
+	// SciezkaWewnatrz rozwija też dowiązania: dowiązanie w katalogu okna nie wyprowadza poza niego.
+	if err != nil || wzgledna == ".." || strings.HasPrefix(wzgledna, ".."+string(filepath.Separator)) ||
+		!session.SciezkaWewnatrz(katalog, pelna) {
 		return "", bladWskazaniaArchiwum("ścieżka " + zadana +
 			" wychodzi poza katalog roboczy okna — narzędzia archiwum poza niego nie sięgają")
 	}

@@ -75,6 +75,14 @@ func (p *Polaczenie) PrzypiszKonto(konto string) {
 	p.zamek.Lock()
 	p.konto = konto
 	p.zamek.Unlock()
+	// Konto inne niż domyślne nadaje rdzeń gniazdu, które właśnie przeszło bramkę
+	// (powitanie z ważnym tokenem, logowanie). Limit ramki sprzed bramki zostałby
+	// do pierwszej komendy spoza wejścia, a ta mogłaby być większa od niego:
+	// ramka ponad limit zrywa połączenie, zanim bramka zdąży ją przepuścić.
+	// Limit wiązki jest atomowy, więc zmiana z biegu obsługi jest bezpieczna.
+	if konto != KontoDomyslne {
+		p.gniazdo.SetReadLimit(LimitOdczytu)
+	}
 }
 
 func (p *Polaczenie) Tozsamosc() Tozsamosc {

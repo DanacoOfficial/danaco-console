@@ -3,14 +3,16 @@ package dane
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"time"
 )
 
 // WpisPamieciTlumaczen to wiersz tabeli pamiec_tlumaczen: zatwierdzona para segmentu źródłowego i docelowego w obrębie języka i panelu.
 type WpisPamieciTlumaczen struct {
-	ID              int64
-	Kod             string
+	ID  int64
+	Kod string
+	// PanelID jest zerem dla wpisu, który przeżył panel albo przyszedł z importu pamięci (kolumna dopuszcza NULL).
 	PanelID         int64
 	Jezyk           string
 	SegmentZrodlowy string
@@ -97,10 +99,12 @@ func (r *repozytoriumTlumaczen) Podpowiedzi(ctx context.Context, jezyk, fraza st
 // odczytajWpisPamieciTlumaczen składa strukturę wpisu z jednego wiersza wyniku zapytania, kolumna po kolumnie.
 func odczytajWpisPamieciTlumaczen(wiersz skaner) (WpisPamieciTlumaczen, error) {
 	var wpis WpisPamieciTlumaczen
-	err := wiersz.Scan(&wpis.ID, &wpis.Kod, &wpis.PanelID, &wpis.Jezyk,
+	var panelID sql.NullInt64
+	err := wiersz.Scan(&wpis.ID, &wpis.Kod, &panelID, &wpis.Jezyk,
 		&wpis.SegmentZrodlowy, &wpis.SegmentDocelowy, &wpis.Utworzono)
 	if err != nil {
 		return WpisPamieciTlumaczen{}, err
 	}
+	wpis.PanelID = panelID.Int64
 	return wpis, nil
 }

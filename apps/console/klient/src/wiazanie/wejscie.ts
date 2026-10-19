@@ -8,7 +8,7 @@ import {
 } from '../../../shared/contract.ts';
 import { zapamietajWskazanieRdzenia } from '../polaczenie/adres-rdzenia.ts';
 import type { Kanal } from '../protokol/kanal.ts';
-import { zadajPowitanie } from '../protokol/powitanie.ts';
+import { zadajPowitanie, zapomnijPowitanie } from '../protokol/powitanie.ts';
 import { tokenSesji, urzadzenieSesji, zapomnijTokenSesji } from '../protokol/token-sesji.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
@@ -101,7 +101,14 @@ async function powitajPonownie(most: Kanal): Promise<void> {
     ustawWariant('w-blad');
     return;
   }
-  if (etapLaczeniaAktywny()) odegrajLaczenie();
+  if (!etapLaczeniaAktywny()) return;
+  /* Powitanie, które padło za pierwszym razem, a przy ponowieniu przeszło z
+     ważnym tokenem, prowadzi tą samą drogą co pierwsze udane: bez wejścia okno
+     zostawało na ekranie logowania, choć sesja żyła. Etap łączenia jest tu
+     warunkiem — poza nim wejście już trwa albo Operator loguje się sam. */
+  const zTokenem = wynik.wynik?.authenticated === true;
+  odegrajLaczenie(zTokenem ? 'w-token' : 'w-laczenie');
+  if (zTokenem) await wejdz(most);
 }
 
 function oknoWejsciaStoi(): boolean {
@@ -301,6 +308,21 @@ function naPonowienie(zdarzenie: MouseEvent): void {
     return;
   }
   most.wznowPolaczenie();
+  ponowPowitanieNaZywymGniezdzie(most);
+}
+
+/* `wznowPolaczenie` nic nie robi, gdy gniazdo stoi: powitanie odrzucone albo
+   niewrócone w terminie (łącze żywe, rdzeń nie odpowiedział) zostawało w pamięci
+   jako wynik ostateczny, a „Ponów" nie robiło niczego. Powitanie jest
+   idempotentne na jednym gnieździe, więc ponowienie składa je od nowa. */
+function ponowPowitanieNaZywymGniezdzie(most: Kanal): void {
+  let stan = 'rozlaczony';
+  most.naStan((biezacy) => {
+    stan = biezacy;
+  })();
+  if (stan !== 'polaczony') return;
+  zapomnijPowitanie();
+  void powitajPonownie(most);
 }
 
 async function przyjmijWskazanie(adres: string): Promise<void> {

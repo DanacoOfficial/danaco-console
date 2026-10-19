@@ -4,7 +4,8 @@
 
 pub mod droga;
 pub mod pobranie;
-#[cfg(test)]
+// Korzysta z niego wyłącznie moduł testów drogi linuksowej (`droga::testy`).
+#[cfg(all(test, not(windows)))]
 pub mod probne;
 
 use std::sync::atomic::{AtomicBool, Ordering};

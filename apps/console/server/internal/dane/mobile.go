@@ -7,12 +7,14 @@ import (
 	"fmt"
 )
 
-const (
-	// policzOknaOtwarte liczy okna komunikacji, które nie zostały zamknięte.
-	// Słownik kolumny jest dwuwartościowy, więc warunek wymienia wartość
-	// obecną, a nie wyklucza wartości nieobecnych.
-	policzOknaOtwarte = `SELECT COUNT(*) FROM okno_komunikacji WHERE stan = 'otwarte'`
+// policzOknaOtwarte liczy okna komunikacji, które nie zostały zamknięte.
+// Słownik kolumny jest dwuwartościowy, więc warunek wymienia wartość
+// obecną, a nie wyklucza wartości nieobecnych. Okno nie niesie własnego
+// wskazania konta — należy do konta swojej karty sesji (kontoOknaWlasnego).
+var policzOknaOtwarte = `SELECT COUNT(*) FROM okno_komunikacji
+	                     WHERE stan = 'otwarte' AND ` + kontoOknaWlasnego
 
+const (
 	// policzKolejkiCzynne liczy kolejki poza stanem końcowym. Stany wymienione
 	// wprost, bo CHECK schematu też je wymienia wprost — nowy stan kolejki ma
 	// zatrzymać się na tym miejscu i wymusić decyzję, czy jest końcowy, zamiast

@@ -40,6 +40,9 @@ func (a *adapterWyjsciaTerminala) OdczytajWyjscie(ctx context.Context,
 			"odczyt wyjścia wymaga wskazania procesu; identyfikator wraca z terminal.command.exec")
 	}
 	proces, jest := a.rejestr.Proces(kod)
+	if jest && a.cudzy(ctx, proces.idSesji, proces.oknoKod) {
+		jest = false
+	}
 	if !jest {
 		return shared.TerminalOutputReadResponse{}, protocol.JakoError(protocol.NowyBlad(
 			shared.ErrorCodeNotFound,

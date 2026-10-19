@@ -56,9 +56,19 @@ else
 	oblany "odwołania do katalogów sprzed monorepo (patrz wynik powyżej)"
 fi
 
+szczebel "Sprawdziany skryptów infrastruktury"
+if WYNIK_SKRYPTOW="$(bash tools/console/test-skryptow.sh 2>&1)"; then
+	zdany "hak pre-push, postinst, odprawa i straże wzorców"
+else
+	printf '%s\n' "$WYNIK_SKRYPTOW" | tail -12
+	oblany "sprawdziany skryptów infrastruktury (patrz wynik powyżej)"
+fi
+
 szczebel "Format plików Go"
+# Błędy gofmt (plik, którego nie da się rozebrać) idą do tego samego wyniku: wyciszone
+# zostawiłyby plik z błędem składni jako „sformatowany".
 NIESFORMATOWANE="$(find apps/console tools/console -name '*.go' -not -path '*/node_modules/*' -print0 2>/dev/null |
-	xargs -0 gofmt -l 2>/dev/null)"
+	xargs -0 gofmt -l 2>&1)"
 if [ -z "$NIESFORMATOWANE" ]; then
 	zdany "gofmt nie zgłasza żadnego pliku"
 else
@@ -103,10 +113,16 @@ else
 		grep -E '\.(go|ts|js|css|py|sh)$' || true)"
 	if [ -z "$ZMIENIONE" ]; then
 		printf '   pominięty: brak zmienionych plików kodu\n'
-	elif echo "$ZMIENIONE" | xargs python3 "$WALIDATOR" 2>&1 | grep -q 'BLOK'; then
-		oblany "walidator dyscypliny zgłasza naruszenia blokujące w plikach zmienionych"
 	else
-		zdany "walidator dyscypliny bez naruszeń blokujących"
+		# Wynik walidatora idzie najpierw do zmiennej: w potoku z `grep -q` przy `pipefail`
+		# wczesne wyjście grepa zrywa walidator sygnałem, potok kończy się kodem niezerowym
+		# i trafienie BLOK wyglądałoby na brak naruszeń.
+		WYNIK_WALIDATORA="$(echo "$ZMIENIONE" | xargs python3 "$WALIDATOR" 2>&1 || true)"
+		if grep -q 'BLOK' <<<"$WYNIK_WALIDATORA"; then
+			oblany "walidator dyscypliny zgłasza naruszenia blokujące w plikach zmienionych"
+		else
+			zdany "walidator dyscypliny bez naruszeń blokujących"
+		fi
 	fi
 fi
 
@@ -171,8 +187,14 @@ if [ "$TRYB" = "pelna" ]; then
 		"$PYTHON_PROBY" tools/console/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
 
 	szczebel "Trwałość sesji po przeładowaniu"
-	szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
-		"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+	# Sprawdzian sesji wchodzi kontem, więc bez DANACO_KONTO_PROBY (login:hasło) nie ma czego
+	# mierzyć; pominięcie ma być widoczne z powodem, nie ukryte w ogonie wyniku.
+	if [ -z "${DANACO_KONTO_PROBY:-}" ]; then
+		pominiety "sesja przeżywa przeładowanie karty — ustaw DANACO_KONTO_PROBY=login:hasło (bramę podaje DANACO_BRAMA_PROBY)"
+	else
+		szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
+			"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+	fi
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
 	if DANACO_MODELE="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \

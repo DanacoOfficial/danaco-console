@@ -68,9 +68,13 @@ func pobierzBadania(ctx context.Context, adres string) ([]byte, string, error) {
 		return nil, "", bladDostawcyBadan(adres,
 			"odpowiedź o stanie "+strconv.Itoa(odpowiedz.StatusCode))
 	}
-	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, granicaTresciBadania))
+	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, granicaTresciBadania+1))
 	if err != nil {
 		return nil, "", bladDostawcyBadan(adres, err.Error())
+	}
+	if len(bajty) > granicaTresciBadania {
+		return nil, "", bladDostawcyBadan(adres,
+			"odpowiedź przekracza granicę "+strconv.Itoa(granicaTresciBadania>>20)+" MiB")
 	}
 	return bajty, odpowiedz.Header.Get("Content-Type"), nil
 }

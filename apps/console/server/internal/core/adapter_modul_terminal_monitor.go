@@ -23,7 +23,7 @@ func (a *adapterTerminala) WykazProcesow(ctx context.Context,
 
 	for _, proces := range a.rejestr.Procesy() {
 		widok := procesKontraktu(proces)
-		if !filtrPrzepuszcza(filtr, widok) {
+		if !filtrPrzepuszcza(filtr, widok) || a.cudzy(ctx, proces.idSesji, proces.oknoKod) {
 			continue
 		}
 		widziane[widok.Id] = struct{}{}
@@ -55,6 +55,9 @@ func (a *adapterTerminala) ZakonczProces(ctx context.Context,
 		return shared.TerminalProcessKillResponse{}, bladZadaniaTerminala("zakończenie procesu wymaga jego wskazania")
 	}
 	proces, jest := a.rejestr.Proces(kod)
+	if jest && a.cudzy(ctx, proces.idSesji, proces.oknoKod) {
+		jest = false
+	}
 	if !jest {
 		return shared.TerminalProcessKillResponse{}, a.procesZDziennika(ctx, kod)
 	}

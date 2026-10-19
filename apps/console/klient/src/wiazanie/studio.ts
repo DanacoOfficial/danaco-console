@@ -251,8 +251,7 @@ export function zwiazStudio(
 
   /* Sesja powstaje pierwszą wiadomością, nie otwarciem okna ani wejściem
      w moduł; wyjątkiem jest okno wskazane przez wołającego. */
-  const zapewnijStanowisko = async (): Promise<string> => {
-    if (idOkna !== '') return idOkna;
+  const utworzStanowisko = async (): Promise<string> => {
     const stanowisko = await otworzStanowisko(
       kanal, wezly, wzorPozycji, wstawWpis, idOknaStojacego, idKarty, przy,
     );
@@ -272,6 +271,18 @@ export function zwiazStudio(
       : await otworzDokumentOkna(kanal, idOkna, wezly);
     opiszDokument(dokument);
     return idOkna;
+  };
+
+  /* Zakładanie stanowiska trwa kilka obrotów po rdzeniu, a pole czyści się dopiero
+     po przyjęciu wiadomości: drugie wysłanie w tym czasie zakładało drugie okno,
+     drugą sesję i drugi dokument. Wszyscy czekający dzielą jedno zakładanie. */
+  let zakladanie: Promise<string> | null = null;
+  const zapewnijStanowisko = (): Promise<string> => {
+    if (idOkna !== '') return Promise.resolve(idOkna);
+    zakladanie ??= utworzStanowisko().finally(() => {
+      zakladanie = null;
+    });
+    return zakladanie;
   };
 
   // Rdzeń odmawia wiadomości do okna w turze: pole czyści się po jej przyjęciu.
@@ -294,11 +305,16 @@ export function zwiazStudio(
     if (wezly.pole.value.trim() === tresc) wezly.pole.value = '';
   };
 
+  // Ta sama wiadomość nie wychodzi dwa razy, gdy Enter pada przed odpowiedzią rdzenia.
+  let wysylanie = false;
   wezly.formularz.addEventListener('submit', (zdarzenie) => {
     zdarzenie.preventDefault();
     const tresc = wezly.pole.value.trim();
-    if (tresc === '') return;
-    void wyslijWiadomosc(tresc);
+    if (tresc === '' || wysylanie) return;
+    wysylanie = true;
+    void wyslijWiadomosc(tresc).finally(() => {
+      wysylanie = false;
+    });
   }, przy);
 
   /* Zatrzymanie czynne niezależnie od stanu tury: rdzeń odpowiada na
@@ -796,8 +812,20 @@ async function wczytajDokumentDoKanwy(
 ): Promise<StudioDocument> {
   const tekst = await wywolaj(kanal, Command.StudioTextGet, { documentId: dokument.id });
   wezly.kanwa.textContent = tekst.udany && tekst.wynik !== undefined ? tekst.wynik.text : '';
+  /* Dokument jest tekstem z łamaniami wierszy, a zapis czyta `textContent`.
+     Edycja bogata wstawia przy Enterze `<div>` i `<br>`, których `textContent`
+     nie widzi — akapity sklejały się przy każdym zapisie. Edycja czysto tekstowa
+     wpisuje łamanie jako znak, a `pre-wrap` pokazuje je tak, jak zostanie zapisane. */
+  wezly.kanwa.style.whiteSpace = 'pre-wrap';
   // Kanwa prototypu stoi zamknięta na edycję, bo niosła dokument przykładowy.
-  wezly.kanwa.setAttribute('contenteditable', 'true');
+  /* Silniki bez `plaintext-only` (starsze Firefoksy) rzucają przy przypisaniu
+     SyntaxError zamiast je pominąć: wtedy edycja bogata, jak dotąd. */
+  try {
+    wezly.kanwa.contentEditable = 'plaintext-only';
+  } catch {
+    wezly.kanwa.contentEditable = 'true';
+  }
+  if (wezly.kanwa.contentEditable !== 'plaintext-only') wezly.kanwa.contentEditable = 'true';
   odswiezPasStanu(wezly, dokument);
   return dokument;
 }

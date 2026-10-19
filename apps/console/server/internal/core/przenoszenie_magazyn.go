@@ -43,7 +43,7 @@ func nowyMagazynKontekstu(zycie context.Context, repozytorium dane.RepozytoriumK
 }
 
 // Zapisz kładzie komplet kontekstu okna do bufora pamięci procesu oraz, gdy repozytorium jest dostępne, do trwałości konfiguracji.
-func (m *magazynKontekstu) Zapisz(idOkna string, komplet shared.ContextBundle) {
+func (m *magazynKontekstu) Zapisz(ctx context.Context, idOkna string, komplet shared.ContextBundle) {
 	if m == nil || idOkna == "" {
 		return
 	}
@@ -65,7 +65,7 @@ func (m *magazynKontekstu) Zapisz(idOkna string, komplet shared.ContextBundle) {
 		Klucz: kluczKompletuKontekstu, Wartosc: &wartosc,
 		RodzajWartosci: string(konfig.RodzajJSON),
 	}
-	if err := m.repozytorium.Ustaw(m.zycie, ustawienie); err != nil {
+	if err := m.repozytorium.Ustaw(m.kontekstPracy(ctx), ustawienie); err != nil {
 		m.zdegraduj(idOkna, "zapis kompletu kontekstu", err)
 	}
 }
@@ -73,12 +73,12 @@ func (m *magazynKontekstu) Zapisz(idOkna string, komplet shared.ContextBundle) {
 // Odczytaj zwraca komplet kontekstu okna. Okno bez zapisanego kompletu daje
 // komplet pusty, a nie błąd: przenoszenie z okna, które jeszcze niczego nie
 // dostało, jest zwyczajnym przypadkiem.
-func (m *magazynKontekstu) Odczytaj(idOkna string) shared.ContextBundle {
+func (m *magazynKontekstu) Odczytaj(ctx context.Context, idOkna string) shared.ContextBundle {
 	if m == nil || idOkna == "" {
 		return shared.ContextBundle{}
 	}
 	if m.repozytorium != nil && !m.czyZdegradowane(idOkna) {
-		ustawienie, jest, err := m.repozytorium.Odczytaj(m.zycie,
+		ustawienie, jest, err := m.repozytorium.Odczytaj(m.kontekstPracy(ctx),
 			shared.ConfigScopeWindow, idOkna, kluczKompletuKontekstu)
 		switch {
 		case err != nil:
@@ -90,6 +90,14 @@ func (m *magazynKontekstu) Odczytaj(idOkna string) shared.ContextBundle {
 		}
 	}
 	return m.bufor(idOkna)
+}
+
+// kontekstPracy daje kontekst zapisu i odczytu: życie rdzenia z kontem zamawiającego. Ustawienia okna leżą za granicą konta, a kontekst życia konta nie niesie.
+func (m *magazynKontekstu) kontekstPracy(ctx context.Context) context.Context {
+	if ctx == nil {
+		return m.zycie
+	}
+	return zKontemZadania(m.zycie, ctx)
 }
 
 // kompletZUstawienia rozpakowuje komplet z wiersza ustawienia. Wiersz

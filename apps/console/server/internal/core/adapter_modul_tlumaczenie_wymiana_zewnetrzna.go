@@ -239,7 +239,7 @@ func (a *adapterTlumaczenia) PrzyjmijPakietPrzekazania(ctx context.Context,
 		return shared.TranslateHandoffReceiveResponse{}, bladWskazaniaTlumaczenia(
 			"żądanie translate.handoff.receive bez ścieżki zwrotu")
 	}
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return shared.TranslateHandoffReceiveResponse{}, bladPlikuTlumaczenia(sciezka, err)
 	}

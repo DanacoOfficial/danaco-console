@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -53,6 +54,9 @@ func zbudujUruchomienie(sciezkaSSH string, h Host, p Polecenie) (Uruchomienie, e
 	if err := sprawdzAdresPolaczenia(h); err != nil {
 		return Uruchomienie{}, err
 	}
+	if err := sprawdzPolecenieZdalne(p); err != nil {
+		return Uruchomienie{}, err
+	}
 	plikKluczy, err := zapiszZnaneHosty(h)
 	if err != nil {
 		return Uruchomienie{}, err
@@ -76,6 +80,24 @@ func sprawdzAdresPolaczenia(h Host) error {
 		strings.IndexFunc(adres, func(r rune) bool { return r <= ' ' || r == 0x7f }) >= 0 {
 		return fmt.Errorf("zdalne: adres hosta %q jest nieprawidłowy (pusty, zaczyna się od „-” albo zawiera białe znaki) — "+
 			"takiego adresu ssh nie dostaje", adres)
+	}
+	return nil
+}
+
+// nazwaZmiennejSrodowiska to postać wpisu KLUCZ=wartość, który wolno przekazać programowi env na hoście zdalnym.
+var nazwaZmiennejSrodowiska = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
+// sprawdzPolecenieZdalne odrzuca polecenie, w którym program env wziąłby wpis środowiska albo nazwę programu za własną opcję. Cytowanie powłoki tego nie zatrzymuje: wpis „-S…=x" jest dla env opcją -S, która rozbija napis i uruchamia go jako polecenie na hoście, w obejściu wszystkiego, co sprawdza rdzeń przed uruchomieniem programu okna.
+func sprawdzPolecenieZdalne(p Polecenie) error {
+	for _, wpis := range p.Srodowisko {
+		if !nazwaZmiennejSrodowiska.MatchString(wpis) {
+			nazwa, _, _ := strings.Cut(wpis, "=")
+			return fmt.Errorf("zdalne: zmienna środowiska %q ma niedozwoloną nazwę (dozwolone: litery, cyfry i podkreślenie, bez cyfry na początku) — "+
+				"na hoście zdalnym program env wziąłby taki wpis za opcję", nazwa)
+		}
+	}
+	if strings.HasPrefix(strings.TrimSpace(p.Program), "-") {
+		return fmt.Errorf("zdalne: program %q zaczyna się od „-”, więc powłoka albo env wzięłyby go za opcję", p.Program)
 	}
 	return nil
 }

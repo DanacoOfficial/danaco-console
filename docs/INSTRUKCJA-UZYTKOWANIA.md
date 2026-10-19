@@ -328,15 +328,20 @@ Podwójne kliknięcie ikony zasobnika przywraca okno.
 
 Rdzeń da się uruchomić bez powłoki — jest to wariant właściwy dla pracy z interfejsem w przeglądarce oraz dla diagnostyki.
 
-Plik wykonywalny przyjmuje pięć przełączników:
+Plik wykonywalny przyjmuje jedenaście przełączników:
 
 | Przełącznik | Znaczenie | Wartość domyślna |
 |---|---|---|
 | `--role` | rola procesu: `hub`, `agent`, `all` | `all` |
 | `--port` | port nasłuchu | `17870` |
 | `--dane` | katalog danych rdzenia | `%LOCALAPPDATA%\DanacoConsole` |
-| `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `client\dist` względem katalogu roboczego |
+| `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `klient\dist` względem katalogu roboczego |
 | `--profile` | katalog profili kanału głównego (konta rotacji) | pusty |
+| `--adres` | interfejs nasłuchu | pusty — pętla zwrotna `127.0.0.1` |
+| `--wszystkie-interfejsy` | nasłuch na wszystkich interfejsach maszyny | `false` |
+| `--tls-certyfikat`, `--tls-klucz` | para plików TLS; wskazanie obu włącza `wss` | pusty — otwarty tekst |
+| `--wymog-logowania` | `true`/`false`: czy połączenie musi przedstawić token bramki | pusty — rozstrzyga adres nasłuchu |
+| `--pochodzenia` | wzorce nagłówka Origin, po przecinku | pusty — wyłącznie pochodzenia własne |
 
 Znaczenie ról:
 
@@ -346,7 +351,7 @@ Znaczenie ról:
 
 Przy pierwszym uruchomieniu rdzeń zakłada katalog danych i stosuje komplet migracji bazy. Migracje są wkompilowane w plik wykonywalny, stosowane w jednej transakcji na krok i opatrzone sumą kontrolną, więc uruchomienie na istniejącej bazie nie wymaga żadnej czynności ręcznej. Baza jest jednym plikiem `danaco-console.db` wewnątrz katalogu danych.
 
-Po uruchomieniu rdzenia interfejs otwiera się pod adresem `http://127.0.0.1:17870/`, o ile katalog `client\dist` istnieje i został wskazany (bezpośrednio przełącznikiem `--klient`, zmienną `DANACO_KATALOG_KLIENTA` albo pośrednio przez powłokę). Nieistniejący katalog pakietu **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, lecz przeglądarka nie ma wtedy czego wyświetlić.
+Po uruchomieniu rdzenia interfejs otwiera się pod adresem `http://127.0.0.1:17870/`, o ile katalog pakietu (domyślnie `klient\dist`) istnieje i został wskazany (bezpośrednio przełącznikiem `--klient`, zmienną `DANACO_KATALOG_KLIENTA` albo pośrednio przez powłokę). Nieistniejący katalog pakietu **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, lecz przeglądarka nie ma wtedy czego wyświetlić.
 
 ### 2.4 Uruchomienie interfejsu z serwera rozwojowego
 
@@ -443,7 +448,7 @@ Aby uniknąć nieporozumienia co do dojrzałości procedury, poniżej wprost to,
 
 ### 2.6 Zmienne środowiska i przełączniki wiersza poleceń
 
-Rdzeń odczytuje dokładnie pięć zmiennych środowiska. Warstwy ustalania wartości: **wartość domyślna → zmienna środowiska → argument wywołania**; argument wygrywa ze zmienną, zmienna z wartością domyślną. Zmienna pusta lub nieustawiona pozostawia wartość dotychczasową.
+Rdzeń odczytuje dwadzieścia dwie zmienne środowiska, które wymienia funkcja `ZmienneSrodowiska` (`server/internal/konfiguracja/srodowisko.go`); pełną tabelę z odpowiednikami w wierszu poleceń i wartościami domyślnymi podaje [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) (rozdział 12.1). Warstwy ustalania wartości: **wartość domyślna → zmienna środowiska → argument wywołania**; argument wygrywa ze zmienną, zmienna z wartością domyślną. Zmienna pusta lub nieustawiona pozostawia wartość dotychczasową.
 
 | Zmienna | Odpowiednik w wierszu poleceń | Znaczenie |
 |---|---|---|
@@ -452,13 +457,19 @@ Rdzeń odczytuje dokładnie pięć zmiennych środowiska. Warstwy ustalania wart
 | `DANACO_DATA_DIR` | `--dane` | katalog danych; puste = `%LOCALAPPDATA%\DanacoConsole` |
 | `DANACO_KATALOG_KLIENTA` | `--klient` | katalog pakietu interfejsu |
 | `DANACO_KATALOG_PROFILI` | `--profile` | katalog profili kanału głównego |
+| `DANACO_ADRES`, `DANACO_WSZYSTKIE_INTERFEJSY` | `--adres`, `--wszystkie-interfejsy` | interfejs nasłuchu |
+| `DANACO_TLS_CERTYFIKAT`, `DANACO_TLS_KLUCZ` | `--tls-certyfikat`, `--tls-klucz` | para plików TLS |
+| `DANACO_POCHODZENIA`, `DANACO_LOGIN_REQUIRED` | `--pochodzenia`, `--wymog-logowania` | pochodzenia gniazda i wymóg logowania |
+| `DANACO_BRAMKA_ZNIESIONA`, `DANACO_SEKRET_NAWIAZANIA`, `DANACO_ENCRYPTION_KEY`, `DANACO_ADRES_KONSOLI` | brak | zniesienie bramki, sekret nawiązania gniazda, plik klucza sejfu, publiczny adres Konsoli |
+| `DANACO_NADAWCA_HOST`, `DANACO_SENDER_PORT`, `DANACO_NADAWCA_UZYTKOWNIK`, `DANACO_NADAWCA_SEKRET`, `DANACO_NADAWCA_ADRES`, `DANACO_NADAWCA_NAZWA`, `DANACO_NADAWCA_STARTTLS` | brak | konto nadawcze platformy (listy systemowe) |
 
-Powłoka odczytuje trzy zmienne:
+Powłoka odczytuje pięć zmiennych:
 
 | Zmienna | Znaczenie |
 |---|---|
-| `DANACO_PORT` | port, pod którym powłoka szuka i stawia rdzeń |
-| `DANACO_RDZEN` | jawna ścieżka pliku wykonywalnego rdzenia |
+| `DANACO_PORT` | port, pod którym powłoka szuka rdzenia |
+| `DANACO_HOST_RDZENIA`, `DANACO_SCHEMAT_RDZENIA` | serwer wdrożenia i schemat łącza (`http`/`https`) |
+| `DANACO_SEKRET_NAWIAZANIA` | sekret nawiązania gniazda |
 | `DANACO_ADRES_INTERFEJSU` | jawny adres, spod którego okno pobiera interfejs |
 
 Klient przyjmuje wartości w chwili budowania (przedrostek `VITE_`): `VITE_ADRES_RDZENIA`, `VITE_PROJEKT`, `VITE_TYTUL_OKNA`, `VITE_MODUL`, `VITE_KANAL_MODELU` oraz `VITE_KATALOGI_ROBOCZE` (lista rozdzielona średnikiem). Zmienne te należą do katalogu `client`, nie do pliku `.env` rdzenia.

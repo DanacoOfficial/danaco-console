@@ -33,6 +33,8 @@ type Rdzen struct {
 	// konta rozpoznaje, do którego konta należy sesja bramki wołającego. Zerowe
 	// znaczy rdzeń bez trwałości uwierzytelnienia — praca idzie wtedy bez podziału.
 	konta RozpoznanieKontaSesji
+	// przynaleznosc mówi, czyja jest sesja i czyje okno; bez niej rdzeń nie odcina cudzych identyfikatorów.
+	przynaleznosc PrzynaleznoscBytow
 }
 
 // RozpoznanieKontaSesji oddaje konto, któremu wydano sesję bramki o podanym
@@ -78,7 +80,7 @@ func (r *Rdzen) WykonajZadanie(ctx context.Context, z protocol.Request) protocol
 	ctx, blad := r.zKontemWolajacego(ctx)
 	if blad != nil {
 		r.odnotujNiepowodzenie(ctx, z, blad)
-		return protocol.KopertaOdpowiedzi(z.Koperta(), protocol.Odpowiedz{Blad: blad})
+		return protocol.KopertaBledu(z.Koperta(), *blad)
 	}
 	if !z.Znana {
 		return r.odmowaNieznanej(ctx, z)
@@ -87,9 +89,16 @@ func (r *Rdzen) WykonajZadanie(ctx context.Context, z protocol.Request) protocol
 	if !jest {
 		return r.odmowaNieznanej(ctx, protocol.ZbudujZadanie(z.Koperta(), r.komendy))
 	}
+	// Sesja i okno żyją w rejestrze obok bazy, więc granicę konta na nich pilnuje rdzeń, nie zapytanie.
+	if r.cudzyByt(ctx, z.Zasieg.Sesja, z.Zasieg.Okno) {
+		blad := protocol.NowyBlad(shared.ErrorCodeNotFound,
+			"w tym koncie nie ma wskazanej sesji ani okna")
+		r.odnotujNiepowodzenie(ctx, z, &blad)
+		return protocol.KopertaBledu(z.Koperta(), blad)
+	}
 	if blad := r.odmowaZakresu(ctx, z); blad != nil {
 		r.odnotujNiepowodzenie(ctx, z, blad)
-		return protocol.KopertaOdpowiedzi(z.Koperta(), protocol.Odpowiedz{Blad: blad})
+		return protocol.KopertaBledu(z.Koperta(), *blad)
 	}
 	odpowiedz := r.wykonajOdpornie(ctx, obsluga, z)
 	// Odmowa staje się faktem po wykonaniu, nie zamiast niego, niezależnie od wyniku zapisu.
@@ -214,6 +223,15 @@ inaczej dalej na koncie najstarszym. Powód idzie do dziennika, bo odpowiedź
 niesie sam kod.
 */
 func (r *Rdzen) zKontemWolajacego(ctx context.Context) (context.Context, *protocol.Blad) {
+	ctx, blad := r.zKontemSesjiBramki(ctx)
+	if blad != nil {
+		return ctx, blad
+	}
+	return r.zKontemOknaNarzedzi(ctx), nil
+}
+
+// zKontemSesjiBramki wskazuje konto po sesji bramki związanej z gniazdem.
+func (r *Rdzen) zKontemSesjiBramki(ctx context.Context) (context.Context, *protocol.Blad) {
 	if r.wiez == nil || r.konta == nil {
 		return ctx, nil
 	}

@@ -92,7 +92,7 @@ func (a *adapterWyjsciaTerminala) StrumienWyjscia(ctx context.Context,
 func (a *adapterWyjsciaTerminala) filtrZadania(ctx context.Context,
 	z shared.TerminalOutputStreamRequest) (filtrWyjscia, error) {
 
-	filtr := filtrWyjscia{}
+	filtr := filtrWyjscia{wlasne: a.wlasneWyjscie(ctx)}
 	if idSesji := strings.TrimSpace(wartoscTekstu(z.SessionId)); idSesji != "" {
 		if a.okna == nil {
 			return filtrWyjscia{}, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
@@ -123,11 +123,27 @@ func (a *adapterWyjsciaTerminala) filtrZadania(ctx context.Context,
 	return filtr, nil
 }
 
+// wlasneWyjscie daje filtr wierszy kart konta żądania. Konto ustala się raz, przy żądaniu: filtr
+// zostaje przy obserwacji okna na dłużej niż to żądanie, a jego kontekst bywa już zakończony.
+func (a *adapterTerminala) wlasneWyjscie(ctx context.Context) func(wpisWyjscia) bool {
+	if a.przynaleznosc == nil {
+		return nil
+	}
+	wolajacy := a.przynaleznosc.KontoZadania(ctx)
+	if wolajacy == 0 {
+		return nil
+	}
+	return func(w wpisWyjscia) bool {
+		konto, znane := a.przynaleznosc.KontoSesji(context.Background(), w.idSesji)
+		return !znane || konto == wolajacy
+	}
+}
+
 // sprawdzKarte upewnia się, że wskazana karta terminala w ogóle istnieje.
 // Szuka najpierw w rejestrze żywym, potem w tabeli kart terminala: karta
 // zamknięta ma historię wyjścia, więc jej wskazanie nie jest błędem.
 func (a *adapterWyjsciaTerminala) sprawdzKarte(ctx context.Context, kod string) error {
-	if _, jest := a.rejestr.Karta(kod); jest {
+	if karta, jest := a.rejestr.Karta(kod); jest && !a.cudzy(ctx, karta.idSesji, karta.oknoKod) {
 		return nil
 	}
 	if a.repozytorium != nil {

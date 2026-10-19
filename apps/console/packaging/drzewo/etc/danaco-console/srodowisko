@@ -65,6 +65,10 @@ DANACO_LOGIN_REQUIRED=true
 # DANACO_NADAWCA_STARTTLS=false
 
 # ── Arsenał mowy i modeli ────────────────────────────────────────────────────
-# Katalogi, w które skrypt arsenału kładzie wagi modelu i środowisko mowy.
-# DANACO_KATALOG_MODELI=/opt/danaco-arsenal/modele-mowy
-# DANACO_SRODOWISKO_MOWY=/opt/danaco-arsenal/mowa
+# Zmienne DANACO_KATALOG_MODELI i DANACO_SRODOWISKO_MOWY (domyślnie
+# /opt/danaco-arsenal/modele-mowy i /opt/danaco-arsenal/mowa) czyta wyłącznie
+# skrypt arsenału, uruchamiany z ręki przez sudo — ani rdzeń, ani ten plik ich
+# nie czytają, więc wpis tutaj niczego nie zmienia. Przy innym położeniu ustaw je
+# w wywołaniu skryptu (sudo env DANACO_KATALOG_MODELI=… arsenal-serwera.sh postaw),
+# a rdzeniowi wskaż katalog wag i interpreter ustawieniami, których nazwy skrypt
+# wypisuje po postawieniu.

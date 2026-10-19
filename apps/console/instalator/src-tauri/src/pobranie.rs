@@ -28,8 +28,19 @@ const PLIK_WYKAZU: &str = "wydania.json";
 
 /// Zapora czasu żądań poprzedzających pobranie: sprawdzenia kanału i odczytu
 /// wykazu. Bez niej okno czeka tyle, ile trwa zwłoka serwera niedostępnego.
-/// Samo pobranie pliku wydania zapory nie ma — trwa tyle, ile trwa łącze.
+/// Samo pobranie pliku wydania ma osobną, hojną zaporę (`LIMIT_POBIERANIA`).
 const ZAPORA_CZASU: Duration = Duration::from_secs(10);
+
+/// Górny czas całego pobrania pliku wydania — dość na wolne łącze, a po jego
+/// upływie krok 5 kończy się odmową zamiast wisieć bez końca na zerwanym łączu,
+/// które nie zgłasza błędu. Ta sama wartość co w powłoce
+/// (`desktop/src-tauri/src/aktualizacja/pobranie.rs`).
+const LIMIT_POBIERANIA: Duration = Duration::from_secs(30 * 60);
+
+/// Górny pułap wielkości pliku wydania (512 MiB), jak w powłoce: odpowiedź
+/// bez końca z serwera zepsutego albo podstawionego nie zapełni dysku
+/// Operatora.
+const PULAP_BAJTOW: u64 = 512 * 1024 * 1024;
 
 /// Górna granica wykazu czytanego z kanału. Wykaz wydań ma kilkanaście kilobajtów;
 /// odpowiedź większa nie jest wykazem i nie ma powodu jej wczytywać.
@@ -404,6 +415,21 @@ pub async fn pobierz_skladniki(
     })
 }
 
+/// Kasuje plik roboczy przy każdym wyjściu z pobrania, które nie doszło do końca
+/// (błąd odczytu, zapisu, niezgodna suma) — niepełny plik nie zostaje na dysku.
+struct StrazPlikuRoboczego<'a> {
+    sciezka: &'a Path,
+    zachowaj: bool,
+}
+
+impl Drop for StrazPlikuRoboczego<'_> {
+    fn drop(&mut self) {
+        if !self.zachowaj {
+            let _ = std::fs::remove_file(self.sciezka);
+        }
+    }
+}
+
 fn wykonaj_pobranie(
     aplikacja: &AppHandle,
     architektura: &str,
@@ -422,7 +448,7 @@ fn wykonaj_pobranie(
     })?;
     let plik_roboczy: PathBuf = katalog_roboczy.join(&pozycja.nazwa_pliku);
 
-    let zadanie = klient(None).get(&pozycja.plik);
+    let zadanie = klient(Some(LIMIT_POBIERANIA)).get(&pozycja.plik);
     let zadanie = match naglowek_poswiadczen(&pozycja.plik) {
         Some(naglowek) => zadanie.header("Authorization", &naglowek),
         None => zadanie,
@@ -439,6 +465,12 @@ fn wykonaj_pobranie(
         return Err(odmowa_serwera(&pozycja.plik, status, &odpowiedz));
     }
 
+    // Straż deklarowana przed uchwytem pliku, więc przy wyjściu uchwyt zamyka się pierwszy,
+    // a dopiero potem plik niepełny jest kasowany (E-29).
+    let mut straz = StrazPlikuRoboczego {
+        sciezka: &plik_roboczy,
+        zachowaj: false,
+    };
     let mut plik = std::fs::File::create(&plik_roboczy).map_err(|blad| {
         Odmowa::nowa(
             "brak-prawa-zapisu",
@@ -463,6 +495,16 @@ fn wykonaj_pobranie(
         if n == 0 {
             break;
         }
+        if odebrano + n as u64 > PULAP_BAJTOW {
+            return Err(Odmowa::nowa(
+                "plik-ponad-pulap",
+                format!(
+                    "Plik wydania przekroczył pułap {} MiB i pobieranie zostało przerwane. \
+                     Nic nie zostało założone.",
+                    PULAP_BAJTOW / 1024 / 1024
+                ),
+            ));
+        }
         haszujacy.update(&bufor[..n]);
         std::io::Write::write_all(&mut plik, &bufor[..n]).map_err(|blad| {
             Odmowa::nowa(
@@ -481,7 +523,8 @@ fn wykonaj_pobranie(
     }
 
     let suma_policzona = format!("{:x}", haszujacy.finalize());
-    if suma_policzona != pozycja.suma {
+    // Suma szesnastkowa nie zależy od wielkości liter w wykazie.
+    if !suma_policzona.eq_ignore_ascii_case(&pozycja.suma) {
         let _ = std::fs::remove_file(&plik_roboczy);
         return Err(Odmowa::nowa(
             "suma-niezgodna",
@@ -493,6 +536,7 @@ fn wykonaj_pobranie(
         ));
     }
 
+    straz.zachowaj = true;
     Ok(WynikPobrania {
         plik_instalki: plik_roboczy.display().to_string(),
         nazwa_pliku: pozycja.nazwa_pliku,

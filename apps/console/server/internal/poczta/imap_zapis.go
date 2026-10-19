@@ -48,12 +48,16 @@ func (k *Klient) ZapiszSzkic(w Wychodzacy, poprzedni string) (Naglowek, error) {
 // puste (nil) zostawia znacznik NIETKNIĘTY, zgodnie z opisem kontraktu.
 func (k *Klient) Oznacz(identyfikator string, nieprzeczytana, wyrozniona *bool) (Naglowek, error) {
 	defer k.pilnuj(limitKomendyIMAP)()
-	folder, uid, err := rozbierzIdentyfikator(identyfikator)
+	folder, uid, waznosc, err := rozbierzIdentyfikatorZWaznoscia(identyfikator)
 	if err != nil {
 		return Naglowek{}, err
 	}
-	if _, err := k.imap.Select(folder, nil).Wait(); err != nil {
+	wybrany, err := k.imap.Select(folder, nil).Wait()
+	if err != nil {
 		return Naglowek{}, fmt.Errorf("skrzynka nie ma folderu %q albo nie daje do niego zapisu: %w", folder, err)
+	}
+	if err := sprawdzWaznoscUID(identyfikator, waznosc, wybrany); err != nil {
+		return Naglowek{}, err
 	}
 
 	// Dwie osobne komendy STORE, bo jedna dokłada znaczniki, a druga je
@@ -148,11 +152,15 @@ func sprawdzPoprzedniSzkic(identyfikator, folderSzkicow string) error {
 // tej jednej wiadomości (cudze listy ze znacznikiem Deleted zostają). Wiadomość
 // bez znacznika Draft nie jest szkicem i nie jest kasowana.
 func (k *Klient) usunWiadomosc(identyfikator string) error {
-	folder, uid, err := rozbierzIdentyfikator(identyfikator)
+	folder, uid, waznosc, err := rozbierzIdentyfikatorZWaznoscia(identyfikator)
 	if err != nil {
 		return err
 	}
-	if _, err := k.imap.Select(folder, nil).Wait(); err != nil {
+	wybrany, err := k.imap.Select(folder, nil).Wait()
+	if err != nil {
+		return err
+	}
+	if err := sprawdzWaznoscUID(identyfikator, waznosc, wybrany); err != nil {
 		return err
 	}
 	znaczniki, err := k.imap.Fetch(imap.UIDSetNum(uid), &imap.FetchOptions{UID: true, Flags: true}).Collect()

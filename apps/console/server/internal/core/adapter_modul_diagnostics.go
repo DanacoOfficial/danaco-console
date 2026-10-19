@@ -29,7 +29,7 @@ type adapterDiagnostyki struct {
 	repozytorium dane.RepozytoriumDiagnostyki
 
 	// wpisy przyjmuje linie dziennika bez blokowania piszącego, zapis do bazy idzie osobną goroutine.
-	wpisy chan dane.WpisDiagnostyki
+	wpisy chan wpisZKontem
 	// odrzucone liczy wpisy, których kolejka nie przyjęła, do podsumowania analizy.
 	odrzucone atomic.Int64
 	// niezapisane liczy wpisy, których nie przyjęła baza, osobno od odrzuconych.
@@ -52,7 +52,7 @@ func nowyAdapterDiagnostyki(ctx context.Context,
 
 	adapter := &adapterDiagnostyki{
 		repozytorium: repozytorium,
-		wpisy:        make(chan dane.WpisDiagnostyki, pojemnoscKolejkiWpisow),
+		wpisy:        make(chan wpisZKontem, pojemnoscKolejkiWpisow),
 		koniec:       make(chan struct{}),
 	}
 	go adapter.pisz(ctx)

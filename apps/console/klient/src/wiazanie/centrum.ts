@@ -18,7 +18,9 @@ import {
 import type { Kanal, Wynik } from '../protokol/kanal.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { miaraModulow, miaraSesji } from '../model/miary.ts';
+import { utworzStraznikaOdswiezen } from '../model/ostatnie-wywolanie.ts';
 import { zwiazWyborModulu } from './wybor-modulu.ts';
+import { oddajPlikPrzegladarce } from './oddanie-pliku.ts';
 import { oglos } from './ogloszenie.ts';
 import { zwiazPowiadomienia } from './powiadomienia.ts';
 import { zwiazBadania, zwolnijBadania } from './research.ts';
@@ -76,7 +78,8 @@ import { zwiazAgents, zwolnijAgents } from './agents.ts';
 import { zwiazDesign, zwolnijDesign } from './design.ts';
 import { zwiazTerminal, zwolnijTerminal } from './terminal.ts';
 import { dolozPozycjeSesji, prowadzNarzedziaSesji, zamknijSesje } from './sesja-narzedzia.ts';
-import { zwiazDostepUstawien } from './ustawienia-dostep.ts';
+import { dolozPunktZKatalogu, zwiazDostepUstawien } from './ustawienia-dostep.ts';
+import { naKatalogRoboczy } from './wejscie-powloka.ts';
 import { zwiazHistorieUstawien } from './ustawienia-historia.ts';
 import { zwiazKonfiguracjeUstawien } from './ustawienia-konfiguracja.ts';
 import { zwiazNawiazania } from './ustawienia-nawiazania.ts';
@@ -127,6 +130,12 @@ export function zwiazCentrum(kanal: Kanal | undefined = globalThis.DanacoKanal):
   };
   odswiez();
   zwiazPowiadomienia(kanal);
+  // Wybór katalogu z zasobnika powłoki otwiera pytanie o nowy punkt dostępu; poza powłoką nasłuch nie powstaje.
+  void naKatalogRoboczy((sciezka) => {
+    dolozPunktZKatalogu(kanal, sciezka);
+  }).catch((blad: unknown) => {
+    console.error('Nasłuch katalogu z zasobnika nie powstał', blad);
+  });
   void wypelnijKomponenty(kanal);
   void wypelnijProjekty(kanal);
   void wypelnijSrodowiska(kanal, wezly.obszar);
@@ -942,12 +951,7 @@ function wnetrzeKarty(
 }
 
 function oddajPlik(nazwa: string, tresc: string): void {
-  const adres = URL.createObjectURL(new Blob([tresc], { type: 'text/plain;charset=utf-8' }));
-  const odnosnik = document.createElement('a');
-  odnosnik.href = adres;
-  odnosnik.download = nazwa;
-  odnosnik.click();
-  URL.revokeObjectURL(adres);
+  oddajPlikPrzegladarce(nazwa, tresc, 'text/plain;charset=utf-8');
 }
 
 function nazwaPracyKarty(wnetrze: Element): string {
@@ -974,6 +978,9 @@ function opiszGloweKarty(wnetrze: HTMLElement, nazwaModulu: string, nazwaSesji: 
 }
 
 const KOMPONENTY = new Map<string, Component>();
+const STRAZNIK_KOMPONENTOW = utworzStraznikaOdswiezen();
+const STRAZNIK_PROJEKTOW = utworzStraznikaOdswiezen();
+const STRAZNIK_SRODOWISK = utworzStraznikaOdswiezen();
 
 let wzorKomponentu: HTMLElement | null = null;
 
@@ -984,9 +991,11 @@ async function wypelnijKomponenty(kanal: Kanal): Promise<void> {
   if (wykaz === null) return;
   wzorKomponentu = zapamietajWzor(wzorKomponentu, wykaz, '.cd-wlasny');
   const wzor = wzorKomponentu;
+  const aktualne = STRAZNIK_KOMPONENTOW.zacznij();
   wykaz.replaceChildren();
   if (wzor === null) return;
   const wynik = await wywolaj(kanal, Command.ComponentList, {});
+  if (!aktualne()) return;
   if (!wynik.udany || wynik.wynik === undefined) {
     oglos('Komponenty własne', wynik.blad?.message ?? 'Rdzeń odmówił wykazu komponentów.', 'blad');
     return;
@@ -1142,11 +1151,13 @@ async function wypelnijProjekty(kanal: Kanal): Promise<void> {
   wzorGalezi = zapamietajWzor(wzorGalezi, drzewo, '.dn-panel-galaz');
   const wzor = wzorGalezi;
   const wzorSesji = wzor?.querySelector<HTMLElement>('.dn-panel-wiersz') ?? null;
+  const aktualne = STRAZNIK_PROJEKTOW.zacznij();
   // Drzewo pustoszeje przed pytaniem: przy odmowie ma stać puste, nie z prototypu.
   drzewo.replaceChildren();
   if (wzor === null) return;
   const projekty = await wywolaj(kanal, Command.ProjectList, {});
   const sesje = await wywolaj(kanal, Command.SessionList, {});
+  if (!aktualne()) return;
   if (!projekty.udany || projekty.wynik === undefined) {
     oglos('Drzewo projektów', projekty.blad?.message ?? 'Rdzeń odmówił wykazu projektów.', 'blad');
     return;
@@ -1274,6 +1285,7 @@ async function odswiezWykaz(
   wzor: HTMLElement | null,
 ): Promise<void> {
   if (wzor === null) return;
+  const aktualne = STRAZNIK_WYKAZU.zacznij();
   wykaz.replaceChildren();
   /* Archiwum stoi w rdzeniu osobno: `session.list` go nie niesie, więc widok
      archiwum pyta własną komendą, a nie przesiewa wykazu bieżącego. */
@@ -1281,6 +1293,7 @@ async function odswiezWykaz(
   const wynik = zArchiwum
     ? await wywolaj(kanal, Command.SessionArchiveList, {})
     : await wywolaj(kanal, Command.SessionList, {});
+  if (!aktualne()) return;
   if (!wynik.udany || wynik.wynik === undefined) {
     oglos('Wykaz sesji', wynik.blad?.message ?? 'Rdzeń odmówił wykazu sesji.', 'blad');
     return;
@@ -1291,6 +1304,7 @@ async function odswiezWykaz(
   }
 }
 
+const STRAZNIK_WYKAZU = utworzStraznikaOdswiezen();
 let widokWykazu = 'wszystkie';
 let porzadekWykazu = 'czynnosc';
 let porzadekProjektow = 'czynnosc';
@@ -1643,8 +1657,10 @@ async function wypelnijSrodowiska(kanal: Kanal, obszar: HTMLElement): Promise<vo
     const kod = (karta.dataset.srodowisko ?? '').toLowerCase();
     if (kod !== '') KARTY_SRODOWISK.set(kod, karta);
   }
+  const aktualne = STRAZNIK_SRODOWISK.zacznij();
   siatka.replaceChildren();
   const wynik = await wywolaj(kanal, Command.EnvironmentList, { includeModules: true });
+  if (!aktualne()) return;
   if (!wynik.udany || wynik.wynik === undefined) {
     oglos('Środowiska pracy', wynik.blad?.message ?? 'Rdzeń odmówił wykazu środowisk.', 'blad');
     return;

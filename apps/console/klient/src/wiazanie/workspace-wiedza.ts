@@ -2,6 +2,7 @@
 // i wydanie kalendarza. Komendy `workspace.canvas.get`,
 // `workspace.knowledge.graph.get` i `workspace.calendar.export`.
 import { Command } from '../../../shared/contract.ts';
+import { utworzStraznikaOdswiezen } from '../model/ostatnie-wywolanie.ts';
 import type { Kanal } from '../protokol/kanal.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
@@ -27,14 +28,17 @@ export function zwiazWiedze(
   przy: AddEventListenerOptions,
 ): StanWiedzy {
   const cialo = cialoPanelu(wezly.wTle);
+  const straznik = utworzStraznikaOdswiezen();
   const odswiez = async (): Promise<void> => {
     const projekt = idProjektu();
     if (cialo === null || projekt === '') return;
+    // Odświeżenie w locie nie dopisuje wierszy, gdy zaczęło się nowsze: wykaz stałby podwojony.
+    const aktualne = straznik.zacznij();
     cialo.replaceChildren();
     postawPasWydania(cialo);
     await Promise.all([
-      opiszTablice(kanal, cialo, projekt),
-      opiszGraf(kanal, cialo, projekt),
+      opiszTablice(kanal, cialo, projekt, aktualne),
+      opiszGraf(kanal, cialo, projekt, aktualne),
     ]);
   };
 
@@ -86,8 +90,14 @@ function przyciskPasa(cialo: HTMLElement, znacznik: string, etykieta: string): H
 }
 
 // Tablica bez pozycji nie jest odmową: projekt może jej po prostu nie mieć.
-async function opiszTablice(kanal: Kanal, cialo: HTMLElement, idProjektu: string): Promise<void> {
+async function opiszTablice(
+  kanal: Kanal,
+  cialo: HTMLElement,
+  idProjektu: string,
+  aktualne: () => boolean,
+): Promise<void> {
   const wynik = await wywolaj(kanal, Command.WorkspaceCanvasGet, { projectId: idProjektu });
+  if (!aktualne()) return;
   const odpowiedz = przyjmij('Tablica projektu', wynik);
   if (odpowiedz === null) return;
   const tablice = odpowiedz.canvasIds?.length ?? 0;
@@ -99,8 +109,14 @@ async function opiszTablice(kanal: Kanal, cialo: HTMLElement, idProjektu: string
       : `${odpowiedz.canvas.name} · tablic: ${tablice}`);
 }
 
-async function opiszGraf(kanal: Kanal, cialo: HTMLElement, idProjektu: string): Promise<void> {
+async function opiszGraf(
+  kanal: Kanal,
+  cialo: HTMLElement,
+  idProjektu: string,
+  aktualne: () => boolean,
+): Promise<void> {
   const wynik = await wywolaj(kanal, Command.WorkspaceKnowledgeGraphGet, { projectId: idProjektu });
+  if (!aktualne()) return;
   const odpowiedz = przyjmij('Graf wiedzy', wynik);
   if (odpowiedz === null) return;
   const graf = odpowiedz.graph;
