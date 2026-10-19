@@ -4,6 +4,7 @@ package core
 import (
 	"context"
 
+	"danacoconsole/server/internal/dane"
 	"danacoconsole/shared"
 )
 
@@ -18,7 +19,10 @@ func (a *adapterAsystenta) ZDomknieciemZastanych() *adapterAsystenta {
 
 // domknijZastaneZlecenia obchodzi okna odtworzone z bazy i zamyka każde
 // zlecenie stojące w `running`. Droga domknięcia jest ta sama co przy zerwaniu
-// w trakcie pracy (`zerwijZlecenie`) — jedno domknięcie, nie dwa.
+// w trakcie pracy (`zerwijZlecenie`) — jedno domknięcie, nie dwa. Przegląd idzie
+// na koncie właściciela sesji okna: zapytania zleceń są zawężone do konta, a
+// kontekst życia rdzenia konta nie niesie, więc bez tego zlecenia kont młodszych
+// zostawałyby w `running` po każdym restarcie.
 func (a *adapterAsystenta) domknijZastaneZlecenia(ctx context.Context) {
 	rejestr := a.nadzorca.Rejestr()
 	for _, sesja := range rejestr.Sesje() {
@@ -26,8 +30,12 @@ func (a *adapterAsystenta) domknijZastaneZlecenia(ctx context.Context) {
 		if err != nil {
 			continue
 		}
+		kontekstKonta := ctx
+		if sesja.KontoId != 0 {
+			kontekstKonta = dane.ZKontemOperatora(ctx, sesja.KontoId)
+		}
 		for _, okno := range okna {
-			zlecenia, err := a.repozytorium.Zlecenia(ctx, okno.Id)
+			zlecenia, err := a.repozytorium.Zlecenia(kontekstKonta, okno.Id)
 			if err != nil {
 				continue
 			}
@@ -35,7 +43,7 @@ func (a *adapterAsystenta) domknijZastaneZlecenia(ctx context.Context) {
 				if zlecenie.Stan != string(shared.AssistantActionStatusRunning) {
 					continue
 				}
-				a.zerwijZlecenie(ctx, zlecenie, zlecenie.Kod, okno.IdSesji,
+				a.zerwijZlecenie(kontekstKonta, zlecenie, zlecenie.Kod, okno.IdSesji,
 					"serwer został zatrzymany w trakcie tury tego zlecenia, a tura nie przeżywa"+
 						" zatrzymania procesu; naprawa: ponowić zlecenie (control: retry)")
 			}

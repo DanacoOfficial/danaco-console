@@ -42,7 +42,7 @@ func (a *adapterDiagnostyki) ZapiszNiepowodzenie(ctx context.Context, n Niepowod
 
 	// Wpis dziennika powstaje zawsze, nawet gdy zapis błędu się nie powiedzie.
 	poziom := poziomKoduBledu(n.Blad.Code)
-	a.zakolejkuj(dane.WpisDiagnostyki{
+	a.zakolejkuj(ctx, dane.WpisDiagnostyki{
 		Kod:      nowyIdentyfikator(przedrostekWpisuDziennika),
 		Chwila:   chwila,
 		Poziom:   poziom,
