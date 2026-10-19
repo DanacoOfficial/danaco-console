@@ -11,9 +11,10 @@ PAKOWANIE="$BUDOWA/packaging"
 SZKIELET="$PAKOWANIE/drzewo"
 ROBOCZY="$PAKOWANIE/roboczy"
 
-# Wersji nie jest podnoszona, bo żadne wydanie nie było jeszcze w użytku; numer
-# wersji zostaje pod kontrolą operatora wydania.
-WERSJA="${DANACO_WERSJA:-2.0.0}"
+# Jedno źródło wersji: tauri.conf.json powłoki. DANACO_WERSJA wciąż ją nadpisuje.
+WERSJA_POWLOKI="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$BUDOWA/desktop/src-tauri/tauri.conf.json" | head -1)"
+WERSJA="${DANACO_WERSJA:-$WERSJA_POWLOKI}"
+[ -n "$WERSJA" ] || { printf 'ODMOWA: nie ustalono wersji (brak DANACO_WERSJA i "version" w tauri.conf.json)\n' >&2; exit 1; }
 DATA="$(date +%Y-%m-%d)"
 KATALOG_WYDANIA="${DANACO_KATALOG_WYDANIA:-$BUDOWA/wydania/$WERSJA-$DATA}"
 

@@ -171,8 +171,14 @@ if [ "$TRYB" = "pelna" ]; then
 		"$PYTHON_PROBY" tools/console/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
 
 	szczebel "Trwałość sesji po przeładowaniu"
-	szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
-		"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+	# Sprawdzian sesji wchodzi kontem, więc bez DANACO_KONTO_PROBY (login:hasło) nie ma czego
+	# mierzyć; pominięcie ma być widoczne z powodem, nie ukryte w ogonie wyniku.
+	if [ -z "${DANACO_KONTO_PROBY:-}" ]; then
+		pominiety "sesja przeżywa przeładowanie karty — ustaw DANACO_KONTO_PROBY=login:hasło (bramę podaje DANACO_BRAMA_PROBY)"
+	else
+		szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
+			"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+	fi
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
 	if DANACO_MODELE="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \

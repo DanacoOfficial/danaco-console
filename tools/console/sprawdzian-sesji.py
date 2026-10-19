@@ -11,10 +11,7 @@ pomija się, bo bez wejścia nie ma czego przeładowywać.
 
 import argparse
 import os
-import pathlib
 import sys
-
-KORZEN = pathlib.Path(__file__).resolve().parent.parent
 
 # Kod wyjścia dla szczebla, którego nie było czym zmierzyć — patrz
 # `sprawdzian-ukladu.py`. Drabina nie melduje pominięcia jako zdanego.
@@ -26,8 +23,10 @@ def main():
     rozbior.add_argument("--adres", default=os.environ.get("DANACO_ADRES_PROBY", ""),
                          help="adres wydania")
     rozbior.add_argument("--konto", default=os.environ.get("DANACO_KONTO_PROBY", ""),
-                         help="konto Operatora, postać login:hasło")
-    rozbior.add_argument("--brama", default="", help="poświadczenie bramy, postać login:hasło")
+                         help="konto Operatora, postać login:hasło; bezpieczniej zmienną "
+                              "DANACO_KONTO_PROBY (argument widać w ps)")
+    rozbior.add_argument("--brama", default=os.environ.get("DANACO_BRAMA_PROBY", ""),
+                         help="poświadczenie bramy, postać login:hasło; bezpieczniej zmienną DANACO_BRAMA_PROBY")
     opcje = rozbior.parse_args()
 
     if not opcje.adres or not opcje.konto:
@@ -53,7 +52,7 @@ def main():
 
     usterki = []
     with sync_playwright() as p:
-        br = p.chromium.launch(args=["--no-sandbox"])
+        br = p.chromium.launch(args=["--no-sandbox"] if os.geteuid() == 0 else [])
         # Telefon: emulacja dotyku i wąskiego ekranu, bo to na nim karta ginie.
         ctx = br.new_context(viewport={"width": 360, "height": 800}, is_mobile=True,
                              has_touch=True, locale="pl-PL", http_credentials=poswiadczenie,

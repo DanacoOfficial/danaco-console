@@ -562,6 +562,21 @@ trybPostaw() {
 	command -v apt-get >/dev/null 2>&1 ||
 		padnij "brak apt-get; warstwy obowiązkowej nie da się postawić automatycznie na tej dystrybucji. Pakiety: $apt"
 	apt-get update
+	# Nazwy zmieniane między wydaniami dystrybucji: gdy wskazanej nie ma w indeksie,
+	# bierzemy zastępczą (apt-get install przerwałby całe postawienie na nieznanym pakiecie).
+	local nazwa zastepcza="" pakiet
+	for pakiet in $apt; do
+		nazwa="$pakiet"
+		if ! apt-cache show "$pakiet" >/dev/null 2>&1; then
+			case "$pakiet" in
+			7zip) nazwa="p7zip-full" ;;
+			chromium-browser) nazwa="chromium" ;;
+			esac
+			[ "$nazwa" = "$pakiet" ] || printf '  pakiet %s nieznany w indeksie — używam %s\n' "$pakiet" "$nazwa"
+		fi
+		zastepcza="$zastepcza $nazwa"
+	done
+	apt="$zastepcza"
 	# Do pakietów wykazu dochodzą pakiety spoza wykazu, z jednego miejsca.
 	# shellcheck disable=SC2086
 	apt-get install -y $apt $PAKIETY_POZA_WYKAZEM

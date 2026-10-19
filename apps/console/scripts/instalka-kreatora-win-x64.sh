@@ -15,7 +15,8 @@ WYKAZ="$KORZEN/apps/console/witryna/wydania.json"
 # wiąże WebView2LoaderStatic.lib, a statyczny CRT zdejmuje zależność od
 # VCRUNTIME — w imporcie zostają wyłącznie biblioteki systemu Windows.
 CEL="x86_64-pc-windows-msvc"
-WERSJA="2.0.0"
+WERSJA="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$KORZEN/apps/console/instalator/src-tauri/tauri.conf.json" | head -1)"
+[ -n "$WERSJA" ] || { echo "ODMOWA: brak wersji w tauri.conf.json" >&2; exit 1; }
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w pakiecie serwera:
 # złożenie próbne nie ma odkładać pliku między wydania.
 WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
@@ -55,7 +56,7 @@ zglos "Sprawdzenie narzędzi"
 # nagłówków i bibliotek Windows, a cc-rs szuka llvm-lib bez przyrostka wersji —
 # na tej maszynie dowiązania stoją w ~/.local/bin.
 export PATH="$HOME/.local/bin:$PATH"
-for narzedzie in cargo rustup cargo-xwin llvm-lib objdump python3; do
+for narzedzie in cargo rustup cargo-xwin llvm-lib objdump python3 file strings; do
   command -v "$narzedzie" >/dev/null \
     || padnij "brak narzędzia: $narzedzie (cargo install cargo-xwin; llvm-lib to dowiązanie do llvm-lib-<wersja> w ~/.local/bin)"
   printf '  jest: %s\n' "$narzedzie"

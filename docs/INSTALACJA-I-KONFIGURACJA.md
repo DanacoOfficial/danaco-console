@@ -1591,6 +1591,28 @@ dopiero próba rozmowy.
 Reguła wspólna dla wszystkich pięciu: **zmienna nieustawiona albo pusta pozostawia wartość
 dotychczasową** (rozdział 8.1). Nie istnieje wartość „wyłącz ustawienie”.
 
+**`DANACO_POBIERANIE_ADRESY_LOKALNE`** — zmienna spoza wykazu pięciu powyżej, czytana wprost przez wspólny
+klient HTTP pobrań (`server/internal/core/klient_http_zewnetrzny.go`). Pobrania spod adresów, które podaje
+strona trzecia albo model — Studio, przeglądarka, badania, Design i webhooki Biblioteki — są domyślnie
+**blokowane**, gdy adres docelowy jest pętlą zwrotną (loopback), prywatny, link-local, z puli CGNAT
+(`100.64.0.0/10`), nieokreślony albo multicastowy; blokada obejmuje też nazwę `localhost` i działa po
+rozwiązaniu nazwy DNS oraz przy każdym przekierowaniu, więc nie da się jej obejść przestawieniem DNS.
+Wartość **`1`** zezwala na takie pobrania (np. własny serwer w sieci wewnętrznej); każda inna wartość, także
+`true`, pozostawia blokadę. Zmienną ustawia się w `/etc/danaco-console/srodowisko` (wdrożenie serwerowe) albo
+w środowisku procesu rdzenia, a zezwolenie obejmuje wszystkie wymienione moduły naraz — należy je włączać tylko
+tam, gdzie sieć wewnętrzna nie niesie usług, których treść cudza strona mogłaby wydobyć (np. metadanych
+chmury pod `169.254.169.254`).
+
+**Poczta na portach 143 i 25 wymaga STARTTLS.** Skrzynka bez szyfrowania od początku połączenia (odbiór na
+143, wysyłka na 25 albo 587) musi podnieść połączenie poleceniem STARTTLS. Gdy serwer poczty nie oferuje
+STARTTLS albo je odrzuci, rdzeń kończy połączenie błędem — **nie schodzi po cichu na jawny tekst**, bo
+atakujący na ścieżce mógłby obciąć odpowiedź serwera i wymusić jawny LOGIN. Wyjątkiem jest host pętli
+zwrotnej (`localhost`, `127.0.0.0/8`, `::1`), bo ruch nie opuszcza maszyny. Poza nim należy włączyć
+STARTTLS na serwerze poczty albo użyć portów szyfrowanych od początku (993 dla odbioru, 465 dla wysyłki).
+Osobna jest skrzynka nadawcza platformy: zmienna `DANACO_NADAWCA_STARTTLS` przyjmuje wartość logiczną
+(`true` albo `false`; inny zapis zatrzymuje start), a `false` ma sens wyłącznie dla przekaźnika na tej samej
+maszynie (komentarz w `/etc/danaco-console/srodowisko`).
+
 ### 12.3 Zmienne świadomie nieobecne
 
 Wzorzec `apps/console/.env.example` prowadzi listę ustawień, których **celowo nie ma**, wraz z powodem.
