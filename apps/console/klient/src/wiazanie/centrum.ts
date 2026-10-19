@@ -78,7 +78,8 @@ import { zwiazAgents, zwolnijAgents } from './agents.ts';
 import { zwiazDesign, zwolnijDesign } from './design.ts';
 import { zwiazTerminal, zwolnijTerminal } from './terminal.ts';
 import { dolozPozycjeSesji, prowadzNarzedziaSesji, zamknijSesje } from './sesja-narzedzia.ts';
-import { zwiazDostepUstawien } from './ustawienia-dostep.ts';
+import { dolozPunktZKatalogu, zwiazDostepUstawien } from './ustawienia-dostep.ts';
+import { naKatalogRoboczy } from './wejscie-powloka.ts';
 import { zwiazHistorieUstawien } from './ustawienia-historia.ts';
 import { zwiazKonfiguracjeUstawien } from './ustawienia-konfiguracja.ts';
 import { zwiazNawiazania } from './ustawienia-nawiazania.ts';
@@ -129,6 +130,12 @@ export function zwiazCentrum(kanal: Kanal | undefined = globalThis.DanacoKanal):
   };
   odswiez();
   zwiazPowiadomienia(kanal);
+  // Wybór katalogu z zasobnika powłoki otwiera pytanie o nowy punkt dostępu; poza powłoką nasłuch nie powstaje.
+  void naKatalogRoboczy((sciezka) => {
+    dolozPunktZKatalogu(kanal, sciezka);
+  }).catch((blad: unknown) => {
+    console.error('Nasłuch katalogu z zasobnika nie powstał', blad);
+  });
   void wypelnijKomponenty(kanal);
   void wypelnijProjekty(kanal);
   void wypelnijSrodowiska(kanal, wezly.obszar);
