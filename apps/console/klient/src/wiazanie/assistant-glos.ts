@@ -1,7 +1,8 @@
 // Głos w oknie Assistant: gotowość toru mowy, nasłuch, słowo budzące oraz
 // praca na nagraniu — wniesienie, odczyt i spisanie.
-import { Command, ListenMode } from '../../../shared/contract.ts';
+import { Command, EventType, ListenMode } from '../../../shared/contract.ts';
 import { liczbaDziesietna } from '../model/liczba.ts';
+import { zglosUchwyt } from '../polaczenie/rozdzielacz-zdarzen.ts';
 import type { Kanal } from '../protokol/kanal.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
@@ -61,6 +62,37 @@ export function zwiazGlosAsystenta(
     void wykonaj(otoczenie, kod, 'panel-voice');
   }, przy);
   if (zdejmij !== null) dolacz(zdejmij);
+  dolacz(sluchajNasluchu(otoczenie));
+}
+
+/* Nasłuch odpowiada zdarzeniami, nie odpowiedzią komendy: bez uchwytów komunikat
+   „mowa przyjdzie zdarzeniem" obiecywałby coś, czego okno nigdzie nie pokazuje.
+   Tekst częściowy bywa poprawiany następnym zdarzeniem, więc zastępuje poprzedni
+   niedomknięty wiersz; domknięta wypowiedź zostaje w wykazie. */
+const NAJWIECEJ_WIERSZY_NASLUCHU = 50;
+
+function sluchajNasluchu(otoczenie: Otoczenie): () => void {
+  const wiersze: string[] = [];
+  let ostatniDomkniety = true;
+  const wlasne = (idOknaZdarzenia: string): boolean =>
+    otoczenie.idOkna() !== '' && idOknaZdarzenia === otoczenie.idOkna();
+  const odlaczenia = [
+    zglosUchwyt(EventType.SpeechListenPartial, (tresc) => {
+      if (!wlasne(tresc.windowId)) return;
+      if (!ostatniDomkniety) wiersze.pop();
+      wiersze.push(tresc.final ? tresc.transcript : `${tresc.transcript} …`);
+      ostatniDomkniety = tresc.final;
+      if (wiersze.length > NAJWIECEJ_WIERSZY_NASLUCHU) wiersze.shift();
+      wypelnij(otoczenie.korzen, wiersze);
+    }),
+    zglosUchwyt(EventType.SpeechWakeDetected, (tresc) => {
+      if (!wlasne(tresc.windowId)) return;
+      oglos(NAGLOWEK, `Usłyszano słowo budzące „${tresc.phrase}".`);
+    }),
+  ];
+  return () => {
+    for (const odlacz of odlaczenia) odlacz();
+  };
 }
 
 function wypelnij(korzen: Element, wiersze: string[]): void {
