@@ -262,7 +262,7 @@ func celeWolania(ctx context.Context, repozytorium dane.RepozytoriumPowiadomien)
 	}
 	cele := make([]Cel, 0, len(rejestracje))
 	for _, r := range rejestracje {
-		cel := Cel{Rejestracja: r.ID, Kanal: r.Kanal, KluczKanalu: r.KluczKanalu}
+		cel := Cel{Rejestracja: r.ID, Kanal: r.Kanal, KluczKanalu: r.KluczKanalu, KontoID: r.KontoID}
 		if r.Etykieta != nil {
 			cel.Etykieta = *r.Etykieta
 		}
@@ -277,6 +277,11 @@ func celeWolania(ctx context.Context, repozytorium dane.RepozytoriumPowiadomien)
 func rozeslij(ctx context.Context, nad Nadajnik, cele []Cel, p dane.Powiadomienie) []int64 {
 	przyjeli := make([]int64, 0, len(cele))
 	for _, cel := range cele {
+		// Powiadomienie niesie treść pracy jednego konta; urządzenie innego konta
+		// nie jest jego adresatem, choćby było czynne i podłączone.
+		if cel.KontoID != p.KontoID {
+			continue
+		}
 		if nad.Zawolaj(ctx, cel, p) {
 			przyjeli = append(przyjeli, cel.Rejestracja)
 		}
