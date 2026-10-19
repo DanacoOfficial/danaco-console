@@ -64,7 +64,7 @@ jobs:
 
       - name: Zaleznosci
         working-directory: apps/console/klient
-        run: npm ci
+        run: npm ci --include=dev
 
       - name: Typy
         working-directory: apps/console/klient
