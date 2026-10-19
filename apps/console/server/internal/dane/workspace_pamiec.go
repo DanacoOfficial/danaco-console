@@ -32,6 +32,11 @@ const (
 	                       w.przypiety, w.pochodzenie, z.kod, w.klucz_zasiegu,
 	                       w.utworzono, w.zaktualizowano`
 
+	// Wpis nie niesie własnego wskazania konta; należy do konta projektu, na którym
+	// wisi. Warunek stoi podzapytaniem, bo w złączeniu `konto_id` wskazywałoby
+	// więcej niż jedną tabelę.
+	projektWKoncie = `projekt_id IN (SELECT id FROM projekt WHERE ` + WarunekKonta + `)`
+
 	zrodloWpisuPamieci = ` FROM wpis_pamieci_projektu w
 	                       JOIN projekt p ON p.id = w.projekt_id
 	                       JOIN poziom_zasiegu z ON z.id = w.poziom_zasiegu_id`
@@ -46,31 +51,32 @@ const (
 	                         pochodzenie = excluded.pochodzenie,
 	                         poziom_zasiegu_id = excluded.poziom_zasiegu_id,
 	                         klucz_zasiegu = excluded.klucz_zasiegu,
-	                         zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ','now')`
+	                         zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+	                     WHERE ` + projektWKoncie
 
 	pobierzWpisPamieci = `SELECT ` + kolumnyWpisuPamieci + zrodloWpisuPamieci +
-		` WHERE w.identyfikator_zewnetrzny = ?`
+		` WHERE w.identyfikator_zewnetrzny = ? AND w.` + projektWKoncie
 
 	// Wpisy przypięte idą na początek wykazu pamięci; w obrębie grupy decyduje
 	// czas ostatniej zmiany wpisu.
 	listaWpisowPamieci = `SELECT ` + kolumnyWpisuPamieci + zrodloWpisuPamieci +
-		` WHERE w.projekt_id = ?
+		` WHERE w.projekt_id = ? AND w.` + projektWKoncie + `
 		  ORDER BY w.przypiety DESC, w.zaktualizowano DESC
 		  LIMIT ?`
 
 	listaWpisowWspoldzielonych = `SELECT ` + kolumnyWpisuPamieci + zrodloWpisuPamieci +
-		` WHERE w.projekt_id <> ? AND z.pierwszenstwo < (
+		` WHERE w.projekt_id <> ? AND w.` + projektWKoncie + ` AND z.pierwszenstwo < (
 		      SELECT pierwszenstwo FROM poziom_zasiegu WHERE kod = 'projekt')
 		  ORDER BY w.przypiety DESC, w.zaktualizowano DESC
 		  LIMIT ?`
 
-	usunWpisPamieci = `DELETE FROM wpis_pamieci_projektu WHERE identyfikator_zewnetrzny = ?`
+	usunWpisPamieci = `DELETE FROM wpis_pamieci_projektu WHERE identyfikator_zewnetrzny = ? AND ` + projektWKoncie
 
 	przestawZasiegWpisuPamieci = `UPDATE wpis_pamieci_projektu
 	                              SET poziom_zasiegu_id = (SELECT id FROM poziom_zasiegu WHERE kod = ?),
 	                                  klucz_zasiegu = ?,
 	                                  zaktualizowano = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-	                              WHERE identyfikator_zewnetrzny = ?`
+	                              WHERE identyfikator_zewnetrzny = ? AND ` + projektWKoncie
 )
 
 // ZapiszWpisPamieci zakłada wpis albo nadpisuje wpis o tym samym identyfikatorze
@@ -93,11 +99,15 @@ func (r *repozytoriumPrzestrzeniRoboczej) ZapiszWpisPamieci(ctx context.Context,
 	if err != nil {
 		return WpisPamieciProjektu{}, err
 	}
-	_, err = polecenie.ExecContext(ctx, wpis.ProjektID, wpis.Identyfikator, wpis.Tresc,
-		liczbaLogiczna(wpis.Przypiety), pochodzenie, poziom, wpis.KluczZasiegu)
+	wynik, err := polecenie.ExecContext(ctx, wpis.ProjektID, wpis.Identyfikator, wpis.Tresc,
+		liczbaLogiczna(wpis.Przypiety), pochodzenie, poziom, wpis.KluczZasiegu, KontoOperatora(ctx))
 	if err != nil {
 		return WpisPamieciProjektu{}, fmt.Errorf("dane: nie można zapisać wpisu pamięci %q: %w",
 			wpis.Identyfikator, err)
+	}
+	// Identyfikator zajęty przez wpis innego konta zatrzymuje człon DO UPDATE bez błędu silnika.
+	if err := sprawdzTrafienieZapisu(wynik, "wpis pamięci", wpis.Identyfikator); err != nil {
+		return WpisPamieciProjektu{}, err
 	}
 	return r.wpisPamieci(ctx, wpis.Identyfikator)
 }
@@ -107,7 +117,8 @@ func (r *repozytoriumPrzestrzeniRoboczej) ZapiszWpisPamieci(ctx context.Context,
 func (r *repozytoriumPrzestrzeniRoboczej) WpisyPamieci(ctx context.Context,
 	projektID int64, limit int) ([]WpisPamieciProjektu, error) {
 
-	return r.wpisy(ctx, listaWpisowPamieci, "pamięci projektu", projektID, granicaWykazu(limit))
+	return r.wpisy(ctx, listaWpisowPamieci, "pamięci projektu",
+		projektID, KontoOperatora(ctx), granicaWykazu(limit))
 }
 
 // WpisyPamieciWspoldzielone zwraca ustalenia innych projektów zapisane na
@@ -116,7 +127,7 @@ func (r *repozytoriumPrzestrzeniRoboczej) WpisyPamieciWspoldzielone(ctx context.
 	projektID int64, limit int) ([]WpisPamieciProjektu, error) {
 
 	return r.wpisy(ctx, listaWpisowWspoldzielonych, "pamięci współdzielonej",
-		projektID, granicaWykazu(limit))
+		projektID, KontoOperatora(ctx), granicaWykazu(limit))
 }
 
 // WpisPamieciPoIdentyfikatorze zwraca jeden wpis pamięci; drugi wynik
@@ -131,7 +142,7 @@ func (r *repozytoriumPrzestrzeniRoboczej) WpisPamieciPoIdentyfikatorze(ctx conte
 	if err != nil {
 		return WpisPamieciProjektu{}, false, err
 	}
-	wpis, err := odczytajWpisPamieci(polecenie.QueryRowContext(ctx, identyfikator))
+	wpis, err := odczytajWpisPamieci(polecenie.QueryRowContext(ctx, identyfikator, KontoOperatora(ctx)))
 	if errors.Is(err, sql.ErrNoRows) {
 		return WpisPamieciProjektu{}, false, nil
 	}
@@ -154,7 +165,7 @@ func (r *repozytoriumPrzestrzeniRoboczej) UsunWpisPamieci(ctx context.Context,
 	if err != nil {
 		return false, err
 	}
-	wynik, err := polecenie.ExecContext(ctx, identyfikator)
+	wynik, err := polecenie.ExecContext(ctx, identyfikator, KontoOperatora(ctx))
 	if err != nil {
 		return false, fmt.Errorf("dane: nie można usunąć wpisu pamięci %q: %w", identyfikator, err)
 	}
@@ -181,9 +192,14 @@ func (r *repozytoriumPrzestrzeniRoboczej) PrzestawZasiegWpisuPamieci(ctx context
 	if err != nil {
 		return WpisPamieciProjektu{}, err
 	}
-	if _, err := polecenie.ExecContext(ctx, kod, kluczZasiegu, identyfikator); err != nil {
+	wynik, err := polecenie.ExecContext(ctx, kod, kluczZasiegu, identyfikator, KontoOperatora(ctx))
+	if err != nil {
 		return WpisPamieciProjektu{}, fmt.Errorf(
 			"dane: nie można przestawić zasięgu wpisu pamięci %q: %w", identyfikator, err)
+	}
+	if zmienione, err := wynik.RowsAffected(); err == nil && zmienione == 0 {
+		return WpisPamieciProjektu{}, fmt.Errorf("dane: wpisu pamięci %q nie ma w koncie żądania: %w",
+			identyfikator, ErrBrakWiersza)
 	}
 	return r.wpisPamieci(ctx, identyfikator)
 }
@@ -197,7 +213,7 @@ func (r *repozytoriumPrzestrzeniRoboczej) wpisPamieci(ctx context.Context,
 	if err != nil {
 		return WpisPamieciProjektu{}, err
 	}
-	wpis, err := odczytajWpisPamieci(polecenie.QueryRowContext(ctx, identyfikator))
+	wpis, err := odczytajWpisPamieci(polecenie.QueryRowContext(ctx, identyfikator, KontoOperatora(ctx)))
 	if err != nil {
 		return WpisPamieciProjektu{}, fmt.Errorf("dane: nieczytelny wpis pamięci %q: %w",
 			identyfikator, err)

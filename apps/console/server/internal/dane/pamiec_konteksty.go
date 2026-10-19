@@ -333,8 +333,10 @@ func (r *repozytoriumKontekstowPamieci) LiczbaWpisowPamieciProfilu(ctx context.C
 	granica string) (int, error) {
 
 	liczba := 0
+	// Wpisy wiszą na projektach i do konta należą przez projekt; cudzych nie liczy się do zasady konta żądania.
 	err := r.db.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM wpis_pamieci_projektu WHERE utworzono <= ?`, granica).Scan(&liczba)
+		`SELECT COUNT(*) FROM wpis_pamieci_projektu WHERE utworzono <= ? AND `+projektWKoncie,
+		granica, KontoOperatora(ctx)).Scan(&liczba)
 	if err != nil {
 		return 0, fmt.Errorf("dane: nie można policzyć wpisów pamięci objętych zasadą: %w", err)
 	}

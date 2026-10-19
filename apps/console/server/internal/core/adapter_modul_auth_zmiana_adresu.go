@@ -265,6 +265,12 @@ func (a *adapterUwierzytelnienia) PotwierdzZmianeAdresu(ctx context.Context,
 			"Kod jest nieprawidłowy.")
 	}
 	if err := a.konto.UstawAdresKonta(ctx, kontoId, zamowienie.AdresNowy); err != nil {
+		if errors.Is(err, dane.ErrKolizjaWiersza) {
+			// Adres zajęto między zamówieniem a potwierdzeniem; zamówienie nie ma już czego domykać.
+			_ = a.zmianaAdresu.ZamknijZmiane(ctx, zamowienie.KontoId, zamowienie.Utworzono)
+			return shared.AuthEmailChangeConfirmResponse{}, bladBramkiZPowodem(shared.ErrorCodeConflict,
+				PowodKolizjaDanych, "Ten adres należy już do innego konta. Zamów zmianę na inny adres.")
+		}
 		return shared.AuthEmailChangeConfirmResponse{}, err
 	}
 	// Zamknięcie zdejmuje razem z kodem drogę wycofania: zmiany domkniętej nie
