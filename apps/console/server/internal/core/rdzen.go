@@ -35,6 +35,8 @@ type Rdzen struct {
 	konta RozpoznanieKontaSesji
 	// przynaleznosc mówi, czyja jest sesja i czyje okno; bez niej rdzeń nie odcina cudzych identyfikatorów.
 	przynaleznosc PrzynaleznoscBytow
+	// sciezki pilnuje izolacji plików okna wobec ścieżek z żądań modelu; bez niej ścieżki nie są sprawdzane.
+	sciezki StrazSciezekModelu
 }
 
 // RozpoznanieKontaSesji oddaje konto, któremu wydano sesję bramki o podanym
@@ -97,6 +99,11 @@ func (r *Rdzen) WykonajZadanie(ctx context.Context, z protocol.Request) protocol
 		return protocol.KopertaBledu(z.Koperta(), blad)
 	}
 	if blad := r.odmowaZakresu(ctx, z); blad != nil {
+		r.odnotujNiepowodzenie(ctx, z, blad)
+		return protocol.KopertaBledu(z.Koperta(), *blad)
+	}
+	// Ścieżka z żądania modelu nie wychodzi poza obszar okna z włączoną izolacją plików.
+	if blad := r.odmowaSciezki(ctx, z); blad != nil {
 		r.odnotujNiepowodzenie(ctx, z, blad)
 		return protocol.KopertaBledu(z.Koperta(), *blad)
 	}

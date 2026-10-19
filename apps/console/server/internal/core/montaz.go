@@ -157,6 +157,9 @@ func Zmontuj(kontekst context.Context, m Montaz) (*Zmontowany, error) {
 	// Sesje i okna żyją w rejestrze nadzorcy; granicę konta na nich rdzeń pilnuje sam.
 	rdzen.ZPrzynaleznosciaBytow(przynaleznoscZRejestru{
 		rejestr: nadzorca.Rejestr(), konta: repozytoria.KontoWlasciciela})
+	// Ścieżki z żądań modelu (sourcePath i pokrewne) respektują izolację plików okna, o ile jest włączona.
+	rdzen.ZeStrazaSciezekModelu(nowaIzolacjaSciezekModelu(rozstrzygacz, katalogRoboczy, nadzorca.Rejestr(),
+		noweMostyOkna(repozytoria.Nadania, repozytoria.PunktyDostepu, repozytoria.Okna)))
 	rdzen.ZObserwatoremNiepowodzen(diagnostyka)
 	// Diagnostyka jest odbiorcą odmów — zdarzenia zaczepów mają być w Errors
 	// Panel faktami, nie ciszą.
