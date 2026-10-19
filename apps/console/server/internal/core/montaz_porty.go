@@ -261,6 +261,7 @@ func zlozPorty(s skladPortow) Porty {
 			ZArsenalem(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Poczta: nowyAdapterPoczty(s.repozytoria.SkrzynkiOperatora()).
 			ZSejfem(sejf).ZKatalogiemDanych(katalogDanych).
+			ZJawnymTekstem(s.montaz.Konfiguracja.PocztaJawnyTekst).
 			ZZasobami(s.repozytoria.Design),
 		NarzedziaSesji: s.dolozenia,
 		Doradcy:        s.doradcy,

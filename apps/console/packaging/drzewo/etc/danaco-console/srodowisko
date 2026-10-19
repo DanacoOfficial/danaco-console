@@ -64,6 +64,13 @@ DANACO_LOGIN_REQUIRED=true
 # Zejście do rozmowy otwartym tekstem dla przekaźnika na tej samej maszynie:
 # DANACO_NADAWCA_STARTTLS=false
 
+# ── Poczta Operatora ─────────────────────────────────────────────────────────
+# Skrzynka IMAP/SMTP na porcie nieszyfrowanym musi podnieść połączenie
+# STARTTLS-em; domyślnie brak STARTTLS jest błędem. 1 dopuszcza jawny tekst dla
+# WSZYSTKICH skrzynek (login i listy idą otwartym tekstem) — tylko dla serwera
+# poczty w zaufanej sieci. Host pętli zwrotnej jest zwolniony bez tej zmiennej.
+# DANACO_POCZTA_JAWNY_TEKST=1
+
 # ── Arsenał mowy i modeli ────────────────────────────────────────────────────
 # Zmienne DANACO_KATALOG_MODELI i DANACO_SRODOWISKO_MOWY (domyślnie
 # /opt/danaco-arsenal/modele-mowy i /opt/danaco-arsenal/mowa) czyta wyłącznie

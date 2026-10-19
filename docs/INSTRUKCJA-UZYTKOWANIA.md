@@ -462,6 +462,7 @@ Rdzeń odczytuje dwadzieścia dwie zmienne środowiska, które wymienia funkcja 
 | `DANACO_POCHODZENIA`, `DANACO_LOGIN_REQUIRED` | `--pochodzenia`, `--wymog-logowania` | pochodzenia gniazda i wymóg logowania |
 | `DANACO_BRAMKA_ZNIESIONA`, `DANACO_SEKRET_NAWIAZANIA`, `DANACO_ENCRYPTION_KEY`, `DANACO_ADRES_KONSOLI` | brak | zniesienie bramki, sekret nawiązania gniazda, plik klucza sejfu, publiczny adres Konsoli |
 | `DANACO_NADAWCA_HOST`, `DANACO_SENDER_PORT`, `DANACO_NADAWCA_UZYTKOWNIK`, `DANACO_NADAWCA_SEKRET`, `DANACO_NADAWCA_ADRES`, `DANACO_NADAWCA_NAZWA`, `DANACO_NADAWCA_STARTTLS` | brak | konto nadawcze platformy (listy systemowe) |
+| `DANACO_POCZTA_JAWNY_TEKST` | brak | globalna zgoda na jawny tekst (bez STARTTLS) dla IMAP i SMTP skrzynek Operatorów; domyślnie wyłączona, szczegóły i ostrzeżenie w `docs/INSTALACJA-I-KONFIGURACJA.md` |
 
 Powłoka odczytuje pięć zmiennych:
 

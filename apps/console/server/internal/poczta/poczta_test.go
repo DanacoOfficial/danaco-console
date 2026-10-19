@@ -93,6 +93,10 @@ func TestPolaczJawnymGniazdem_BezZgodyOdmowaStarttlsToBlad(t *testing.T) {
 		_ = k.Close()
 		t.Fatal("bez zgody na jawny tekst odmowa STARTTLS musi być błędem")
 	}
+	// Komunikat wskazuje Operatorowi serwera zmienną, która zgodę nadaje.
+	if !strings.Contains(err.Error(), ZmiennaJawnegoTekstu) {
+		t.Errorf("błąd nie wskazuje zmiennej %s: %v", ZmiennaJawnegoTekstu, err)
+	}
 }
 
 func TestPolaczJawnymGniazdem_ZeZgodaSchodziNaJawne(t *testing.T) {

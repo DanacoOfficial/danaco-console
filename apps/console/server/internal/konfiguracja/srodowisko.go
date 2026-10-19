@@ -48,6 +48,13 @@ const (
 	zmiennaNadawcaNazwa      = "DANACO_NADAWCA_NAZWA"
 	zmiennaNadawcaStartTLS   = "DANACO_NADAWCA_STARTTLS"
 
+	// Globalna zgoda na zejście skrzynek poczty Operatora (IMAP i SMTP) do
+	// jawnego tekstu, gdy serwer nie oferuje STARTTLS. Nazwa jest zgodna z
+	// DANACO_POCZTA_*, które poczta/rozpoznanie.go czyta przy rozpoznawaniu
+	// konta; pakiet poczta niesie jej kopię (poczta.ZmiennaJawnegoTekstu) na
+	// potrzeby komunikatów o błędach.
+	zmiennaPocztaJawnyTekst = "DANACO_POCZTA_JAWNY_TEKST"
+
 	// Publiczny adres Konsoli, pod ktory kieruja odsylacze z listow.
 	// Osobny od DANACO_ADRES, ktory niesie gniazdo nasluchu rdzenia.
 	zmiennaAdresKonsoli = "DANACO_ADRES_KONSOLI"
@@ -66,7 +73,7 @@ func ZmienneSrodowiska() []string {
 		zmiennaKluczSejfu, zmiennaAdresKonsoli,
 		zmiennaNadawcaHost, zmiennaNadawcaPort, zmiennaNadawcaUzytkownik,
 		zmiennaNadawcaSekret, zmiennaNadawcaAdres, zmiennaNadawcaNazwa,
-		zmiennaNadawcaStartTLS,
+		zmiennaNadawcaStartTLS, zmiennaPocztaJawnyTekst,
 	}
 }
 
@@ -140,6 +147,16 @@ func zastosujSrodowisko(kon *Konfiguracja, odczyt func(string) string) error {
 				zmiennaNadawcaStartTLS, tekst)
 		}
 		kon.NadawcaStartTLS = &startTLS
+	}
+	if tekst := odczyt(zmiennaPocztaJawnyTekst); tekst != "" {
+		// Zgoda na jawny tekst jest wyborem świadomym: wartość nieczytelna
+		// zatrzymuje start, zamiast po cichu znaczyć tak albo nie.
+		jawny, err := strconv.ParseBool(tekst)
+		if err != nil {
+			return fmt.Errorf("%s: wartość %q nie jest wartością logiczną (1|true|0|false)",
+				zmiennaPocztaJawnyTekst, tekst)
+		}
+		kon.PocztaJawnyTekst = jawny
 	}
 	if tekst := odczyt(zmiennaWszystkieInterfejsy); tekst != "" {
 		// Wartość nieczytelna zatrzymuje start, zamiast po cichu znaczyć nie,

@@ -24,6 +24,30 @@ func TestPortNadawcyZeSrodowiska(t *testing.T) {
 	}
 }
 
+// Zgoda na jawny tekst poczty jest domyślnie wyłączona (fail-closed), a zmienna
+// przyjmuje zapisy logiczne; zapis nieczytelny zatrzymuje start.
+func TestPocztaJawnyTekstZeSrodowiska(t *testing.T) {
+	kon, err := zastosuj(t, map[string]string{})
+	if err != nil || kon.PocztaJawnyTekst {
+		t.Fatalf("bez zmiennej zgoda ma być wyłączona: %v, %v", kon.PocztaJawnyTekst, err)
+	}
+	for _, wartosc := range []string{"1", "true", "TRUE"} {
+		kon, err = zastosuj(t, map[string]string{"DANACO_POCZTA_JAWNY_TEKST": wartosc})
+		if err != nil || !kon.PocztaJawnyTekst {
+			t.Errorf("wartość %q miała włączyć zgodę: %v, %v", wartosc, kon.PocztaJawnyTekst, err)
+		}
+	}
+	for _, wartosc := range []string{"0", "false"} {
+		kon, err = zastosuj(t, map[string]string{"DANACO_POCZTA_JAWNY_TEKST": wartosc})
+		if err != nil || kon.PocztaJawnyTekst {
+			t.Errorf("wartość %q miała zostawić zgodę wyłączoną: %v, %v", wartosc, kon.PocztaJawnyTekst, err)
+		}
+	}
+	if _, err = zastosuj(t, map[string]string{"DANACO_POCZTA_JAWNY_TEKST": "tak"}); err == nil {
+		t.Error("zapis nieczytelny powinien zatrzymać start")
+	}
+}
+
 func TestPortNadawcyPozaZakresemOdrzucony(t *testing.T) {
 	for _, wartosc := range []string{"0", "-1", "70000", "abc"} {
 		if _, err := zastosuj(t, map[string]string{"DANACO_SENDER_PORT": wartosc}); err == nil {

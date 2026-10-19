@@ -38,6 +38,10 @@ type Konfiguracja struct {
 	// NadawcaStartTLS ma trzy stany: nil oznacza szyfrowanie włączone, false
 	// zejście do tekstu otwartego.
 	NadawcaStartTLS *bool
+	// PocztaJawnyTekst jest globalną zgodą Operatora na zejście skrzynek poczty
+	// (IMAP i SMTP) do jawnego tekstu, gdy serwer nie oferuje STARTTLS.
+	// Domyślnie wyłączona: brak STARTTLS jest wtedy błędem połączenia.
+	PocztaJawnyTekst bool
 	// WszystkieInterfejsy wystawia nasłuch na wszystkich interfejsach, nie
 	// tylko na pętli zwrotnej.
 	WszystkieInterfejsy bool

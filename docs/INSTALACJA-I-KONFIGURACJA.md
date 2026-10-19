@@ -1564,6 +1564,7 @@ Wszystkie nazwy noszą przedrostek `DANACO_`:
 | `DANACO_NADAWCA_ADRES` | brak | `noreply@danaco-group.pl` |
 | `DANACO_NADAWCA_NAZWA` | brak | `Danaco Console` |
 | `DANACO_NADAWCA_STARTTLS` | brak | wartość pusta (szyfrowanie włączone) |
+| `DANACO_POCZTA_JAWNY_TEKST` | brak | wartość pusta (jawny tekst wyłączony; rozdz. 12.2, akapit o STARTTLS) |
 
 Powłoka natywna czyta dodatkowo zmienne **na własny użytek** (`desktop/src-tauri/src/ustawienia.rs`) — nie są to
 zmienne rdzenia, lecz zmienne procesu powłoki. Dwie z nich (`DANACO_PORT` i `DANACO_SEKRET_NAWIAZANIA`)
@@ -1649,6 +1650,19 @@ STARTTLS albo je odrzuci, rdzeń kończy połączenie błędem — **nie schodzi
 atakujący na ścieżce mógłby obciąć odpowiedź serwera i wymusić jawny LOGIN. Wyjątkiem jest host pętli
 zwrotnej (`localhost`, `127.0.0.0/8`, `::1`), bo ruch nie opuszcza maszyny. Poza nim należy włączyć
 STARTTLS na serwerze poczty albo użyć portów szyfrowanych od początku (993 dla odbioru, 465 dla wysyłki).
+
+Dla serwera poczty w **zaufanej sieci**, który STARTTLS nie obsługuje, Operator serwera może to wymaganie
+zdjąć **globalnie** zmienną `DANACO_POCZTA_JAWNY_TEKST` (`1` albo `true`; `0` albo `false` zostawia wymaganie;
+inny zapis zatrzymuje start). Zmienna ustawia zgodę na jawny tekst dla odbioru (IMAP) i wysyłki (SMTP)
+**wszystkich** skrzynek Operatorów tego rdzenia i działa dopiero po ponownym uruchomieniu; nie ma zgody
+per skrzynka. Domyślnie jest wyłączona, a komunikat błędu o braku STARTTLS wskazuje tę zmienną.
+
+> **Ostrzeżenie.** Przy włączonej zgodzie hasło skrzynki (LOGIN, AUTH) i treść listów idą przez sieć
+> **otwartym tekstem**, jeśli serwer nie podniesie połączenia do TLS. Każdy na ścieżce sieciowej może je
+> przeczytać, a także obciąć ofertę STARTTLS i wymusić zejście na jawny tekst. Zmienną wolno ustawić wyłącznie
+> wtedy, gdy całą ścieżkę do serwera poczty kontroluje właściciel instalacji; w pozostałych wypadkach włącz
+> STARTTLS na serwerze albo użyj portów 993 i 465. Zmienna nie dotyczy skrzynki nadawczej platformy, która ma
+> osobną zmienną `DANACO_NADAWCA_STARTTLS`.
 Osobna jest skrzynka nadawcza platformy: zmienna `DANACO_NADAWCA_STARTTLS` przyjmuje wartość logiczną
 (`true` albo `false`; inny zapis zatrzymuje start), a `false` ma sens wyłącznie dla przekaźnika na tej samej
 maszynie (komentarz w `/etc/danaco-console/srodowisko`).

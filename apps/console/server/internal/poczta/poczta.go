@@ -46,8 +46,15 @@ type Nastawy struct {
 	// porcie nieszyfrowanym MUSI podnieść połączenie STARTTLS-em, a odmowa
 	// serwera kończy się błędem, nie cichym zejściem na jawny tekst. Host
 	// pętli zwrotnej (loopback) jest zwolniony — ruch nie opuszcza maszyny.
+	// Rdzeń ustawia je globalnie zmienną środowiska DANACO_POCZTA_JAWNY_TEKST.
 	DopuscJawnyTekst bool
 }
+
+// ZmiennaJawnegoTekstu nazywa zmienną środowiska, którą Operator serwera dopuszcza
+// jawny tekst dla wszystkich skrzynek (Nastawy.DopuscJawnyTekst). Kopia nazwy z
+// pakietu konfiguracji, który tu nie sięga; komunikaty o błędach wskazują ją
+// Operatorowi.
+const ZmiennaJawnegoTekstu = "DANACO_POCZTA_JAWNY_TEKST"
 
 // czyPetlaZwrotna mówi, czy host wskazuje tę samą maszynę (localhost,
 // 127.0.0.0/8, ::1).
@@ -210,8 +217,9 @@ func polaczJawnymGniazdem(adres string, opcje *imapclient.Options, dopuscJawny b
 	}
 	if !dopuscJawny {
 		return nil, fmt.Errorf("serwer nie podniósł połączenia do TLS (STARTTLS): %w — "+
-			"serwer poczty nie schodzi po cichu na jawny tekst; włącz STARTTLS na serwerze "+
-			"albo użyj portu szyfrowanego (993)", err)
+			"serwer poczty nie schodzi po cichu na jawny tekst; włącz STARTTLS na serwerze, "+
+			"użyj portu szyfrowanego (993) albo, dla serwera w zaufanej sieci, ustaw przy starcie "+
+			"zmienną środowiska "+ZmiennaJawnegoTekstu+"=1 (login pójdzie wtedy otwartym tekstem)", err)
 	}
 	return imapclient.DialInsecure(adres, opcje)
 }
