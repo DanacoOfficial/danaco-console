@@ -36,7 +36,9 @@
          ścieżkę o jeden poziom głębiej rozwiązuje adresy paczek względem niej
          i wywraca okno. W przeglądarce pas sterowania oknem jest ukryty, więc
          ta gałąź jest wyłącznie zaporą na wypadek wywołania z klawiatury. */
-      if (D.documentElement.dataset.powloka === 'przegladarka') return;
+      /* W powłoce natywnej zamknięcie obsługuje belka klienta (okno.close() -> schowanie
+         do zasobnika); tu nie wolno nawigować, bo okno ładuje wyłącznie stronę produktu. */
+      if (D.documentElement.dataset.powloka === 'przegladarka' || D.documentElement.dataset.powloka === 'natywna') return;
       if (window.opener && !window.opener.closed) { window.close(); return; }
       if (D.referrer && history.length > 1) { history.back(); return; }
       var dom = oknoZestawu('przeplyw/centrum-dowodzenia.html');
@@ -44,6 +46,9 @@
       return;
     }
 
+    /* W powłoce natywnej minimalizację i maksymalizację wykonuje belka klienta;
+       narracja prototypu („w powłoce natywnej okno schodzi…") stałaby obok realnej czynności. */
+    if (D.documentElement.dataset.powloka === 'natywna') return;
     var opis = OKNO[etykieta];
     if (opis) toast(opis[0], opis[1], 'informacja');
   });
@@ -88,6 +93,9 @@
   D.addEventListener('click', function (e) {
     var b = e.target.closest('.dn-nrz-btn[aria-label]');
     if (!b || b.hasAttribute('data-menu') || b.hasAttribute('data-zwin-szyne') || b.hasAttribute('data-przelacz-motyw')) return;
+    /* To opisy prototypu: w produkcie klient nie wiąże tych przycisków z czynnością,
+       więc komunikat „Widok odświeżony" mówiłby nieprawdę. */
+    if (D.documentElement.dataset.powloka === 'natywna') return;
     var c = CZYNNOSCI[b.getAttribute('aria-label')];
     if (c) toast(c[0], c[1], 'informacja');
   });

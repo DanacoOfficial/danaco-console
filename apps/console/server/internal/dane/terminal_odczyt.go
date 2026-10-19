@@ -14,16 +14,17 @@ const (
 	                         cel_zdalny, port_zdalny, host_kod`
 
 	pobierzKarteTerminala = `SELECT ` + kolumnyKartyTerminala + `
-	                         FROM terminal_karta WHERE kod = ?`
+	                         FROM terminal_karta WHERE kod = ? AND ` + WarunekKonta
 
 	pobierzKartyTerminala = `SELECT ` + kolumnyKartyTerminala + `
-	                         FROM terminal_karta ORDER BY utworzono ASC, id ASC`
+	                         FROM terminal_karta WHERE ` + WarunekKonta + `
+	                         ORDER BY utworzono ASC, id ASC`
 
 	kolumnyProcesuTerminala = `kod, karta_kod, okno_kod, pid, pid_nadrzedny, polecenie,
 	                           inicjator, stan, kod_wyjscia, uruchomiono, zakonczono`
 
 	pobierzProcesTerminala = `SELECT ` + kolumnyProcesuTerminala + `
-	                          FROM terminal_proces WHERE kod = ?`
+	                          FROM terminal_proces WHERE kod = ? AND ` + WarunekKonta
 
 	// Zawężenia wchodzą parametrem, nie sklejaniem tekstu: pusty parametr znaczy
 	// „nie zawężaj”, więc jedno przygotowane zapytanie obsługuje cały filtr.
@@ -33,6 +34,7 @@ const (
 	                             AND (? = '' OR karta_kod = ?)
 	                             AND (? = '' OR stan = ?)
 	                             AND (? = '' OR inicjator = ?)
+	                             AND ` + WarunekKonta + `
 	                           ORDER BY uruchomiono DESC, id DESC`
 )
 
@@ -56,7 +58,7 @@ func (r *repozytoriumTerminala) Karta(ctx context.Context, kod string) (KartaTer
 	if err != nil {
 		return KartaTerminala{}, err
 	}
-	karta, err := odczytajKarteTerminala(polecenie.QueryRowContext(ctx, kod))
+	karta, err := odczytajKarteTerminala(polecenie.QueryRowContext(ctx, kod, KontoOperatora(ctx)))
 	if errors.Is(err, sql.ErrNoRows) {
 		return KartaTerminala{}, ErrBrakWiersza
 	}
@@ -73,7 +75,7 @@ func (r *repozytoriumTerminala) Karty(ctx context.Context) ([]KartaTerminala, er
 	if err != nil {
 		return nil, err
 	}
-	wiersze, err := polecenie.QueryContext(ctx)
+	wiersze, err := polecenie.QueryContext(ctx, KontoOperatora(ctx))
 	if err != nil {
 		return nil, fmt.Errorf("dane: nie można odczytać kart terminala: %w", err)
 	}
@@ -97,7 +99,7 @@ func (r *repozytoriumTerminala) Proces(ctx context.Context, kod string) (ProcesT
 	if err != nil {
 		return ProcesTerminala{}, err
 	}
-	proces, err := odczytajProcesTerminala(polecenie.QueryRowContext(ctx, kod))
+	proces, err := odczytajProcesTerminala(polecenie.QueryRowContext(ctx, kod, KontoOperatora(ctx)))
 	if errors.Is(err, sql.ErrNoRows) {
 		return ProcesTerminala{}, ErrBrakWiersza
 	}
@@ -119,7 +121,7 @@ func (r *repozytoriumTerminala) Procesy(ctx context.Context, filtr FiltrProcesow
 		filtr.OknoKod, filtr.OknoKod,
 		filtr.KartaKod, filtr.KartaKod,
 		stan, stan,
-		inicjator, inicjator)
+		inicjator, inicjator, KontoOperatora(ctx))
 	if err != nil {
 		return nil, fmt.Errorf("dane: nie można odczytać dziennika procesów: %w", err)
 	}

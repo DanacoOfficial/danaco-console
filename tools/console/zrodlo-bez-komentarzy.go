@@ -85,7 +85,8 @@ func main() {
 		}
 		wiersze := bytes.Count(tresc, []byte("\n")) + 1
 		// Granica schodkowa (dopowiedzenie trzecie pozycji 18): 250 znaków
-		// dla każdego pliku, plus 250 za każdy pełny tysiąc wierszy.
+		// dla pliku do 1999 wierszy; od 1000 wierszy granica wynosi 250 za każdy pełny tysiąc
+		// (1000-1999: 250, 2000-2999: 500), zgodnie z rejestrem decyzji.
 		granica := 250
 		if wiersze >= 1000 {
 			granica = (wiersze / 1000) * 250

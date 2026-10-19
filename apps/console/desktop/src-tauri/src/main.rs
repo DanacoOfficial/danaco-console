@@ -38,5 +38,11 @@ fn main() {
         .setup(montaz::zloz)
         .build(tauri::generate_context!())
         .expect("złożenie powłoki Danaco Console")
-        .run(|_aplikacja, _zdarzenie| {});
+        .run(|aplikacja, zdarzenie| {
+            // Każde wyjście z procesu (nie tylko menu zasobnika) wygasza rdzeń poboczny;
+            // inaczej osierocony rdzeń trzymałby port i odrzucał nowy sekret.
+            if let tauri::RunEvent::Exit = zdarzenie {
+                zamkniecie::wygas_rdzen_poboczny(aplikacja);
+            }
+        });
 }

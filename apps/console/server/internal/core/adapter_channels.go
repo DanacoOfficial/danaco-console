@@ -26,6 +26,11 @@ func (a *adapterKanalow) Dodaj(ctx context.Context, z shared.ChannelAddRequest) 
 	if brak := brakiWierszaKanalu(z); brak != "" {
 		return shared.ChannelAddResponse{}, bladWskazaniaKanalu(brak)
 	}
+	if zNarzedzi(ctx) {
+		if err := sprawdzParametryKanaluModelu(ctx, z.Config, ""); err != nil {
+			return shared.ChannelAddResponse{}, err
+		}
+	}
 	kanal := dane.Kanal{
 		Kod:                    nowyIdentyfikator(przedrostekKanalu),
 		Nazwa:                  z.Name,
@@ -63,7 +68,18 @@ func (a *adapterKanalow) Zmien(ctx context.Context, z shared.ChannelUpdateReques
 		kanal.Aktywny = *z.Enabled
 	}
 	if len(z.Config) > 0 {
-		kanal.ParametryJSON = parametryKanalu(z.Config)
+		config := z.Config
+		if zNarzedzi(ctx) {
+			if err := sprawdzZmianeAdresuKanaluZPoswiadczeniem(config, kanal.ParametryJSON,
+				wartoscTekstu(kanal.PoswiadczenieOdwolanie)); err != nil {
+				return shared.ChannelUpdateResponse{}, err
+			}
+			if err := sprawdzParametryKanaluModelu(ctx, config, wartoscTekstu(kanal.PoswiadczenieOdwolanie)); err != nil {
+				return shared.ChannelUpdateResponse{}, err
+			}
+			config = zachowajParametryOperatora(config, kanal.ParametryJSON)
+		}
+		kanal.ParametryJSON = parametryKanalu(config)
 		kanal.PoswiadczenieOdwolanie = odwolaniePoswiadczeniaKanalu(z.Config)
 		kanal.KontoDostawcyID = kontoKanalu(z.Config)
 	}

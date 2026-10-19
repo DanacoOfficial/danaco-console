@@ -44,8 +44,15 @@ func (s *Serwer) rozglosPoza(konto, pomijaneId string, k protocol.Koperta) int {
 		return 0
 	}
 	odbiorcy := 0
+	wymagana := s.ustawienia.dopuszczenie().wymagana
 	for _, p := range s.polaczenia.konta(konto) {
 		if p.Id() == pomijaneId {
+			continue
+		}
+		// Przy wymogu logowania zdarzenie nie idzie do gniazda, które nie ma jeszcze
+		// za sobą bramki: ani przejścia, ani konta przypisanego po sesji, ani
+		// poświadczenia serwera narzędzi (C-04).
+		if wymagana && !p.dopuszczoneDoRozglosu() {
 			continue
 		}
 		if err := p.wyslijBajty(dane); err != nil {

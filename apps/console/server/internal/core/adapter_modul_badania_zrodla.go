@@ -11,7 +11,6 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"errors"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -929,7 +928,7 @@ func trescZadaniaBadania(base64Tresc, sciezka *string) ([]byte, error) {
 		return bajty, nil
 	}
 	if sciezka != nil && strings.TrimSpace(*sciezka) != "" {
-		bajty, err := os.ReadFile(strings.TrimSpace(*sciezka))
+		bajty, err := odczytajPlikZwykly(strings.TrimSpace(*sciezka), granicaPlikuZeSciezki)
 		if err != nil {
 			return nil, protokolBladBadania(shared.ErrorCodeValidationFailed,
 				"nie można odczytać pliku "+*sciezka+": "+err.Error())

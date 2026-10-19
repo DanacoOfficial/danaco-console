@@ -47,7 +47,7 @@ type zlecenieGlosoweAsystenta interface {
 // Wypełnia je adapter przenoszenia kontekstu — ten sam, którym jedzie
 // `context.transfer`, bo komplet okna jest jeden.
 type zrodloKompletuOkna interface {
-	KompletOkna(idOkna string, ograniczenieHistorii int) (shared.ContextBundle, error)
+	KompletOkna(ctx context.Context, idOkna string, ograniczenieHistorii int) (shared.ContextBundle, error)
 }
 
 // nowyAdapterOverlayAod wiąże warstwę overlay z nadzorcą sesji, rejestrem telemetrii

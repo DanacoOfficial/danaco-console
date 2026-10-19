@@ -91,7 +91,7 @@ fn katalog_docelowego_dysku(katalog: &Option<PathBuf>) -> PathBuf {
     najblizszy_istniejacy(&punkt)
 }
 
-fn najblizszy_istniejacy(sciezka: &Path) -> PathBuf {
+pub fn najblizszy_istniejacy(sciezka: &Path) -> PathBuf {
     let mut biezacy = sciezka.to_path_buf();
     loop {
         if biezacy.exists() {

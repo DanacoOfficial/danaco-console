@@ -3,6 +3,7 @@ package remote
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -220,6 +221,7 @@ func Wyslij(ctx context.Context, teraz time.Time) (PodsumowanieWysylki, error) {
 	}
 
 	podsumowanie := PodsumowanieWysylki{}
+	var bledy []error
 	for _, p := range nalezne {
 		wynik, err := repozytorium.Takt(ctx, p.ID, dane.PlanTaktu{
 			Teraz:         znacznik,
@@ -229,9 +231,13 @@ func Wyslij(ctx context.Context, teraz time.Time) (PodsumowanieWysylki, error) {
 			},
 		})
 		if err != nil {
-			// Awaria taktu przerywa przebieg; podsumowanie oddaje to, co
-			// zdążyło się rozstrzygnąć przed błędem.
-			return podsumowanie, err
+			// Zatrute powiadomienie nie blokuje reszty: błąd jest zbierany,
+			// a przebieg idzie dalej, chyba że przerwano kontekst (C-26).
+			bledy = append(bledy, err)
+			if ctx.Err() != nil {
+				break
+			}
+			continue
 		}
 		podsumowanie.Rozpatrzonych++
 		switch {
@@ -245,7 +251,7 @@ func Wyslij(ctx context.Context, teraz time.Time) (PodsumowanieWysylki, error) {
 			podsumowanie.Przelozonych++
 		}
 	}
-	return podsumowanie, nil
+	return podsumowanie, errors.Join(bledy...)
 }
 
 // Funkcja celeWolania składa wykaz adresów z czynnych rejestracji, odczytywany raz na cały przebieg kolejki.
@@ -256,7 +262,7 @@ func celeWolania(ctx context.Context, repozytorium dane.RepozytoriumPowiadomien)
 	}
 	cele := make([]Cel, 0, len(rejestracje))
 	for _, r := range rejestracje {
-		cel := Cel{Rejestracja: r.ID, Kanal: r.Kanal, KluczKanalu: r.KluczKanalu}
+		cel := Cel{Rejestracja: r.ID, Kanal: r.Kanal, KluczKanalu: r.KluczKanalu, KontoID: r.KontoID}
 		if r.Etykieta != nil {
 			cel.Etykieta = *r.Etykieta
 		}
@@ -271,6 +277,11 @@ func celeWolania(ctx context.Context, repozytorium dane.RepozytoriumPowiadomien)
 func rozeslij(ctx context.Context, nad Nadajnik, cele []Cel, p dane.Powiadomienie) []int64 {
 	przyjeli := make([]int64, 0, len(cele))
 	for _, cel := range cele {
+		// Powiadomienie niesie treść pracy jednego konta; urządzenie innego konta
+		// nie jest jego adresatem, choćby było czynne i podłączone.
+		if cel.KontoID != p.KontoID {
+			continue
+		}
 		if nad.Zawolaj(ctx, cel, p) {
 			przyjeli = append(przyjeli, cel.Rejestracja)
 		}

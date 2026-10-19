@@ -45,7 +45,11 @@ def poswiadczenieSondy():
     dane = {"login": f"sonda-{znak}", "email": f"sonda-{znak}@danaco-group.pl",
             "haslo": haslo}
     PLIK_KONTA.parent.mkdir(parents=True, exist_ok=True)
-    PLIK_KONTA.write_text(json.dumps(dane, ensure_ascii=False, indent=1))
+    # Plik powstaje od razu z prawami 0600: write_text + chmod zostawiałoby chwilę,
+    # w której hasło czyta każdy użytkownik maszyny.
+    deskryptor = os.open(PLIK_KONTA, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(deskryptor, "w") as plik:
+        plik.write(json.dumps(dane, ensure_ascii=False, indent=1))
     PLIK_KONTA.chmod(0o600)
     return dane, True
 
@@ -202,7 +206,9 @@ def main():
     rozbior = argparse.ArgumentParser(description=__doc__)
     rozbior.add_argument("--adres", default=os.environ.get("DANACO_TEST_ADDRESS", ""),
                          help="adres wydania; bez niego szczebel schodzi jako pominięty")
-    rozbior.add_argument("--uzytkownik", default="", help="poświadczenie bramy, postać login:hasło")
+    rozbior.add_argument("--uzytkownik", default=os.environ.get("DANACO_TEST_GATE", ""),
+                         help="poświadczenie bramy, postać login:hasło; bezpieczniej zmienną DANACO_TEST_GATE "
+                              "(argument widać w ps)")
     rozbior.add_argument("--zapis", default="", help="plik, do którego idzie pełny pomiar")
     opcje = rozbior.parse_args()
 
@@ -249,7 +255,7 @@ def main():
         if bledy:
             usterki.append(f"{nazwa}: {len(bledy)} błędów strony")
     with sync_playwright() as p:
-        br = p.chromium.launch(args=["--no-sandbox"])
+        br = p.chromium.launch(args=["--no-sandbox"] if os.geteuid() == 0 else [])
         for nazwa, szer, wys in SZEROKOSCI:
             ctx = br.new_context(viewport={"width": szer, "height": wys}, locale="pl-PL",
                                  http_credentials=poswiadczenie)

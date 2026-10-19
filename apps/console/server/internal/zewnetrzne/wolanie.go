@@ -6,7 +6,9 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"sync"
 	"time"
+	"unicode/utf8"
 
 	"danacoconsole/server/internal/session"
 	"danacoconsole/shared"
@@ -126,32 +128,50 @@ func WolajPrzezTor(ctx context.Context, okno session.Okno, zasady session.Zasady
 func zbierz(ctx context.Context, n Narzedzie, uchwyt session.UchwytProcesu,
 	drzewo *session.DrzewoProcesu, limit time.Duration) (Wynik, error) {
 
-	wyjscie := make(chan []byte, 1)
-	diagnostyka := make(chan []byte, 1)
-	go func() { wyjscie <- czytajCalosc(uchwyt.Wyjscie()) }()
-	go func() { diagnostyka <- czytajCalosc(uchwyt.Diagnostyka()) }()
-
-	zakonczenie := make(chan error, 1)
-	go func() { zakonczenie <- uchwyt.Czekaj() }()
+	// Dokumentacja os/exec: Wait wolno wołać dopiero po zakończeniu odczytu
+	// z potoków — równoległe Wait ucina końcówkę wyjścia (C-09). Dlatego jedna
+	// gorutyna czyta oba strumienie do końca, a dopiero potem czeka na proces;
+	// ubicie drzewa zamyka potoki i odblokowuje odczyt.
+	type zebrane struct {
+		wyjscie, diagnostyka []byte
+		bladOdczytu          error
+		bladZakonczenia      error
+	}
+	zakonczenie := make(chan zebrane, 1)
+	go func() {
+		var z zebrane
+		var bladDiagnostyki error
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() { defer wg.Done(); z.wyjscie, z.bladOdczytu = czytajCalosc(uchwyt.Wyjscie()) }()
+		go func() { defer wg.Done(); z.diagnostyka, bladDiagnostyki = czytajCalosc(uchwyt.Diagnostyka()) }()
+		wg.Wait()
+		if z.bladOdczytu == nil {
+			z.bladOdczytu = bladDiagnostyki
+		}
+		z.bladZakonczenia = uchwyt.Czekaj()
+		zakonczenie <- z
+	}()
 
 	zegar := time.NewTimer(limit)
 	defer zegar.Stop()
 
 	var powod string
-	var bladZakonczenia error
+	var z zebrane
 	select {
-	case bladZakonczenia = <-zakonczenie:
+	case z = <-zakonczenie:
 	case <-zegar.C:
 		powod = "przekroczona granica czasu " + limit.String()
 		_ = drzewo.Ubij()
-		bladZakonczenia = <-zakonczenie
+		z = <-zakonczenie
 	case <-ctx.Done():
 		powod = "żądanie przerwane przez serwer"
 		_ = drzewo.Ubij()
-		bladZakonczenia = <-zakonczenie
+		z = <-zakonczenie
 	}
 
-	wynik := Wynik{Wyjscie: <-wyjscie, Diagnostyka: string(<-diagnostyka)}
+	wynik := Wynik{Wyjscie: z.wyjscie, Diagnostyka: string(z.diagnostyka)}
+	bladZakonczenia := z.bladZakonczenia
 
 	if powod != "" {
 		// Wynik przerwany jest niepełny, więc nie wolno oddać go jako udanego.
@@ -163,6 +183,9 @@ func zbierz(ctx context.Context, n Narzedzie, uchwyt session.UchwytProcesu,
 			" zakończył się niepowodzeniem: " + bladZakonczenia.Error() +
 			opisDiagnostyki(wynik.Diagnostyka))
 	}
+	if z.bladOdczytu != nil {
+		return wynik, errors.New("arsenał: odczyt wyjścia procesu nie powiódł się: " + z.bladOdczytu.Error())
+	}
 	return wynik, nil
 }
 
@@ -171,16 +194,26 @@ func opisDiagnostyki(diagnostyka string) string {
 	if tresc == "" {
 		return ""
 	}
-	if len(tresc) > 400 {
-		tresc = tresc[:400] + "…"
-	}
+	tresc = przytnijDoBajtow(tresc, 400)
 	return "; program powiedział: " + tresc
 }
 
-func czytajCalosc(zrodlo io.Reader) []byte {
-	if zrodlo == nil {
-		return nil
+// przytnijDoBajtow ucina tekst do granicy w bajtach, cofając cięcie do początku
+// znaku UTF-8 (polskie litery zajmują po dwa bajty), i dopisuje wielokropek,
+// gdy coś odcięto.
+func przytnijDoBajtow(tekst string, granica int) string {
+	if len(tekst) <= granica {
+		return tekst
 	}
-	bajty, _ := io.ReadAll(zrodlo)
-	return bajty
+	for granica > 0 && !utf8.RuneStart(tekst[granica]) {
+		granica--
+	}
+	return tekst[:granica] + "…"
+}
+
+func czytajCalosc(zrodlo io.Reader) ([]byte, error) {
+	if zrodlo == nil {
+		return nil, nil
+	}
+	return io.ReadAll(zrodlo)
 }

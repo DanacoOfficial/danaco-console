@@ -13,6 +13,30 @@ import (
 // wykonawczego. Jeden wiersz to jedna koperta kontraktu.
 const zakonczenieWiersza = '\n'
 
+// granicaWierszaTora ogranicza długość jednego żądania na wejściu: wiersz bez
+// końca nie może rosnąć w pamięci rdzenia bez granicy.
+const granicaWierszaTora = 64 << 20
+
+// errWierszZaDlugi mówi, że wiersz wejścia przekroczył granicę.
+var errWierszZaDlugi = errors.New("wiersz wejścia przekracza dozwoloną długość")
+
+// czytajWierszOgraniczony czyta wiersz razem z zakończeniem, ale nie więcej niż
+// granica bajtów.
+func czytajWierszOgraniczony(czytnik *bufio.Reader, granica int) ([]byte, error) {
+	var wiersz []byte
+	for {
+		kawalek, err := czytnik.ReadSlice(zakonczenieWiersza)
+		wiersz = append(wiersz, kawalek...)
+		if len(wiersz) > granica {
+			return nil, errWierszZaDlugi
+		}
+		if errors.Is(err, bufio.ErrBufferFull) {
+			continue
+		}
+		return wiersz, err
+	}
+}
+
 // odczyt niesie jeden wiersz wejścia strumienia albo przyczynę, dla której
 // odczyt tego wiersza się przerwał.
 type odczyt struct {
@@ -75,7 +99,7 @@ func czytajWiersze(kontekst context.Context, wejscie io.Reader) <-chan odczyt {
 		defer close(strumien)
 		czytnik := bufio.NewReader(wejscie)
 		for {
-			wiersz, err := czytnik.ReadBytes(zakonczenieWiersza)
+			wiersz, err := czytajWierszOgraniczony(czytnik, granicaWierszaTora)
 			if len(wiersz) > 0 && !podaj(kontekst, strumien, odczyt{dane: wiersz}) {
 				return
 			}

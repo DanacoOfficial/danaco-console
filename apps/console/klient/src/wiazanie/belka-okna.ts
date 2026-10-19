@@ -56,5 +56,11 @@ export function zwiazBelkeOkna(): void {
 
 /** Pokazuje okno powłoki, gdy strona ma już co pokazać. */
 export function pokazOknoPowloki(): void {
-  void oknoPowloki()?.show();
+  // Odrzucone `show()` (brak uprawnienia, awaria okna) nie może zostać połknięte: okno
+  // stoi wtedy ukryte, a zegar awaryjny powłoki jest ostatnią deską ratunku.
+  void oknoPowloki()
+    ?.show()
+    .catch((blad: unknown) => {
+      console.error('Nie udało się pokazać okna powłoki', blad);
+    });
 }

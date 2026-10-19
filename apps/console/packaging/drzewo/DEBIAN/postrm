@@ -7,6 +7,8 @@ KATALOG_DANYCH=/var/lib/danaco-console
 case "$1" in
 remove)
 	if [ -d /run/systemd/system ]; then
+		# Bez tego po zdjęciu pakietu zostaje dowiązanie enable do usuniętej jednostki.
+		systemctl disable danaco-console.service >/dev/null 2>&1 || true
 		systemctl daemon-reload >/dev/null 2>&1 || true
 	fi
 	;;
@@ -19,13 +21,10 @@ purge)
 	# w katalogu danych jest nieczytelny. Katalog /etc/danaco-console znika
 	# tylko wtedy, gdy jest pusty.
 	rmdir /etc/danaco-console 2>/dev/null || true
-	# Konto usługi znika wraz z pakietem.
-	if getent passwd danaco-console >/dev/null; then
-		deluser --system danaco-console >/dev/null 2>&1 || true
-	fi
-	if getent group danaco-console >/dev/null; then
-		delgroup --system danaco-console >/dev/null 2>&1 || true
-	fi
+	# Konto usługi ZOSTAJE razem z danymi i kluczem szyfrowania magazynu poświadczeń: pliki są jego własnością
+	# (klucz 0400), a po usunięciu konta jego UID mógłby przejąć kolejny użytkownik
+	# i odziedziczyć dostęp do danych oraz klucza. Konto znika dopiero razem
+	# z danymi, ręką człowieka (deluser --system danaco-console).
 	# Katalog danych ZOSTAJE — świadomie. Niesie dorobek Operatora: bazę
 	# wiedzy, profile kont i dzienniki. Czyszczenie pakietu nie jest zgodą na
 	# skasowanie tego dorobku, więc pakiet mówi, co zostało, i pozostawia
@@ -35,6 +34,9 @@ purge)
 	fi
 	if [ -f /etc/danaco-console/sejf.klucz ]; then
 		echo "Klucz sejfu został w /etc/danaco-console/sejf.klucz — bez niego dane sejfu są nieczytelne."
+	fi
+	if getent passwd danaco-console >/dev/null; then
+		echo "Konto systemowe danaco-console zostało jako właściciel danych i klucza; usuń je razem z nimi: deluser --system danaco-console."
 	fi
 	;;
 upgrade | failed-upgrade | abort-install | abort-upgrade | disappear) ;;

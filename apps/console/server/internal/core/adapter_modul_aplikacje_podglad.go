@@ -114,9 +114,16 @@ func (a *adapterAplikacji) UruchomPodglad(ctx context.Context,
 		Handler:           a.obslugaPodgladuApp(okno, warstwa),
 		ReadHeaderTimeout: czasZamknieciaPodgladuApp,
 	}
-	go func() { _ = serwer.Serve(nasluch) }()
+	go func() {
+		defer odzyskajPanikeTla("serwer podglądu aplikacji")
+		_ = serwer.Serve(nasluch)
+	}()
 
 	a.podglady.zamek.Lock()
+	// Równoległy start dla tego samego okna zostawiłby osierocony nasłuch.
+	if poprzedni := a.podglady.podglady[okno]; poprzedni != nil && poprzedni.serwer != nil {
+		_ = poprzedni.serwer.Close()
+	}
 	a.podglady.podglady[okno] = &podgladWarstwyApp{
 		serwer: serwer, adres: adres, warstwa: warstwa, start: start,
 	}
@@ -185,6 +192,7 @@ func (a *adapterAplikacji) obslugaPodgladuApp(okno string,
 	warstwa shared.AppWorkspaceLayer) http.Handler {
 
 	return http.HandlerFunc(func(odpowiedz http.ResponseWriter, zadanie *http.Request) {
+		odpowiedz.Header().Set("X-Content-Type-Options", "nosniff")
 		pliki, err := a.plikiWarstwyApp(zadanie.Context(), okno, warstwa)
 		if err != nil {
 			http.Error(odpowiedz, "podgląd nie może odczytać warsztatu", http.StatusInternalServerError)

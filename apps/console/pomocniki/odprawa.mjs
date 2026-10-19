@@ -7,18 +7,18 @@
 // nie rozjeżdża się ze stanem faktycznym.
 //
 // Użycie:
-//   node apps/console/pomocniki/odprawa.mjs klient/src/moduly/wiedza
-//   node apps/console/pomocniki/odprawa.mjs server/internal/mailbox server/internal/wiedza
+//   node apps/console/pomocniki/odprawa.mjs apps/console/klient/src/moduly/wiedza
+//   node apps/console/pomocniki/odprawa.mjs apps/console/server/internal/mailbox apps/console/server/internal/wiedza
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative, extname } from 'node:path';
+import { join, relative, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KORZEN = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const KOD = new Set(['.ts', '.go', '.rs', '.mjs', '.js']);
 
 // Pliki pochodne i zależności zewnętrzne — nie należą do żadnego terytorium.
-const POMIJANE = /node_modules|\/dist\/|\/target\/|\.przejazd|\/gen\/|\.min\./;
+const POMIJANE = /node_modules|[\\/]dist[\\/]|[\\/]target[\\/]|\.przejazd|[\\/]gen[\\/]|\.min\./;
 
 function pliki(katalog) {
   const wynik = [];
@@ -92,13 +92,15 @@ function rodziny(trafione, wszystkie) {
 
 const cele = process.argv.slice(2);
 if (!cele.length) {
-  console.error('Podaj terytorium, np.: node apps/console/pomocniki/odprawa.mjs klient/src/moduly/wiedza');
+  console.error('Podaj terytorium, np.: node apps/console/pomocniki/odprawa.mjs apps/console/klient/src/moduly/wiedza');
   process.exit(2);
 }
 
 const wszystkiePliki = [];
 for (const cel of cele) {
-  const pelna = join(KORZEN, cel);
+  // Ścieżka z korzenia repozytorium (jak w przykładach użycia) albo względem apps/console.
+  const zBiezacego = resolve(cel);
+  const pelna = existsSync(zBiezacego) ? zBiezacego : join(KORZEN, cel);
   if (!existsSync(pelna)) { console.error(`NIE MA TAKIEGO TERYTORIUM: ${cel}`); process.exit(2); }
   wszystkiePliki.push(...(statSync(pelna).isDirectory() ? pliki(pelna) : [pelna]));
 }

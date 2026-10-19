@@ -726,7 +726,7 @@ func (a *adapterPdfStudia) WyciagnijZPdf(ctx context.Context,
 		}
 		for _, strona := range strony {
 			for numer, obraz := range strona {
-				tresc, err := io.ReadAll(obraz)
+				tresc, err := czytajZLimitem(obraz)
 				if err != nil {
 					return shared.StudioPdfExtractResponse{}, odmowaPdf(
 						shared.ErrorCodeInternalError,
@@ -752,7 +752,7 @@ func (a *adapterPdfStudia) WyciagnijZPdf(ctx context.Context,
 				"nie można wyciągnąć załączników: "+err.Error())
 		}
 		for _, pozycja := range pozycje {
-			tresc, err := io.ReadAll(pozycja)
+			tresc, err := czytajZLimitem(pozycja)
 			if err != nil {
 				return shared.StudioPdfExtractResponse{}, odmowaPdf(shared.ErrorCodeInternalError,
 					"nie można odczytać załącznika "+pozycja.FileName+": "+err.Error())

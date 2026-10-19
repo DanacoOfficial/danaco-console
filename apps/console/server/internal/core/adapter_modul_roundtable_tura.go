@@ -74,17 +74,23 @@ func (a *adapterDebaty) Uruchom(ctx context.Context,
 	kontrakt := turaKontraktu(tura)
 	a.rozglos(ctx, shared.ChangeKindCreated, kontrakt, nil)
 
-	go a.prowadzTure(kontekst, tura, czynni, pytanie)
+	go func() {
+		defer odzyskajPanikeTla("tura debaty")
+		a.prowadzTure(kontekst, anuluj, tura, czynni, pytanie)
+	}()
 
 	return shared.RoundtableDebateStartResponse{Turn: kontrakt, ParticipantIds: kodyUczestnikow(czynni)}, nil
 }
 
 // prowadzTure rozsyła pytanie do uczestników i domyka turę rozgłoszeniem.
 // Format rozstrzyga, czy uczestnicy mówią równocześnie, czy po kolei.
-func (a *adapterDebaty) prowadzTure(kontekst context.Context, tura dane.TuraDebaty,
+func (a *adapterDebaty) prowadzTure(kontekst context.Context, anuluj context.CancelFunc, tura dane.TuraDebaty,
 	uczestnicy []dane.UczestnikDebaty, pytanie string) {
 
 	defer a.zapomnijBieg(tura.Okno)
+	// Kontekst tury wisi na kontekście życia rdzenia, który go trzyma do własnego zamknięcia: bez odwołania po
+	// zakończeniu tury każda debata zostawiałaby w nim wpis aż do zatrzymania serwera.
+	defer anuluj()
 
 	if czyPoKolei(tura.Format) {
 		a.prowadzPoKolei(kontekst, tura, uczestnicy, pytanie)
@@ -112,6 +118,7 @@ func (a *adapterDebaty) prowadzRownolegle(kontekst context.Context, tura dane.Tu
 		czekanie.Add(1)
 		go func(u dane.UczestnikDebaty) {
 			defer czekanie.Done()
+			defer odzyskajPanikeTla("wypowiedź uczestnika debaty")
 			a.wypowiedz(kontekst, tura, u, pytanie, "")
 		}(uczestnik)
 	}

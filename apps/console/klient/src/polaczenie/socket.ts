@@ -51,6 +51,7 @@ class Gniazdo implements Transport {
   private readonly ramki: Magistrala<string> = utworzMagistrale<string>();
   private readonly porzucone: Magistrala<RamkaPorzucona> = utworzMagistrale<RamkaPorzucona>();
   private readonly stany: Magistrala<StanPolaczenia> = utworzMagistrale<StanPolaczenia>();
+  private bylaLacznosc = false;
   private readonly kolejka: KolejkaWychodzaca<RamkaOdlozona> =
     utworzKolejkeWychodzaca<RamkaOdlozona>(SUFIT_KOLEJKI);
   private readonly kolejkaPowitania: KolejkaWychodzaca<RamkaOdlozona> =
@@ -211,9 +212,11 @@ class Gniazdo implements Transport {
   private sprawdzPuls(): void {
     const teraz = Date.now();
     const przerwa = teraz - this.ostatniPuls;
-    this.ostatniPuls = teraz;
     // W karcie ukrytej przeglądarka dławi licznik do jednego tyknięcia na minutę.
+    // Znacznika nie odświeżamy w stanie ukrytym, bo zatarłby przerwę po uśpieniu
+    // maszyny przy oknie schowanym do zasobnika; rozstrzyga dopiero pokazanie okna.
     if (document.visibilityState === 'hidden') return;
+    this.ostatniPuls = teraz;
     if (przerwa < PROG_USPIENIA_MS) return;
     this.polaczOdNowa();
   }
@@ -292,6 +295,12 @@ class Gniazdo implements Transport {
   private zapiszStan(stan: StanPolaczenia): void {
     if (this.biezacyStan === stan) return;
     this.biezacyStan = stan;
+    // Kanał unieważnia (jako „retryable") wszystkie oczekujące żądania przy każdym
+    // przejściu poza `polaczony` po pierwszym połączeniu. Ramki tych żądań nie mogą
+    // wtedy zostać w kolejce — po ponownym połączeniu rdzeń wykonałby oryginał
+    // i ponowienie wołającego (zdublowana komenda).
+    if (stan === 'polaczony') this.bylaLacznosc = true;
+    else if (this.bylaLacznosc) this.porzucKolejke(this.kolejka, 'zerwanie');
     this.stany.oglos(stan);
   }
 }

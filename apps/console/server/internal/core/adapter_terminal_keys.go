@@ -208,9 +208,10 @@ func (a *adapterTerminala) UsunKlucz(ctx context.Context,
 	if err != nil {
 		return shared.TerminalKeyRemoveResponse{}, err
 	}
-	if z.DeleteFiles != nil && *z.DeleteFiles && wiersz.Sciezka != "" {
+	if z.DeleteFiles != nil && *z.DeleteFiles && a.kluczWytworzonyPrzezRdzen(wiersz.Sciezka) {
 		// Niepowodzenie usunięcia pliku nie wycofuje zdjęcia z wykazu: wpis już nie
-		// istnieje.
+		// istnieje. Kasuje się wyłącznie klucz leżący w katalogu kluczy rdzenia: klucz wciągnięty ze
+		// ścieżki Operatora (na przykład ~/.ssh) jest jego plikiem, nie plikiem produktu.
 		_ = os.Remove(wiersz.Sciezka)
 		_ = os.Remove(wiersz.Sciezka + ".pub")
 	}
@@ -219,6 +220,20 @@ func (a *adapterTerminala) UsunKlucz(ctx context.Context,
 		odpowiedz.DetachedHostIds = odpiete
 	}
 	return odpowiedz, nil
+}
+
+// kluczWytworzonyPrzezRdzen mówi, czy ścieżka klucza leży w katalogu kluczy, w którym rdzeń odkłada
+// klucze wytworzone przez siebie. Tylko takie pliki wolno mu kasować.
+func (a *adapterTerminala) kluczWytworzonyPrzezRdzen(sciezka string) bool {
+	if strings.TrimSpace(sciezka) == "" || strings.TrimSpace(a.katalogDanych) == "" {
+		return false
+	}
+	katalog := filepath.Join(a.katalogDanych, katalogKluczy)
+	wzgledna, err := filepath.Rel(katalog, filepath.Clean(sciezka))
+	if err != nil {
+		return false
+	}
+	return wzgledna != "." && wzgledna != ".." && !strings.HasPrefix(wzgledna, ".."+string(filepath.Separator))
 }
 
 // paraKluczy wytwarza materiał klucza wskazanego rodzaju biblioteką

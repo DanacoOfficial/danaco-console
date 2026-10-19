@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -83,20 +84,24 @@ func (a *adapterBiblioteki) zglosNasluchom(ctx context.Context, zdarzenie shared
 		return
 	}
 	go func() {
-		tlo, przerwij := context.WithTimeout(
-			dane.ZKontemOperatora(context.Background(), dane.KontoOperatora(ctx)),
-			granicaZgloszeniaNasluchu)
-		defer przerwij()
+		defer odzyskajPanikeTla("zgłoszenia webhooków Biblioteki")
+		tlo := dane.ZKontemOperatora(context.Background(), dane.KontoOperatora(ctx))
 
-		nasluchy, err := a.repozytorium.Webhooki(tlo, true)
+		spis, przerwijSpis := context.WithTimeout(tlo, granicaZgloszeniaNasluchu)
+		nasluchy, err := a.repozytorium.Webhooki(spis, true)
+		przerwijSpis()
 		if err != nil {
+			log.Printf("biblioteka: webhooki: nie można odczytać wykazu nasłuchów: %v", err)
 			return
 		}
 		for _, nasluch := range nasluchy {
 			if !nasluchObejmuje(nasluch.Zdarzenia, zdarzenie) {
 				continue
 			}
-			a.wyslijZgloszenie(tlo, nasluch, zdarzenie, kodPliku)
+			// Osobny limit czasu na każdy nasłuch: jeden wolny adres nie zjada czasu pozostałych.
+			zgloszenie, przerwij := context.WithTimeout(tlo, granicaZgloszeniaNasluchu)
+			a.wyslijZgloszenie(zgloszenie, nasluch, zdarzenie, kodPliku)
+			przerwij()
 		}
 	}()
 }
@@ -122,9 +127,9 @@ func (a *adapterBiblioteki) wyslijZgloszenie(ctx context.Context, nasluch dane.W
 	if err != nil {
 		return
 	}
-	zadanie, err := http.NewRequestWithContext(ctx, http.MethodPost, nasluch.Adres,
-		bytes.NewReader(tresc))
+	zadanie, err := zadanieZewnetrzne(ctx, http.MethodPost, nasluch.Adres, bytes.NewReader(tresc))
 	if err != nil {
+		log.Printf("biblioteka: webhook %s: nie można złożyć zgłoszenia: %v", nasluch.Adres, err)
 		return
 	}
 	zadanie.Header.Set("Content-Type", "application/json")
@@ -133,16 +138,47 @@ func (a *adapterBiblioteki) wyslijZgloszenie(ctx context.Context, nasluch dane.W
 		podpis.Write(tresc)
 		zadanie.Header.Set("X-Danaco-Podpis", hex.EncodeToString(podpis.Sum(nil)))
 	}
-	odpowiedz, err := http.DefaultClient.Do(zadanie)
+	odpowiedz, err := klientZewnetrzny(granicaZgloszeniaNasluchu).Do(zadanie)
 	if err != nil {
+		log.Printf("biblioteka: webhook %s: wysyłka nie powiodła się: %v", nasluch.Adres, err)
 		return
 	}
 	_ = odpowiedz.Body.Close()
+	// Dolot to odpowiedź 2xx; 4xx/5xx znaczy, że odbiorca zgłoszenia nie przyjął.
+	if odpowiedz.StatusCode < 200 || odpowiedz.StatusCode > 299 {
+		log.Printf("biblioteka: webhook %s: odbiorca odpowiedział kodem %d", nasluch.Adres, odpowiedz.StatusCode)
+		return
+	}
 
-	// Kolumna ostatnie_zgloszenie mówi o dolocie, nie o próbie.
+	// Kolumna ostatnie_zgloszenie mówi o dolocie, nie o próbie. Zapis idzie ze
+	// świeżego wiersza: migawka sprzed wysyłki cofnęłaby zmianę Operatora
+	// (adres, sekret, wyłączenie) zrobioną w trakcie (A-N06).
 	chwila := time.Now().UTC().Format(formatZnacznikaBazy)
+	swiezy, ok := a.swiezyNasluch(ctx, nasluch.Kod)
+	if !ok {
+		return
+	}
+	nasluch = swiezy
 	nasluch.OstatnieZgloszenie = &chwila
-	_, _ = a.repozytorium.ZapiszWebhook(ctx, nasluch)
+	if _, err := a.repozytorium.ZapiszWebhook(ctx, nasluch); err != nil {
+		log.Printf("biblioteka: webhook %s: zapis dolotu nie powiódł się: %v", nasluch.Adres, err)
+	}
+}
+
+// swiezyNasluch odczytuje aktualny wiersz nasłuchu; ok=false, gdy nasłuch
+// usunięto w trakcie wysyłki (wtedy nie ma czego zapisywać).
+func (a *adapterBiblioteki) swiezyNasluch(ctx context.Context, kod string) (dane.WebhookBiblioteki, bool) {
+	nasluchy, err := a.repozytorium.Webhooki(ctx, false)
+	if err != nil {
+		log.Printf("biblioteka: webhook %s: nie można odczytać nasłuchu przed zapisem dolotu: %v", kod, err)
+		return dane.WebhookBiblioteki{}, false
+	}
+	for _, nasluch := range nasluchy {
+		if nasluch.Kod == kod {
+			return nasluch, true
+		}
+	}
+	return dane.WebhookBiblioteki{}, false
 }
 
 func znacznikBibliotekiZChwili(milisekundy int64) string {

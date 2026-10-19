@@ -8,14 +8,15 @@ set -euo pipefail
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 KREATOR="$KORZEN/apps/console/instalator/src-tauri"
 INTERFEJS="$KORZEN/apps/console/instalator/interfejs"
-DOSTAWA="$KORZEN/design/zasoby"
+DOSTAWA="$KORZEN/apps/console/design/zasoby"
 WYKAZ="$KORZEN/apps/console/witryna/wydania.json"
 # Cel msvc, nie gnu: cel gnu wiąże WebView2Loader.dll importem statycznym, a plik
 # pobrany sam jeden nie ma tej biblioteki obok siebie i nie rusza. Cel msvc
 # wiąże WebView2LoaderStatic.lib, a statyczny CRT zdejmuje zależność od
 # VCRUNTIME — w imporcie zostają wyłącznie biblioteki systemu Windows.
 CEL="x86_64-pc-windows-msvc"
-WERSJA="2.0.0"
+WERSJA="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$KORZEN/apps/console/instalator/src-tauri/tauri.conf.json" | head -1)"
+[ -n "$WERSJA" ] || { echo "ODMOWA: brak wersji w tauri.conf.json" >&2; exit 1; }
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w pakiecie serwera:
 # złożenie próbne nie ma odkładać pliku między wydania.
 WYDANIE="${DANACO_RELEASE_DIR:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
@@ -55,7 +56,7 @@ zglos "Sprawdzenie narzędzi"
 # nagłówków i bibliotek Windows, a cc-rs szuka llvm-lib bez przyrostka wersji —
 # na tej maszynie dowiązania stoją w ~/.local/bin.
 export PATH="$HOME/.local/bin:$PATH"
-for narzedzie in cargo rustup cargo-xwin llvm-lib objdump python3; do
+for narzedzie in cargo rustup cargo-xwin llvm-lib objdump python3 file strings; do
   command -v "$narzedzie" >/dev/null \
     || padnij "brak narzędzia: $narzedzie (cargo install cargo-xwin; llvm-lib to dowiązanie do llvm-lib-<wersja> w ~/.local/bin)"
   printf '  jest: %s\n' "$narzedzie"
@@ -66,7 +67,7 @@ printf '  jest: cel %s\n' "$CEL"
 
 zglos "Sprawdzenie artefaktów wejściowych"
 # Okno kreatora jest wydawane z katalogu `interfejs/`, a warstwę projektową
-# wkłada tam skrypt budowania kreatora, kopiując `design/zasoby/`. Brak dostawy
+# wkłada tam skrypt budowania kreatora, kopiując `apps/console/design/zasoby/`. Brak dostawy
 # wywróciłby budowę paniką build.rs, więc sprawdzenie stoi tutaj.
 for artefakt in "$INTERFEJS/index.html" "$INTERFEJS/integracja.js" "$DOSTAWA"; do
   [ -e "$artefakt" ] || padnij "brak artefaktu wejściowego: $artefakt"

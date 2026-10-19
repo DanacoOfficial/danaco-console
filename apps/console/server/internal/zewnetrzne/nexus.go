@@ -194,11 +194,7 @@ func odmowaPozaKatalogiem(n Narzedzie) error {
 }
 
 func skrocTekst(tekst string, granica int) string {
-	tekst = strings.TrimSpace(tekst)
-	if len(tekst) <= granica {
-		return tekst
-	}
-	return tekst[:granica] + "…"
+	return przytnijDoBajtow(strings.TrimSpace(tekst), granica)
 }
 
 func szablonProgramu(program string, wyjscia int, katalog string, stdin bool) string {

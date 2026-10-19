@@ -57,7 +57,7 @@ func (k *kanalGlowny) Wyslij(ctx context.Context, z models.Zapytanie, u models.U
 		// Proces trafia pod uchwyt sesji zaraz po starcie, żeby zamknięcie okna kończyło też pracę modelu.
 		NaStartProcesu: k.przejmowanie.Haczyk(z.Okno()),
 		// Zdarzenia zaczepów jadą do dziennika zdarzeń i diagnostyki.
-		NaZdarzenieZaczepu: k.zdarzenia.HaczykZaczepow(z.Okno(), z.Wiadomosc),
+		NaZdarzenieZaczepu: k.zdarzenia.HaczykZaczepow(ctx, z.Okno(), z.Wiadomosc),
 		IdOkna:             z.Okno(),
 		IdWiadomosci:       z.Wiadomosc,
 		Tekst:              z.Tresc,

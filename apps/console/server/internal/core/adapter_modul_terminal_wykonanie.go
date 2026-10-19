@@ -31,7 +31,7 @@ const granicaCzasuDomyslna = 0
 func (a *adapterTerminala) WykonajPolecenie(ctx context.Context,
 	z shared.TerminalCommandExecRequest) (shared.TerminalCommandExecResponse, error) {
 
-	karta, err := a.kartaZadania(z.SessionId)
+	karta, err := a.kartaZadania(ctx, z.SessionId)
 	if err != nil {
 		return shared.TerminalCommandExecResponse{}, err
 	}
@@ -43,7 +43,7 @@ func (a *adapterTerminala) WykonajPolecenie(ctx context.Context,
 	if err != nil {
 		return shared.TerminalCommandExecResponse{}, err
 	}
-	inicjator := inicjatorZadania(z.Initiator)
+	inicjator := inicjatorZadania(ctx, z.Initiator)
 	if err := sprawdzUprawnienie(okno.TrybUprawnien, inicjator); err != nil {
 		return shared.TerminalCommandExecResponse{}, err
 	}
@@ -62,12 +62,15 @@ func (a *adapterTerminala) WykonajPolecenie(ctx context.Context,
 
 // kartaZadania odnajduje kartę wskazaną w żądaniu, po jej identyfikatorze,
 // odmawiając wprost, gdy karty nie ma.
-func (a *adapterTerminala) kartaZadania(idKarty string) (*kartaTerminala, error) {
+func (a *adapterTerminala) kartaZadania(ctx context.Context, idKarty string) (*kartaTerminala, error) {
 	kod := strings.TrimSpace(idKarty)
 	if kod == "" {
 		return nil, bladZadaniaTerminala("wykonanie polecenia wymaga wskazania karty")
 	}
 	karta, jest := a.rejestr.Karta(kod)
+	if jest && a.cudzy(ctx, karta.idSesji, karta.oknoKod) {
+		jest = false
+	}
 	if !jest {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeNotFound,
 			"moduł Terminal: karta "+kod+" nie jest otwarta"))

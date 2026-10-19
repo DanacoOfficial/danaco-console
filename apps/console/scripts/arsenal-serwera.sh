@@ -120,13 +120,14 @@ odnajdzRdzen() {
 	for kandydat in \
 		"$SKRYPTY/danaco-console" \
 		"$BUDOWA/danaco-console" \
-		"$BUDOWA/wydania/2.0.0/danaco-console"; do
+		$(ls -1d "$BUDOWA"/wydania/*/danaco-console 2>/dev/null | sort -r); do
 		if [ -x "$kandydat" ]; then
 			printf '%s\n' "$kandydat"
 			return
 		fi
 	done
-	if sciezka="$(command -v danaco-console 2>/dev/null)"; then
+	# Jako root nie szukamy rdzenia po PATH: uruchamiałby się to, co ktoś tam podłożył.
+	if [ "$(id -u)" -ne 0 ] && sciezka="$(command -v danaco-console 2>/dev/null)"; then
 		printf '%s\n' "$sciezka"
 		return
 	fi
@@ -561,6 +562,21 @@ trybPostaw() {
 	command -v apt-get >/dev/null 2>&1 ||
 		padnij "brak apt-get; warstwy obowiązkowej nie da się postawić automatycznie na tej dystrybucji. Pakiety: $apt"
 	apt-get update
+	# Nazwy zmieniane między wydaniami dystrybucji: gdy wskazanej nie ma w indeksie,
+	# bierzemy zastępczą (apt-get install przerwałby całe postawienie na nieznanym pakiecie).
+	local nazwa zastepcza="" pakiet
+	for pakiet in $apt; do
+		nazwa="$pakiet"
+		if ! apt-cache show "$pakiet" >/dev/null 2>&1; then
+			case "$pakiet" in
+			7zip) nazwa="p7zip-full" ;;
+			chromium-browser) nazwa="chromium" ;;
+			esac
+			[ "$nazwa" = "$pakiet" ] || printf '  pakiet %s nieznany w indeksie — używam %s\n' "$pakiet" "$nazwa"
+		fi
+		zastepcza="$zastepcza $nazwa"
+	done
+	apt="$zastepcza"
 	# Do pakietów wykazu dochodzą pakiety spoza wykazu, z jednego miejsca.
 	# shellcheck disable=SC2086
 	apt-get install -y $apt $PAKIETY_POZA_WYKAZEM
@@ -581,6 +597,8 @@ trybPostaw() {
 	zglos "Warstwa warsztatu Go"
 	if command -v go >/dev/null 2>&1; then
 		# GOBIN idzie do /usr/local/bin, bo ~/go/bin nie stoi na ścieżce serwera.
+		# Polecenia w pętlach poniżej dostają </dev/null: czytałyby wykaz z potoku pętli
+		# i połykały jego resztę, a pozycje po nich zostałyby cicho pominięte.
 		printf '%s\n' "$wykaz" | awk -F'\t' '$1=="warsztat-go" {print $3}' |
 			while read -r polecenie; do
 				# Polecenie nie zaczynające się od go install idzie jako krok ręczny.
@@ -592,9 +610,15 @@ trybPostaw() {
 					;;
 				esac
 				printf '  GOBIN=%s %s\n' "$GOBIN_ARSENALU" "$polecenie"
+				# Bez eval: tylko `go install <ścieżka>[@wersja]`, rozbite na słowa.
+				[[ "$polecenie" =~ ^go\ install\ [A-Za-z0-9._/@-]+$ ]] || {
+					printf '  ODRZUCONO (kształt polecenia spoza dozwolonego): %s\n' "$polecenie"
+					continue
+				}
 				(
 					export GOBIN="$GOBIN_ARSENALU"
-					eval "$polecenie"
+					read -r -a slowa <<<"$polecenie"
+					"${slowa[@]}" </dev/null
 				) || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
@@ -606,7 +630,13 @@ trybPostaw() {
 		printf '%s\n' "$wykaz" | awk -F'\t' '$1=="warsztat-npm" {print $3}' |
 			while read -r polecenie; do
 				printf '  %s\n' "$polecenie"
-				eval "$polecenie" || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
+				# Bez eval: tylko `npm i -g <pakiety>`, rozbite na słowa.
+				[[ "$polecenie" =~ ^npm\ i\ -g\ [A-Za-z0-9._/@\ -]+$ ]] || {
+					printf '  ODRZUCONO (kształt polecenia spoza dozwolonego): %s\n' "$polecenie"
+					continue
+				}
+				read -r -a slowa <<<"$polecenie"
+				"${slowa[@]}" </dev/null || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
 		printf '  pominięto: brak npm na ścieżce\n'
@@ -618,7 +648,7 @@ trybPostaw() {
 			while IFS=$'\t' read -r pakiet nazwa; do
 				local nazwaSnapa="${pakiet%% *}"
 				printf '  snap install %s (dla %s)\n' "$nazwaSnapa" "$nazwa"
-				snap install "$nazwaSnapa" ||
+				snap install "$nazwaSnapa" </dev/null ||
 					printf '  UWAGA: snap install %s nie powiódł się\n' "$nazwaSnapa"
 			done
 		printf '  PAMIĘTAJ: człony poza snapem (np. moduł PSScriptAnalyzer) to osobny krok Install-Module\n'

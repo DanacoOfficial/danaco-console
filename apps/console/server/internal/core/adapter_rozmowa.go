@@ -105,8 +105,8 @@ func (a *adapterRozmowy) Wyslij(ctx context.Context, z shared.MessageSendRequest
 		CreatedAt: time.Now().UnixMilli(),
 		Metadata:  atrybucja,
 	}
-	a.dziennik.Dopisz(pytanie)
-	a.dziennik.Dopisz(odpowiedz)
+	a.dziennik.Dopisz(ctx, pytanie)
+	a.dziennik.Dopisz(ctx, odpowiedz)
 
 	idZadania := protocol.TozsamoscStrumienia(ctx, pytanie.Id)
 	a.tor.zwiaz(idZadania, ujscieZKontekstu(ctx))
@@ -116,8 +116,8 @@ func (a *adapterRozmowy) Wyslij(ctx context.Context, z shared.MessageSendRequest
 	return shared.MessageSendResponse{Message: pytanie}, nil
 }
 
-func (a *adapterRozmowy) Wykaz(_ context.Context, z shared.MessageListRequest) (shared.MessageListResponse, error) {
-	wiadomosci, sastarsze := a.dziennik.Wykaz(z.WindowId, z.Before, z.Limit)
+func (a *adapterRozmowy) Wykaz(ctx context.Context, z shared.MessageListRequest) (shared.MessageListResponse, error) {
+	wiadomosci, sastarsze := a.dziennik.Wykaz(ctx, z.WindowId, z.Before, z.Limit)
 	return shared.MessageListResponse{Messages: wiadomosci, HasMore: sastarsze}, nil
 }
 
@@ -137,6 +137,11 @@ func (a *adapterRozmowy) prowadzTure(kontekst context.Context, okno session.Okno
 	}()
 
 	defer a.zapomnijBieg(okno.Id, bieg)
+	// Kontekst tury wisi na kontekście życia rdzenia, który go trzyma do własnego zamknięcia: bez odwołania po
+	// zakończeniu tury każda wiadomość zostawiałaby w nim wpis aż do zatrzymania serwera.
+	if bieg != nil {
+		defer bieg.anuluj()
+	}
 
 	strumien := nowyNadawcaStrumienia(a.nadajnik, kontoAdresata(kontekst), idZadania, okno.IdSesji)
 	defer strumien.DomknijAwaryjnie(okno.Id, odpowiedz.Id)
@@ -161,7 +166,7 @@ func (a *adapterRozmowy) prowadzTure(kontekst context.Context, okno session.Okno
 	})
 
 	zapytanie := zapytanieKanalu(okno, pytanie, odpowiedz, rozwiazZalaczniki(a.zalaczniki, pytanie.Attachments))
-	zapytanie.Historia = a.historiaRozmowy(okno.Id, pytanie.Id)
+	zapytanie.Historia = a.historiaRozmowy(kontekst, okno.Id, pytanie.Id)
 	// Wznowienie puste znaczy „rozmowa nowa", niepuste trafia do `--resume`.
 	if a.ciaglosc != nil {
 		zapytanie.Wznowienie = a.ciaglosc.Przypomnij(kontekst, okno.Id)
@@ -193,9 +198,9 @@ func (a *adapterRozmowy) prowadzTure(kontekst context.Context, okno session.Okno
 	// Stan odpowiedzi rozstrzyga zdarzenie zamknięcia tury, nie słowo modelu.
 	odpowiedz.Status = stanOdpowiedziZeZdarzen(kontekst, err, zamkniecie)
 	if a.zdarzenia != nil {
-		a.zdarzenia.ZanotujZamkniecie(okno.Id, odpowiedz.Id, zamkniecie, odpowiedz.Status)
+		a.zdarzenia.ZanotujZamkniecie(kontekst, okno.Id, odpowiedz.Id, zamkniecie, odpowiedz.Status)
 	}
-	a.dziennik.Zmien(odpowiedz)
+	a.dziennik.Zmien(kontekst, odpowiedz)
 	a.rozglosWiadomosc(kontekst, odpowiedz)
 }
 
@@ -243,11 +248,11 @@ func personaOkna(rola shared.WindowRole) string {
 	}
 }
 
-func (a *adapterRozmowy) historiaRozmowy(idOkna, idPytania string) []models.WiadomoscHistorii {
+func (a *adapterRozmowy) historiaRozmowy(ctx context.Context, idOkna, idPytania string) []models.WiadomoscHistorii {
 	if a.dziennik == nil {
 		return nil
 	}
-	wczesniejsze, _ := a.dziennik.Wykaz(idOkna, &idPytania, nil)
+	wczesniejsze, _ := a.dziennik.Wykaz(ctx, idOkna, &idPytania, nil)
 	historia := make([]models.WiadomoscHistorii, 0, len(wczesniejsze))
 	for _, w := range wczesniejsze {
 		rola := rolaHistorii(w.Role)

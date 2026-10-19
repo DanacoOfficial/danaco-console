@@ -5,6 +5,8 @@ set -u
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 BUDOWA="$KORZEN/apps/console"
+ZBUDOWANO="$(mktemp)"
+trap 'rm -f "$ZBUDOWANO"' EXIT
 PORT_KLIENTA=5173
 PORT_RDZENIA=17870
 
@@ -30,9 +32,9 @@ for skladnik in \
   "server/internal/session:sesje i okna komunikacji" \
   "server/internal/models:rejestr kanałów modelu" \
   "server/internal/injection:kanał Claude Code" \
-  "client/src/motyw:żetony systemu wizualnego" \
-  "client/src/komponenty:biblioteka komponentów" \
-  "client/src/sterowanie:sterowanie per okno" \
+  "klient/src/motyw:żetony systemu wizualnego" \
+  "klient/src/komponenty:biblioteka komponentów" \
+  "klient/src/sterowanie:sterowanie per okno" \
   "desktop:powłoka natywna Tauri"
 do
   sciezka="${skladnik%%:*}"; opis="${skladnik#*:}"
@@ -49,11 +51,11 @@ else
   echo "  ✗ kontrola typów NIE przechodzi — okno może nie odzwierciedlać kodu"
 fi
 
-if (cd "$BUDOWA/klient" && npm run budowanie >/tmp/pokaz-build.txt 2>&1); then
-  rozmiar=$(grep -oE 'index-[A-Za-z0-9_-]+\.js *[0-9.]+ kB' /tmp/pokaz-build.txt | head -1 || echo '?')
+if (cd "$BUDOWA/klient" && npm run budowanie >"$ZBUDOWANO" 2>&1); then
+  rozmiar=$(grep -oE 'index-[A-Za-z0-9_-]+\.js *[0-9.]+ kB' "$ZBUDOWANO" | head -1 || echo '?')
   echo "  ✓ pakiet zbudowany: $rozmiar"
 else
-  echo "  ✗ budowanie klienta nie przechodzi"; tail -6 /tmp/pokaz-build.txt | sed 's/^/      /'
+  echo "  ✗ budowanie klienta nie przechodzi"; tail -6 "$ZBUDOWANO" | sed 's/^/      /'
 fi
 
 echo

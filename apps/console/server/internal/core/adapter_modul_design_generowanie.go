@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -241,11 +242,11 @@ func pobierzObrazSpodAdresu(ctx context.Context, adres, typTresci string) ([]byt
 			"moduł Design: kanał oddał adres obrazu zamiast bajtów, a bajtów nie da się wciągnąć ("+
 				powod+") — zasób nie powstanie z samego odsyłacza, bo ten wygasa"))
 	}
-	zadanie, err := http.NewRequestWithContext(ctx, http.MethodGet, adres, nil)
+	zadanie, err := zadanieZewnetrzne(ctx, http.MethodGet, adres, nil)
 	if err != nil {
 		return nil, "", odmowa(err.Error())
 	}
-	klient := &http.Client{Timeout: limitCzasuPobraniaObrazu}
+	klient := klientZewnetrzny(limitCzasuPobraniaObrazu)
 	odpowiedz, err := klient.Do(zadanie)
 	if err != nil {
 		return nil, "", odmowa(err.Error())
@@ -254,9 +255,13 @@ func pobierzObrazSpodAdresu(ctx context.Context, adres, typTresci string) ([]byt
 	if odpowiedz.StatusCode < 200 || odpowiedz.StatusCode > 299 {
 		return nil, "", odmowa("odpowiedź " + odpowiedz.Status)
 	}
-	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, limitPobraniaObrazu))
+	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, limitPobraniaObrazu+1))
 	if err != nil {
 		return nil, "", odmowa(err.Error())
+	}
+	if len(bajty) > limitPobraniaObrazu {
+		return nil, "", odmowa("obraz przekracza granicę " + strconv.Itoa(limitPobraniaObrazu>>20) +
+			" MiB, a ucięty byłby uszkodzony")
 	}
 	if len(bajty) == 0 {
 		return nil, "", odmowa("pusta treść pod adresem")

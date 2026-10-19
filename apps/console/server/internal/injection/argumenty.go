@@ -42,7 +42,8 @@ func kwotaPulapu(pulap float64) string {
 	if pulap <= 0 {
 		return ""
 	}
-	return strconv.FormatFloat(pulap, 'f', 2, 64)
+	// Najkrótsza dokładna postać: pułap 0.004 nie może zaokrąglić się do "0.00".
+	return strconv.FormatFloat(pulap, 'f', -1, 64)
 }
 
 // dopisz dokłada parę przełącznik–wartość do wiersza argumentów, gdy

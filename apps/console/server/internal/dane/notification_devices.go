@@ -44,8 +44,10 @@ const (
 // jednego urządzenia na wołanie jedną drogą. `KluczKanalu` dla kanału
 // `polaczenie` jest adresem gniazda, a nie odrębną tożsamością urządzenia.
 type RejestracjaPowiadomien struct {
-	ID                  int64
-	UrzadzenieID        int64
+	ID           int64
+	UrzadzenieID int64
+	// KontoID to konto, któremu wiersz należy; wiersz zastany, bez wskazania konta, należy do konta najstarszego.
+	KontoID             int64
 	Kanal               string
 	KluczKanalu         string
 	Etykieta            *string
@@ -61,7 +63,10 @@ type RejestracjaPowiadomien struct {
 // odwołanie. Kotwica jest miękka, bez klucza obcego, bo jedno powiadomienie ma
 // z założenia móc dotyczyć bytów z różnych tabel.
 type Powiadomienie struct {
-	ID             int64
+	ID int64
+	// KontoID to konto, któremu powiadomienie należy; wiersz bez wskazania konta należy do konta najstarszego.
+	// Doręczenie idzie wyłącznie pod adresy tego samego konta.
+	KontoID        int64
 	Tytul          string
 	Tresc          string
 	Priorytet      string
@@ -136,13 +141,16 @@ type RepozytoriumPowiadomien interface {
 	Dostarczenia(ctx context.Context, powiadomienieID int64) ([]int64, error)
 }
 
+// kontoEfektywne rozstrzyga konto wiersza tak samo jak WarunekKonta: brak wskazania to konto najstarsze.
+const kontoEfektywne = `COALESCE(konto_id, (SELECT id FROM konto_wlasciciela ORDER BY id LIMIT 1), 0)`
+
 const kolumnyPowiadomienia = `id, tytul, tresc, priorytet, powod, byt_rodzaj, byt_id, stan,
                               prob_ile, nastepna_proba, wygasa, utworzono, dostarczono,
-                              odwolano, powod_odwolania`
+                              odwolano, powod_odwolania, ` + kontoEfektywne
 
 const kolumnyRejestracjiPowiadomien = `id, urzadzenie_id, kanal, klucz_kanalu, etykieta,
                                        aktywne, zarejestrowano, wyrejestrowano,
-                                       ostatnio_dostarczono`
+                                       ostatnio_dostarczono, ` + kontoEfektywne
 
 type repozytoriumPowiadomien struct {
 	zapytania *zapytania
@@ -249,7 +257,7 @@ func odczytajRejestracjePowiadomien(wiersz skaner) (RejestracjaPowiadomien, erro
 	var etykieta, wyrejestrowano, dostarczono sql.NullString
 	var aktywne int
 	err := wiersz.Scan(&rej.ID, &rej.UrzadzenieID, &rej.Kanal, &rej.KluczKanalu, &etykieta,
-		&aktywne, &rej.Zarejestrowano, &wyrejestrowano, &dostarczono)
+		&aktywne, &rej.Zarejestrowano, &wyrejestrowano, &dostarczono, &rej.KontoID)
 	if err != nil {
 		return RejestracjaPowiadomien{}, fmt.Errorf("dane: nieczytelny wiersz rejestracji "+
 			"powiadomień: %w", err)
@@ -560,7 +568,7 @@ func odczytajPowiadomienie(wiersz skaner) (Powiadomienie, error) {
 	var bytRodzaj, bytID, dostarczono, odwolano, powodOdwolania sql.NullString
 	err := wiersz.Scan(&p.ID, &p.Tytul, &p.Tresc, &p.Priorytet, &p.Powod, &bytRodzaj, &bytID,
 		&p.Stan, &p.ProbIle, &p.NastepnaProba, &p.Wygasa, &p.Utworzono, &dostarczono,
-		&odwolano, &powodOdwolania)
+		&odwolano, &powodOdwolania, &p.KontoID)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return Powiadomienie{}, err

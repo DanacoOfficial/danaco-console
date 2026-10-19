@@ -506,7 +506,7 @@ func (a *adapterStudia) obiektPochodzenieObrazu(ctx context.Context,
 				strconv.FormatInt(wiadomosc.Size(), 10) + " bajtów i przekracza granicę " +
 				strconv.Itoa(obiektGranicaBajtow>>20) + " MB przyjętą dla obiektu dokumentu")
 		}
-		bajty, err := os.ReadFile(sciezka)
+		bajty, err := odczytajPlikZwykly(sciezka, obiektGranicaBajtow)
 		if err != nil {
 			return bladWskazaniaStudio("pliku „" + sciezka + "” nie da się odczytać: " +
 				err.Error())

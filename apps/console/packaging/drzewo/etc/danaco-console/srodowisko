@@ -9,7 +9,7 @@
 # ── Nasłuch ──────────────────────────────────────────────────────────────────
 # Rozstrzygnięcie 29: rdzeń stoi na pętli zwrotnej, a na świat wystawia go Caddy
 # jako console.danaco-group.pl:443. Inny adres tylko wraz z odpowiednim wpisem
-# w Caddyfile; DANACO_ALL_INTERFACES=1 wystawiłoby rdzeń bez Caddy.
+# w Caddyfile; DANACO_ALL_INTERFACES=true wystawiłoby rdzeń bez Caddy.
 # DANACO_PORT=17870
 # DANACO_ADDRESS=127.0.0.1
 
@@ -62,9 +62,20 @@ DANACO_LOGIN_REQUIRED=true
 # DANACO_SENDER_ADDRESS=konsola@firma.pl
 # DANACO_SENDER_NAME=Danaco Console
 # Zejście do rozmowy otwartym tekstem dla przekaźnika na tej samej maszynie:
-# DANACO_SENDER_STARTTLS=nie
+# DANACO_SENDER_STARTTLS=false
+
+# ── Poczta Operatora ─────────────────────────────────────────────────────────
+# Skrzynka IMAP/SMTP na porcie nieszyfrowanym musi podnieść połączenie
+# STARTTLS-em; domyślnie brak STARTTLS jest błędem. 1 dopuszcza jawny tekst dla
+# WSZYSTKICH skrzynek (login i listy idą otwartym tekstem) — tylko dla serwera
+# poczty w zaufanej sieci. Host pętli zwrotnej jest zwolniony bez tej zmiennej.
+# DANACO_MAIL_PLAINTEXT=1
 
 # ── Arsenał mowy i modeli ────────────────────────────────────────────────────
-# Katalogi, w które skrypt arsenału kładzie wagi modelu i środowisko mowy.
-# DANACO_MODEL_DIR=/opt/danaco-arsenal/modele-mowy
-# DANACO_SPEECH_ENV=/opt/danaco-arsenal/mowa
+# Zmienne DANACO_MODEL_DIR i DANACO_SPEECH_ENV (domyślnie
+# /opt/danaco-arsenal/modele-mowy i /opt/danaco-arsenal/mowa) czyta wyłącznie
+# skrypt arsenału, uruchamiany z ręki przez sudo — ani rdzeń, ani ten plik ich
+# nie czytają, więc wpis tutaj niczego nie zmienia. Przy innym położeniu ustaw je
+# w wywołaniu skryptu (sudo env DANACO_MODEL_DIR=… arsenal-serwera.sh postaw),
+# a rdzeniowi wskaż katalog wag i interpreter ustawieniami, których nazwy skrypt
+# wypisuje po postawieniu.

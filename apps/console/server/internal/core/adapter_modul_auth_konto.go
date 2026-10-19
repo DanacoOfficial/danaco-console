@@ -36,6 +36,11 @@ const trwanieDrogiPotwierdzenia = time.Hour
 // przepisywaniu kodu z ekranu.
 const pulapProbDrogi = 10
 
+// probLosowaniaKodu — ile razy losuje się kod, gdy jego skrót zajmuje już drogę
+// w tabeli. Przy milionie wartości kolizja jest rzadka, a kolejne losowania
+// niezależne, więc kilka prób wystarcza z wielkim zapasem.
+const probLosowaniaKodu = 8
+
 // odstepMiedzyListami — najkrótszy odstęp między dwoma listami z drogą do tego
 // samego konta i celu. Kod wysłany chwilę temu jest jeszcze ważny; odstęp
 // krótszy mnożyłby drogi czynne i dawałby pytającemu tyle listów na cudzy adres,
@@ -110,12 +115,6 @@ func (a *adapterUwierzytelnienia) wyslijDrogePotwierdzenia(ctx context.Context,
 		return bladBramki(shared.ErrorCodeInternalError,
 			err.Error()+"; "+dwieDrogiKontaNadawczego)
 	}
-	/* Kod, nie token sesji: okno przyjmuje go w sześciu polach, a Operator
-	   przepisuje go z wiadomości ręcznie. */
-	droga, err := nowyKodPotwierdzenia()
-	if err != nil {
-		return err
-	}
 	teraz := time.Now()
 	/* Droga nowa zamyka poprzednie drogi tego konta i celu. Bez tego kody się
 	   kumulują: każdy list zostawia w obiegu drogę ważną godzinę, więc zgadujący
@@ -123,16 +122,31 @@ func (a *adapterUwierzytelnienia) wyslijDrogePotwierdzenia(ctx context.Context,
 	if _, err := a.repozytorium.ZamknijDrogiKonta(ctx, kontoId, cel); err != nil {
 		return err
 	}
-	if err := a.konto.ZalozPotwierdzenie(ctx, dane.PotwierdzenieTozsamosci{
-		Skrot:     skrotTokenu(bezOdstepow(droga)),
-		Cel:       cel,
-		Wygasa:    teraz.Add(trwanieDrogiPotwierdzenia).UnixMilli(),
-		Utworzono: teraz.UnixMilli(),
-		// Konto, do którego droga prowadzi; przy dwóch kontach naraz to jedyne,
-		// co rozstrzyga, które z nich potwierdza przepisany kod.
-		KontoId: kontoId,
-	}); err != nil {
-		return err
+	/* Kod, nie token sesji: okno przyjmuje go w sześciu polach, a Operator
+	   przepisuje go z wiadomości ręcznie. Skrót kodu jest kluczem głównym drogi,
+	   a kod ma milion wartości, więc losowanie trafia czasem w skrót drogi
+	   zajętej — wtedy losuje się kod inny, zamiast odmówić Operatorowi listu. */
+	var droga string
+	for proba := 0; ; proba++ {
+		var err error
+		if droga, err = nowyKodPotwierdzenia(); err != nil {
+			return err
+		}
+		err = a.konto.ZalozPotwierdzenie(ctx, dane.PotwierdzenieTozsamosci{
+			Skrot:     skrotTokenu(bezOdstepow(droga)),
+			Cel:       cel,
+			Wygasa:    teraz.Add(trwanieDrogiPotwierdzenia).UnixMilli(),
+			Utworzono: teraz.UnixMilli(),
+			// Konto, do którego droga prowadzi; przy dwóch kontach naraz to jedyne,
+			// co rozstrzyga, które z nich potwierdza przepisany kod.
+			KontoId: kontoId,
+		})
+		if err == nil {
+			break
+		}
+		if !errors.Is(err, dane.ErrKolizjaWiersza) || proba+1 >= probLosowaniaKodu {
+			return err
+		}
 	}
 	wiadomosc, err := listPotwierdzenia(nadawca, a.adresKonsoli, cel, droga, email)
 	if err != nil {

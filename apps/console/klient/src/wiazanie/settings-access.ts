@@ -260,22 +260,41 @@ function korzenie(wpis: string): string[] {
   return wpis.split('\n').map((wiersz) => wiersz.trim()).filter((wiersz) => wiersz !== '');
 }
 
+/* Katalog wskazany z zasobnika powłoki wchodzi do pytania o nowy punkt jako
+   korzeń: zdarzenie `powloka:katalog-roboczy` nie miało dotąd żadnego odbiorcy,
+   więc wybór z zasobnika kończył się wyborem i ciszą. Okno Ustawień nie musi
+   stać — wykaz odświeża się tylko wtedy, gdy jest co odświeżać. */
+export function dolozPunktZKatalogu(kanal: Kanal, sciezka: string): void {
+  if (sciezka.trim() === '') return;
+  void dolozPunkt(kanal, document.querySelector('#sekcja-urzadzenia'), sciezka.trim());
+}
+
 /* Poświadczenie punktu idzie do magazynu poświadczeń rdzenia i nie wraca do okna. */
-async function dolozPunkt(kanal: Kanal, sekcja: Element): Promise<void> {
+async function dolozPunkt(
+  kanal: Kanal,
+  sekcja: Element | null,
+  korzenWstepny = '',
+): Promise<void> {
   const wartosci = await zapytajWOknieModalnym({
     tytul: 'Nowy punkt dostępu',
     opis: 'Każdy korzeń w osobnym wierszu. Poświadczenie idzie do sejfu rdzenia.',
     pola: [
       { klucz: 'nazwa', etykieta: 'Nazwa punktu', wymagane: true },
       { klucz: 'rodzaj', etykieta: 'Rodzaj punktu', wybor: RODZAJE },
-      { klucz: 'korzenie', etykieta: 'Korzenie', obszerne: true, wymagane: true },
+      {
+        klucz: 'korzenie',
+        etykieta: 'Korzenie',
+        obszerne: true,
+        wymagane: true,
+        wartosc: korzenWstepny,
+      },
       { klucz: 'tryb', etykieta: 'Tryb domyślny', wybor: TRYBY },
       { klucz: 'opis', etykieta: 'Opis' },
       { klucz: 'urzadzenie', etykieta: 'Urządzenie' },
       { klucz: 'gospodarz', etykieta: 'Gospodarz' },
       { klucz: 'adres', etykieta: 'Adres mostu' },
       { klucz: 'nazwaSerweraMcp', etykieta: 'Nazwa mostu' },
-      { klucz: 'poswiadczenie', etykieta: 'Poświadczenie' },
+      { klucz: 'poswiadczenie', etykieta: 'Poświadczenie', tajne: true },
     ],
     wykonanie: 'Dołóż punkt',
   });
@@ -298,7 +317,7 @@ async function dolozPunkt(kanal: Kanal, sekcja: Element): Promise<void> {
     return;
   }
   oglos(NAGLOWEK, `Punkt „${wartosci.nazwa ?? ''}" stoi w katalogu.`);
-  await odswiez(kanal, sekcja);
+  if (sekcja !== null) await odswiez(kanal, sekcja);
 }
 
 async function poprawPunkt(kanal: Kanal, sekcja: Element, identyfikator: string): Promise<void> {
@@ -319,7 +338,7 @@ async function poprawPunkt(kanal: Kanal, sekcja: Element, identyfikator: string)
       { klucz: 'gospodarz', etykieta: 'Gospodarz', wartosc: punkt.host ?? '' },
       { klucz: 'adres', etykieta: 'Adres mostu', wartosc: punkt.endpoint ?? '' },
       { klucz: 'nazwaSerweraMcp', etykieta: 'Nazwa mostu', wartosc: punkt.bridgeName ?? '' },
-      { klucz: 'poswiadczenie', etykieta: 'Nowe poświadczenie' },
+      { klucz: 'poswiadczenie', etykieta: 'Nowe poświadczenie', tajne: true },
       {
         klucz: 'czynny',
         etykieta: 'Stan punktu',

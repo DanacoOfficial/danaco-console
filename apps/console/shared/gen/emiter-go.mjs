@@ -101,7 +101,7 @@ function kodyBledow(model) {
   const wpisy = model.kodyBledow.map((b) => ({ nazwa: b.staly, opis: b.opis, wartosc: b.kod }));
   return [
     ...typWyliczeniaGo('ErrorCode', 'kod bledu odpowiedzi'),
-    ...blokStalychGo('Kody bledow kontraktu.', wpisy),
+    ...blokStalychGo('Kody bledow kontraktu.', wpisy, 'ErrorCode'),
     ...mapaGo(
       'KodyPonawialne',
       'czy ponowienie zadania po danym kodzie ma sens',

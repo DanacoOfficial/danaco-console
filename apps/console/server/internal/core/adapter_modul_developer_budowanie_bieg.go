@@ -118,7 +118,9 @@ func (a *adapterDevelopera) pilnujBudowania(przebieg *przebiegBudowania, gotowe 
 	a.rejestr.Zwolnij(przebieg)
 
 	if a.repozytorium != nil {
-		_ = a.repozytorium.ZakonczPrzebieg(context.Background(), przebieg.kod, stan,
+		// Domknięcie idzie na koncie zamawiającego: wiersz przebiegu leży za granicą konta,
+		// a kontekst bez konta sięgałby wyłącznie wierszy konta najstarszego.
+		_ = a.repozytorium.ZakonczPrzebieg(przebieg.kontekst, przebieg.kod, stan,
 			wskaznikDuzej(kodWyjscia), przebieg.Ogon())
 		a.odlozPomiarPrzebiegu(przebieg)
 	}

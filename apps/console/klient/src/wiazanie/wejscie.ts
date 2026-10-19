@@ -6,8 +6,9 @@ import {
   Command,
   EventType,
 } from '../../../shared/contract.ts';
+import { zapamietajWskazanieRdzenia } from '../polaczenie/adres-rdzenia.ts';
 import type { Kanal } from '../protokol/channel.ts';
-import { zadajPowitanie } from '../protokol/powitanie.ts';
+import { zadajPowitanie, zapomnijPowitanie } from '../protokol/powitanie.ts';
 import { tokenSesji, urzadzenieSesji, zapomnijTokenSesji } from '../protokol/token-sesji.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
@@ -100,7 +101,14 @@ async function powitajPonownie(kanalRdzenia: Kanal): Promise<void> {
     ustawWariant('w-blad');
     return;
   }
-  if (etapLaczeniaAktywny()) odegrajLaczenie();
+  if (!etapLaczeniaAktywny()) return;
+  /* Powitanie, które padło za pierwszym razem, a przy ponowieniu przeszło z
+     ważnym tokenem, prowadzi tą samą drogą co pierwsze udane: bez wejścia okno
+     zostawało na ekranie logowania, choć sesja żyła. Etap łączenia jest tu
+     warunkiem — poza nim wejście już trwa albo Operator loguje się sam. */
+  const zTokenem = wynik.wynik?.authenticated === true;
+  odegrajLaczenie(zTokenem ? 'w-token' : 'w-laczenie');
+  if (zTokenem) await wejdz(kanalRdzenia);
 }
 
 function oknoWejsciaStoi(): boolean {
@@ -300,11 +308,27 @@ function naPonowienie(zdarzenie: MouseEvent): void {
     return;
   }
   kanalRdzenia.wznowPolaczenie();
+  ponowPowitanieNaZywymGniezdzie(kanalRdzenia);
+}
+
+/* `wznowPolaczenie` nic nie robi, gdy gniazdo stoi: powitanie odrzucone albo
+   niewrócone w terminie (łącze żywe, rdzeń nie odpowiedział) zostawało w pamięci
+   jako wynik ostateczny, a „Ponów" nie robiło niczego. Powitanie jest
+   idempotentne na jednym gnieździe, więc ponowienie składa je od nowa. */
+function ponowPowitanieNaZywymGniezdzie(kanalRdzenia: Kanal): void {
+  let stan = 'rozlaczony';
+  kanalRdzenia.naStan((biezacy) => {
+    stan = biezacy;
+  })();
+  if (stan !== 'polaczony') return;
+  zapomnijPowitanie();
+  void powitajPonownie(kanalRdzenia);
 }
 
 async function przyjmijWskazanie(adres: string): Promise<void> {
   try {
-    await wskazRdzen(adres);
+    const przyjete = await wskazRdzen(adres);
+    if (przyjete?.adres) zapamietajWskazanieRdzenia(przyjete.adres);
     globalThis.location.reload();
   } catch (blad) {
     const odmowa = blad as { zdanie?: string } | undefined;
@@ -346,7 +370,26 @@ function domknijGdyPokazany(): void {
   ekran.gotowe();
 }
 
+/* Blokada podwójnego wysłania: dwuklik albo Enter + klik nie wysyła drugiego
+   `auth.*`, dopóki pierwsze nie wróciło. */
+let wToku = false;
+
 async function wykonaj(
+  kanalRdzenia: Kanal,
+  widok: Widok,
+  dokad: string,
+  grupa: string | null,
+): Promise<void> {
+  if (wToku) return;
+  wToku = true;
+  try {
+    await wykonajWidok(kanalRdzenia, widok, dokad, grupa);
+  } finally {
+    wToku = false;
+  }
+}
+
+async function wykonajWidok(
   kanalRdzenia: Kanal,
   widok: Widok,
   dokad: string,
@@ -385,7 +428,7 @@ async function zaloguj(kanalRdzenia: Kanal, panel: HTMLElement, widok: Widok): P
   const wynik = await wywolaj(kanalRdzenia, Command.AuthLogin, {
     method: AuthMethodKind.Password,
     login: ostatniLogin,
-    secret: wartosc(`${przedrostek}-haslo`),
+    secret: wartoscHasla(`${przedrostek}-haslo`),
     deviceId: urzadzenieTrwale(),
     keepSignedIn: trwalaSesja(panel),
   });
@@ -408,7 +451,7 @@ async function zarejestruj(
   const wynik = await wywolaj(kanalRdzenia, Command.AuthRegister, {
     login: ostatniLogin,
     email: wartosc('rej-email'),
-    password: wartosc('rej-haslo'),
+    password: wartoscHasla('rej-haslo'),
     deviceId: urzadzenieTrwale(),
   });
   if (!wynik.udany) {
@@ -459,7 +502,7 @@ async function ustawHaslo(
 ): Promise<void> {
   const wynik = await wywolaj(kanalRdzenia, Command.AuthReset, {
     token: drogaOdzyskania,
-    newPassword: wartosc('odz-haslo'),
+    newPassword: wartoscHasla('odz-haslo'),
   });
   if (!wynik.udany) {
     pokazOdmowe(panel, napis('usterki.naglowekHaslo'), wynik.blad);
@@ -493,6 +536,13 @@ async function otworzPowloke(kanalRdzenia: Kanal): Promise<void> {
 function wartosc(id: string): string {
   const pole = document.getElementById(id);
   return pole instanceof HTMLInputElement ? pole.value.trim() : '';
+}
+
+/* Hasła nie przycina się nigdzie (spójnie ze zmianą hasła): odstęp na brzegu jest
+   częścią hasła. Przycina się tylko login i e-mail (`wartosc`). */
+function wartoscHasla(id: string): string {
+  const pole = document.getElementById(id);
+  return pole instanceof HTMLInputElement ? pole.value : '';
 }
 
 function trwalaSesja(panel: HTMLElement): boolean {

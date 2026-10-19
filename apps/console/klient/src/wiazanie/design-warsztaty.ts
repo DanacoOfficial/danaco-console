@@ -1,6 +1,7 @@
 // Warsztaty Design: sześć grup czynności katalogu wraz z ich polami wchodzi
 // w panel roboczy prototypu, a wynik wywołania wraca w ten sam panel.
 
+import { liczbaDziesietnaScisle } from '../model/liczba.ts';
 import type { Wynik } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
@@ -168,6 +169,9 @@ function zbudujPole(
   return opakowanie;
 }
 
+/** Wpis niepusty, ale niezgodny z postacią pola. */
+const NIEPOPRAWNA = Symbol('wpis-niepoprawny');
+
 function wartoscPola(
   pole: PoleCzynnosci,
   kontrolka: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
@@ -178,8 +182,8 @@ function wartoscPola(
   const surowa = kontrolka.value.trim();
   if (surowa === '') return undefined;
   if (pole.postac === 'liczba') {
-    const liczba = Number(surowa);
-    return Number.isFinite(liczba) ? liczba : undefined;
+    const liczba = liczbaDziesietnaScisle(surowa);
+    return Number.isFinite(liczba) ? liczba : NIEPOPRAWNA;
   }
   if (pole.postac === 'lista') {
     const czesci = surowa.split(',').map((czesc) => czesc.trim()).filter((czesc) => czesc !== '');
@@ -201,7 +205,7 @@ function wartoscPola(
     try {
       return JSON.parse(surowa) as unknown;
     } catch {
-      return undefined;
+      return NIEPOPRAWNA;
     }
   }
   return surowa;
@@ -218,6 +222,12 @@ async function wykonajCzynnosc(
     const kontrolka = kontrolki.get(pole.kod);
     if (kontrolka === undefined) continue;
     const wartosc = wartoscPola(pole, kontrolka);
+    // Wpis, którego nie da się odczytać, nie znika z żądania po cichu: operacja
+    // poszłaby z wartością domyślną rdzenia, o której Operator nie wie.
+    if (wartosc === NIEPOPRAWNA) {
+      oglos('Design', `${czynnosc.nazwa}: pole „${pole.etykieta}" ma wpis, którego nie da się odczytać.`, 'ostrzezenie');
+      return;
+    }
     if (wartosc === undefined) {
       if (pole.wymagane === true) {
         oglos('Design', `${czynnosc.nazwa}: pole „${pole.etykieta}" zostaje puste.`, 'ostrzezenie');

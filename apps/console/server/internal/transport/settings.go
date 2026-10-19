@@ -193,5 +193,7 @@ func (u Ustawienia) adresNasluchu() string {
 	if u.PortDowolny {
 		port = 0
 	}
-	return net.JoinHostPort(u.Adres, strconv.Itoa(port))
+	// JoinHostPort sam ujmuje adres IPv6 w nawiasy; adres już ujęty („[::1]") dostałby je dwa razy i nasłuch by nie ruszył.
+	adres := strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(u.Adres), "["), "]")
+	return net.JoinHostPort(adres, strconv.Itoa(port))
 }

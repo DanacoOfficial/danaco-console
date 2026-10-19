@@ -33,6 +33,12 @@ szczebel_pomiaru() {
 	local opis="$1"
 	shift
 	local wynik=0
+	# Brak skryptu to usterka drabiny, nie „nie było czym zmierzyć": kod 2 interpretera
+	# dla nieistniejącego pliku nie może wyglądać jak pominięcie.
+	if [ ! -f "$2" ]; then
+		oblany "$opis — brak skryptu: $2"
+		return
+	fi
 	"$@" 2>&1 | tail -12 || wynik=$?
 	case "$wynik" in
 	0) zdany "$opis" ;;
@@ -43,9 +49,26 @@ szczebel_pomiaru() {
 
 cd "$KORZEN"
 
+szczebel "Istnienie ścieżek w skryptach i dokumentach"
+if bash tools/console/sprawdz-sciezki.sh; then
+	zdany "żadnego odwołania do katalogów sprzed monorepo"
+else
+	oblany "odwołania do katalogów sprzed monorepo (patrz wynik powyżej)"
+fi
+
+szczebel "Sprawdziany skryptów infrastruktury"
+if WYNIK_SKRYPTOW="$(bash tools/console/test-skryptow.sh 2>&1)"; then
+	zdany "hak pre-push, postinst, odprawa i guard wzorców"
+else
+	printf '%s\n' "$WYNIK_SKRYPTOW" | tail -12
+	oblany "sprawdziany skryptów infrastruktury (patrz wynik powyżej)"
+fi
+
 szczebel "Format plików Go"
+# Błędy gofmt (plik, którego nie da się rozebrać) idą do tego samego wyniku: wyciszone
+# zostawiłyby plik z błędem składni jako „sformatowany".
 NIESFORMATOWANE="$(find apps/console tools/console -name '*.go' -not -path '*/node_modules/*' -print0 2>/dev/null |
-	xargs -0 gofmt -l 2>/dev/null)"
+	xargs -0 gofmt -l 2>&1)"
 if [ -z "$NIESFORMATOWANE" ]; then
 	zdany "gofmt nie zgłasza żadnego pliku"
 else
@@ -90,10 +113,16 @@ else
 		grep -E '\.(go|ts|js|css|py|sh)$' || true)"
 	if [ -z "$ZMIENIONE" ]; then
 		printf '   pominięty: brak zmienionych plików kodu\n'
-	elif echo "$ZMIENIONE" | xargs python3 "$WALIDATOR" 2>&1 | grep -q 'BLOK'; then
-		oblany "walidator dyscypliny zgłasza naruszenia blokujące w plikach zmienionych"
 	else
-		zdany "walidator dyscypliny bez naruszeń blokujących"
+		# Wynik walidatora idzie najpierw do zmiennej: w potoku z `grep -q` przy `pipefail`
+		# wczesne wyjście grepa zrywa walidator sygnałem, potok kończy się kodem niezerowym
+		# i trafienie BLOK wyglądałoby na brak naruszeń.
+		WYNIK_WALIDATORA="$(echo "$ZMIENIONE" | xargs python3 "$WALIDATOR" 2>&1 || true)"
+		if grep -q 'BLOK' <<<"$WYNIK_WALIDATORA"; then
+			oblany "walidator dyscypliny zgłasza naruszenia blokujące w plikach zmienionych"
+		else
+			zdany "walidator dyscypliny bez naruszeń blokujących"
+		fi
 	fi
 fi
 
@@ -102,9 +131,12 @@ if [ -d apps/console/shared/gen ]; then
 	# Komplet wytworow generatora. Rejestr komend klienta powstaje poza shared/,
 	# wiec pominiecie go zostawialoby rozjazd kontraktu z wiazaniem bez kontroli.
 	WYTWORY="apps/console/shared/contract.go apps/console/shared/contract.ts apps/console/klient/src/wiazanie/rejestr-komend.ts"
-	PRZED="$(git status --porcelain $WYTWORY 2>/dev/null | wc -l)"
+	# Odcisk: stan z git status wraz z treścią wytworów — sama liczba wierszy nie
+	# widzi dalszej zmiany pliku już zmodyfikowanego.
+	odcisk_wytworow() { { git status --porcelain $WYTWORY; cat $WYTWORY; } 2>/dev/null | sha256sum; }
+	PRZED="$(odcisk_wytworow)"
 	if (cd apps/console/klient && npm run kontrakt >/dev/null 2>&1); then
-		PO="$(git status --porcelain $WYTWORY 2>/dev/null | wc -l)"
+		PO="$(odcisk_wytworow)"
 		if [ "$PRZED" = "$PO" ]; then
 			zdany "wytwory kontraktu są świeże wobec contract.json"
 		else
@@ -116,7 +148,8 @@ if [ -d apps/console/shared/gen ]; then
 fi
 
 szczebel "Pokrycie kontraktu przez interfejs"
-POKRYCIE="$(python3 tools/console/pokrycie-kontraktu.py . 2>/dev/null)"
+[ -f tools/console/pokrycie-kontraktu.py ] || oblany "brak skryptu tools/console/pokrycie-kontraktu.py"
+POKRYCIE="$(python3 tools/console/pokrycie-kontraktu.py .)"
 if [ -n "$POKRYCIE" ]; then
 	printf '   interfejs zna %s komend kontraktu\n' "$POKRYCIE"
 else
@@ -127,7 +160,8 @@ fi
 # modułu, więc pokazuje komplet niezależnie od stanu okien. Poniższa liczy
 # wyłącznie komendy faktycznie wołane przez wiązania.
 szczebel "Pokrycie kontraktu przez wiązania"
-WIAZANIA="$(python3 tools/console/pokrycie-wiazan.py . 2>/dev/null)"
+[ -f tools/console/pokrycie-wiazan.py ] || oblany "brak skryptu tools/console/pokrycie-wiazan.py"
+WIAZANIA="$(python3 tools/console/pokrycie-wiazan.py .)"
 if [ -n "$WIAZANIA" ]; then
 	printf '   wiązania wołają %s komend kontraktu\n' "$WIAZANIA"
 else
@@ -153,8 +187,14 @@ if [ "$TRYB" = "pelna" ]; then
 		"$PYTHON_PROBY" tools/console/sprawdzian-ukladu.py --adres "$ADRES_PROBY"
 
 	szczebel "Trwałość sesji po przeładowaniu"
-	szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
-		"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+	# Sprawdzian sesji wchodzi kontem, więc bez DANACO_TEST_ACCOUNT (login:hasło) nie ma czego
+	# mierzyć; pominięcie ma być widoczne z powodem, nie ukryte w ogonie wyniku.
+	if [ -z "${DANACO_TEST_ACCOUNT:-}" ]; then
+		pominiety "sesja przeżywa przeładowanie karty — ustaw DANACO_TEST_ACCOUNT=login:hasło (bramę podaje DANACO_TEST_GATE)"
+	else
+		szczebel_pomiaru "sesja przeżywa przeładowanie karty" \
+			"$PYTHON_PROBY" tools/console/sprawdzian-sesji.py --adres "$ADRES_PROBY"
+	fi
 
 	szczebel "Sprawdziany rdzenia — pełny bieg pod zamkiem"
 	if DANACO_MODELS_DIR="$MODELE_PROBY" flock /tmp/danaco-bieg-pelny.lock \

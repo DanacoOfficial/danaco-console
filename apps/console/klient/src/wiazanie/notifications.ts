@@ -28,6 +28,8 @@ const NAZWY_STANOW: Readonly<Record<NotificationState, string>> = {
 };
 
 let otwarte: HTMLElement | null = null;
+// Ognisko wraca tam, skąd Operator otworzył panel.
+let poprzedniePolozenie: HTMLElement | null = null;
 
 export function zwiazPowiadomienia(kanal: Kanal): void {
   document.addEventListener('click', (zdarzenie) => {
@@ -50,6 +52,8 @@ export function zwiazPowiadomienia(kanal: Kanal): void {
 function zamknij(): void {
   otwarte?.remove();
   otwarte = null;
+  if (poprzedniePolozenie?.isConnected === true) poprzedniePolozenie.focus();
+  poprzedniePolozenie = null;
 }
 
 async function otworz(kanal: Kanal): Promise<void> {
@@ -58,8 +62,11 @@ async function otworz(kanal: Kanal): Promise<void> {
     oglos(NAGLOWEK, wynik.blad?.message ?? 'Rdzeń odmówił wykazu zdarzeń.', 'blad');
     return;
   }
-  postawPanel(kanal, wynik.wynik.notifications);
   ustawPlakietke(wynik.wynik.unread);
+  // Dwa naciśnięcia dzwonka przed odpowiedzią rdzenia stawiały dwa panele, z których
+  // zamykał się tylko ostatni.
+  if (otwarte !== null) return;
+  postawPanel(kanal, wynik.wynik.notifications);
 }
 
 async function odswiezPlakietke(kanal: Kanal): Promise<void> {
@@ -86,6 +93,7 @@ function postawPanel(kanal: Kanal, zdarzenia: readonly Notification[]): void {
   const overlay = document.createElement('div');
   overlay.className = 'dn-modal-nakladka';
   overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-label', NAGLOWEK);
 
   const okno = document.createElement('div');
@@ -109,10 +117,15 @@ function postawPanel(kanal: Kanal, zdarzenia: readonly Notification[]): void {
   okno.append(obszar);
 
   overlay.append(okno);
+  poprzedniePolozenie = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   document.body.append(overlay);
   otwarte = overlay;
+  zamknijPrzycisk.focus();
 
   zamknijPrzycisk.addEventListener('click', zamknij);
+  overlay.addEventListener('keydown', (zdarzenie) => {
+    if (zdarzenie.key === 'Escape') zamknij();
+  });
   overlay.addEventListener('click', (zdarzenie) => {
     if (zdarzenie.target === overlay) zamknij();
   });

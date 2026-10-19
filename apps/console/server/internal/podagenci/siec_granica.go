@@ -3,6 +3,9 @@
 // żądania.
 package podagenci
 
+// Granica jest egzekwowana w subagent.spawn (core, Powolaj) przez PrzydzialOkna (audyt C-11). Pomiar
+// i założenie wierszy nie są jedną transakcją, więc równoległe powołania mogą przekroczyć granicę o kilku.
+
 import (
 	"context"
 	"fmt"

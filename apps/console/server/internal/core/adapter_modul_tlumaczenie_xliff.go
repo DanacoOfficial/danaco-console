@@ -4,7 +4,6 @@ package core
 import (
 	"context"
 	"encoding/xml"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -40,7 +39,7 @@ func (a *adapterTlumaczenia) WczytajXliff(ctx context.Context,
 		return shared.TranslateXliffImportResponse{}, bladWskazaniaTlumaczenia(
 			"żądanie translate.xliff.import bez ścieżki pliku")
 	}
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return shared.TranslateXliffImportResponse{}, bladPlikuTlumaczenia(sciezka, err)
 	}

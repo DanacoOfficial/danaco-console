@@ -141,11 +141,11 @@ func pobierzStroneStudia(ctx context.Context, adres string) ([]byte, string, err
 	kontekst, zamknij := context.WithTimeout(ctx, granicaPobraniaStrony)
 	defer zamknij()
 
-	zadanie, err := http.NewRequestWithContext(kontekst, http.MethodGet, adres, nil)
+	zadanie, err := zadanieZewnetrzne(kontekst, http.MethodGet, adres, nil)
 	if err != nil {
 		return nil, "", bladWskazaniaStudio("nie można złożyć żądania do " + adres + ": " + err.Error())
 	}
-	odpowiedz, err := http.DefaultClient.Do(zadanie)
+	odpowiedz, err := klientZewnetrzny(granicaPobraniaStrony).Do(zadanie)
 	if err != nil {
 		return nil, "", protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 			"moduł Studio: strona "+adres+" nie odpowiedziała: "+err.Error()))
@@ -157,10 +157,15 @@ func pobierzStroneStudia(ctx context.Context, adres string) ([]byte, string, err
 			"moduł Studio: strona "+adres+" odpowiedziała kodem "+
 				strconv.Itoa(odpowiedz.StatusCode)))
 	}
-	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, granicaTresciStrony))
+	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, granicaTresciStrony+1))
 	if err != nil {
 		return nil, "", protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 			"moduł Studio: przerwany odczyt strony "+adres+": "+err.Error()))
+	}
+	if len(bajty) > granicaTresciStrony {
+		return nil, "", protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
+			"moduł Studio: strona "+adres+" przekracza granicę "+strconv.Itoa(granicaTresciStrony>>20)+
+				" MiB; ucięta treść nie zostaje wczytana"))
 	}
 	return bajty, odpowiedz.Header.Get("Content-Type"), nil
 }
@@ -202,10 +207,24 @@ func tekstZeStronyStudia(strona string) string {
 	return strings.Join(wiersze, "\n")
 }
 
+// maleASCII zamienia na małe tylko litery ASCII, więc wynik ma tyle samo
+// bajtów co wejście i pozycje z niego wolno stosować do oryginału.
+// strings.ToLower zmienia długość niektórych znaków Unicode (np. U+023A),
+// przez co przesunięte indeksy dawały panikę albo zepsuty tekst.
+func maleASCII(s string) string {
+	bajty := []byte(s)
+	for i, b := range bajty {
+		if b >= 'A' && b <= 'Z' {
+			bajty[i] = b + ('a' - 'A')
+		}
+	}
+	return string(bajty)
+}
+
 // usunElementStudia wycina element wraz z jego zawartością, po nazwie
 // znacznika, bez rozbioru składniowego.
 func usunElementStudia(strona, nazwa string) string {
-	male := strings.ToLower(strona)
+	male := maleASCII(strona)
 	otwarcie := "<" + nazwa
 	zamkniecie := "</" + nazwa + ">"
 	for {
@@ -218,7 +237,7 @@ func usunElementStudia(strona, nazwa string) string {
 			return strona[:od]
 		}
 		strona = strona[:od] + strona[od+do_+len(zamkniecie):]
-		male = strings.ToLower(strona)
+		male = maleASCII(strona)
 	}
 }
 
@@ -260,7 +279,7 @@ func (a *adapterStudia) wciagnijObrazyStronyStudia(ctx context.Context, strona [
 // w kolejności ich wystąpienia.
 func odnosnikiObrazowStudia(strona string) []string {
 	odnosniki := []string{}
-	male := strings.ToLower(strona)
+	male := maleASCII(strona)
 	pozycja := 0
 	for {
 		od := strings.Index(male[pozycja:], "<img")
@@ -283,7 +302,7 @@ func odnosnikiObrazowStudia(strona string) []string {
 // wartoscCechyStudia wyjmuje wartość cechy znacznika w cudzysłowie prostym,
 // podwójnym albo bez cudzysłowu.
 func wartoscCechyStudia(znacznik, cecha string) string {
-	male := strings.ToLower(znacznik)
+	male := maleASCII(znacznik)
 	od := strings.Index(male, cecha+"=")
 	if od < 0 {
 		return ""

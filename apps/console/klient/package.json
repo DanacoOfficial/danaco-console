@@ -7,7 +7,8 @@
   "scripts": {
     "kontrakt": "node ../shared/gen/generate.mjs",
     "budowanie": "vite build",
-    "typy": "tsc --noEmit"
+    "typy": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@tauri-apps/api": "^2.11.1"

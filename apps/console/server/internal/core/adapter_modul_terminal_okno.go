@@ -71,7 +71,7 @@ func (a *adapterTerminala) zapiszKarte(ctx context.Context, karta *kartaTerminal
 		port := int64(karta.portZdalny)
 		wiersz.PortZdalny = &port
 	}
-	_ = a.repozytorium.ZapiszKarte(ctx, wiersz)
+	zalogujBladTrwalosci("zapis karty terminala "+karta.kod, a.repozytorium.ZapiszKarte(ctx, wiersz))
 }
 
 // bladBrakuZasobuTerminala odmawia czynności na bycie, którego rdzeń nie zna.

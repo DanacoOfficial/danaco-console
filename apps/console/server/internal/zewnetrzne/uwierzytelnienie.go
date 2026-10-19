@@ -341,7 +341,7 @@ func skroc(tresc string) string {
 	if len(tresc) <= granicaKomunikatu {
 		return tresc
 	}
-	return strings.TrimSpace(tresc[:granicaKomunikatu]) + "…"
+	return strings.TrimSpace(strings.TrimSuffix(przytnijDoBajtow(tresc, granicaKomunikatu), "…")) + "…"
 }
 
 // najkrotszySekret jest progiem, poniżej którego wycinanie robi więcej szkody

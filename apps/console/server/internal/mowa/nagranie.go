@@ -48,6 +48,11 @@ func OtworzNagranie(odnosnik string) (Nagranie, error) {
 		return Nagranie{}, &BrakNagrania{Sciezka: sciezka,
 			Powod: "wskazanie prowadzi do katalogu, a miało prowadzić do pliku nagrania"}
 	}
+	if !opis.Mode().IsRegular() {
+		// Urządzenie, potok albo gniazdo nie jest nagraniem (i mogłoby zawiesić odczyt).
+		return Nagranie{}, &BrakNagrania{Sciezka: sciezka,
+			Powod: "wskazanie nie prowadzi do zwykłego pliku nagrania"}
+	}
 	if opis.Size() <= 0 {
 		// Plik pusty przechodzi przez program transkrypcji bez błędu i oddaje pustą
 		// transkrypcję wziętą za udany wynik.

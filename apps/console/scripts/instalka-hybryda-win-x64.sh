@@ -8,7 +8,8 @@ KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 POWLOKA="$KORZEN/apps/console/desktop/src-tauri"
 KLIENT="$KORZEN/apps/console/klient"
 CEL="x86_64-pc-windows-gnu"
-WERSJA="2.0.0"
+WERSJA="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$KORZEN/apps/console/desktop/src-tauri/tauri.conf.json" | head -1)"
+[ -n "$WERSJA" ] || { echo "ODMOWA: brak wersji w tauri.conf.json" >&2; exit 1; }
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w kreatorze i pakiecie
 # serwera: złożenie próbne nie ma odkładać pliku między wydania.
 WYDANIE="${DANACO_RELEASE_DIR:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
@@ -46,11 +47,13 @@ zglos "Sprawdzenie narzędzi"
 # Brak narzędzia ujawniłby się dopiero po kilkuminutowej budowie, dlatego
 # sprawdzenie stoi przed nią. Llvm-mingw nie może być na ścieżce, bo cel
 # x86_64-pc-windows-gnu wymaga systemowego mingw-w64 i jego biblioteki libgcc.
-for narzedzie in cargo rustup x86_64-w64-mingw32-gcc makensis python3; do
+for narzedzie in cargo rustup x86_64-w64-mingw32-gcc makensis python3 file strings 7z; do
   command -v "$narzedzie" >/dev/null \
     || padnij "brak narzędzia: $narzedzie (apt: mingw-w64, nsis, python3; rustup: https://rustup.rs)"
   printf '  jest: %s\n' "$narzedzie"
 done
+cargo tauri --version >/dev/null 2>&1 \
+  || padnij "brak cargo-tauri (cargo install tauri-cli) — bez niego nie powstanie instalator NSIS"
 rustup target list --installed | grep -qx "$CEL" \
   || padnij "brak celu Rusta $CEL — dodaj: rustup target add $CEL"
 printf '  jest: cel %s\n' "$CEL"
@@ -130,7 +133,7 @@ printf '  sonda: %s\n' "$SONDA"
 # Liczenie trafień w podstawieniu polecenia zamiast w potoku z grep -q omija
 # pułapkę tego trybu powłoki: grep -q kończy się na pierwszym trafieniu i sygnał
 # przerwania zamieniłby sukces sondy w porażkę całego potoku.
-LICZBA_SONDY="$(strings -a "$POWLOKA_EXE" | grep -c -- "$SONDA" || true)"
+LICZBA_SONDY="$(strings -a "$POWLOKA_EXE" | grep -cF -- "$SONDA" || true)"
 LICZBA_ZASOBOW="$(strings -a "$POWLOKA_EXE" | grep -c '/assets/' || true)"
 printf '  trafienia sondy: %s, wystąpienia /assets/: %s\n' "$LICZBA_SONDY" "$LICZBA_ZASOBOW"
 { [ "$LICZBA_SONDY" -gt 0 ] && [ "$LICZBA_ZASOBOW" -gt 0 ]; } \
@@ -177,7 +180,7 @@ WIEZIONA="$ROZPAK/danaco-console-powloka.exe"
 OPIS_WIEZIONEJ="$(file -b "$WIEZIONA")"
 printf '%s' "$OPIS_WIEZIONEJ" | grep -qi 'x86-64' \
   || padnij "powłoka WIEZIONA przez instalator nie jest binarką x86-64: $OPIS_WIEZIONEJ"
-TRAFIENIA_WIEZIONEJ="$(strings -a "$WIEZIONA" | grep -c -- "$SONDA" || true)"
+TRAFIENIA_WIEZIONEJ="$(strings -a "$WIEZIONA" | grep -cF -- "$SONDA" || true)"
 [ "$TRAFIENIA_WIEZIONEJ" -gt 0 ] \
   || padnij "powłoka WIEZIONA przez instalator nie ma osadzonych zasobów interfejsu — instalka wiezie budowę rozwojową"
 printf '  wieziona powłoka: %s, zasoby osadzone\n' "$OPIS_WIEZIONEJ"

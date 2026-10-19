@@ -385,9 +385,21 @@ func skryptSkanuWia(katalog, urzadzenie string, rozdzielczosc, intencja, stron i
 
 // napisPowerShell zamyka wartość w napisie dosłownym PowerShella. Apostrof
 // podwaja się — to jedyne znakowanie, jakie napis dosłowny zna, i dlatego
-// wartość Operatora nie może z niego wyjść w polecenie.
+// wartość Operatora nie może z niego wyjść w polecenie. Apostrofem jest dla
+// PowerShella także każdy z typograficznych (‘ ’ ‚ ‛): bez podwojenia ich
+// nazwa pliku z cudzysłowem drukarskim zamykałaby napis i wchodziła w polecenie.
 func napisPowerShell(wartosc string) string {
-	return "'" + strings.ReplaceAll(wartosc, "'", "''") + "'"
+	var napis strings.Builder
+	napis.WriteByte('\'')
+	for _, znak := range wartosc {
+		napis.WriteRune(znak)
+		switch znak {
+		case '\'', '\u2018', '\u2019', '\u201A', '\u201B':
+			napis.WriteRune(znak)
+		}
+	}
+	napis.WriteByte('\'')
+	return napis.String()
 }
 
 // odmowaWia przekłada rozpoznanie skryptu na zdanie dla Operatora wraz z drogą

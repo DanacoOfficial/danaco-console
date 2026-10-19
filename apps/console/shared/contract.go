@@ -12850,21 +12850,21 @@ type ErrorCode string
 // Kody bledow kontraktu.
 const (
 	// Tresc zadania niezgodna z kontraktem
-	ErrorCodeValidationFailed = "validation_failed"
+	ErrorCodeValidationFailed ErrorCode = "validation_failed"
 	// Wskazany byt nie istnieje
-	ErrorCodeNotFound = "not_found"
+	ErrorCodeNotFound ErrorCode = "not_found"
 	// Brak uwierzytelnienia
-	ErrorCodeNotAuthenticated = "not_authenticated"
+	ErrorCodeNotAuthenticated ErrorCode = "not_authenticated"
 	// Uwierzytelniony, lecz bez uprawnienia do czynnosci
-	ErrorCodePermissionDenied = "permission_denied"
+	ErrorCodePermissionDenied ErrorCode = "permission_denied"
 	// Stan bytu wyklucza czynnosc
-	ErrorCodeConflict = "conflict"
+	ErrorCodeConflict ErrorCode = "conflict"
 	// Kanal modelu niedostepny; blad dotyczy tylko biezacego wywolania
-	ErrorCodeChannelUnavailable = "channel_unavailable"
+	ErrorCodeChannelUnavailable ErrorCode = "channel_unavailable"
 	// Ograniczenie tempa po stronie kanalu lub rdzenia
-	ErrorCodeRateLimited = "rate_limited"
+	ErrorCodeRateLimited ErrorCode = "rate_limited"
 	// Blad wewnetrzny rdzenia
-	ErrorCodeInternalError = "internal_error"
+	ErrorCodeInternalError ErrorCode = "internal_error"
 )
 
 // KodyPonawialne — czy ponowienie zadania po danym kodzie ma sens

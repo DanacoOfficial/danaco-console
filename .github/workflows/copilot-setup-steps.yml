@@ -1,8 +1,6 @@
-# Przygotowanie srodowiska dla agenta Copilot na GitHubie: te same lancuchy
-# narzedzi, ktorych uzywa przeplyw Kontrola (Go z apps/console/go.mod, Node 22
-# z zaleznosciami klienta). Nazwa zadania `copilot-setup-steps` jest wymagana
-# przez GitHub; przeplyw uruchamia sie takze recznie i przy zmianie tego pliku,
-# zeby bledy konfiguracji wyszly przed uzyciem.
+# Kroki przygotowania środowiska agenta Copilot (job musi nazywać się copilot-setup-steps).
+# Minimalne uprawnienia; bez akcji firm trzecich. Poprzednia zawartość (surowy krok Designite
+# z pustymi wejściami i mutowalnym tagiem) nie była poprawnym workflow.
 
 name: Copilot Setup Steps
 
@@ -21,6 +19,7 @@ permissions:
 jobs:
   copilot-setup-steps:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -34,10 +33,6 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/console/klient/package-lock.json
-
-      - name: Zaleznosci rdzenia
-        working-directory: apps/console
-        run: go mod download
 
       - name: Zaleznosci klienta
         working-directory: apps/console/klient

@@ -20,15 +20,25 @@ var ErrPozaObszarem = errors.New("ścieżka wychodzi poza katalog roboczy okna")
 // wcześniej leży na dysku serwera.
 var ErrJuzIstnieje = errors.New("w miejscu docelowym już coś leży")
 
-// wObszarze sprowadza wskazanie względne do ścieżki bezwzględnej w katalogu
-// roboczym i pilnuje, żeby z niego nie wyszła.
-func wObszarze(korzen, wskazanie string) (string, error) {
+// korzenRozwiniety oddaje bezwzględną ścieżkę korzenia z rozwiniętymi dowiązaniami —
+// ścieżki z wObszarze leżą pod nim, więc względność liczy się od niego (C-N05).
+func korzenRozwiniety(korzen string) (string, error) {
 	korzenPelny, err := filepath.Abs(korzen)
 	if err != nil {
 		return "", fmt.Errorf("katalog roboczy %s: %w", korzen, err)
 	}
 	if rozwiniety, err := filepath.EvalSymlinks(korzenPelny); err == nil {
 		korzenPelny = rozwiniety
+	}
+	return korzenPelny, nil
+}
+
+// wObszarze sprowadza wskazanie względne do ścieżki bezwzględnej w katalogu
+// roboczym i pilnuje, żeby z niego nie wyszła.
+func wObszarze(korzen, wskazanie string) (string, error) {
+	korzenPelny, err := korzenRozwiniety(korzen)
+	if err != nil {
+		return "", err
 	}
 
 	oczyszczone := filepath.Clean(filepath.FromSlash(strings.TrimSpace(wskazanie)))
@@ -40,22 +50,54 @@ func wObszarze(korzen, wskazanie string) (string, error) {
 	}
 	pelna := filepath.Join(korzenPelny, oczyszczone)
 
-	// Ścieżka rozwija się z dowiązań tylko wtedy, gdy istnieje.
-	doSprawdzenia := pelna
-	if _, err := os.Lstat(pelna); err != nil {
-		doSprawdzenia = filepath.Dir(pelna)
+	// Dowiązania rozwija się po najbliższym istniejącym przodku ścieżki: katalog
+	// nadrzędny, którego jeszcze nie ma, nie może wyłączać kontroli.
+	rozwiniety, err := rozwinPrzodka(pelna)
+	if err != nil {
+		return "", ErrPozaObszarem
 	}
-	if rozwiniety, err := filepath.EvalSymlinks(doSprawdzenia); err == nil {
-		wzgledna, err := filepath.Rel(korzenPelny, rozwiniety)
-		if err != nil || wzgledna == ".." || strings.HasPrefix(wzgledna, ".."+string(filepath.Separator)) {
-			return "", ErrPozaObszarem
-		}
+	if !wKorzeniu(korzenPelny, rozwiniety) {
+		return "", ErrPozaObszarem
 	}
-	wzgledna, err := filepath.Rel(korzenPelny, pelna)
-	if err != nil || wzgledna == ".." || strings.HasPrefix(wzgledna, ".."+string(filepath.Separator)) {
+	if !wKorzeniu(korzenPelny, pelna) {
 		return "", ErrPozaObszarem
 	}
 	return pelna, nil
+}
+
+// wKorzeniu mówi, czy ścieżka jest korzeniem albo leży w nim (porównanie po
+// członach, bez rozwijania dowiązań).
+func wKorzeniu(korzen, sciezka string) bool {
+	wzgledna, err := filepath.Rel(korzen, sciezka)
+	if err != nil {
+		return false
+	}
+	return wzgledna != ".." && !strings.HasPrefix(wzgledna, ".."+string(filepath.Separator))
+}
+
+// rozwinPrzodka rozwija dowiązania najbliższego istniejącego przodka ścieżki
+// (albo jej samej) i dokleja nieistniejący ogon. Dowiązanie wiszące (istnieje,
+// ale nie da się go rozwinąć) jest błędem: nie wiadomo, dokąd by prowadziło.
+func rozwinPrzodka(sciezka string) (string, error) {
+	ogon := ""
+	biezaca := sciezka
+	for {
+		if _, err := os.Lstat(biezaca); err == nil {
+			rozwiniety, err := filepath.EvalSymlinks(biezaca)
+			if err != nil {
+				return "", err
+			}
+			return filepath.Join(rozwiniety, ogon), nil
+		} else if !errors.Is(err, os.ErrNotExist) {
+			return "", err
+		}
+		nadrzedna := filepath.Dir(biezaca)
+		if nadrzedna == biezaca {
+			return "", ErrPozaObszarem
+		}
+		ogon = filepath.Join(filepath.Base(biezaca), ogon)
+		biezaca = nadrzedna
+	}
 }
 
 // Zaloz zakłada plik albo katalog w katalogu roboczym okna; katalogi pośrednie
@@ -109,7 +151,8 @@ func ZmienNazwe(korzen, sciezka, nowaNazwa string) (string, error) {
 	if err := os.Rename(pelna, docelowa); err != nil {
 		return "", fmt.Errorf("zmiana nazwy %s: %w", sciezka, err)
 	}
-	wzgledna, err := filepath.Rel(korzen, docelowa)
+	korzenPelny, _ := korzenRozwiniety(korzen)
+	wzgledna, err := filepath.Rel(korzenPelny, docelowa)
 	if err != nil {
 		return nowaNazwa, nil
 	}
@@ -152,6 +195,7 @@ func Przenies(korzen string, sciezki []string, katalogDocelowy string) ([]string
 		return nil, fmt.Errorf("katalog docelowy %s nie istnieje", katalogDocelowy)
 	}
 
+	korzenPelny, _ := korzenRozwiniety(korzen)
 	przeniesione := make([]string, 0, len(sciezki))
 	for _, sciezka := range sciezki {
 		pelna, err := wObszarze(korzen, sciezka)
@@ -172,7 +216,7 @@ func Przenies(korzen string, sciezki []string, katalogDocelowy string) ([]string
 		if err := os.Rename(pelna, docelowa); err != nil {
 			return nil, fmt.Errorf("przeniesienie %s: %w", sciezka, err)
 		}
-		wzgledna, err := filepath.Rel(korzen, docelowa)
+		wzgledna, err := filepath.Rel(korzenPelny, docelowa)
 		if err != nil {
 			continue
 		}

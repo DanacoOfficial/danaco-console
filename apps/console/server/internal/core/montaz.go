@@ -154,6 +154,12 @@ func Zmontuj(kontekst context.Context, m Montaz) (*Zmontowany, error) {
 	// Tor strumieni wiąże turę z gniazdem zamawiającym; wpis robi adapter rozmowy przy otwarciu tury.
 	rozmowa.ZTorem(nasluch.tor)
 	rdzen.ZeGuardZakresow(zakresyNarzedzi)
+	// Sesje i okna żyją w rejestrze nadzorcy; granicę konta na nich rdzeń pilnuje sam.
+	rdzen.ZPrzynaleznosciaBytow(przynaleznoscZRejestru{
+		rejestr: nadzorca.Rejestr(), konta: repozytoria.KontoWlasciciela})
+	// Ścieżki z żądań modelu (sourcePath i pokrewne) respektują izolację plików okna, o ile jest włączona.
+	rdzen.ZeGuardSciezekModelu(nowaIzolacjaSciezekModelu(rozstrzygacz, katalogRoboczy, nadzorca.Rejestr(),
+		noweSerweryMcpOkna(repozytoria.Nadania, repozytoria.PunktyDostepu, repozytoria.Okna)))
 	rdzen.ZObserwatoremNiepowodzen(diagnostyka)
 	// Diagnostyka jest odbiorcą odmów — zdarzenia zaczepów mają być w Errors
 	// Panel faktami, nie ciszą.

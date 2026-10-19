@@ -3,11 +3,14 @@ package models
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"time"
+
+	"danacoconsole/server/internal/zewnetrzne"
 )
 
 // KanalAPI jest generycznym kanałem sieciowym, nieznającym żadnego
@@ -25,7 +28,30 @@ func NowyKanalAPI(d Definicja) (Kanal, error) {
 	if strings.TrimSpace(d.Parametr("base_url")) == "" {
 		return nil, fmt.Errorf("models: kanał %q bez parametru base_url", d.Kod)
 	}
-	return &KanalAPI{def: d, klient: &http.Client{Timeout: limitCzasu(d)}}, nil
+	return &KanalAPI{def: d, klient: klientKanalu(d)}, nil
+}
+
+// klientKanalu składa klienta HTTP kanału. Przekierowanie na inny host nie jest
+// podejmowane: Go zdejmuje przy nim tylko Authorization, a klucz w nagłówku
+// niestandardowym (np. x-api-key) pojechałby do obcego hosta (C-21).
+func klientKanalu(d Definicja) *http.Client {
+	return &http.Client{
+		Timeout: limitCzasu(d),
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 10 {
+				return errors.New("models: zbyt wiele przekierowań")
+			}
+			if req.URL.Host != via[0].URL.Host {
+				return http.ErrUseLastResponse
+			}
+			// Ten sam host, ale zejście z https na http: Go zdejmuje przy
+			// przekierowaniu tylko Authorization, więc klucz pojechałby otwartym tekstem.
+			if via[0].URL.Scheme == "https" && req.URL.Scheme != "https" {
+				return http.ErrUseLastResponse
+			}
+			return nil
+		},
+	}
 }
 
 // limitCzasu odczytuje czas oczekiwania na odpowiedź; brak parametru daje
@@ -104,16 +130,40 @@ func (k *KanalAPI) nadajStrumien(ctx context.Context, z Zapytanie, u Ujscie, tre
 		}
 		porcja, jest := WartoscZeSciezki(zdarzenie, sciezka)
 		if !jest {
+			// Zdarzenie błędu w środku strumienia nie jest sukcesem (C-20).
+			if komunikat, blad := bladZeZdarzenia(zdarzenie); blad {
+				return fmt.Errorf("models: kanał %s: dostawca zgłosił błąd w strumieniu: %s", k.def.Kod, komunikat)
+			}
 			return nil
 		}
 		return NadajTekst(ctx, u, z, porcja)
 	})
 }
 
+// granicaOdpowiedziCalosciowej chroni pamięć rdzenia przed odpowiedzią bez końca.
+const granicaOdpowiedziCalosciowej = 64 << 20
+
+// bladZeZdarzenia rozpoznaje zdarzenie strumienia z polem error na najwyższym poziomie
+// i oddaje jego komunikat (albo surową postać pola).
+func bladZeZdarzenia(zdarzenie []byte) (string, bool) {
+	var obiekt map[string]json.RawMessage
+	if json.Unmarshal(zdarzenie, &obiekt) != nil {
+		return "", false
+	}
+	surowy, jest := obiekt["error"]
+	if !jest || string(surowy) == "null" {
+		return "", false
+	}
+	if komunikat, ok := WartoscZeSciezki(surowy, "message"); ok && komunikat != "" {
+		return komunikat, true
+	}
+	return strings.TrimSpace(string(surowy)), true
+}
+
 // nadajCalosc przenosi odpowiedź bez strumienia na jeden fragment tekstu,
 // oddany wołającemu kanału od razu.
 func (k *KanalAPI) nadajCalosc(ctx context.Context, z Zapytanie, u Ujscie, tresc io.Reader) error {
-	surowe, err := io.ReadAll(tresc)
+	surowe, err := io.ReadAll(io.LimitReader(tresc, granicaOdpowiedziCalosciowej))
 	if err != nil {
 		return fmt.Errorf("models: kanał %s: odczyt odpowiedzi: %w", k.def.Kod, err)
 	}
@@ -130,11 +180,15 @@ func (k *KanalAPI) nadajCalosc(ctx context.Context, z Zapytanie, u Ujscie, tresc
 // Wolna funkcja, nie metoda: tej samej drogi używa kanał obrazowy.
 func bladOdpowiedzi(d Definicja, odpowiedz *http.Response) error {
 	surowe, _ := io.ReadAll(io.LimitReader(odpowiedz.Body, 8<<10))
-	komunikat := strings.TrimSpace(string(surowe))
+	// Odczyt ucięty na granicy bajtów może kończyć się połową litery.
+	komunikat := strings.TrimSpace(strings.ToValidUTF8(string(surowe), ""))
 	if sciezka := d.Parametr("sciezka_bledu"); sciezka != "" {
 		if wyjete, jest := WartoscZeSciezki(json.RawMessage(surowe), sciezka); jest {
 			komunikat = wyjete
 		}
 	}
+	// Dostawca bywa, że odbija nagłówek z kluczem w treści błędu; klucz nie wychodzi dalej (C-08).
+	sekret := zewnetrzne.SekretZOdpowiedzi(odpowiedz, d.ParametrLub("naglowek_klucza", "Authorization"))
+	komunikat = zewnetrzne.BezSekretu(komunikat, sekret)
 	return fmt.Errorf("models: kanał %s: odpowiedź %d: %s", d.Kod, odpowiedz.StatusCode, komunikat)
 }

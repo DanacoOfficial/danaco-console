@@ -11,7 +11,7 @@
 // i bez łańcucha budowy — wyjściem jest katalog plików, które serwer po prostu
 // oddaje. Krój pisma, style i skrypt idą w treści strony, nie z cudzego adresu.
 import { mkdir, writeFile, readFile, rm, cp, stat } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { STRONY } from './tresc/strony.mjs';
@@ -201,6 +201,13 @@ if (media) {
 const DOSTAWA = join(KATALOG, '..', 'design');
 const PROTOTYPY = join(WYJSCIE, 'prototypy');
 const DO_SKOPIOWANIA = ['05-okna', 'zasoby'];
+// Witryna jest publiczna: kopiujemy pliki wyświetlane (lista dozwolona rozszerzeń),
+// bez wewnętrznej dokumentacji (.md) i skryptów (.py) leżących obok prototypów.
+const DOZWOLONE_ROZSZERZENIA = new Set(['.html', '.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.json', '.mp4', '.webm', '.webmanifest', '.txt']);
+const tylkoPubliczne = (zrodlo) => {
+  const rozszerzenie = extname(zrodlo).toLowerCase();
+  return rozszerzenie === '' || DOZWOLONE_ROZSZERZENIA.has(rozszerzenie);
+};
 
 let rodziny = [];
 try {
@@ -208,7 +215,7 @@ try {
   await mkdir(PROTOTYPY, { recursive: true });
   for (const czlon of DO_SKOPIOWANIA) {
     try {
-      await cp(join(DOSTAWA, czlon), join(PROTOTYPY, czlon), { recursive: true });
+      await cp(join(DOSTAWA, czlon), join(PROTOTYPY, czlon), { recursive: true, filter: tylkoPubliczne });
     } catch (powod) {
       // Brak jednego członu nie przerywa kopiowania pozostałych: pętla przerwana
       // na pierwszym braku zostawia okna bez arkuszy i skryptu, czyli strony

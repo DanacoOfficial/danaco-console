@@ -38,12 +38,22 @@ func wTransakcji(ctx context.Context, db *sql.DB, praca func(transakcja *sql.Tx)
 	if err != nil {
 		return err
 	}
+	// Panika w pracy wycofuje transakcję od razu (nie dopiero z końcem kontekstu,
+	// który w pętlach tła bywa wieczny) i leci dalej do wołającego.
+	zakonczona := false
+	defer func() {
+		if !zakonczona {
+			_ = transakcja.Rollback()
+		}
+	}()
 	if err := praca(transakcja); err != nil {
+		zakonczona = true // Rollback poniżej; defer nie ma już nic do roboty
 		if wycofanie := transakcja.Rollback(); wycofanie != nil && wycofanie != sql.ErrTxDone {
 			return fmt.Errorf("%w (wycofanie nieudane: %v)", err, wycofanie)
 		}
 		return err
 	}
+	zakonczona = true
 	if err := transakcja.Commit(); err != nil {
 		return fmt.Errorf("dane: nie można zatwierdzić transakcji: %w", err)
 	}

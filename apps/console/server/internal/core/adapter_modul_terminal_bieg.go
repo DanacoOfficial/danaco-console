@@ -95,7 +95,8 @@ func (a *adapterTerminala) domknij(proces *procesTerminala, blad error, powod st
 	a.rejestr.Przytnij()
 
 	if a.repozytorium != nil {
-		_ = a.repozytorium.ZakonczProces(proces.kontekst, proces.kod, stan, wskaznikDuzej(kodWyjscia))
+		zalogujBladTrwalosci("zakończenie procesu terminala "+proces.kod,
+			a.repozytorium.ZakonczProces(proces.kontekst, proces.kod, stan, wskaznikDuzej(kodWyjscia)))
 	}
 	a.wyjscie.Domknij(proces, stan, kodWyjscia, powod)
 	a.rozglos(proces.kontekst, shared.ChangeKindUpdated, proces)
@@ -123,7 +124,7 @@ func (a *adapterTerminala) zapiszProces(ctx context.Context, proces *procesTermi
 		return
 	}
 	pid, rodzic := int64(proces.pid), int64(proces.pidNadrzedny)
-	_ = a.repozytorium.ZapiszProces(ctx, dane.ProcesTerminala{
+	zalogujBladTrwalosci("zapis procesu terminala "+proces.kod, a.repozytorium.ZapiszProces(ctx, dane.ProcesTerminala{
 		Kod:          proces.kod,
 		KartaKod:     wskaznikTekstu(proces.kartaKod),
 		OknoKod:      proces.oknoKod,
@@ -132,7 +133,7 @@ func (a *adapterTerminala) zapiszProces(ctx context.Context, proces *procesTermi
 		Polecenie:    proces.polecenie,
 		Inicjator:    proces.inicjator,
 		Stan:         shared.TerminalProcessStatusRunning,
-	})
+	}))
 }
 
 func (a *adapterTerminala) rozglos(ctx context.Context, zmiana shared.ChangeKind, proces *procesTerminala) {
@@ -156,7 +157,24 @@ func granicaCzasu(milisekundy *int) time.Duration {
 	return time.Duration(*milisekundy) * time.Millisecond
 }
 
-func inicjatorZadania(inicjator *shared.ProcessInitiator) shared.ProcessInitiator {
+// inicjatorZKontekstu ustala, kto zleca proces, z tożsamości gniazda, nie z
+// treści żądania: żądanie z gniazda serwera narzędzi (poświadczenie sprawdzone
+// przez transport) jest zawsze żądaniem modelu, cokolwiek model wpisał w pole
+// inicjatora. Pozostałe gniazda i wywołania wewnętrzne to Operator.
+func inicjatorZKontekstu(ctx context.Context) shared.ProcessInitiator {
+	if tozsamoscZKontekstu(ctx).Narzedzia() {
+		return shared.ProcessInitiatorModel
+	}
+	return shared.ProcessInitiatorOperator
+}
+
+// inicjatorZadania zestawia inicjatora zadeklarowanego w żądaniu z
+// inicjatorem wynikającym z gniazda: deklaracja może go tylko zawęzić (Operator
+// może zadeklarować „model"), nigdy poszerzyć uprawnień modelu.
+func inicjatorZadania(ctx context.Context, inicjator *shared.ProcessInitiator) shared.ProcessInitiator {
+	if inicjatorZKontekstu(ctx) == shared.ProcessInitiatorModel {
+		return shared.ProcessInitiatorModel
+	}
 	if inicjator == nil || *inicjator == "" {
 		return shared.ProcessInitiatorOperator
 	}

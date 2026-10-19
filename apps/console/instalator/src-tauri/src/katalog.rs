@@ -43,14 +43,9 @@ pub fn sprawdz_katalog(sciezka: String) -> WynikKatalogu {
 
 fn sprawdz(sciezka: &Path) -> WynikKatalogu {
     let (zapisywalny, powod_odmowy) = probka_zapisu(sciezka);
-    let dysk = if sciezka.exists() {
-        sciezka.to_path_buf()
-    } else {
-        sciezka
-            .parent()
-            .map(Path::to_path_buf)
-            .unwrap_or_else(|| sciezka.to_path_buf())
-    };
+    // Po próbie katalog docelowy i jego nowo założeni przodkowie już nie istnieją,
+    // więc dysk mierzy się na najbliższym przodku, który stoi.
+    let dysk = stan_maszyny::najblizszy_istniejacy(sciezka);
     let (wolne, _) = stan_maszyny::wolne_miejsce(&dysk);
     WynikKatalogu {
         sciezka: sciezka.display().to_string(),
@@ -63,10 +58,30 @@ fn sprawdz(sciezka: &Path) -> WynikKatalogu {
 /// Próba zapisu jest jedynym wiarygodnym sprawdzeniem prawa do katalogu:
 /// atrybuty systemu plików kłamią przy udziałach sieciowych i profilach
 /// przekierowanych, próba zapisu — nie. Katalog nieistniejący jest tworzony
-/// na czas próby i usuwany natychmiast po niej, żeby sprawdzenie nie zostawiało śladu.
+/// na czas próby i usuwany natychmiast po niej wraz z każdym przodkiem, który
+/// powstał razem z nim, żeby sprawdzenie nie zostawiało śladu.
+///
+/// Ścieżka pusta albo względna jest odmową: sprawdzano by katalog bieżący
+/// instalatora, a instalka NSIS dostaje `/D=` wyłącznie ścieżką bezwzględną.
 fn probka_zapisu(sciezka: &Path) -> (bool, Option<String>) {
-    let utworzono_katalog = !sciezka.exists();
+    if !sciezka.is_absolute() {
+        return (
+            false,
+            Some("podaj ścieżkę bezwzględną, np. C:\\Users\\...".to_string()),
+        );
+    }
+    // Katalogi, których jeszcze nie ma, od najgłębszego ku najpłytszemu.
+    let mut do_usuniecia: Vec<&Path> = Vec::new();
+    let mut biezacy = Some(sciezka);
+    while let Some(katalog) = biezacy {
+        if katalog.exists() {
+            break;
+        }
+        do_usuniecia.push(katalog);
+        biezacy = katalog.parent();
+    }
     if let Err(blad) = std::fs::create_dir_all(sciezka) {
+        sprzatnij_katalogi(&do_usuniecia);
         return (
             false,
             Some(format!("nie udało się utworzyć katalogu: {blad}")),
@@ -80,8 +95,58 @@ fn probka_zapisu(sciezka: &Path) -> (bool, Option<String>) {
         }
         Err(blad) => (false, Some(format!("odmowa zapisu: {blad}"))),
     };
-    if utworzono_katalog {
-        let _ = std::fs::remove_dir(sciezka);
-    }
+    sprzatnij_katalogi(&do_usuniecia);
     wynik
+}
+
+/// Usuwa puste katalogi założone na czas próby; niepusty zostaje, bo ktoś
+/// zdążył włożyć w niego własną rzecz.
+fn sprzatnij_katalogi(katalogi: &[&Path]) {
+    for katalog in katalogi {
+        let _ = std::fs::remove_dir(katalog);
+    }
+}
+
+#[cfg(test)]
+mod testy {
+    use super::*;
+
+    fn katalog_probny(nazwa: &str) -> PathBuf {
+        let sciezka = std::env::temp_dir().join(format!(
+            "danaco-instalator-katalog-{}-{nazwa}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&sciezka);
+        sciezka
+    }
+
+    #[test]
+    fn sciezka_pusta_i_wzgledna_sa_odmowa() {
+        for zla in ["", "wzgledna", "./a/b"] {
+            let (zapisywalny, powod) = probka_zapisu(Path::new(zla));
+            assert!(!zapisywalny, "{zla:?}");
+            assert!(powod.is_some(), "{zla:?}");
+        }
+    }
+
+    #[test]
+    fn nieistniejacy_katalog_glebszy_niz_jeden_poziom_nie_zostawia_sladu() {
+        let korzen = katalog_probny("slad");
+        let cel = korzen.join("a").join("b").join("c");
+        let (zapisywalny, powod) = probka_zapisu(&cel);
+        assert!(zapisywalny, "{powod:?}");
+        assert!(!korzen.exists(), "próba zostawiła {}", korzen.display());
+    }
+
+    #[test]
+    fn istniejacy_katalog_zostaje_nietkniety() {
+        let korzen = katalog_probny("istniejacy");
+        std::fs::create_dir_all(&korzen).unwrap();
+        std::fs::write(korzen.join("cudzy.txt"), b"x").unwrap();
+        let (zapisywalny, _) = probka_zapisu(&korzen);
+        assert!(zapisywalny);
+        assert!(korzen.join("cudzy.txt").exists());
+        assert!(!korzen.join(".danaco-sprawdzenie-zapisu").exists());
+        let _ = std::fs::remove_dir_all(&korzen);
+    }
 }

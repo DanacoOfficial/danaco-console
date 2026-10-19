@@ -17,6 +17,8 @@ type Cel struct {
 	KluczKanalu string
 	// Etykieta jest napisem operatora o tym urządzeniu; może być pusta.
 	Etykieta string
+	// KontoID jest kontem, które zarejestrowało urządzenie; powiadomienie idzie wyłącznie pod adresy własnego konta.
+	KontoID int64
 }
 
 // Nadajnik doręcza powiadomienie pod jeden adres i zwraca prawdę wyłącznie wtedy, gdy urządzenie kopertę przyjęło, ponieważ odpowiedź niepewna zamieniłaby się w bazie w twierdzenie pewne.

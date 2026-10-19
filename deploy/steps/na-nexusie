@@ -11,7 +11,8 @@ WYNIKI=("$@"); [ ${#WYNIKI[@]} -gt 0 ] || WYNIKI=(.)
 [ -d "$ZRODLO" ] || { echo "na-nexusie: brak katalogu $ZRODLO" >&2; exit 1; }
 mkdir -p "$WYJSCIE"
 ZDALNE_WYNIKI=$(printf '%q ' "${WYNIKI[@]}")
-tar -C "$ZRODLO" -czf - . \
+# Bez katalogu .git, zależności lokalnych, sekretów (.env*) i lokalnych baz: na maszynę budującą nie idzie nic, czego budowa nie potrzebuje.
+tar -C "$ZRODLO" --exclude=.git --exclude=node_modules --exclude=.env --exclude='.env.*' --exclude='*.db' --exclude='*.db-wal' --exclude='*.db-shm' -czf - . \
 	| ssh -o BatchMode=yes -o ConnectTimeout=15 -T danaco-nexus \
 		"set -euo pipefail; d=\$(mktemp -d \"\${TMPDIR:-/tmp}/danaco-wydanie.XXXXXX\"); trap 'rm -rf \"\$d\"' EXIT; tar -xzf - -C \"\$d\"; cd \"\$d\"; ( $POLECENIE ) >&2; tar -czf - $ZDALNE_WYNIKI" \
 	| tar -xzf - -C "$WYJSCIE"

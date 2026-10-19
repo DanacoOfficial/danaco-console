@@ -11,6 +11,10 @@ fi
 
 nazwa=$1
 galaz_bazowa=$2
+if ! [[ "$nazwa" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  echo "Nazwa terenu może mieć tylko litery, cyfry, '.', '_' i '-' (bez ukośników)." >&2
+  exit 1
+fi
 katalog_glowny=$(git rev-parse --show-toplevel)
 katalog_terenu="$HOME/robocze/$nazwa"
 

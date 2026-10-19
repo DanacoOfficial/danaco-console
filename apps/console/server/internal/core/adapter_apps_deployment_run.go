@@ -25,7 +25,10 @@ var errBrakMagazynuArtefaktuApp = errors.New(
 // uruchomWdrozenie oddaje przebieg wykonawcy wdrożenia. Bieg idzie osobną
 // gorutyną: przejście przez stany dzieje się po odesłaniu odpowiedzi komendy.
 func (a *adapterAplikacji) uruchomWdrozenie(zadanie context.Context, wdrozenie dane.WdrozenieApp) {
-	go a.wykonajWdrozenie(zadanie, wdrozenie)
+	go func() {
+		defer odzyskajPanikeTla("wdrożenie aplikacji")
+		a.wykonajWdrozenie(zadanie, wdrozenie)
+	}()
 }
 
 // wykonajWdrozenie przesuwa przebieg z `pending` przez `running` do stanu końcowego i rozgłasza każde przejście. Kontekst jest własny, nie komendy — wdrożenie przeżywa rozłączenie klienta; z komendy zostaje konto zamawiającego, adresat zdarzeń.

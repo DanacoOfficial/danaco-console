@@ -95,6 +95,11 @@ func (m *magazynTresciBiblioteki) ZapiszZePliku(sciezka string) (string, int64, 
 	if m == nil || m.katalog == "" {
 		return "", 0, "", fmt.Errorf("magazyn treści biblioteki nie ma wskazanego katalogu")
 	}
+	// Typ pliku sprawdza się przed otwarciem: otwarcie kolejki FIFO wstrzymuje wołającego, aż ktoś do niej zapisze.
+	if stan, err := os.Stat(sciezka); err == nil && !stan.IsDir() && !stan.Mode().IsRegular() {
+		return "", 0, "", fmt.Errorf("%w: %s nie jest zwykłym plikiem (urządzenie albo kolejka)",
+			ErrZrodloTresciNieczytelne, sciezka)
+	}
 	zrodlo, err := os.Open(sciezka)
 	if err != nil {
 		return "", 0, "", fmt.Errorf("%w: nie można otworzyć %s: %w", ErrZrodloTresciNieczytelne, sciezka, err)

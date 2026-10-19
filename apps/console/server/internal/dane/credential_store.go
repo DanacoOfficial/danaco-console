@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -55,9 +56,14 @@ const znacznikPostaci = "danaco-sejf-aes256gcm-v1\n"
 // port core.MagazynPoswiadczen strukturalnie (metody Zapisz/Usun) — pakiet dane
 // nie importuje pakietu core.
 type MagazynPoswiadczenPlikowy struct {
-	mu      sync.Mutex
 	sciezka string
 }
+
+// zamekMagazynowPoswiadczen jest wspólny dla wszystkich instancji: rdzeń składa kilka
+// magazynów poświadczeń nad jednym plikiem (konta, rozszerzenia, aplikacje), a
+// odczyt-zmiana-zapis chroniony zamkiem pojedynczej instancji gubił wpisy sąsiedniej
+// i zderzał się z nią na wspólnej nazwie pliku tymczasowego.
+var zamekMagazynowPoswiadczen sync.Mutex
 
 // NowyMagazynPoswiadczenPlikowy składa magazyn poświadczeń nad plikiem w podanym katalogu danych. Katalog nie
 // musi jeszcze istnieć — powstanie przy pierwszym zapisie.
@@ -75,8 +81,8 @@ func (s *MagazynPoswiadczenPlikowy) Zapisz(_ context.Context, byt, poswiadczenie
 	if byt == "" {
 		return "", fmt.Errorf("dane: sejf: zapis bez wskazania bytu")
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	zamekMagazynowPoswiadczen.Lock()
+	defer zamekMagazynowPoswiadczen.Unlock()
 	wpisy, err := s.wczytaj()
 	if err != nil {
 		return "", err
@@ -94,10 +100,13 @@ func (s *MagazynPoswiadczenPlikowy) Odczytaj(_ context.Context, byt string) (str
 	if byt == "" {
 		return "", false
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	zamekMagazynowPoswiadczen.Lock()
+	defer zamekMagazynowPoswiadczen.Unlock()
 	wpisy, err := s.wczytaj()
 	if err != nil {
+		// Port zwraca tylko (wartość, jest) — przyczynę (zły klucz, złe prawa
+		// pliku) trzeba zostawić w dzienniku, inaczej wygląda jak brak wpisu.
+		log.Printf("dane: sejf: odczyt bytu %q nieudany: %v", byt, err)
 		return "", false
 	}
 	poswiadczenie, jest := wpisy[byt]
@@ -110,8 +119,8 @@ func (s *MagazynPoswiadczenPlikowy) Usun(_ context.Context, byt string) error {
 	if byt == "" {
 		return nil
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	zamekMagazynowPoswiadczen.Lock()
+	defer zamekMagazynowPoswiadczen.Unlock()
 	wpisy, err := s.wczytaj()
 	if err != nil {
 		return err
@@ -175,12 +184,8 @@ func (s *MagazynPoswiadczenPlikowy) zapisz(wpisy map[string]string) error {
 	if err != nil {
 		return err
 	}
-	tymczasowy := s.sciezka + ".tmp"
-	if err := os.WriteFile(tymczasowy, zapieczetowane, 0o600); err != nil {
-		return fmt.Errorf("dane: sejf: zapis %s: %w", tymczasowy, err)
-	}
-	if err := os.Rename(tymczasowy, s.sciezka); err != nil {
-		return fmt.Errorf("dane: sejf: przemianowanie %s: %w", s.sciezka, err)
+	if err := zapiszAtomowo(s.sciezka, zapieczetowane, 0o600, false); err != nil {
+		return fmt.Errorf("dane: sejf: zapis %s: %w", s.sciezka, err)
 	}
 	return nil
 }
@@ -247,12 +252,54 @@ func zalozKluczWlasny(sciezka string) error {
 	if err != nil {
 		return err
 	}
-	tymczasowy := sciezka + ".tmp"
-	if err := os.WriteFile(tymczasowy, zapis, prawaKlucza); err != nil {
-		return fmt.Errorf("dane: sejf: zapis klucza %s: %w", tymczasowy, err)
+	// Klucz kładzie się bez nadpisania: drugi proces, który założył klucz
+	// wcześniej, wygrywa, a ten zostaje nietknięty.
+	if err := zapiszAtomowo(sciezka, zapis, prawaKlucza, true); err != nil {
+		return fmt.Errorf("dane: sejf: zapis klucza %s: %w", sciezka, err)
 	}
-	if err := os.Rename(tymczasowy, sciezka); err != nil {
-		return fmt.Errorf("dane: sejf: przemianowanie klucza %s: %w", sciezka, err)
+	return nil
+}
+
+// zapiszAtomowo zapisuje plik przez tymczasowy o nazwie jednorazowej (O_EXCL,
+// z numerem procesu), z fsync pliku i katalogu. Pozostałość po przerwanym
+// zapisie (plik tymczasowy o prawach 0400) nie blokuje kolejnej próby, a
+// każda porażka sprząta po sobie. bezNadpisania zostawia plik docelowy
+// nietknięty, gdy już istnieje (twarde dowiązanie jest atomowe).
+func zapiszAtomowo(sciezka string, tresc []byte, prawa os.FileMode, bezNadpisania bool) (blad error) {
+	tymczasowy := fmt.Sprintf("%s.%d.tmp", sciezka, os.Getpid())
+	_ = os.Remove(tymczasowy) // pozostałość po przerwanym zapisie tego samego procesu
+	plik, err := os.OpenFile(tymczasowy, os.O_WRONLY|os.O_CREATE|os.O_EXCL, prawa)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if blad != nil {
+			_ = os.Remove(tymczasowy)
+		}
+	}()
+	if _, err := plik.Write(tresc); err != nil {
+		_ = plik.Close()
+		return err
+	}
+	if err := plik.Sync(); err != nil {
+		_ = plik.Close()
+		return err
+	}
+	if err := plik.Close(); err != nil {
+		return err
+	}
+	if bezNadpisania {
+		err := os.Link(tymczasowy, sciezka)
+		_ = os.Remove(tymczasowy)
+		if err != nil && !os.IsExist(err) {
+			return err
+		}
+	} else if err := os.Rename(tymczasowy, sciezka); err != nil {
+		return err
+	}
+	if katalog, err := os.Open(filepath.Dir(sciezka)); err == nil {
+		_ = katalog.Sync() // fsync katalogu bywa nieobsługiwany (Windows) — wtedy pomijany
+		_ = katalog.Close()
 	}
 	return nil
 }

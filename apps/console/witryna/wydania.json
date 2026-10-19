@@ -24,7 +24,7 @@
       "postac": "instalator",
       "architektura": "x64",
       "nazwa": "Windows x64 — instalator",
-      "coBierzesz": "Plik, który pobiera Operator. Otwiera kreator instalacji w sześciu krokach i sam ściąga z tego kanału powłokę programu. Nic obok siebie nie potrzebuje — biblioteka WebView2 jest w nim wkompilowana.",
+      "coBierzesz": "Plik, który pobiera Operator. Otwiera kreator instalacji w sześciu krokach i sam ściąga z tego kanału powłokę programu. Nic obok siebie nie potrzebuje — biblioteka WebView2 jest składnikiem Windows 11, więc instalka jej nie niesie i nie zakłada.",
       "plik": "https://pobierz.danaco-group.pl/pliki/2.0.0-2026-09-01/Danaco%20Console%20%E2%80%94%20Instalator_2.0.0_x64-setup.exe",
       "nazwaPliku": "Danaco Console — Instalator_2.0.0_x64-setup.exe",
       "rozmiar": "6,3 MB",

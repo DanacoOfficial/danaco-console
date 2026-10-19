@@ -160,7 +160,10 @@ func (s *sterownikPrzegladarki) otworz(ctx context.Context, nastawy nastawyStron
 		"--no-first-run",
 		"--no-default-browser-check",
 		"--disable-background-networking",
-		"--remote-allow-origins=*",
+		// Tylko własne pochodzenie punktu sterującego; klient Go nie wysyła
+		// nagłówka Origin, więc to wystarcza, a obca strona w zwykłej
+		// przeglądarce Operatora nie połączy się z tą instancją.
+		"--remote-allow-origins=http://127.0.0.1:" + strconv.Itoa(port),
 		"--user-data-dir=" + profil,
 		"--window-size=" + strconv.Itoa(szerokosc) + "," + strconv.Itoa(wysokosc),
 		"--remote-debugging-port=" + strconv.Itoa(port),
@@ -252,12 +255,17 @@ func wolnyPort() (int, error) {
 	return nasluch.Addr().(*net.TCPAddr).Port, nil
 }
 
+// klientSterownika rozmawia z punktem sterującym własnego Chromium na 127.0.0.1;
+// limit czasu chroni przed sterownikiem przeglądarki, który przyjmie połączenie i zamilknie.
+var klientSterownika = &http.Client{Timeout: 10 * time.Second}
+
 func pochlonStrumien(uchwyt session.UchwytProcesu) {
-	bufor := make([]byte, 4096)
 	czytaj := func(strumien interface{ Read([]byte) (int, error) }) {
 		if strumien == nil {
 			return
 		}
+		// Bufor lokalny: obie goroutiny czytają jednocześnie, a treść i tak się odrzuca.
+		bufor := make([]byte, 4096)
 		for {
 			if _, err := strumien.Read(bufor); err != nil {
 				return
@@ -275,7 +283,7 @@ func poczekajNaSterownik(ctx context.Context, adresPunktu string, limit time.Dur
 		if err != nil {
 			return fmt.Errorf("silnik przeglądarki: nie można zapytać o gotowość: %w", err)
 		}
-		odpowiedz, err := http.DefaultClient.Do(zadanie)
+		odpowiedz, err := klientSterownika.Do(zadanie)
 		if err == nil {
 			odpowiedz.Body.Close()
 			if odpowiedz.StatusCode == http.StatusOK {
@@ -306,7 +314,7 @@ func polaczZeStrona(ctx context.Context, adresPunktu string, sprzatanie func()) 
 	if err != nil {
 		return nil, fmt.Errorf("silnik przeglądarki: nie można poprosić o kartę: %w", err)
 	}
-	odpowiedz, err := http.DefaultClient.Do(zadanie)
+	odpowiedz, err := klientSterownika.Do(zadanie)
 	if err != nil {
 		return nil, fmt.Errorf("silnik przeglądarki: przeglądarka nie oddała karty: %w", err)
 	}

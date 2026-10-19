@@ -56,8 +56,14 @@ func Wpis(idOkna string) (polecenie string, argumenty []string,
 	if err != nil {
 		return "", nil, nil, err.Error(), false
 	}
+	argumenty = []string{"--" + PrzelacznikOkna, idOkna}
+	// Serwer narzędzi to osobny proces i nie zna flagi -port rdzenia; adres
+	// rzeczywistego nasłuchu dostaje wprost, a bez nasłuchu zostaje domyślny.
+	if adres := transport.AdresGniazdaRdzenia(); adres != "" {
+		argumenty = append(argumenty, "--"+PrzelacznikRdzenia, adres)
+	}
 	return sciezka,
-		[]string{"--" + PrzelacznikOkna, idOkna},
+		argumenty,
 		map[string]string{ZmiennaPoswiadczenia: poswiadczenie},
 		"", true
 }

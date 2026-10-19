@@ -45,8 +45,13 @@ type RepozytoriumUwierzytelnienia interface {
 	// KotwicaKonta zwraca hasło wskazanego konta. Wiersze zastane, bez wskazania
 	// konta, należą do konta najstarszego — tak stały przed migracją 406.
 	KotwicaKonta(ctx context.Context, kontoId int64) (MetodaUwierzytelnienia, error)
-	// MetodaUrzadzenia zwraca metodę danego rodzaju założoną na urządzeniu.
+	// MetodaUrzadzenia zwraca metodę danego rodzaju założoną na urządzeniu
+	// przez konto żądania.
 	MetodaUrzadzenia(ctx context.Context, rodzaj, urzadzenieKod string) (MetodaUwierzytelnienia, error)
+	// MetodaUrzadzeniaBezKonta zwraca metodę danego rodzaju z urządzenia bez
+	// zawężenia do konta żądania (wejście PIN-em bez loginu); przy kilku kontach
+	// na urządzeniu wynik jest przewidywalny — najstarsza metoda.
+	MetodaUrzadzeniaBezKonta(ctx context.Context, rodzaj, urzadzenieKod string) (MetodaUwierzytelnienia, error)
 	// ZalozMetode wstawia wiersz metody i oddaje go w postaci zapisanej.
 	ZalozMetode(ctx context.Context, metoda MetodaUwierzytelnienia) (MetodaUwierzytelnienia, error)
 	// ZapiszOdwolanieSekretu podmienia odwołanie do magazynu poświadczeń przy zmianie hasła, bez zakładania kotwicy.
@@ -113,8 +118,17 @@ const (
 	metodaUwierzytelnieniaKotwicaKonta = `SELECT ` + kolumnyMetodyUwierzytelnienia +
 		` FROM metoda_uwierzytelnienia WHERE kotwica = 1 AND ` + WarunekKonta
 
+	// Para (urządzenie, rodzaj) jest jednoznaczna dopiero w obrębie konta
+	// (migracja 496), więc zapytanie jest kontowe i ma porządek.
 	metodaUwierzytelnieniaUrzadzenia = `SELECT ` + kolumnyMetodyUwierzytelnienia +
-		` FROM metoda_uwierzytelnienia WHERE rodzaj = ? AND urzadzenie_kod = ?`
+		` FROM metoda_uwierzytelnienia WHERE rodzaj = ? AND urzadzenie_kod = ? AND ` + WarunekKonta +
+		` ORDER BY id LIMIT 1`
+
+	// Wejście PIN-em bez wskazania konta: metoda sama wskazuje konto. Przy
+	// kilku kontach na jednym urządzeniu wynik jest przewidywalny (najstarsza).
+	metodaUwierzytelnieniaUrzadzeniaBezKonta = `SELECT ` + kolumnyMetodyUwierzytelnienia +
+		` FROM metoda_uwierzytelnienia WHERE rodzaj = ? AND urzadzenie_kod = ?
+		  ORDER BY id LIMIT 1`
 
 	wstawMetodeUwierzytelnienia = `INSERT INTO metoda_uwierzytelnienia
 	                               (identyfikator_zewnetrzny, rodzaj, etykieta, urzadzenie_kod,
@@ -128,7 +142,7 @@ const (
 	                       WHERE identyfikator_zewnetrzny = ?`
 
 	usunMetodeUwierzytelnienia = `DELETE FROM metoda_uwierzytelnienia
-	                              WHERE identyfikator_zewnetrzny = ?`
+	                              WHERE identyfikator_zewnetrzny = ? AND ` + WarunekKonta
 
 	// Pomyłka nie trafia w żaden wiersz — kod nietrafiony nie nazywa drogi,
 	// której dotyczył. Liczy się więc każdej drodze czynnej tego celu: zgadujący
@@ -209,11 +223,21 @@ func (r *repozytoriumUwierzytelnienia) KotwicaKonta(ctx context.Context,
 }
 
 // MetodaUrzadzenia zwraca metodę danego rodzaju założoną na wskazanym
-// urządzeniu. Para (urządzenie, rodzaj) jest w bazie jednoznaczna.
+// urządzeniu przez konto żądania. Para (urządzenie, rodzaj) jest jednoznaczna
+// w obrębie konta; to samo urządzenie może mieć PIN innego konta.
 func (r *repozytoriumUwierzytelnienia) MetodaUrzadzenia(ctx context.Context,
 	rodzaj, urzadzenieKod string) (MetodaUwierzytelnienia, error) {
 
 	return r.jedna(ctx, metodaUwierzytelnieniaUrzadzenia,
+		fmt.Sprintf("%s urządzenia %q", rodzaj, urzadzenieKod), rodzaj, urzadzenieKod, KontoOperatora(ctx))
+}
+
+// MetodaUrzadzeniaBezKonta zwraca najstarszą metodę danego rodzaju z urządzenia,
+// niezależnie od konta żądania — dla wejścia PIN-em, które konta nie zna.
+func (r *repozytoriumUwierzytelnienia) MetodaUrzadzeniaBezKonta(ctx context.Context,
+	rodzaj, urzadzenieKod string) (MetodaUwierzytelnienia, error) {
+
+	return r.jedna(ctx, metodaUwierzytelnieniaUrzadzeniaBezKonta,
 		fmt.Sprintf("%s urządzenia %q", rodzaj, urzadzenieKod), rodzaj, urzadzenieKod)
 }
 
@@ -267,7 +291,7 @@ func (r *repozytoriumUwierzytelnienia) UsunMetode(ctx context.Context, kod strin
 	if err != nil {
 		return false, err
 	}
-	wynik, err := polecenie.ExecContext(ctx, kod)
+	wynik, err := polecenie.ExecContext(ctx, kod, KontoOperatora(ctx))
 	if err != nil {
 		return false, fmt.Errorf("dane: nie można zdjąć metody wejścia %q: %w", kod, err)
 	}

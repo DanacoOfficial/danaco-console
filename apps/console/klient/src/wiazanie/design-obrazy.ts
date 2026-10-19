@@ -8,6 +8,7 @@ import {
   ImageVectorizeMode,
 } from '../../../shared/contract.ts';
 import type { DesignAsset } from '../../../shared/contract.ts';
+import { liczbaDziesietna } from '../model/liczba.ts';
 import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
@@ -209,7 +210,7 @@ async function popraw(otoczenie: Otoczenie, panel: string): Promise<void> {
     { klucz: 'natezenie', etykieta: 'Natężenie poprawki', podpowiedz: 'Puste bierze wartość rdzenia' },
   ]);
   if (wartosci === null) return;
-  const natezenie = Number.parseFloat(wartosci.natezenie ?? '');
+  const natezenie = liczbaDziesietna(wartosci.natezenie ?? '');
   const wynik = await wywolaj(otoczenie.kanal, Command.ImageAdjust, {
     windowId: otoczenie.idOkna(),
     assetId: wartosci.zasob ?? '',
@@ -234,7 +235,7 @@ async function powieksz(otoczenie: Otoczenie, panel: string): Promise<void> {
     },
   ]);
   if (wartosci === null) return;
-  const krotnosc = Number.parseFloat(wartosci.krotnosc ?? '');
+  const krotnosc = liczbaDziesietna(wartosci.krotnosc ?? '');
   const wynik = await wywolaj(otoczenie.kanal, Command.ImageUpscale, {
     windowId: otoczenie.idOkna(),
     assetId: wartosci.zasob ?? '',
@@ -325,7 +326,7 @@ async function zlozObrazy(otoczenie: Otoczenie, panel: string): Promise<void> {
   if (wartosci === null) return;
   const poziomo = Number.parseInt(wartosci.poziomo ?? '', 10);
   const pionowo = Number.parseInt(wartosci.pionowo ?? '', 10);
-  const krycie = Number.parseFloat(wartosci.krycie ?? '');
+  const krycie = liczbaDziesietna(wartosci.krycie ?? '');
   const wynik = await wywolaj(otoczenie.kanal, Command.ImageCompose, {
     windowId: otoczenie.idOkna(),
     baseAssetId: wartosci.podklad ?? '',

@@ -58,10 +58,14 @@ configure)
 	# magazyn poświadczeń już zapieczętowany poprzednim.
 	if [ ! -f "$KLUCZ_SZYFROWANIA" ]; then
 		mkdir -p "$(dirname "$KLUCZ_SZYFROWANIA")"
+		# Klucz powstaje w pliku częściowym i wchodzi na miejsce dopiero skończony: przerwanie
+		# w połowie zapisu zostawiłoby ucięty klucz, a ponowna instalacja uznałaby go za istniejący.
 		(
 			umask 077
-			od -An -N32 -tx1 /dev/urandom | tr -d ' \n' >"$KLUCZ_SZYFROWANIA"
-			echo >>"$KLUCZ_SZYFROWANIA"
+			rm -f "$KLUCZ_SZYFROWANIA.czesciowy"
+			od -An -N32 -tx1 /dev/urandom | tr -d ' \n' >"$KLUCZ_SZYFROWANIA.czesciowy"
+			echo >>"$KLUCZ_SZYFROWANIA.czesciowy"
+			mv -f "$KLUCZ_SZYFROWANIA.czesciowy" "$KLUCZ_SZYFROWANIA"
 		)
 	fi
 	chown "$KONTO:$KONTO" "$KLUCZ_SZYFROWANIA"
@@ -71,9 +75,11 @@ configure)
 	if [ -d /run/systemd/system ]; then
 		systemctl daemon-reload >/dev/null 2>&1 || true
 		systemctl enable danaco-console.service >/dev/null 2>&1 || true
-		if [ -n "$2" ]; then
-			# Aktualizacja pakietu — usługa wraca w nowej postaci.
-			systemctl try-restart danaco-console.service >/dev/null 2>&1 || true
+		if [ -n "${2:-}" ]; then
+			# Aktualizacja pakietu — usługa wraca w nowej postaci. Prerm zatrzymał ją przed
+			# rozpakowaniem, a try-restart nie uruchamia jednostki zatrzymanej, więc po
+			# aktualizacji rdzeń zostawałby wyłączony; restart podnosi go w każdym stanie.
+			systemctl restart danaco-console.service >/dev/null 2>&1 || true
 		else
 			systemctl start danaco-console.service >/dev/null 2>&1 || true
 		fi

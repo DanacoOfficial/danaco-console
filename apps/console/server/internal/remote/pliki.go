@@ -38,6 +38,9 @@ func PrzeniesPlik(kontekst context.Context, nazwaHosta, idOkna string,
 	if err != nil {
 		return err
 	}
+	if err := sprawdzAdresPolaczenia(host); err != nil {
+		return err
+	}
 	sciezkaSCP, err := exec.LookPath("scp")
 	if err != nil {
 		return fmt.Errorf("zdalne: plik %s nie został przeniesiony, bo maszyna serwera "+
@@ -56,7 +59,7 @@ func PrzeniesPlik(kontekst context.Context, nazwaHosta, idOkna string,
 	}
 	argumenty := append(append([]string{"-q"}, opcjeSSH...),
 		"-o", "UserKnownHostsFile="+plikKluczy,
-		"-P", strconv.Itoa(port(host)), zrodlo, cel)
+		"-P", strconv.Itoa(port(host)), "--", zrodlo, cel)
 	if wyjscie, err := exec.CommandContext(kontekst, sciezkaSCP, argumenty...).CombinedOutput(); err != nil {
 		return fmt.Errorf("zdalne: przeniesienie %s → %s nie powiodło się: %w (%s)",
 			zrodlo, cel, err, strings.TrimSpace(string(wyjscie)))

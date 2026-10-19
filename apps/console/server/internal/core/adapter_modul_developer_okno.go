@@ -4,6 +4,7 @@ package core
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -85,12 +86,48 @@ func sciezkaWObszarze(korzenie []string, wskazanie string, istnieje func(string)
 func wObszarze(korzenie []string, sciezka string) (string, error) {
 	for _, korzen := range korzenie {
 		if wewnatrzKatalogu(korzen, sciezka) {
+			if !wewnatrzPoDowiazaniach(korzen, sciezka) {
+				break
+			}
 			return sciezka, nil
 		}
 	}
 	return "", protocol.JakoError(protocol.NowyBlad(shared.ErrorCodePermissionDenied,
 		"moduł Developer: ścieżka "+sciezka+" leży poza katalogami roboczymi okna ("+
 			strings.Join(korzenie, ", ")+")"))
+}
+
+// wewnatrzPoDowiazaniach sprawdza, czy ścieżka leżąca leksykalnie w korzeniu
+// nie wychodzi z niego przez dowiązanie symboliczne: rozwija dowiązania po
+// najbliższym istniejącym przodku ścieżki i porównuje z rozwiniętym korzeniem.
+// Korzeń, którego nie da się rozwinąć (nie istnieje), zostaje przy kontroli
+// leksykalnej; dowiązanie wiszące na drodze ścieżki jest odmową.
+func wewnatrzPoDowiazaniach(korzen, sciezka string) bool {
+	korzenRozwiniety, err := filepath.EvalSymlinks(korzen)
+	if err != nil {
+		return true
+	}
+	ogon := ""
+	biezaca := filepath.Clean(sciezka)
+	for {
+		_, err := os.Lstat(biezaca)
+		if err == nil {
+			rozwiniety, err := filepath.EvalSymlinks(biezaca)
+			if err != nil {
+				return false
+			}
+			return wewnatrzKatalogu(korzenRozwiniety, filepath.Join(rozwiniety, ogon))
+		}
+		if !errors.Is(err, os.ErrNotExist) {
+			return false
+		}
+		nadrzedna := filepath.Dir(biezaca)
+		if nadrzedna == biezaca {
+			return false
+		}
+		ogon = filepath.Join(filepath.Base(biezaca), ogon)
+		biezaca = nadrzedna
+	}
 }
 
 func wewnatrzKatalogu(korzen, sciezka string) bool {

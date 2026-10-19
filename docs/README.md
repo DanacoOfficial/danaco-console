@@ -450,8 +450,7 @@ Odpowiedzialności powłoki:
   (`apps/console/`, `apps/console/bin/`, `apps/console/server/`) → `C:\DanacoConsole_App`. Brak binarki
   **nie wstrzymuje** otwarcia okna, a przyczyna trafia do opisu stanu
   rdzenia.
-- **Rozstrzygnięcie źródła interfejsu**: adres wskazany zmienną
-  `DANACO_INTERFACE_ADDRESS` → serwer rozwojowy w trybie `cargo tauri dev` → pakiet
+- **Rozstrzygnięcie źródła interfejsu**: serwer rozwojowy w trybie `cargo tauri dev` → pakiet
   `client/dist` serwowany przez nasłuchujący rdzeń → pakiet osadzony w pliku
   wykonywalnym powłoki.
 - **Okno główne, menu zasobnika systemowego, obsługa zamknięcia.**
@@ -1364,16 +1363,22 @@ rzeczywiście czyta.
 | `DANACO_ROLE` | `--role` | rola procesu: `hub` \| `agent` \| `all` | `all` |
 | `DANACO_PORT` | `--port` | port nasłuchu rdzenia | `17870` |
 | `DANACO_DATA_DIR` | `--dane` | katalog danych rdzenia (baza SQLite i pozostała trwałość) | `%LOCALAPPDATA%\DanacoConsole` |
-| `DANACO_CLIENT_DIR` | `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `client\dist` względem katalogu roboczego procesu |
+| `DANACO_CLIENT_DIR` | `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `klient\dist` względem katalogu roboczego procesu |
 | `DANACO_PROFILES_DIR` | `--profile` | katalog profili kanału głównego (konta rotacji) | puste — pula kont startuje pusta |
+
+To pięć zmiennych stacji Operatora; rdzeń czyta łącznie dwadzieścia trzy (brzeg transportu: `DANACO_ADDRESS`,
+`DANACO_ALL_INTERFACES`, `DANACO_TLS_CERTIFICATE`, `DANACO_TLS_KEY`, `DANACO_ORIGINS`,
+`DANACO_LOGIN_REQUIRED`, `DANACO_GATE_DISABLED`, `DANACO_HANDSHAKE_SECRET`; magazyn poświadczeń i adres: `DANACO_ENCRYPTION_KEY`,
+`DANACO_CONSOLE_ADDRESS`; konto nadawcze: `DANACO_SENDER_*` oraz `DANACO_SENDER_PORT`; poczta Operatora: `DANACO_MAIL_PLAINTEXT`) — pełny wykaz z wartościami
+domyślnymi: INSTALACJA-I-KONFIGURACJA.md, rozdział 12.1.
 
 Zmienne czytane przez **powłokę** (nie przez rdzeń):
 
 | Zmienna | Znaczenie |
 |---|---|
-| `DANACO_CORE` | ścieżka binarki rdzenia, gdy leży poza miejscami znanymi powłoce |
-| `DANACO_INTERFACE_ADDRESS` | adres interfejsu (serwer rozwojowy albo rdzeń serwujący pakiet) |
-| `DANACO_PORT` | port rdzenia — powłoka odczytuje wartość należącą do rdzenia i przekazuje procesowi potomnemu |
+| `DANACO_CORE_HOST`, `DANACO_CORE_SCHEME` | serwer wdrożenia, na którym stoi rdzeń, i schemat łącza (`http`/`https`) |
+| `DANACO_HANDSHAKE_SECRET` | sekret nawiązania gniazda (ta sama nazwa co po stronie rdzenia; przekazywany procesowi potomnemu) |
+| `DANACO_PORT` | port rdzenia — powłoka odczytuje wartość należącą do rdzenia i przekazuje procesowi potomnemu (rdzeń na tej samej maszynie) |
 
 Katalog nieistniejący nie wstrzymuje nasłuchu, wartość nieliczbowa portu nie
 przerywa startu, brak katalogu profili nie blokuje pracy — wszystko zgodnie
@@ -1740,8 +1745,8 @@ dotykania katalogu:
    `*.md`. Niniejszy dokument, [LICENSE.md](LICENSE.md), [INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md)
    i [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) są w tym katalogu umieszczane niezależnie od
    wydania.
-2. **Wariant bez powłoki.** Gdy w środowisku nie ma `cargo` albo `tauri-cli`, albo
-   gdy Operator poda `DANACO_NO_SHELL=1`, wydanie składa wariant rdzeń+klient,
+2. **Wariant bez powłoki.** Gdy w środowisku nie ma `cargo` albo `tauri-cli`,
+   wydanie składa wariant rdzeń+klient,
    a pliku `Danaco Console.exe` w katalogu nie ma.
 3. **Ręczne wypełnienie jako droga zastępcza.** Dokument
    [INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md) (rozdz. 2.5) opisuje wypełnienie tego katalogu
@@ -2066,9 +2071,8 @@ pięć kroków, po czym oddaje złożenie katalogu skryptowi `pakowanie.sh`:
 | 4 | powłoka natywna — `cargo tauri build --no-bundle` w `desktop/src-tauri` | krok **pomijalny**, patrz niżej |
 | 5 | pakowanie — `pakowanie.sh` przenosi artefakty do katalogu wyjściowego | niczego nie buduje |
 
-**Krok czwarty jest pomijany trzema drogami**, zgodnie z regułą fail-open:
-na żądanie zmienną `DANACO_NO_SHELL=1`, przy braku `cargo` oraz przy braku
-`tauri-cli`. Wynikiem jest wtedy **wariant rdzeń+klient**, uruchamiany plikiem
+**Krok czwarty jest pomijany dwiema drogami**, zgodnie z regułą fail-open:
+przy braku `cargo` oraz przy braku `tauri-cli`. Wynikiem jest wtedy **wariant rdzeń+klient**, uruchamiany plikiem
 `danaco-console.exe` z interfejsem pod adresem `http://127.0.0.1:17870/`. Wydanie
 z powłoką uruchamia się plikiem `Danaco Console.exe`, który stawia rdzeń w tle.
 Przełącznik `--no-bundle` daje sam plik wykonywalny; `beforeBuildCommand`

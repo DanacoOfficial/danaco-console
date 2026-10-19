@@ -13,6 +13,7 @@ jednostce, po kopii bazy.
 """
 
 import argparse
+import datetime
 import pathlib
 import re
 import sqlite3
@@ -77,7 +78,13 @@ def main():
 
     kroki = kroki_repozytorium()
     najwyzszy_plik = max(kroki)
-    baza = sqlite3.connect(opcje.baza)
+    # Baza otwierana przez URI: tryb ro w przebiegu próbnym, rw (bez tworzenia pliku)
+    # przy zapisie. Zwykłe connect() tworzyłoby pusty plik dla błędnej ścieżki.
+    sciezka = pathlib.Path(opcje.baza)
+    if not sciezka.is_file():
+        sys.exit("nie ma pliku bazy: " + str(sciezka))
+    tryb = "rw" if opcje.wykonaj else "ro"
+    baza = sqlite3.connect(f"{sciezka.resolve().as_uri()}?mode={tryb}", uri=True)
     baza.execute("PRAGMA foreign_keys = OFF")
 
     rejestr = {int(w): n for w, n in baza.execute("SELECT wersja, nazwa FROM migracja")}
@@ -100,6 +107,15 @@ def main():
     if not opcje.wykonaj:
         print("\nprzebieg próbny — nic nie zapisano; powtórz z --wykonaj")
         return
+
+    # Kopia przed zapisem wymuszona przez skrypt: drogą `.backup`, spójna także w trybie WAL.
+    kopia_sciezka = sciezka.with_name(
+        sciezka.name + ".przed-uzgodnieniem-" + datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
+    kopia = sqlite3.connect(kopia_sciezka)
+    with kopia:
+        baza.backup(kopia)
+    kopia.close()
+    print(f"\nkopia bazy przed zapisem: {kopia_sciezka}")
 
     dziennik = []
     with baza:

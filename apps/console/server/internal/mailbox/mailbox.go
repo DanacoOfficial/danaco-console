@@ -42,6 +42,34 @@ type Nastawy struct {
 	SzyfrujWysylke bool
 	// WeryfikujTLS jest jawną decyzją Operatora zapisaną przy skrzynce.
 	WeryfikujTLS bool
+	// DopuscJawnyTekst jest jawnym wyborem Operatora: bez niego skrzynka na
+	// porcie nieszyfrowanym MUSI podnieść połączenie STARTTLS-em, a odmowa
+	// serwera kończy się błędem, nie cichym zejściem na jawny tekst. Host
+	// pętli zwrotnej (loopback) jest zwolniony — ruch nie opuszcza maszyny.
+	// Rdzeń ustawia je globalnie zmienną środowiska DANACO_MAIL_PLAINTEXT.
+	DopuscJawnyTekst bool
+}
+
+// ZmiennaJawnegoTekstu nazywa zmienną środowiska, którą Operator serwera dopuszcza
+// jawny tekst dla wszystkich skrzynek (Nastawy.DopuscJawnyTekst). Kopia nazwy z
+// pakietu konfiguracji, który tu nie sięga; komunikaty o błędach wskazują ją
+// Operatorowi.
+const ZmiennaJawnegoTekstu = "DANACO_MAIL_PLAINTEXT"
+
+// czyPetlaZwrotna mówi, czy host wskazuje tę samą maszynę (localhost,
+// 127.0.0.0/8, ::1).
+func czyPetlaZwrotna(host string) bool {
+	host = strings.TrimSpace(host)
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// jawnyTekstDozwolony: Operator zgodził się wprost albo host jest lokalny.
+func (n Nastawy) jawnyTekstDozwolony(host string) bool {
+	return n.DopuscJawnyTekst || czyPetlaZwrotna(host)
 }
 
 // Naglowek to wiadomość BEZ treści — tyle, ile potrzeba, żeby ją rozpoznać
@@ -152,7 +180,7 @@ func Polacz(n Nastawy) (*Klient, error) {
 	if n.SzyfrujOdbior {
 		polaczenie, err = imapclient.DialTLS(adres, opcje)
 	} else {
-		polaczenie, err = polaczJawnymGniazdem(adres, opcje)
+		polaczenie, err = polaczJawnymGniazdem(adres, opcje, n.jawnyTekstDozwolony(n.HostOdbioru))
 	}
 	if err != nil {
 		return nil, fmt.Errorf("serwer poczty %s nie odpowiedział: %w", adres, err)
@@ -162,7 +190,10 @@ func Polacz(n Nastawy) (*Klient, error) {
 	if strings.TrimSpace(uzytkownik) == "" {
 		uzytkownik = n.Adres
 	}
-	if err := polaczenie.Login(uzytkownik, n.Sekret).Wait(); err != nil {
+	stoper := time.AfterFunc(limitKomendyIMAP, func() { _ = polaczenie.Close() })
+	err = polaczenie.Login(uzytkownik, n.Sekret).Wait()
+	stoper.Stop()
+	if err != nil {
 		_ = polaczenie.Close()
 		return nil, fmt.Errorf("serwer poczty %s odrzucił poświadczenie użytkownika %s: %w",
 			adres, uzytkownik, err)
@@ -171,10 +202,11 @@ func Polacz(n Nastawy) (*Klient, error) {
 }
 
 // polaczJawnymGniazdem otwiera połączenie na porcie nieszyfrowanym i podnosi je
-// do TLS-a, gdy serwer to potrafi. Kolejność idzie od mocniejszej drogi do
-// słabszej, ze zejściem wyłącznie przy odmowie protokołu, nigdy przy wadzie
-// certyfikatu.
-func polaczJawnymGniazdem(adres string, opcje *imapclient.Options) (*imapclient.Client, error) {
+// do TLS-a. Zejście na gniazdo jawne następuje wyłącznie wtedy, gdy Operator
+// na nie pozwolił (dopuscJawny), i tylko przy odmowie protokołu — nigdy przy
+// wadzie certyfikatu. Bez zgody odmowa STARTTLS jest błędem: atakujący na
+// ścieżce nie może wymusić jawnego LOGIN-u odpowiedzią NO.
+func polaczJawnymGniazdem(adres string, opcje *imapclient.Options, dopuscJawny bool) (*imapclient.Client, error) {
 	polaczenie, err := imapclient.DialStartTLS(adres, opcje)
 	if err == nil {
 		return polaczenie, nil
@@ -183,7 +215,12 @@ func polaczJawnymGniazdem(adres string, opcje *imapclient.Options) (*imapclient.
 	if !errors.As(err, &odmowaSerwera) {
 		return nil, err
 	}
-	// Serwer nie zna STARTTLS — gniazdo jawne jest tu jedyną drogą.
+	if !dopuscJawny {
+		return nil, fmt.Errorf("serwer nie podniósł połączenia do TLS (STARTTLS): %w — "+
+			"serwer poczty nie schodzi po cichu na jawny tekst; włącz STARTTLS na serwerze, "+
+			"użyj portu szyfrowanego (993) albo, dla serwera w zaufanej sieci, ustaw przy starcie "+
+			"zmienną środowiska "+ZmiennaJawnegoTekstu+"=1 (login pójdzie wtedy otwartym tekstem)", err)
+	}
 	return imapclient.DialInsecure(adres, opcje)
 }
 
@@ -193,6 +230,7 @@ func (k *Klient) Zamknij() {
 	if k == nil || k.imap == nil {
 		return
 	}
+	defer k.pilnuj(limitKomendyIMAP)()
 	_ = k.imap.Logout().Wait()
 	_ = k.imap.Close()
 }
@@ -205,6 +243,20 @@ func protokol(n Nastawy) string {
 		return ProtokolImap
 	}
 	return p
+}
+
+// limitKomendyIMAP zamyka połączenie, które utknęło na komendzie: biblioteka
+// nie ma limitu na oczekiwanie pierwszego bajtu odpowiedzi.
+const limitKomendyIMAP = 60 * time.Second
+
+// pilnuj uzbraja stoper, który po limicie zrywa gniazdo, odblokowując
+// wiszące Wait(); zwrócona funkcja rozbraja stoper. Wołać przez defer.
+func (k *Klient) pilnuj(limit time.Duration) func() {
+	if k == nil || k.imap == nil {
+		return func() {}
+	}
+	stoper := time.AfterFunc(limit, func() { _ = k.imap.Close() })
+	return func() { stoper.Stop() }
 }
 
 // port oddaje port wskazany, a przy jego braku — domyślny dla trybu szyfrowania.

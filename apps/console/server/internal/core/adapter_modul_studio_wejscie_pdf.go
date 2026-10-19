@@ -83,7 +83,7 @@ func wejscieCzytajPdf(kodDokumentu string, bajty []byte, zakresStron string,
 	wierszeStron := make([][]string, 0, stron)
 	err = api.ExtractContent(bytes.NewReader(bajty), wybraneStrony,
 		func(strumien io.Reader, _ int) error {
-			tresc, err := io.ReadAll(strumien)
+			tresc, err := czytajZLimitem(strumien)
 			if err != nil {
 				return err
 			}

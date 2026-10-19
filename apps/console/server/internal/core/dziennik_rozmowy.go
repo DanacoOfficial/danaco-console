@@ -54,7 +54,7 @@ func nowyDziennikRozmowy(zycie context.Context, trwalosc utrwalaczRozmowy, dzien
 
 // Dopisz dokłada nową wiadomość na koniec historii okna, zapisując ją do bazy oraz do bufora
 // podręcznego.
-func (d *dziennikRozmowy) Dopisz(w shared.Message) {
+func (d *dziennikRozmowy) Dopisz(ctx context.Context, w shared.Message) {
 	d.mu.Lock()
 	wykaz := append(d.okna[w.WindowId], w)
 	if len(wykaz) > d.limit {
@@ -63,14 +63,14 @@ func (d *dziennikRozmowy) Dopisz(w shared.Message) {
 	d.okna[w.WindowId] = wykaz
 	d.mu.Unlock()
 
-	d.utrwal(w.WindowId, "zapis wiadomości", func(ctx context.Context) error {
+	d.utrwal(ctx, w.WindowId, "zapis wiadomości", func(ctx context.Context) error {
 		return d.trwalosc.Zapisz(ctx, w)
 	})
 }
 
 // Zmien podmienia wiadomość o tym samym identyfikatorze i mówi, czy trafiła
 // w bufor. Tak domyka się odpowiedź modelu po zakończeniu strumienia.
-func (d *dziennikRozmowy) Zmien(w shared.Message) bool {
+func (d *dziennikRozmowy) Zmien(ctx context.Context, w shared.Message) bool {
 	d.mu.Lock()
 	trafiona := false
 	wykaz := d.okna[w.WindowId]
@@ -83,7 +83,7 @@ func (d *dziennikRozmowy) Zmien(w shared.Message) bool {
 	}
 	d.mu.Unlock()
 
-	d.utrwal(w.WindowId, "zapis odpowiedzi modelu", func(ctx context.Context) error {
+	d.utrwal(ctx, w.WindowId, "zapis odpowiedzi modelu", func(ctx context.Context) error {
 		return d.trwalosc.Zmien(ctx, w)
 	})
 	return trafiona
@@ -91,8 +91,8 @@ func (d *dziennikRozmowy) Zmien(w shared.Message) bool {
 
 // Wiadomosc odczytuje pojedynczą wiadomość okna z zapisanej historii po jej identyfikatorze
 // wiadomości.
-func (d *dziennikRozmowy) Wiadomosc(idOkna, idWiadomosci string) (shared.Message, bool) {
-	for _, w := range d.historia(idOkna) {
+func (d *dziennikRozmowy) Wiadomosc(ctx context.Context, idOkna, idWiadomosci string) (shared.Message, bool) {
+	for _, w := range d.historia(ctx, idOkna) {
 		if w.Id == idWiadomosci {
 			return w, true
 		}
@@ -103,8 +103,8 @@ func (d *dziennikRozmowy) Wiadomosc(idOkna, idWiadomosci string) (shared.Message
 // Wykaz zwraca wiadomości okna od najstarszej, z opcjonalnym ograniczeniem
 // liczby i odczytem sprzed wskazanej wiadomości. Druga wartość mówi, czy przed
 // zwróconym wycinkiem zostały wiadomości starsze.
-func (d *dziennikRozmowy) Wykaz(idOkna string, przed *string, ograniczenie *int) ([]shared.Message, bool) {
-	wykaz := d.historia(idOkna)
+func (d *dziennikRozmowy) Wykaz(ctx context.Context, idOkna string, przed *string, ograniczenie *int) ([]shared.Message, bool) {
+	wykaz := d.historia(ctx, idOkna)
 	if przed != nil && *przed != "" {
 		for i, w := range wykaz {
 			if w.Id == *przed {
@@ -122,9 +122,9 @@ func (d *dziennikRozmowy) Wykaz(idOkna string, przed *string, ograniczenie *int)
 
 // historia zwraca zapisaną rozmowę okna. Sięga do bazy, a gdy okno zeszło na
 // bufor albo odczyt zawiódł — do pamięci procesu.
-func (d *dziennikRozmowy) historia(idOkna string) []shared.Message {
+func (d *dziennikRozmowy) historia(ctx context.Context, idOkna string) []shared.Message {
 	if d.trwalosc != nil && !d.czyZdegradowane(idOkna) {
-		wykaz, err := d.trwalosc.Historia(d.zycie, idOkna)
+		wykaz, err := d.trwalosc.Historia(d.kontekstPracy(ctx), idOkna)
 		if err == nil {
 			return wykaz
 		}
@@ -141,13 +141,21 @@ func (d *dziennikRozmowy) bufor(idOkna string) []shared.Message {
 	return append([]shared.Message(nil), d.okna[idOkna]...)
 }
 
+// kontekstPracy daje kontekst zapisu i odczytu: życie rdzenia, żeby praca przeżyła żądanie, ale z kontem zamawiającego. Bez konta zapytania sięgałyby pracy konta najstarszego i rozmowa każdego innego konta nie doszłaby do bazy.
+func (d *dziennikRozmowy) kontekstPracy(ctx context.Context) context.Context {
+	if ctx == nil {
+		return d.zycie
+	}
+	return zKontemZadania(d.zycie, ctx)
+}
+
 // utrwal wykonuje zapis do bazy. Niepowodzenie schodzi na bufor i nie wraca do
 // wywołującego — rozmowa ma się toczyć dalej.
-func (d *dziennikRozmowy) utrwal(idOkna, czynnosc string, praca func(context.Context) error) {
+func (d *dziennikRozmowy) utrwal(ctx context.Context, idOkna, czynnosc string, praca func(context.Context) error) {
 	if d.trwalosc == nil || d.czyZdegradowane(idOkna) {
 		return
 	}
-	if err := praca(d.zycie); err != nil {
+	if err := praca(d.kontekstPracy(ctx)); err != nil {
 		d.zdegraduj(idOkna, czynnosc, err)
 	}
 }

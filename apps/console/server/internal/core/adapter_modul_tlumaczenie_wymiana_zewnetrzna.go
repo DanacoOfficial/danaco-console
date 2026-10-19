@@ -10,7 +10,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -240,7 +239,7 @@ func (a *adapterTlumaczenia) PrzyjmijPakietPrzekazania(ctx context.Context,
 		return shared.TranslateHandoffReceiveResponse{}, bladWskazaniaTlumaczenia(
 			"żądanie translate.handoff.receive bez ścieżki zwrotu")
 	}
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return shared.TranslateHandoffReceiveResponse{}, bladPlikuTlumaczenia(sciezka, err)
 	}
@@ -256,7 +255,7 @@ func (a *adapterTlumaczenia) PrzyjmijPakietPrzekazania(ctx context.Context,
 			if err != nil {
 				return shared.TranslateHandoffReceiveResponse{}, bladTlumaczenia(err)
 			}
-			tresc, err := io.ReadAll(strumien)
+			tresc, err := czytajZLimitem(strumien)
 			strumien.Close()
 			if err != nil {
 				return shared.TranslateHandoffReceiveResponse{}, bladTlumaczenia(err)

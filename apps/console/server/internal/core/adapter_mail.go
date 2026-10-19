@@ -49,6 +49,9 @@ type adapterPoczty struct {
 	// magazyn jest miejscem na bajty załączników, tym samym typem blobu co
 	// w Designie i Bibliotece.
 	magazyn *magazynTresciBiblioteki
+	// jawnyTekst jest globalną zgodą Operatora serwera na jawny tekst dla IMAP i SMTP
+	// (DANACO_MAIL_PLAINTEXT). Domyślnie wyłączona: brak STARTTLS jest błędem.
+	jawnyTekst bool
 }
 
 // nowyAdapterPoczty wiąże port z repozytorium skrzynek i wpina magazyn
@@ -66,6 +69,13 @@ func nowyAdapterPoczty(skrzynki dane.RepozytoriumSkrzynek) *adapterPoczty {
 // późniejsze połączenie odmawia, nazywając brak poświadczenia.
 func (a *adapterPoczty) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterPoczty {
 	a.magazynPoswiadczen = magazynPoswiadczen
+	return a
+}
+
+// ZJawnymTekstem wpina globalną zgodę na zejście skrzynek do jawnego tekstu, gdy serwer
+// nie oferuje STARTTLS. Wpisuje ją do nastaw każdego połączenia IMAP i SMTP.
+func (a *adapterPoczty) ZJawnymTekstem(dopuszczony bool) *adapterPoczty {
+	a.jawnyTekst = dopuszczony
 	return a
 }
 
@@ -194,6 +204,7 @@ func (a *adapterPoczty) nastawy(ctx context.Context, w dane.SkrzynkaOperatora) m
 		SzyfrujOdbior:    w.SzyfrujOdbior,
 		SzyfrujWysylke:   w.SzyfrujWysylke,
 		WeryfikujTLS:     w.WeryfikujTLS,
+		DopuscJawnyTekst: a.jawnyTekst,
 	}
 }
 

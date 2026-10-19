@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -50,6 +51,12 @@ var opcjeSSH = []string{
 // wskazany host zdalny. Brak klucza hosta jest odmową — tą samą, którą oddaje
 // tor plików — a nie wierszem poleceń, który ssh odrzuci dopiero przy łączeniu.
 func zbudujUruchomienie(sciezkaSSH string, h Host, p Polecenie) (Uruchomienie, error) {
+	if err := sprawdzAdresPolaczenia(h); err != nil {
+		return Uruchomienie{}, err
+	}
+	if err := sprawdzPolecenieZdalne(p); err != nil {
+		return Uruchomienie{}, err
+	}
 	plikKluczy, err := zapiszZnaneHosty(h)
 	if err != nil {
 		return Uruchomienie{}, err
@@ -64,6 +71,35 @@ func zbudujUruchomienie(sciezkaSSH string, h Host, p Polecenie) (Uruchomienie, e
 	}
 	argumenty = append(argumenty, h.AdresPolaczenia(), "--", komendaZdalna(p))
 	return Uruchomienie{Program: sciezkaSSH, Argumenty: argumenty, Host: h}, nil
+}
+
+// sprawdzAdresPolaczenia odrzuca adres hosta, który ssh albo scp wzięłyby za opcję (np. -oProxyCommand=...) albo który niesie białe znaki i znaki sterujące (C-14).
+func sprawdzAdresPolaczenia(h Host) error {
+	adres := h.AdresPolaczenia()
+	if strings.TrimSpace(adres) == "" || strings.HasPrefix(adres, "-") ||
+		strings.IndexFunc(adres, func(r rune) bool { return r <= ' ' || r == 0x7f }) >= 0 {
+		return fmt.Errorf("zdalne: adres hosta %q jest nieprawidłowy (pusty, zaczyna się od „-” albo zawiera białe znaki) — "+
+			"takiego adresu ssh nie dostaje", adres)
+	}
+	return nil
+}
+
+// nazwaZmiennejSrodowiska to postać wpisu KLUCZ=wartość, który wolno przekazać programowi env na hoście zdalnym.
+var nazwaZmiennejSrodowiska = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
+
+// sprawdzPolecenieZdalne odrzuca polecenie, w którym program env wziąłby wpis środowiska albo nazwę programu za własną opcję. Cytowanie powłoki tego nie zatrzymuje: wpis „-S…=x" jest dla env opcją -S, która rozbija napis i uruchamia go jako polecenie na hoście, w obejściu wszystkiego, co sprawdza rdzeń przed uruchomieniem programu okna.
+func sprawdzPolecenieZdalne(p Polecenie) error {
+	for _, wpis := range p.Srodowisko {
+		if !nazwaZmiennejSrodowiska.MatchString(wpis) {
+			nazwa, _, _ := strings.Cut(wpis, "=")
+			return fmt.Errorf("zdalne: zmienna środowiska %q ma niedozwoloną nazwę (dozwolone: litery, cyfry i podkreślenie, bez cyfry na początku) — "+
+				"na hoście zdalnym program env wziąłby taki wpis za opcję", nazwa)
+		}
+	}
+	if strings.HasPrefix(strings.TrimSpace(p.Program), "-") {
+		return fmt.Errorf("zdalne: program %q zaczyna się od „-”, więc powłoka albo env wzięłyby go za opcję", p.Program)
+	}
+	return nil
 }
 
 // Funkcja komendaZdalna składa komendę wykonywaną przez powłokę logowania hosta, z katalogiem i środowiskiem.

@@ -45,6 +45,13 @@ const (
 	zmiennaNadawcaNazwa      = "DANACO_SENDER_NAME"
 	zmiennaNadawcaStartTLS   = "DANACO_SENDER_STARTTLS"
 
+	// Globalna zgoda na zejście skrzynek poczty Operatora (IMAP i SMTP) do
+	// jawnego tekstu, gdy serwer nie oferuje STARTTLS. Nazwa jest zgodna z
+	// DANACO_MAIL_*, które mailbox/rozpoznanie.go czyta przy rozpoznawaniu
+	// konta; pakiet mailbox niesie jej kopię (mailbox.ZmiennaJawnegoTekstu) na
+	// potrzeby komunikatów o błędach.
+	zmiennaPocztaJawnyTekst = "DANACO_MAIL_PLAINTEXT"
+
 	// Publiczny adres Konsoli, pod ktory kieruja odsylacze z listow.
 	// Osobny od DANACO_ADDRESS, ktory niesie gniazdo nasluchu rdzenia.
 	zmiennaAdresKonsoli = "DANACO_CONSOLE_ADDRESS"
@@ -63,7 +70,7 @@ func ZmienneSrodowiska() []string {
 		zmiennaKluczaSzyfrowania, zmiennaAdresKonsoli,
 		zmiennaNadawcaHost, zmiennaNadawcaPort, zmiennaNadawcaUzytkownik,
 		zmiennaNadawcaSekret, zmiennaNadawcaAdres, zmiennaNadawcaNazwa,
-		zmiennaNadawcaStartTLS,
+		zmiennaNadawcaStartTLS, zmiennaPocztaJawnyTekst,
 	}
 }
 
@@ -107,6 +114,9 @@ func zastosujSrodowisko(kon *Konfiguracja, odczyt func(string) string) error {
 		if err != nil {
 			return fmt.Errorf("%s: wartość %q nie jest liczbą", zmiennaNadawcaPort, tekst)
 		}
+		if port < 1 || port > 65535 {
+			return fmt.Errorf("%s: port %d poza zakresem 1-65535", zmiennaNadawcaPort, port)
+		}
 		kon.NadawcaPort = port
 	}
 	if uzytkownik := odczyt(zmiennaNadawcaUzytkownik); uzytkownik != "" {
@@ -129,6 +139,16 @@ func zastosujSrodowisko(kon *Konfiguracja, odczyt func(string) string) error {
 				zmiennaNadawcaStartTLS, tekst)
 		}
 		kon.NadawcaStartTLS = &startTLS
+	}
+	if tekst := odczyt(zmiennaPocztaJawnyTekst); tekst != "" {
+		// Zgoda na jawny tekst jest wyborem świadomym: wartość nieczytelna
+		// zatrzymuje start, zamiast po cichu znaczyć tak albo nie.
+		jawny, err := strconv.ParseBool(tekst)
+		if err != nil {
+			return fmt.Errorf("%s: wartość %q nie jest wartością logiczną (1|true|0|false)",
+				zmiennaPocztaJawnyTekst, tekst)
+		}
+		kon.PocztaJawnyTekst = jawny
 	}
 	if tekst := odczyt(zmiennaWszystkieInterfejsy); tekst != "" {
 		// Wartość nieczytelna zatrzymuje start, zamiast po cichu znaczyć nie,

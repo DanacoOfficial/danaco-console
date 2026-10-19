@@ -107,7 +107,9 @@ func odrebna(polityka konfig.Polityka, klucz string) bool {
 }
 
 // SciezkaWewnatrz odpowiada, czy ścieżka leży w korzeniu albo jest samym
-// korzeniem, porównaniem po członach ścieżki.
+// korzeniem, porównaniem po członach ścieżki. Dowiązania symboliczne są
+// rozwiązywane (w najbliższym istniejącym przodku), więc dowiązanie
+// utworzone wewnątrz korzenia i wskazujące poza niego nie przechodzi.
 func SciezkaWewnatrz(korzen, sciezka string) bool {
 	korzenNorm := normalizujSciezke(korzen)
 	sciezkaNorm := normalizujSciezke(sciezka)
@@ -134,9 +136,29 @@ func normalizujSciezke(sciezka string) string {
 	if bezwzgledna, err := filepath.Abs(przycieta); err == nil {
 		przycieta = bezwzgledna
 	}
-	przycieta = filepath.Clean(przycieta)
+	przycieta = rozwiazDowiazania(filepath.Clean(przycieta))
 	if runtime.GOOS == "windows" {
 		return strings.ToLower(przycieta)
 	}
 	return przycieta
+}
+
+// rozwiazDowiazania rozwija dowiązania symboliczne w najbliższym istniejącym
+// przodku ścieżki, a niezałożony jeszcze ogon (plik do utworzenia) dokleja bez
+// zmian. Ścieżka bez żadnego istniejącego przodka (albo nieczytelna) wraca
+// taka, jaka jest.
+func rozwiazDowiazania(sciezka string) string {
+	ogon := ""
+	biezaca := sciezka
+	for {
+		if rozwiazana, err := filepath.EvalSymlinks(biezaca); err == nil {
+			return filepath.Join(rozwiazana, ogon)
+		}
+		rodzic := filepath.Dir(biezaca)
+		if rodzic == biezaca {
+			return sciezka
+		}
+		ogon = filepath.Join(filepath.Base(biezaca), ogon)
+		biezaca = rodzic
+	}
 }
