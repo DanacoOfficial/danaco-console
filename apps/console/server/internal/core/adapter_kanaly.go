@@ -70,6 +70,10 @@ func (a *adapterKanalow) Zmien(ctx context.Context, z shared.ChannelUpdateReques
 	if len(z.Config) > 0 {
 		config := z.Config
 		if zNarzedzi(ctx) {
+			if err := sprawdzZmianeAdresuKanaluZPoswiadczeniem(config, kanal.ParametryJSON,
+				wartoscTekstu(kanal.PoswiadczenieOdwolanie)); err != nil {
+				return shared.ChannelUpdateResponse{}, err
+			}
 			if err := sprawdzParametryKanaluModelu(ctx, config, wartoscTekstu(kanal.PoswiadczenieOdwolanie)); err != nil {
 				return shared.ChannelUpdateResponse{}, err
 			}

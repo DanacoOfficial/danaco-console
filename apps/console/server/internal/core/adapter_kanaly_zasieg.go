@@ -85,6 +85,45 @@ func sprawdzParametryKanaluModelu(ctx context.Context, config json.RawMessage, p
 	return nil
 }
 
+// sprawdzZmianeAdresuKanaluZPoswiadczeniem odmawia modelowi przeniesienia kanału z poświadczeniem pod inny adres. sprawdzParametryKanaluModelu uznaje powtórzone, niezmienione odwołanie za nie-zmianę, więc bez tej reguły model zostawiłby odwołanie Operatora (zmienną środowiskową albo wpis sejfu) i podmienił base_url na własny publiczny host: następne wywołanie kanału wysłałoby tam klucz. Zmiana adresu kanału z kluczem należy do Operatora; model zakłada wtedy kanał nowy.
+func sprawdzZmianeAdresuKanaluZPoswiadczeniem(nowe json.RawMessage, stare, poprzednieOdwolanie string) error {
+	if strings.TrimSpace(poprzednieOdwolanie) == "" {
+		return nil
+	}
+	var nowy, dawny map[string]any
+	if json.Unmarshal(nowe, &nowy) != nil {
+		return nil // nieczytelną konfigurację odrzuci sprawdzParametryKanaluModelu
+	}
+	_ = json.Unmarshal([]byte(stare), &dawny)
+	for _, klucz := range parametryAdresowKanalu {
+		adres, _ := nowy[klucz].(string)
+		adres = strings.TrimSpace(adres)
+		if adres == "" {
+			continue
+		}
+		dotychczasowy, _ := dawny[klucz].(string)
+		if tenSamHostKanalu(adres, dotychczasowy) {
+			continue
+		}
+		return bladWskazaniaKanalu("`" + klucz + "` kanału z poświadczeniem zmienia Operator w oknie interfejsu, nie model — " +
+			"klucz pojechałby pod nowy adres; model zakłada wtedy kanał nowy")
+	}
+	return nil
+}
+
+// tenSamHostKanalu odpowiada, czy dwa adresy mają ten sam schemat i host (z portem); ścieżka może się różnić.
+func tenSamHostKanalu(a, b string) bool {
+	pierwszy, err := url.Parse(strings.TrimSpace(a))
+	if err != nil || pierwszy.Host == "" {
+		return false
+	}
+	drugi, err := url.Parse(strings.TrimSpace(b))
+	if err != nil || drugi.Host == "" {
+		return false
+	}
+	return strings.EqualFold(pierwszy.Scheme, drugi.Scheme) && strings.EqualFold(pierwszy.Host, drugi.Host)
+}
+
 // sprawdzAdresKanaluModelu wymaga adresu https z publicznym hostem: bez pętli zwrotnej, sieci prywatnych, link-local i metadanych chmury.
 func sprawdzAdresKanaluModelu(ctx context.Context, klucz, adres string) error {
 	odmowa := func(powod string) error {

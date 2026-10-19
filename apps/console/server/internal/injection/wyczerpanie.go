@@ -55,11 +55,39 @@ func rozpoznajWyczerpanie(o obserwacja, bledy string) (Wyczerpanie, bool) {
 func wzorzecWTresci(tresc, zrodlo string) (Wyczerpanie, bool) {
 	male := strings.ToLower(tresc)
 	for _, wzorzec := range wzorceWyczerpania {
-		if strings.Contains(male, wzorzec) {
+		if zawieraWzorzec(male, wzorzec) {
 			return Wyczerpanie{Powod: zrodlo + ": " + wzorzec}, true
 		}
 	}
 	return Wyczerpanie{}, false
+}
+
+// zawieraWzorzec szuka wzorca w tekście. Wzorzec złożony z samych cyfr (kod
+// stanu) liczy się tylko jako osobny człon: „429" w środku numeru portu,
+// identyfikatora żądania albo daty bez separatorów nie jest odmową z limitu.
+func zawieraWzorzec(tekst, wzorzec string) bool {
+	if strings.Trim(wzorzec, "0123456789") != "" {
+		return strings.Contains(tekst, wzorzec)
+	}
+	for od := 0; ; {
+		i := strings.Index(tekst[od:], wzorzec)
+		if i < 0 {
+			return false
+		}
+		poczatek, koniec := od+i, od+i+len(wzorzec)
+		przed := poczatek == 0 || !czyZnakCzlonu(tekst[poczatek-1])
+		po := koniec == len(tekst) || !czyZnakCzlonu(tekst[koniec])
+		if przed && po {
+			return true
+		}
+		od = poczatek + 1
+	}
+}
+
+// czyZnakCzlonu odpowiada, czy bajt jest literą ASCII, cyfrą albo
+// podkreśleniem, czyli częścią wyrazu lub numeru.
+func czyZnakCzlonu(b byte) bool {
+	return b == '_' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
 }
 
 func chwilaOdnowienia(sekundy int64) time.Time {
