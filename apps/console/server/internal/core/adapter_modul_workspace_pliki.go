@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"danacoconsole/server/internal/dane"
+	"danacoconsole/server/internal/session"
 	"danacoconsole/shared"
 )
 
@@ -230,7 +231,8 @@ func (a *adapterPrzestrzeniRoboczej) sciezkaPlikuProjektuWorkspace(kodProjektu,
 	}
 	pelna := filepath.Join(korzen, filepath.FromSlash(plik))
 	wzgledna, err := filepath.Rel(korzen, pelna)
-	if err != nil || strings.HasPrefix(wzgledna, "..") {
+	if err != nil || wzgledna == ".." || strings.HasPrefix(wzgledna, ".."+string(filepath.Separator)) ||
+		!session.SciezkaWewnatrz(korzen, pelna) {
 		return "", bladProjektu("wskazanie pliku wychodzi poza katalog projektu")
 	}
 	if _, err := os.Stat(pelna); err != nil {

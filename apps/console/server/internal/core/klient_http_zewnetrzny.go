@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"os"
 	"strings"
 	"syscall"
@@ -88,12 +89,55 @@ func kontrolaPolaczenia(_, adres string, _ syscall.RawConn) error {
 // transportZewnetrzny składa transport HTTP z kontrolą adresu docelowego.
 func transportZewnetrzny() *http.Transport {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.DialContext = (&net.Dialer{
+	zKontrola := &net.Dialer{
 		Timeout:   30 * time.Second,
 		KeepAlive: 30 * time.Second,
 		Control:   kontrolaPolaczenia,
-	}).DialContext
+	}
+	bezKontroli := &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}
+	// Połączenie z pośrednikiem z zmiennych środowiskowych wskazał Operator
+	// (często adres wewnętrzny firmy), więc jego adres nie podlega blokadzie;
+	// cel pobrania rozwiązuje i tak pośrednik.
+	transport.DialContext = func(ctx context.Context, siec, adres string) (net.Conn, error) {
+		if adresPosrednika(adres) {
+			return bezKontroli.DialContext(ctx, siec, adres)
+		}
+		return zKontrola.DialContext(ctx, siec, adres)
+	}
 	return transport
+}
+
+// adresPosrednika mówi, czy host:port jest adresem pośrednika HTTP(S) z
+// zmiennych środowiskowych procesu.
+func adresPosrednika(adres string) bool {
+	for _, nazwa := range []string{"HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"} {
+		wartosc := strings.TrimSpace(os.Getenv(nazwa))
+		if wartosc == "" {
+			continue
+		}
+		if !strings.Contains(wartosc, "://") {
+			wartosc = "http://" + wartosc
+		}
+		adresURL, err := url.Parse(wartosc)
+		if err != nil || adresURL.Hostname() == "" {
+			continue
+		}
+		port := adresURL.Port()
+		if port == "" {
+			switch adresURL.Scheme {
+			case "https":
+				port = "443"
+			case "socks5", "socks5h":
+				port = "1080"
+			default:
+				port = "80"
+			}
+		}
+		if strings.EqualFold(net.JoinHostPort(adresURL.Hostname(), port), adres) {
+			return true
+		}
+	}
+	return false
 }
 
 // przekierowaniaZewnetrzne ogranicza liczbę skoków i sprawdza host każdego

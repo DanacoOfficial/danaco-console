@@ -34,6 +34,15 @@ func odzyskajPanikeTla(opis string) {
 	}
 }
 
+// zalogujBladTrwalosci odnotowuje błąd zapisu stanu, którego wołający nie może
+// naprawić na miejscu (praca w tle, domknięcie procesu): stan w bazie bywa wtedy
+// nieaktualny i Operator ma mieć ślad w dzienniku zamiast ciszy.
+func zalogujBladTrwalosci(opis string, err error) {
+	if err != nil {
+		log.Printf("moduł rdzenia: zapis stanu nie powiódł się (%s): %v", opis, err)
+	}
+}
+
 // buforOgraniczony zbiera wyjście procesu do zadanej granicy; resztę
 // odrzuca, nie przerywając procesu błędem zapisu.
 type buforOgraniczony struct {

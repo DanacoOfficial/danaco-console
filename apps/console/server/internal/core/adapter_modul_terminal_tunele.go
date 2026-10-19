@@ -209,8 +209,8 @@ func (a *adapterTerminala) dogladajTunel(tunel *tunelZywy, diagnostyka <-chan st
 		// Tunel zamknięty poleceniem Operatora nie jest tunelem, który zawiódł.
 		stan, tunel.powod = shared.TerminalTunnelStatusInactive, ""
 	}
-	_ = a.repozytorium.ZmienStanTunelu(dane.ZKontemOperatora(context.Background(), tunel.konto),
-		tunel.kod, stan, tunel.powod, true)
+	zalogujBladTrwalosci("stan tunelu "+tunel.kod, a.repozytorium.ZmienStanTunelu(
+		dane.ZKontemOperatora(context.Background(), tunel.konto), tunel.kod, stan, tunel.powod, true))
 }
 
 func czytajDiagnostykeTunelu(uchwyt session.UchwytProcesu) string {
