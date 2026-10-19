@@ -82,11 +82,21 @@ const (
 	                         VALUES (?, ?, ?)
 	                         ON CONFLICT(etykieta_zrodlowa, etykieta_docelowa, rodzaj) DO NOTHING`
 
+	// Relacja nie niesie własnego wskazania konta; należy do konta, którego słownik
+	// zawiera obie jej etykiety (zapis relacji wpisuje je do słownika). Dwa
+	// argumenty konta: etykieta źródłowa i docelowa.
+	relacjaTezaurusaWKoncie = `etykieta_zrodlowa IN (SELECT nazwa FROM etykieta_slownika_biblioteki
+	                                                 WHERE ` + WarunekKonta + `)
+	                           AND etykieta_docelowa IN (SELECT nazwa FROM etykieta_slownika_biblioteki
+	                                                     WHERE ` + WarunekKonta + `)`
+
 	usunRelacjeTezaurusa = `DELETE FROM relacja_tezaurusa_biblioteki
-	                        WHERE etykieta_zrodlowa = ? AND etykieta_docelowa = ? AND rodzaj = ?`
+	                        WHERE etykieta_zrodlowa = ? AND etykieta_docelowa = ? AND rodzaj = ?
+	                          AND ` + relacjaTezaurusaWKoncie
 
 	wykazRelacjiTezaurusa = `SELECT etykieta_zrodlowa, etykieta_docelowa, rodzaj, utworzono
 	                         FROM relacja_tezaurusa_biblioteki
+	                         WHERE ` + relacjaTezaurusaWKoncie + `
 	                         ORDER BY etykieta_zrodlowa, rodzaj, etykieta_docelowa`
 )
 
@@ -286,14 +296,16 @@ func (r *repozytoriumBiblioteki) UstawRelacjeTezaurusa(ctx context.Context,
 	zrodlo, cel, rodzaj string, zdejmij bool) (bool, error) {
 
 	zapytanie := wstawRelacjeTezaurusa
+	argumenty := []any{zrodlo, cel, rodzaj}
 	if zdejmij {
 		zapytanie = usunRelacjeTezaurusa
+		argumenty = append(argumenty, KontoOperatora(ctx), KontoOperatora(ctx))
 	}
 	polecenie, err := r.zapytania.przygotuj(ctx, zapytanie)
 	if err != nil {
 		return false, err
 	}
-	if _, err := polecenie.ExecContext(ctx, zrodlo, cel, rodzaj); err != nil {
+	if _, err := polecenie.ExecContext(ctx, argumenty...); err != nil {
 		return false, fmt.Errorf("dane: nie można zapisać relacji tezaurusa %q → %q: %w",
 			zrodlo, cel, err)
 	}
@@ -305,7 +317,7 @@ func (r *repozytoriumBiblioteki) RelacjeTezaurusa(ctx context.Context) ([]Relacj
 	if err != nil {
 		return nil, err
 	}
-	wiersze, err := polecenie.QueryContext(ctx)
+	wiersze, err := polecenie.QueryContext(ctx, KontoOperatora(ctx), KontoOperatora(ctx))
 	if err != nil {
 		return nil, fmt.Errorf("dane: nie można odczytać tezaurusa: %w", err)
 	}
