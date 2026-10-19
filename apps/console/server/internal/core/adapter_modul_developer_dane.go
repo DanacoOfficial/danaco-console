@@ -285,7 +285,7 @@ func (a *adapterDevelopera) WykonajZapytanieDanych(ctx context.Context,
 
 	poczatek := time.Now()
 	wynik, err := wykonajPolecenieDanych(kontekst, baza, polecenie, zmieniajace,
-		z.Transaction != nil && *z.Transaction, limit)
+		z.Transaction != nil && *z.Transaction, limit, polaczenie.TylkoOdczyt)
 	if err != nil {
 		return shared.DeveloperDataQueryRunResponse{}, bladWykonaniaDevelopera(
 			"silnik odmówił wykonania polecenia: " + err.Error())
@@ -321,7 +321,7 @@ func przedrostekPlanu(silnik shared.DataEngine) string {
 
 // Transakcja jest na życzenie żądania, bo część poleceń DDL nie działa w transakcji wymuszonej.
 func wykonajPolecenieDanych(ctx context.Context, baza *sql.DB, polecenie string,
-	zmieniajace, wTransakcji bool, limit int) (shared.DataQueryResult, error) {
+	zmieniajace, wTransakcji bool, limit int, tylkoOdczyt bool) (shared.DataQueryResult, error) {
 
 	if zmieniajace {
 		if wTransakcji {
@@ -346,6 +346,22 @@ func wykonajPolecenieDanych(ctx context.Context, baza *sql.DB, polecenie string,
 		return wynikPolecenia(wynik), nil
 	}
 
+	// Pierwsze słowo polecenia nie rozstrzyga o odczycie: wyrażenie tablicowe (WITH ... DELETE),
+	// EXPLAIN ANALYZE i niektóre PRAGMA zapisują. Połączenie tylko do odczytu pilnuje więc silnik
+	// — transakcja tylko do odczytu, a w SQLite dodatkowo `query_only` z adresu połączenia.
+	if tylkoOdczyt {
+		transakcja, err := baza.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+		if err != nil {
+			return shared.DataQueryResult{}, err
+		}
+		defer transakcja.Rollback()
+		wiersze, err := transakcja.QueryContext(ctx, polecenie)
+		if err != nil {
+			return shared.DataQueryResult{}, err
+		}
+		defer wiersze.Close()
+		return wynikOdczytu(wiersze, limit)
+	}
 	wiersze, err := baza.QueryContext(ctx, polecenie)
 	if err != nil {
 		return shared.DataQueryResult{}, err
@@ -686,7 +702,12 @@ func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, er
 		return "mysql", odwolanie, nil
 
 	case shared.DataEngineSqlite:
-		return "sqlite", filepath.ToSlash(polaczenie.Baza), nil
+		odwolanie := filepath.ToSlash(polaczenie.Baza)
+		if polaczenie.TylkoOdczyt {
+			// `query_only` jest nastawą połączenia silnika: odmawia każdego zapisu, także takiego, który zaczyna się od słowa odczytu.
+			odwolanie += "?_pragma=query_only(1)"
+		}
+		return "sqlite", odwolanie, nil
 
 	default:
 		return "", "", bladZadaniaDevelopera(
