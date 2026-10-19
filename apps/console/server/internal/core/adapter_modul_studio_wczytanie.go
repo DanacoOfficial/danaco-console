@@ -157,10 +157,15 @@ func pobierzStroneStudia(ctx context.Context, adres string) ([]byte, string, err
 			"moduł Studio: strona "+adres+" odpowiedziała kodem "+
 				strconv.Itoa(odpowiedz.StatusCode)))
 	}
-	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, granicaTresciStrony))
+	bajty, err := io.ReadAll(io.LimitReader(odpowiedz.Body, granicaTresciStrony+1))
 	if err != nil {
 		return nil, "", protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 			"moduł Studio: przerwany odczyt strony "+adres+": "+err.Error()))
+	}
+	if len(bajty) > granicaTresciStrony {
+		return nil, "", protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
+			"moduł Studio: strona "+adres+" przekracza granicę "+strconv.Itoa(granicaTresciStrony>>20)+
+				" MiB; ucięta treść nie zostaje wczytana"))
 	}
 	return bajty, odpowiedz.Header.Get("Content-Type"), nil
 }

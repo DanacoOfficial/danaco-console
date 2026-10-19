@@ -242,8 +242,9 @@ func (a *adapterTerminala) wyzwolObserwacje(zycie context.Context,
 	}
 	if err != nil {
 		if a.repozytorium != nil {
-			_ = a.repozytorium.ZmienStanObserwacji(dane.ZKontemOperatora(context.Background(),
-				dane.KontoOperatora(zycie)), wiersz.Kod, shared.TerminalWatchStatusFailed, err.Error())
+			zalogujBladTrwalosci("stan obserwacji "+wiersz.Kod, a.repozytorium.ZmienStanObserwacji(
+				dane.ZKontemOperatora(context.Background(), dane.KontoOperatora(zycie)),
+				wiersz.Kod, shared.TerminalWatchStatusFailed, err.Error()))
 		}
 		if zywa, jest := a.obserwacje.wez(wiersz.Kod); jest {
 			zywa.zatrzymaj()
@@ -251,8 +252,8 @@ func (a *adapterTerminala) wyzwolObserwacje(zycie context.Context,
 		return
 	}
 	if a.repozytorium != nil {
-		_ = a.repozytorium.OdnotujWyzwolenie(dane.ZKontemOperatora(context.Background(),
-			dane.KontoOperatora(zycie)), wiersz.Kod)
+		zalogujBladTrwalosci("wyzwolenie obserwacji "+wiersz.Kod, a.repozytorium.OdnotujWyzwolenie(
+			dane.ZKontemOperatora(context.Background(), dane.KontoOperatora(zycie)), wiersz.Kod))
 	}
 }
 

@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 
@@ -311,7 +310,11 @@ func Konflikt(katalog, sciezka string) (shared.GitConflict, error) {
 	if err != nil {
 		return shared.GitConflict{}, err
 	}
-	bajty, err := os.ReadFile(filepath.Join(korzen, filepath.FromSlash(sciezka)))
+	pelna, err := wObszarze(korzen, sciezka)
+	if err != nil {
+		return shared.GitConflict{}, fmt.Errorf("plik %s: %w", sciezka, err)
+	}
+	bajty, err := os.ReadFile(pelna)
 	if err != nil {
 		return shared.GitConflict{}, fmt.Errorf("odczyt pliku %s: %w", sciezka, err)
 	}
@@ -399,7 +402,10 @@ func RozstrzygnijKonflikt(katalog, sciezka string,
 		return nil, fmt.Errorf("sposób rozstrzygnięcia %q nie jest znany", sposob)
 	}
 
-	pelna := filepath.Join(korzen, filepath.FromSlash(sciezka))
+	pelna, err := wObszarze(korzen, sciezka)
+	if err != nil {
+		return nil, fmt.Errorf("plik %s: %w", sciezka, err)
+	}
 	poprzednie, err := os.Stat(pelna)
 	prawa := os.FileMode(0o644)
 	if err == nil {
