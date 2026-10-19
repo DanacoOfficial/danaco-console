@@ -110,10 +110,10 @@ var czynnosciGita = map[shared.GitActionKind]czynnoscGita{
 		return []string{"tag", nazwa}, nil
 	}},
 	shared.GitActionKindFetch: {siec: true, argumenty: func(z shared.DeveloperGitActionRequest) ([]string, error) {
-		return dolaczZdalne([]string{"fetch"}, z), nil
+		return dolaczZdalne([]string{"fetch"}, z)
 	}},
 	shared.GitActionKindPull: {siec: true, argumenty: func(z shared.DeveloperGitActionRequest) ([]string, error) {
-		return dolaczZdalne([]string{"pull"}, z), nil
+		return dolaczZdalne([]string{"pull"}, z)
 	}},
 	shared.GitActionKindPush: {siec: true, wymuszenie: true, argumenty: func(z shared.DeveloperGitActionRequest) ([]string, error) {
 		polecenie := []string{"push"}
@@ -121,7 +121,7 @@ var czynnosciGita = map[shared.GitActionKind]czynnoscGita{
 			// `--force-with-lease`: wymuszenie nadpisuje stan zdalny znany lokalnie.
 			polecenie = append(polecenie, "--force-with-lease")
 		}
-		return dolaczZdalne(polecenie, z), nil
+		return dolaczZdalne(polecenie, z)
 	}},
 	shared.GitActionKindStash: {argumenty: func(z shared.DeveloperGitActionRequest) ([]string, error) {
 		polecenie := []string{"stash", "push"}
@@ -213,16 +213,24 @@ func wskazanieWersji(z shared.DeveloperGitActionRequest, czynnosc string) (strin
 }
 
 // dolaczZdalne dokłada repozytorium zdalne i gałąź do wiersza polecenia,
-// gdy żądanie je podaje w polach `remote` i `branch`.
-func dolaczZdalne(polecenie []string, z shared.DeveloperGitActionRequest) []string {
+// gdy żądanie je podaje w polach `remote` i `branch`. Wskazanie od myślnika
+// weszłoby do gita jako przełącznik (`--upload-pack=...`, `--receive-pack=...`
+// uruchamiają dowolny program), więc jest odmową — tak jak w wskazanieWersji.
+func dolaczZdalne(polecenie []string, z shared.DeveloperGitActionRequest) ([]string, error) {
 	zdalne := strings.TrimSpace(wartoscTekstu(z.Remote))
 	galaz := strings.TrimSpace(wartoscTekstu(z.Branch))
+	for _, wskazanie := range [][2]string{{"repozytorium zdalne", zdalne}, {"gałąź", galaz}} {
+		if strings.HasPrefix(wskazanie[1], "-") {
+			return nil, bladZadaniaDevelopera("wskazanie (" + wskazanie[0] + ") " + wskazanie[1] +
+				" zaczyna się od myślnika, więc git wziąłby je za przełącznik")
+		}
+	}
 	if zdalne == "" {
-		return polecenie
+		return polecenie, nil
 	}
 	polecenie = append(polecenie, zdalne)
 	if galaz != "" {
 		polecenie = append(polecenie, galaz)
 	}
-	return polecenie
+	return polecenie, nil
 }

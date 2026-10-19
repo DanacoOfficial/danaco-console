@@ -110,6 +110,9 @@ func argumentyPowlokiZdalnej(karta *kartaTerminala) ([]string, error) {
 			"karta powłoki zdalnej nie ma adresu — podaj pole remoteTarget, wpis książki hostów "+
 				"polem hostId albo zmienną środowiska %s", zmiennaCeluSSH)
 	}
+	if err := celBezPrzelacznika("adres celu", cel); err != nil {
+		return nil, err
+	}
 	argumenty := make([]string, 0, 5)
 	if karta.portZdalny > 0 {
 		argumenty = append(argumenty, "-p", strconv.Itoa(karta.portZdalny))
@@ -118,6 +121,17 @@ func argumentyPowlokiZdalnej(karta *kartaTerminala) ([]string, error) {
 		argumenty = append(argumenty, "-i", sciezka)
 	}
 	return append(argumenty, cel), nil
+}
+
+// celBezPrzelacznika odmawia wskazania zaczynającego się od myślnika: wszedłby do wiersza
+// programu (ssh, telnet, docker, kubectl, picocom) jako przełącznik, na przykład
+// `-oProxyCommand=...`, który uruchamia dowolne polecenie, a nie jako adres czy nazwa.
+func celBezPrzelacznika(pole, wartosc string) error {
+	if strings.HasPrefix(strings.TrimSpace(wartosc), "-") {
+		return fmt.Errorf("%s %q zaczyna się od myślnika, więc program wziąłby je za przełącznik, nie za cel",
+			pole, wartosc)
+	}
+	return nil
 }
 
 // srodowiskoKarty przekłada zmienne karty na postać KLUCZ=wartość. Kolejność
