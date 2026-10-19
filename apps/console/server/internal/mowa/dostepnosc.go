@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"danacoconsole/server/internal/session"
 )
@@ -107,5 +108,23 @@ func ogonDiagnostyki(diagnostyka string) string {
 	if tresc == "" {
 		return ""
 	}
-	return " — pomocnik powiedział: " + tresc
+	return " — pomocnik powiedział: " + koniecDiagnostyki(tresc)
+}
+
+// granicaDiagnostykiWOdmowie ucina diagnostykę dołączaną do odmowy: pasek
+// postępu pobierania wag albo ślad stosu Pythona potrafi liczyć setki
+// kilobajtów, a odmowa trafia do odpowiedzi i do dziennika transkrypcji.
+const granicaDiagnostykiWOdmowie = 2000
+
+// koniecDiagnostyki zostawia koniec tekstu, bo w śladzie stosu przyczyna stoi
+// w ostatnim wierszu; cięcie cofa się do początku znaku UTF-8.
+func koniecDiagnostyki(tresc string) string {
+	if len(tresc) <= granicaDiagnostykiWOdmowie {
+		return tresc
+	}
+	poczatek := len(tresc) - granicaDiagnostykiWOdmowie
+	for poczatek < len(tresc) && !utf8.RuneStart(tresc[poczatek]) {
+		poczatek++
+	}
+	return "…" + strings.TrimSpace(tresc[poczatek:])
 }
