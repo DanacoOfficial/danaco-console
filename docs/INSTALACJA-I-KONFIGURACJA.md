@@ -710,8 +710,8 @@ Układ ten nie jest dowolny — odpowiada dwóm miejscom wyszukiwania w kodzie p
 `desktop/src-tauri/src/rdzen/pakiet_klienta.rs` szuka katalogu `client/dist` obok binarki rdzenia.
 Przeniesienie któregokolwiek pliku w inne miejsce zrywa to wyszukiwanie.
 
-Domyślna wartość katalogu pakietu interfejsu po stronie rdzenia to ścieżka **względna** `client\dist`
-(stałe `KatalogKlientaZrodlo = "client"` i `KatalogKlientaWydanie = "dist"`). Względność jest zamierzona:
+Domyślna wartość katalogu pakietu interfejsu po stronie rdzenia to ścieżka **względna** `klient\dist`
+(stałe `katalogKlientaZrodlo = "klient"` i `katalogKlientaWydanie = "dist"` w `server/internal/konfiguracja/katalog_klienta.go`). Względność jest zamierzona:
 katalog pakietu podąża za katalogiem roboczym procesu. Skutek praktyczny — rdzeń uruchomiony z innego
 katalogu roboczego niż katalog produktu nie znajdzie interfejsu, dopóki nie wskaże się go przełącznikiem
 `--klient` albo zmienną `DANACO_KATALOG_KLIENTA`. Brak pakietu **nie wstrzymuje startu**: gniazdo
@@ -798,8 +798,8 @@ Set-Location C:\DanacoConsole_App
 
 Przy starcie rdzeń wykonuje kolejno: ustalenie konfiguracji z trzech warstw (rozdział 8.1), utworzenie
 katalogu danych, otwarcie pliku bazy wraz z zastosowaniem migracji (rozdział 9.2), odtworzenie sesji
-i okien z bazy oraz otwarcie nasłuchu transportu na porcie 17870. Rdzeń wypisuje jednowierszowy zapis
-konfiguracji w postaci `rola=<rola> port=<port> dane=<katalog>`.
+i okien z bazy oraz otwarcie nasłuchu transportu na porcie 17870. Rdzeń wypisuje na wyjście diagnostyczne
+(stderr) jednowierszowy zapis konfiguracji w postaci `start: rola=<rola> port=<port> dane=<katalog> baza=<plik>`.
 
 Katalog przełączników i wykaz zmiennych środowiskowych można wypisać wbudowaną pomocą:
 
@@ -807,7 +807,7 @@ Katalog przełączników i wykaz zmiennych środowiskowych można wypisać wbudo
 .\danaco-console.exe --help
 ```
 
-Pomoc drukuje nagłówek `danaco-console — rdzeń Danaco Console`, katalog przełączników wraz z wartościami
+Pomoc drukuje nagłówek `danaco-console — serwer Danaco Console`, katalog przełączników wraz z wartościami
 domyślnymi oraz wiersz z nazwami zmiennych środowiskowych — wykaz pochodzi z tej samej funkcji, która
 zasila odczyt konfiguracji, więc nie może rozjechać się z implementacją.
 
@@ -935,20 +935,27 @@ Dwie reguły uzupełniające, obie potwierdzone w kodzie:
 
 Danaco Console **nie posiada pliku konfiguracyjnego rdzenia**. Nie istnieje żaden `config.yaml`,
 `ustawienia.json` ani równoważny plik czytany przy starcie: całość konfiguracji startowej opisują
-pięć przełączników i pięć zmiennych środowiska. Konfiguracja dziedzinowa (kategorie, definicje, opcje
+jedenaście przełączników i dwadzieścia dwie zmienne środowiska. Konfiguracja dziedzinowa (kategorie, definicje, opcje
 okna konfiguracji) mieszka w bazie, nie w plikach — opisuje ją rozdział 17.
 
 ### 8.2 Przełączniki wiersza poleceń
 
-Katalog przełączników jest zamknięty i liczy pięć pozycji:
+Katalog przełączników jest zamknięty i liczy jedenaście pozycji
+(`server/internal/konfiguracja/argumenty.go`):
 
 | Przełącznik | Wartość domyślna | Znaczenie |
 | --- | --- | --- |
 | `--role` | `all` | rola procesu: `hub`, `agent` albo `all` |
 | `--port` | `17870` | port nasłuchu transportu WebSocket |
 | `--dane` | `%LOCALAPPDATA%\DanacoConsole` (rozdz. 6.3) | katalog danych rdzenia |
-| `--klient` | `client\dist` (ścieżka względna) | katalog pakietu interfejsu |
+| `--klient` | `klient\dist` (ścieżka względna) | katalog pakietu interfejsu |
 | `--profile` | wartość pusta | katalog profili kanału głównego |
+| `--adres` | wartość pusta (pętla zwrotna `127.0.0.1`) | interfejs nasłuchu |
+| `--wszystkie-interfejsy` | `false` | nasłuch na wszystkich interfejsach maszyny |
+| `--tls-certyfikat` | wartość pusta | plik certyfikatu TLS; razem z `--tls-klucz` włącza `wss` |
+| `--tls-klucz` | wartość pusta | plik klucza TLS; razem z `--tls-certyfikat` włącza `wss` |
+| `--wymog-logowania` | wartość pusta (rozstrzyga adres nasłuchu) | `true` albo `false`: czy połączenie musi przedstawić token bramki |
+| `--pochodzenia` | wartość pusta | wzorce nagłówka Origin, po przecinku; dopisują się do pochodzeń własnych produktu |
 
 Przełączniki obsługuje standardowy pakiet `flag` języka Go, więc dopuszczalne są obie postacie zapisu
 (`--port 17870` i `--port=17870`, a także wariant z jednym myślnikiem). Przełącznik `--help` drukuje
@@ -1525,11 +1532,11 @@ wiersza. Zmiana kategorii i dokumentów **nie wymaga restartu rdzenia** — inac
 
 ### 12.1 Wykaz zupełny
 
-Rdzeń czyta **dokładnie pięć** zmiennych środowiskowych. Wykaz jest zamknięty i prowadzony w jednym
-miejscu — funkcja `ZmienneSrodowiska` w `server/internal/konfiguracja/srodowisko.go`. Ta sama funkcja
-zasila pomoc wiersza poleceń i sprawdzian zgodności ze wzorcem `apps/console/.env.example`, więc trzy rzeczy
-— kod, pomoc i wzorzec — nie mogą się rozjechać. Osobny sprawdzian zabrania odczytu zmiennych po nazwie
-dosłownej poza tym pakietem (zabezpieczenie przed nawrotem tej usterki).
+Rdzeń czyta dwadzieścia dwie zmienne środowiskowe, które wymienia funkcja `ZmienneSrodowiska` w
+`server/internal/konfiguracja/srodowisko.go` (do nich dochodzi alias `DANACO_NADAWCA_PORT`). Ta sama funkcja
+zasila pomoc wiersza poleceń, a test `wzorzec_srodowiska_test.go` pilnuje jej zgodności ze wzorcem
+`apps/console/.env.example`, więc trzy rzeczy — kod, pomoc i wzorzec — nie mogą się rozjechać. Kilka zmiennych
+rdzeń czyta poza tym wykazem, wprost w pakietach, które ich używają (zestawienie po tabelach poniżej).
 
 Wszystkie nazwy noszą przedrostek `DANACO_`:
 
@@ -1537,25 +1544,60 @@ Wszystkie nazwy noszą przedrostek `DANACO_`:
 | --- | --- | --- |
 | `DANACO_ROLA` | `--role` | `all` |
 | `DANACO_PORT` | `--port` | `17870` |
-| `DANACO_DATA_DIR` | `--dane` | `%LOCALAPPDATA%\DanacoConsole` |
-| `DANACO_KATALOG_KLIENTA` | `--klient` | `client\dist` (ścieżka względna) |
+| `DANACO_DATA_DIR` | `--dane` | `%LOCALAPPDATA%\DanacoConsole` (rozdz. 6.3) |
+| `DANACO_KATALOG_KLIENTA` | `--klient` | `klient\dist` (ścieżka względna) |
 | `DANACO_KATALOG_PROFILI` | `--profile` | wartość pusta |
+| `DANACO_ADRES` | `--adres` | wartość pusta = pętla zwrotna `127.0.0.1` |
+| `DANACO_WSZYSTKIE_INTERFEJSY` | `--wszystkie-interfejsy` | `false` |
+| `DANACO_TLS_CERTYFIKAT` | `--tls-certyfikat` | wartość pusta (otwarty tekst) |
+| `DANACO_TLS_KLUCZ` | `--tls-klucz` | wartość pusta (otwarty tekst) |
+| `DANACO_POCHODZENIA` | `--pochodzenia` | wartość pusta (wyłącznie pochodzenia własne) |
+| `DANACO_LOGIN_REQUIRED` | `--wymog-logowania` | wartość pusta: rozstrzyga adres nasłuchu (poza pętlą zwrotną wymóg obowiązuje) |
+| `DANACO_BRAMKA_ZNIESIONA` | brak | wartość pusta (bramka według reguły wymogu logowania) |
+| `DANACO_SEKRET_NAWIAZANIA` | brak | wartość pusta (bez sprawdzenia sekretu) |
+| `DANACO_ENCRYPTION_KEY` | brak | wartość pusta (klucz własny w katalogu danych) |
+| `DANACO_ADRES_KONSOLI` | brak | `https://console.danaco-group.pl` |
+| `DANACO_NADAWCA_HOST` | brak | `mail.danaco-group.pl` |
+| `DANACO_SENDER_PORT` (alias `DANACO_NADAWCA_PORT`) | brak | `587` |
+| `DANACO_NADAWCA_UZYTKOWNIK` | brak | `noreply@danaco-group.pl` |
+| `DANACO_NADAWCA_SEKRET` | brak | wartość pusta (rejestracja odmawia z nazwanym brakiem) |
+| `DANACO_NADAWCA_ADRES` | brak | `noreply@danaco-group.pl` |
+| `DANACO_NADAWCA_NAZWA` | brak | `Danaco Console` |
+| `DANACO_NADAWCA_STARTTLS` | brak | wartość pusta (szyfrowanie włączone) |
 
-Powłoka natywna czyta dodatkowo pięć zmiennych **na własny użytek**
-(`desktop/src-tauri/src/ustawienia.rs`, `rdzen/pakiet_klienta.rs` oraz `rdzen/dziennik.rs`) — nie są to
-zmienne rdzenia, lecz zmienne procesu powłoki. Dwie z nich (`DANACO_PORT` i `DANACO_DATA_DIR`)
+Powłoka natywna czyta dodatkowo zmienne **na własny użytek** (`desktop/src-tauri/src/ustawienia.rs`) — nie są to
+zmienne rdzenia, lecz zmienne procesu powłoki. Dwie z nich (`DANACO_PORT` i `DANACO_SEKRET_NAWIAZANIA`)
 noszą nazwy wspólne z rdzeniem: powłoka je **wyłącznie czyta**, aby trafić w to samo miejsce, w które
 trafia rdzeń, i nigdy nie rozstrzyga ich za rdzeń.
 
 | Zmienna | Rola w powłoce | Zachowanie przy braku |
 | --- | --- | --- |
 | `DANACO_PORT` | port, pod którym powłoka szuka rdzenia (`http://127.0.0.1:<port>`) | `17870`; wartość niebędąca liczbą schodzi na domyślną, nie przerywa startu |
-| `DANACO_RDZEN` | jawnie wskazana ścieżka binarki rdzenia | wyszukanie w miejscach znanych powłoce |
+| `DANACO_HOST_RDZENIA` | serwer wdrożenia, na którym stoi rdzeń; stoi wyżej niż wskazanie złożone w oknie | nastawy zapisane, a w ostateczności wskazanie wpisane w instalkę (rozdz. 12.6) |
+| `DANACO_SCHEMAT_RDZENIA` | schemat łącza do rdzenia (`http` albo `https`) | schemat wpisany w instalkę; wartość inna niż `http`/`https` zostaje pominięta z wpisem w dzienniku powłoki |
+| `DANACO_SEKRET_NAWIAZANIA` | sekret nawiązania gniazda przedstawiany rdzeniowi (rozdz. 12.6) | bez sekretu |
 | `DANACO_ADRES_INTERFEJSU` | jawnie wskazany adres interfejsu (serwer deweloperski albo rdzeń) | rozstrzygnięcie wewnętrzne powłoki |
-| `DANACO_KATALOG_KLIENTA` | katalog pakietu przekazywany rdzeniowi uruchamianemu w tle | wyszukanie `client/dist` obok binarki rdzenia |
-| `DANACO_DATA_DIR` | katalog, w którym powłoka zakłada plik dziennika rdzenia `rdzen-powloki.log` (rozdział 21.1) | `%LOCALAPPDATA%\DanacoConsole`; poza Windows `$HOME/DanacoConsole`; gdy brak i tej zmiennej — `./DanacoConsole` względem katalogu roboczego |
 
 Powłoka traktuje wartość pustą (także złożoną z samych spacji) jak brak ustawienia.
+
+**Zmienne czytane poza wykazem `ZmienneSrodowiska`** (wprost w pakietach, które z nich korzystają; wszystkie
+nieobowiązkowe):
+
+| Zmienna | Pakiet | Znaczenie |
+| --- | --- | --- |
+| `DANACO_POBIERANIE_ADRESY_LOKALNE` | `core/klient_http_zewnetrzny.go` | zezwolenie na pobrania spod adresów lokalnych (opis w rozdz. 12.2) |
+| `DANACO_POSWIADCZENIE_NARZEDZI` | `narzedzia/wpiecie.go` | poświadczenie, którym serwer narzędzi modelu przedstawia się rdzeniowi |
+| `DANACO_MOST_SKRYPT` | `core/most_mcp.go` | ścieżka skryptu mostu MCP na maszynie docelowej |
+| `DANACO_MOST_KORZENIE` | `core/most_mcp.go` | korzenie przekazywane mostowi (rozdz. 15) |
+| `DANACO_PIPER`, `DANACO_PIPER_GLOSY`, `DANACO_ESPEAK` | `core/adapter_modul_tlumaczenie_mowa_silnik.go` | wskazanie programu piper, katalogu głosów oraz programu eSpeak NG; mają pierwszeństwo przed wykryciem w miejscach typowych |
+| `DANACO_TIKA`, `DANACO_LANGUAGETOOL` | `core/adapter_narzedzia_dokument_tekst.go`, `core/adapter_modul_tlumaczenie_korekta_silniki.go` | katalogi wydań Apache Tika i LanguageTool |
+| `DANACO_PROGRAMS_MCP`, `DANACO_PROGRAMS_ASSIGNMENT`, `DANACO_PROGRAMY_INTERPRETER`, `DANACO_PROGRAMY_KATALOG`, `DANACO_PROGRAMY_MODELE` | `zewnetrzne/tor_ustawienia.go` | tor programów na danaco-nexus (rozdz. 24.2); `DANACO_ASSIGNMENT` i `DANACO_CATALOG` rdzeń sam ustawia w środowisku procesu serwera MCP, operator ich nie wpisuje |
+| `DANACO_POCZTA_IMAP`, `DANACO_POCZTA_IMAP_PORT`, `DANACO_POCZTA_SMTP`, `DANACO_POCZTA_SMTP_PORT`, `DANACO_POCZTA_ADRES`, `DANACO_POCZTA_UZYTKOWNIK` | `poczta/rozpoznanie.go` | wskazanie skrzynki przy rozpoznawaniu konta poczty z otoczenia (zamienniki `IMAP_HOST`, `SMTP_HOST`, `EMAIL`) |
+
+Zmienne `DANACO_KATALOG_MODELI`, `DANACO_SRODOWISKO_MOWY` i pokrewne zmienne skryptu `arsenal-serwera.sh`
+(`DANACO_GOBIN`, `DANACO_RDZEN`, `DANACO_WYKAZ_PLIK`, `DANACO_BEZ_WAG_MOWY`, `DANACO_SILNIK_KONTENEROW` …) czyta
+**wyłącznie ten skrypt**, nie rdzeń; rdzeniowi katalog wag i interpreter wskazuje się ustawieniami (komunikaty
+skryptu podają ich nazwy).
 
 ### 12.2 Opis pojedynczych zmiennych
 
@@ -1570,14 +1612,12 @@ zatrzymuje start na sprawdzeniu spójności. **Ostrzeżenie z rozdziału 8.4 obo
 zmiennej bez odpowiadającej zmiany po stronie klienta rozspaja interfejs z rdzeniem.**
 
 **`DANACO_DATA_DIR`** — katalog danych rdzenia, w którym leży plik bazy `danaco-console.db`
-(rozdział 9.1), a przy pracy z powłoką natywną także plik dziennika rdzenia `rdzen-powloki.log`
-(rozdział 21.1) — powłoka czyta tę samą zmienną, aby założyć dziennik w tym samym miejscu, w którym
-rdzeń trzyma bazę. Wartość pusta oznacza wartość domyślną rozstrzyganą trzystopniowo (rozdział 6.3).
+(rozdział 9.1). Wartość pusta oznacza wartość domyślną rozstrzyganą trzystopniowo (rozdział 6.3).
 Katalog wskazany tą zmienną jest zakładany przy starcie wraz z katalogami nadrzędnymi. **Zmiana tej
 zmiennej przenosi całą trwałość produktu** — sesje, wiadomości, konta, kanały i ustawienia.
 
 **`DANACO_KATALOG_KLIENTA`** — katalog pakietu interfejsu serwowanego obok gniazda. Wartość pusta
-oznacza ścieżkę **względną** `client\dist`, liczoną od katalogu roboczego procesu. Katalog nieistniejący
+oznacza ścieżkę **względną** `klient\dist`, liczoną od katalogu roboczego procesu. Katalog nieistniejący
 **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, a pod adresem HTTP nie ma czego
 wyświetlić. Zmienna jest właściwym narzędziem wtedy, gdy rdzeń uruchamiany jest z katalogu roboczego
 innego niż katalog produktu.
@@ -1588,10 +1628,10 @@ rdzeń zna wyłącznie odwołanie, a wartości uwierzytelniające zostają na dy
 bazą. Wartość pusta jest stanem dopuszczalnym — pula kont startuje wtedy pusta, a brak konta zgłasza
 dopiero próba rozmowy.
 
-Reguła wspólna dla wszystkich pięciu: **zmienna nieustawiona albo pusta pozostawia wartość
+Reguła wspólna dla zmiennych z wykazu `ZmienneSrodowiska`: **zmienna nieustawiona albo pusta pozostawia wartość
 dotychczasową** (rozdział 8.1). Nie istnieje wartość „wyłącz ustawienie”.
 
-**`DANACO_POBIERANIE_ADRESY_LOKALNE`** — zmienna spoza wykazu pięciu powyżej, czytana wprost przez wspólny
+**`DANACO_POBIERANIE_ADRESY_LOKALNE`** — zmienna spoza wykazu `ZmienneSrodowiska`, czytana wprost przez wspólny
 klient HTTP pobrań (`server/internal/core/klient_http_zewnetrzny.go`). Pobrania spod adresów, które podaje
 strona trzecia albo model — Studio, przeglądarka, badania, Design i webhooki Biblioteki — są domyślnie
 **blokowane**, gdy adres docelowy jest pętlą zwrotną (loopback), prywatny, link-local, z puli CGNAT
@@ -1696,9 +1736,9 @@ identyfikatorem wiersza — konsekwencje opisują rozdziały 10.3 i 20.
 
 ### 12.6 Zmienne wdrożenia serwerowego i składania wydania
 
-Rozdziały 12.1–12.2 opisują pięć zmiennych stacji Operatora. Wdrożenie serwerowe — pakiet `.deb`
+Rozdziały 12.1–12.2 opisują wykaz zmiennych rdzenia (z podziałem na zmienne stacji Operatora i zmienne brzegu transportu). Wdrożenie serwerowe — pakiet `.deb`
 z `packaging/drzewo/`, jednostka `danaco-console.service`, rozstrzygnięcie 29 rejestru
-`docs/management/decyzje.md` — dokłada zmienne czytane przez rdzeń poza tą piątką oraz zmienne czytane
+`docs/management/decyzje.md` — dokłada zmienne czytane przez rdzeń poza zestawem stacji Operatora oraz zmienne czytane
 wyłącznie przy składaniu instalki. Pełny wykaz nazw prowadzi nadal `ZmienneSrodowiska` i wzorzec
 `apps/console/.env.example`; poniżej te, bez których wdrożenie nie stanie albo stanie niezabezpieczone.
 
@@ -2950,7 +2990,7 @@ albo okno powłoki natywnej pozostaje puste.
 
 **Przyczyna.** Brak katalogu pakietu interfejsu. Rdzeń **nie przerywa pracy** przy jego braku —
 gniazdo transportu działa normalnie, brakuje wyłącznie plików statycznych. Domyślna ścieżka
-`client\dist` jest **względna**, więc wystarczy uruchomić rdzeń z innego katalogu roboczego, by
+`klient\dist` jest **względna**, więc wystarczy uruchomić rdzeń z innego katalogu roboczego, by
 przestał ją znajdować.
 
 **Rozpoznanie i rozwiązanie:**

@@ -117,11 +117,12 @@ fi
 # samo jak serwera narzędzi, a prowizjonowanie stamtąd bierze plik wymagań
 # środowiska rozpoznawania mowy.
 if [ -d "$BUDOWA/pomocniki" ]; then
-	# Bez testów pomocników, pamięci podręcznej Pythona i środowisk wirtualnych z drzewa budującego.
+	# Bez testów pomocników, pamięci podręcznej Pythona, środowisk wirtualnych z drzewa budującego
+	# i skorowidza odprawa.mjs (narzędzie pracy nad drzewem źródeł, na serwerze nie ma czego opisywać).
 	mkdir -p "$ROBOCZY/opt/danaco-console/pomocniki"
 	tar -C "$BUDOWA/pomocniki" \
 		--exclude='__pycache__' --exclude='*.pyc' --exclude='.venv' --exclude='venv' \
-		--exclude='node_modules' --exclude='test_*.py' --exclude='*_test.py' -cf - . |
+		--exclude='node_modules' --exclude='test_*.py' --exclude='*_test.py' --exclude='odprawa.mjs' -cf - . |
 		tar -C "$ROBOCZY/opt/danaco-console/pomocniki" -xf -
 	find "$ROBOCZY/opt/danaco-console/pomocniki" -type d -exec chmod 0755 {} +
 	find "$ROBOCZY/opt/danaco-console/pomocniki" -type f -exec chmod 0644 {} +

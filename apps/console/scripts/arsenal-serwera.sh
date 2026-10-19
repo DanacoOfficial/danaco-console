@@ -597,6 +597,8 @@ trybPostaw() {
 	zglos "Warstwa warsztatu Go"
 	if command -v go >/dev/null 2>&1; then
 		# GOBIN idzie do /usr/local/bin, bo ~/go/bin nie stoi na ścieżce serwera.
+		# Polecenia w pętlach poniżej dostają </dev/null: czytałyby wykaz z potoku pętli
+		# i połykały jego resztę, a pozycje po nich zostałyby cicho pominięte.
 		printf '%s\n' "$wykaz" | awk -F'\t' '$1=="warsztat-go" {print $3}' |
 			while read -r polecenie; do
 				# Polecenie nie zaczynające się od go install idzie jako krok ręczny.
@@ -616,7 +618,7 @@ trybPostaw() {
 				(
 					export GOBIN="$GOBIN_ARSENALU"
 					read -r -a slowa <<<"$polecenie"
-					"${slowa[@]}"
+					"${slowa[@]}" </dev/null
 				) || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
@@ -634,7 +636,7 @@ trybPostaw() {
 					continue
 				}
 				read -r -a slowa <<<"$polecenie"
-				"${slowa[@]}" || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
+				"${slowa[@]}" </dev/null || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
 		printf '  pominięto: brak npm na ścieżce\n'
@@ -646,7 +648,7 @@ trybPostaw() {
 			while IFS=$'\t' read -r pakiet nazwa; do
 				local nazwaSnapa="${pakiet%% *}"
 				printf '  snap install %s (dla %s)\n' "$nazwaSnapa" "$nazwa"
-				snap install "$nazwaSnapa" ||
+				snap install "$nazwaSnapa" </dev/null ||
 					printf '  UWAGA: snap install %s nie powiódł się\n' "$nazwaSnapa"
 			done
 		printf '  PAMIĘTAJ: człony poza snapem (np. moduł PSScriptAnalyzer) to osobny krok Install-Module\n'

@@ -149,7 +149,7 @@ if [ "$BEZ_RDZENIA" = nie ] && [ -f "$RDZEN_TMP" ]; then
 	PODMIENIONO=tak
 	printf '  rdzeń podmieniony\n'
 else
-	printf '  rdzeń bez zmian (--bez-rdzenia)\n'
+	printf '  rdzeń bez zmian (--bez-rdzenia albo --bez-budowy)\n'
 fi
 # Strona pomiaru ekranu jedzie na wydania, na których prowadzi się odbiór
 # z urządzenia fizycznego. Nic jej nie woła z produktu; stoi pod własnym adresem.
@@ -171,7 +171,10 @@ krok "sprawdzenie pod adresem"
 # odbiorcy i wraca puste. Pytanie idzie więc kilka razy, zanim uznamy odpowiedź.
 WYDANY=""
 for _ in 1 2 3 4 5 6 7 8; do
-	WYDANY="$(zapytaj -sI "$ADRES/" --max-time 20 | tr -d '\r' | awk -F': ' '/^[Ll]ast-[Mm]odified/{print $2}')"
+	# `|| true`: pierwsze pytania po restarcie bywają odrzucone (curl kończy się kodem
+	# niezerowym), a przy `set -e` i `pipefail` bez tego skrypt umierałby w pierwszej
+	# próbie, zamiast ponowić pytanie.
+	WYDANY="$(zapytaj -sI "$ADRES/" --max-time 20 | tr -d '\r' | awk -F': ' '/^[Ll]ast-[Mm]odified/{print $2}' || true)"
 	[ -n "$WYDANY" ] && break
 	sleep 3
 done
@@ -180,7 +183,7 @@ printf '  last-modified pod adresem: %s\n' "$WYDANY"
 printf '  last-modified w katalogu:  %s\n' "$LOKALNY"
 [ "$WYDANY" = "$LOKALNY" ] || padnij "pod adresem stoi inny pakiet niż wdrożony"
 
-TYP="$(zapytaj -s -o /dev/null -w '%{content_type}' "$ADRES/manifest.json" --max-time 20)"
+TYP="$(zapytaj -s -o /dev/null -w '%{content_type}' "$ADRES/manifest.json" --max-time 20 || true)"
 printf '  typ manifestu: %s\n' "$TYP"
 case "$TYP" in
 application/json*|application/manifest+json*) ;;
@@ -190,9 +193,9 @@ esac
 # Adres bez pliku na pierwszym poziomie dostaje dokument wejściowy; adres
 # głębszy wraca do korzenia, bo względne adresy paczek rozwiązałyby się tam
 # w nieistniejące miejsce.
-KOD_PLYTKI="$(zapytaj -s -o /dev/null -w '%{http_code}' "$ADRES/centrum" --max-time 20)"
+KOD_PLYTKI="$(zapytaj -s -o /dev/null -w '%{http_code}' "$ADRES/centrum" --max-time 20 || true)"
 [ "$KOD_PLYTKI" = 200 ] || padnij "trasa awaryjna jednej strony nie oddaje dokumentu wejściowego"
-KOD_GLEBOKI="$(zapytaj -s -o /dev/null -w '%{http_code}' "$ADRES/centrum/sesja/1" --max-time 20)"
+KOD_GLEBOKI="$(zapytaj -s -o /dev/null -w '%{http_code}' "$ADRES/centrum/sesja/1" --max-time 20 || true)"
 [ "$KOD_GLEBOKI" = 302 ] || padnij "adres głębszy nie wraca do korzenia (kod $KOD_GLEBOKI)"
 
 printf '\n✓ wdrożone: %s · rewizja %s · odcisk %s\n' "$WYDANIE" "$(git -C "$KORZEN" rev-parse --short HEAD)" "$ODCISK"

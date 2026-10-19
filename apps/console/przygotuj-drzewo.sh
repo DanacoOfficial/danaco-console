@@ -4,15 +4,15 @@
 set -eu
 
 MOJE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-GLOWNE="$(git -C "$MOJE" worktree list --porcelain | awk '/^worktree /{print $2; exit}')/budowa"
+GLOWNE="$(git -C "$MOJE" worktree list --porcelain | awk '/^worktree /{print $2; exit}')/apps/console"
 
 if [ "$MOJE" = "$GLOWNE" ]; then
   echo "To jest drzewo główne — zależności są na miejscu."
   exit 0
 fi
 
-ZRODLO="$GLOWNE/client/node_modules"
-CEL="$MOJE/client/node_modules"
+ZRODLO="$GLOWNE/klient/node_modules"
+CEL="$MOJE/klient/node_modules"
 
 if [ -e "$CEL" ]; then
   echo "Zależności klienta już są."
@@ -21,6 +21,6 @@ elif [ -d "$ZRODLO" ]; then
   echo "Zależności klienta dowiązane z drzewa głównego."
 else
   echo "Drzewo główne nie ma zależności klienta." >&2
-  echo "Pobierz je tam poleceniem: cd $GLOWNE/client && npm ci" >&2
+  echo "Pobierz je tam poleceniem: cd $GLOWNE/klient && npm ci" >&2
   exit 1
 fi

@@ -110,6 +110,20 @@ jobs:
       - name: Martwe przedrostki katalogow sprzed monorepo
         run: bash tools/console/sprawdz-sciezki.sh
 
+  skrypty:
+    name: Sprawdziany skryptow infrastruktury
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Hak pre-push, postinst, odprawa
+        run: bash tools/console/test-skryptow.sh
+
   sekrety:
     name: Skan sekretow (gitleaks)
     runs-on: ubuntu-latest

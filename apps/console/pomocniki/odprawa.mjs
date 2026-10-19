@@ -11,7 +11,7 @@
 //   node apps/console/pomocniki/odprawa.mjs apps/console/server/internal/poczta apps/console/server/internal/wiedza
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative, extname } from 'node:path';
+import { join, relative, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const KORZEN = join(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -98,7 +98,9 @@ if (!cele.length) {
 
 const wszystkiePliki = [];
 for (const cel of cele) {
-  const pelna = join(KORZEN, cel);
+  // Ścieżka z korzenia repozytorium (jak w przykładach użycia) albo względem apps/console.
+  const zBiezacego = resolve(cel);
+  const pelna = existsSync(zBiezacego) ? zBiezacego : join(KORZEN, cel);
   if (!existsSync(pelna)) { console.error(`NIE MA TAKIEGO TERYTORIUM: ${cel}`); process.exit(2); }
   wszystkiePliki.push(...(statSync(pelna).isDirectory() ? pliki(pelna) : [pelna]));
 }
