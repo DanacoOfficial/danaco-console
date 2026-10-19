@@ -1803,7 +1803,7 @@ DANACO_SCHEMAT_WDROZENIA=https \
 ```
 
 TLS kończy się na Caddy, więc rdzeń wdrożenia nie potrzebuje `DANACO_TLS_CERTYFIKAT` ani
-`DANACO_TLS_KLUCZ`. Adres podglądu budowy `51.75.62.180:80` nigdy nie jest celem wydania. Na
+`DANACO_TLS_KLUCZ`. Adres podglądu budowy (`<adres-maszyny-budujacej>:80`) nigdy nie jest celem wydania. Na
 urządzeniu Operatora wskazanie z instalki nadpisują zmienne powłoki `DANACO_HOST_RDZENIA`
 i `DANACO_SCHEMAT_RDZENIA`.
 
