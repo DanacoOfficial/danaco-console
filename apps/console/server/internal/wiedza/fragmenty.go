@@ -159,8 +159,14 @@ func ostatniaSpacja(tekst string, granica int) int {
 	if miejsce := strings.LastIndex(tekst[:granica], " "); miejsce > 0 {
 		return miejsce
 	}
-	for granica > 0 && tekst[granica]&0xC0 == 0x80 {
-		granica--
+	poczatek := granica
+	for poczatek > 0 && tekst[poczatek]&0xC0 == 0x80 {
+		poczatek--
 	}
-	return granica
+	if poczatek == 0 {
+		// Same bajty kontynuacji (niepoprawny UTF-8) od początku: cofnięcie do zera
+		// zostawiłoby kawałek pusty i pętla cięcia nigdy by się nie skończyła.
+		return granica
+	}
+	return poczatek
 }
