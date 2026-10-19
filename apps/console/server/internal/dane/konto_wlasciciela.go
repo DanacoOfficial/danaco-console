@@ -234,6 +234,9 @@ func (r *repozytoriumKontaWlasciciela) UstawAdresKonta(ctx context.Context,
 		return err
 	}
 	if _, err := polecenie.ExecContext(ctx, adres, kontoId); err != nil {
+		if czyKolizja(err) {
+			return fmt.Errorf("dane: adres jest już zajęty: %w", ErrKolizjaWiersza)
+		}
 		return fmt.Errorf("dane: nie można zmienić adresu konta: %w", err)
 	}
 	return nil

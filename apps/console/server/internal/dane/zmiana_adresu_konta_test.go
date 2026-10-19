@@ -74,3 +74,36 @@ func TestZmianaAdresuKonta_CyklZamowieniaIZamkniecia(t *testing.T) {
 		t.Fatalf("po zamknięciu nie powinno być zmiany czynnej, jest: %v", err)
 	}
 }
+
+// Adres zajęty przez inne konto między zamówieniem a potwierdzeniem zmiany jest
+// kolizją nazwaną, nie surowym błędem silnika.
+func TestUstawAdresKonta_KolizjaAdresu(t *testing.T) {
+	ctx := context.Background()
+	baza, err := store.Otworz(filepath.Join(t.TempDir(), "dane.sqlite"))
+	if err != nil {
+		t.Fatalf("nie można otworzyć bazy: %v", err)
+	}
+	t.Cleanup(func() { _ = baza.Zamknij() })
+	zestaw, err := Otworz(ctx, baza)
+	if err != nil {
+		t.Fatalf("nie można otworzyć repozytoriów: %v", err)
+	}
+	t.Cleanup(func() { _ = zestaw.Zamknij() })
+
+	konto := func(login string, utworzono int64) int64 {
+		id, err := zestaw.KontoWlasciciela.ZalozKonto(ctx, KontoWlasciciela{
+			Login: login, Email: login + "@danaco.sprawdzian", Potwierdzone: true, Utworzono: utworzono,
+		})
+		if err != nil {
+			t.Fatalf("konto %s: %v", login, err)
+		}
+		return id
+	}
+	pierwsze, drugie := konto("pierwszy", 1), konto("drugi", 2)
+	if err := zestaw.KontoWlasciciela.UstawAdresKonta(ctx, drugie, "pierwszy@danaco.sprawdzian"); !errors.Is(err, ErrKolizjaWiersza) {
+		t.Fatalf("adres cudzego konta powinien dać ErrKolizjaWiersza, jest: %v", err)
+	}
+	if err := zestaw.KontoWlasciciela.UstawAdresKonta(ctx, pierwsze, "nowy@danaco.sprawdzian"); err != nil {
+		t.Fatalf("wolny adres: %v", err)
+	}
+}
