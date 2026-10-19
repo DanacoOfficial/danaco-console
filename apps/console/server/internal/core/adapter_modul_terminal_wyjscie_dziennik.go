@@ -41,10 +41,15 @@ type wpisWyjscia struct {
 type filtrWyjscia struct {
 	idSesji string
 	karty   map[string]struct{}
+	// wlasne odsiewa wiersze kart innych kont; dziennik jest jeden na rdzeń, więc bez tego strumień pokazałby wyjście cudzych poleceń.
+	wlasne func(w wpisWyjscia) bool
 }
 
 // przepuszcza sprawdza, czy wiersz spełnia oba warunki filtru zbiorczego wyjścia jednocześnie: kartę i sesję żądania.
 func (f filtrWyjscia) przepuszcza(w wpisWyjscia) bool {
+	if f.wlasne != nil && !f.wlasne(w) {
+		return false
+	}
 	if len(f.karty) > 0 {
 		if _, jest := f.karty[w.wiersz.TerminalSessionId]; !jest {
 			return false

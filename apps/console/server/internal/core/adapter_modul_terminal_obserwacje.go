@@ -78,7 +78,7 @@ func (a *adapterTerminala) ZalozObserwacje(ctx context.Context,
 	if err != nil {
 		return shared.TerminalWatchStartResponse{}, err
 	}
-	karta, err := a.kartaZadania(z.SessionId)
+	karta, err := a.kartaZadania(ctx, z.SessionId)
 	if err != nil {
 		return shared.TerminalWatchStartResponse{}, err
 	}

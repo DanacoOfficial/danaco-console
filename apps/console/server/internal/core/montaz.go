@@ -154,6 +154,9 @@ func Zmontuj(kontekst context.Context, m Montaz) (*Zmontowany, error) {
 	// Tor strumieni wiąże turę z gniazdem zamawiającym; wpis robi adapter rozmowy przy otwarciu tury.
 	rozmowa.ZTorem(nasluch.tor)
 	rdzen.ZeStrazaZakresow(zakresyNarzedzi)
+	// Sesje i okna żyją w rejestrze nadzorcy; granicę konta na nich rdzeń pilnuje sam.
+	rdzen.ZPrzynaleznosciaBytow(przynaleznoscZRejestru{
+		rejestr: nadzorca.Rejestr(), konta: repozytoria.KontoWlasciciela})
 	rdzen.ZObserwatoremNiepowodzen(diagnostyka)
 	// Diagnostyka jest odbiorcą odmów — zdarzenia zaczepów mają być w Errors
 	// Panel faktami, nie ciszą.

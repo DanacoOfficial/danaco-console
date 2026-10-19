@@ -412,7 +412,12 @@ func kwestieZTekstu(tresc string) []dane.KwestiaNapisow {
 // `hh:mm:ss.mmm`, a także skróconej `mm:ss.mmm`.
 func czasNapisowMs(zapis string) int64 {
 	oczyszczony := strings.TrimSpace(strings.ReplaceAll(zapis, ",", "."))
-	oczyszczony = strings.Fields(oczyszczony + " ")[0]
+	// Znacznik pusty (linia „00:00:01,000 -->" bez końca) nie jest czasem, a Fields nie oddaje wtedy żadnego członu.
+	pola := strings.Fields(oczyszczony)
+	if len(pola) == 0 {
+		return -1
+	}
+	oczyszczony = pola[0]
 	czesci := strings.Split(oczyszczony, ":")
 	if len(czesci) < 2 {
 		return -1

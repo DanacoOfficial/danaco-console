@@ -39,6 +39,8 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 		ZTrwaloscia(repozytoria.Terminal).
 		ZIzolacja(rozstrzygacz, katalogRoboczy).
 		ZKatalogiemDanych(m.Konfiguracja.KatalogDanych).
+		ZPrzynaleznoscia(przynaleznoscZRejestru{rejestr: nadzorca.Rejestr(), konta: repozytoria.KontoWlasciciela}).
+		ZKontami(repozytoria.KontoWlasciciela).
 		ZWyjsciem(szynaZdarzen)
 	przygotujTerminal(kontekst, terminal, m.Dziennik)
 
