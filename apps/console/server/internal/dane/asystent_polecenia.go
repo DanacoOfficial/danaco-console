@@ -54,7 +54,8 @@ func (r *repozytoriumAsystenta) PrzyjmijPolecenie(ctx context.Context, zlecenie 
 			tekstDoKolumny(zlecenie.Tytul), zlecenie.Stan, zlecenie.Droga,
 			liczbaDoKolumny(zlecenie.EtapBiezacy), liczbaDoKolumny(zlecenie.LiczbaEtapow),
 			liczbaDoKolumny(zlecenie.Priorytet), tekstDoKolumny(zlecenie.Wynik),
-			tekstDoKolumny(zlecenie.ProfilKod), utworzonoZlecenia, teraz); err != nil {
+			tekstDoKolumny(zlecenie.ProfilKod), utworzonoZlecenia, teraz,
+			KontoOperatora(ctx), KontoOperatora(ctx)); err != nil {
 			return fmt.Errorf("dane: nie można założyć zlecenia asystenta %q: %w", zlecenie.Kod, err)
 		}
 
