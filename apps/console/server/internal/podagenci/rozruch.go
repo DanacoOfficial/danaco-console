@@ -3,11 +3,13 @@
 package podagenci
 
 // UWAGA (audyt C-N04): NowaBramka i NowaBramkaRozruchu nie mają wywołań produkcyjnych, więc
-// założenie pracy podagentów nie jest dziś serializowane. Uwaga C-N08: funkcja zwalniająca z Wpusc
-// nie jest bezpieczna współbieżnie (zmienna zwolniono bez synchronizacji) — dopóki kod jest
-// martwy, nie ma skutku; przy wpinaniu zabezpieczyć sync.Once.
+// założenie pracy podagentów nie jest dziś serializowane. Funkcja zwalniająca z Wpusc jest
+// bezpieczna współbieżnie (sync.Once, C-N08).
 
-import "context"
+import (
+	"context"
+	"sync"
+)
 
 // MiejscRozruchu to liczba założeń pracy, które mogą iść jednocześnie: jedno,
 // bo pisarz w SQLite jest jeden.
@@ -42,14 +44,8 @@ func (b *Bramka) Wpusc(ctx context.Context) (zwolnij func(), wpuszczony bool) {
 	}
 	select {
 	case b.miejsca <- struct{}{}:
-		zwolniono := false
-		return func() {
-			if zwolniono {
-				return
-			}
-			zwolniono = true
-			<-b.miejsca
-		}, true
+		var raz sync.Once
+		return func() { raz.Do(func() { <-b.miejsca }) }, true
 	case <-ctx.Done():
 		return func() {}, false
 	}

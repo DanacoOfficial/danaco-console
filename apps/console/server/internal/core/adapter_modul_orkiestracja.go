@@ -9,6 +9,7 @@ import (
 
 	"danacoconsole/server/internal/dane"
 	"danacoconsole/server/internal/podagenci"
+	"danacoconsole/server/internal/protocol"
 	"danacoconsole/shared"
 )
 
@@ -50,6 +51,21 @@ func (a *adapterPodagentow) Powolaj(ctx context.Context,
 			}
 		}
 	}
+	// Granica jednoczesności: do GranicaSieci czynnych podagentów pod oknem (C-11).
+	// Pomiar i założenie nie są jedną transakcją, więc równoległe powołania tego
+	// samego okna mogą przekroczyć granicę o kilku; limit jest ogrodzeniem, nie rygorem.
+	przydzial, err := podagenci.PrzydzialOkna(ctx, a.repozytorium, z.WindowId, &ile)
+	if err != nil {
+		return shared.SubagentSpawnResponse{}, bladPodagentow(err)
+	}
+	if przydzial.Pelna() {
+		return shared.SubagentSpawnResponse{}, protocol.JakoError(protocol.NowyBlad(
+			shared.ErrorCodeConflict, "podagenci: "+przydzial.Powod))
+	}
+	if przydzial.Powod != "" {
+		a.zapisz("subagent.spawn: %s", przydzial.Powod)
+	}
+	ile = przydzial.Ile
 	powolani, err := a.repozytorium.ZalozPodagentow(ctx,
 		a.wierszePowolania(ctx, z, okno, ile))
 	if err != nil {

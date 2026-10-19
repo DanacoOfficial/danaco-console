@@ -183,11 +183,32 @@ func (p *polaczenieMcp) zamknij() {
 	}
 }
 
+// granicaWierszaMcp chroni pamięć rdzenia przed serwerem programów piszącym bez końca wiersza (C-25).
+const granicaWierszaMcp = 64 << 20
+
+var errWierszaMcpZaDlugi = errors.New("wiersz serwera programów przekroczył dopuszczalny rozmiar")
+
+// czytajWiersz czyta jeden wiersz (z końcowym '\n'); wiersz dłuższy niż granica kończy się błędem.
+func czytajWiersz(czytnik *bufio.Reader, granica int) ([]byte, error) {
+	var linia []byte
+	for {
+		kawalek, err := czytnik.ReadSlice('\n')
+		linia = append(linia, kawalek...)
+		if err == bufio.ErrBufferFull {
+			if len(linia) > granica {
+				return nil, errWierszaMcpZaDlugi
+			}
+			continue
+		}
+		return linia, err
+	}
+}
+
 func (p *polaczenieMcp) czytaj(zrodlo io.Reader) {
 	czytnik := bufio.NewReaderSize(zrodlo, 1<<20)
 	var powod error = io.EOF
 	for {
-		linia, err := czytnik.ReadBytes('\n')
+		linia, err := czytajWiersz(czytnik, granicaWierszaMcp)
 		if strings.TrimSpace(string(linia)) != "" {
 			p.rozdaj(linia)
 		}
