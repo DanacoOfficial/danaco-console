@@ -59,7 +59,7 @@ func (a *adapterTlumaczenia) WczytajNapisy(ctx context.Context,
 		format = rozpoznany
 	}
 
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return shared.TranslateSubtitleImportResponse{}, bladPlikuTlumaczenia(sciezka, err)
 	}
