@@ -83,12 +83,13 @@ func czytajStrumien(kontekst context.Context, zrodlo io.Reader, z Zapytanie, na 
 	return wynik, nil
 }
 
+// granicaLiniiStrumienia chroni pamięć rdzenia przed procesem piszącym w
+// nieskończoność bez końca wiersza. Zmienna, nie stała, wyłącznie po to, by
+// sprawdzian mógł ją obniżyć.
+var granicaLiniiStrumienia = 64 << 20
+
 // czytajLinie pobiera jedną linię dowolnej długości; zwraca też błąd końca
 // strumienia razem z ostatnią, niedomkniętą linią.
-// granicaLiniiStrumienia chroni pamięć rdzenia przed procesem piszącym w
-// nieskończoność bez końca wiersza.
-const granicaLiniiStrumienia = 64 << 20
-
 func czytajLinie(czytnik *bufio.Reader) (string, error) {
 	var linia []byte
 	for {

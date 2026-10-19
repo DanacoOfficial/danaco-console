@@ -3,6 +3,7 @@ package injection
 import (
 	"context"
 	"fmt"
+	"unicode/utf8"
 )
 
 // przebieg jest wynikiem jednego uruchomienia programu w ramach tury.
@@ -56,6 +57,11 @@ func wykonajPrzebieg(kontekst context.Context, z Zapytanie, konto Konto, proba i
 
 	obserwowane, bladCzytania := czytajStrumien(kontekst, proces.Wyjscie(), z, na)
 	wynik.Obserwacja = obserwowane
+	if bladCzytania != nil {
+		// Czytanie przerwane błędem zostawia proces żywy i piszący w potok, z
+		// którego nikt już nie czyta — Czekaj wisiałby, aż odwoła się kontekst.
+		_ = proces.start.Ubij()
+	}
 	bladProcesu := proces.Czekaj()
 	wynik.Bledy = proces.Bledy()
 
@@ -98,5 +104,10 @@ func skroc(tresc string) string {
 	if len(tresc) <= limit {
 		return tresc
 	}
-	return tresc[:limit] + "…"
+	// Cięcie cofa się do początku znaku UTF-8, żeby nie rozłupać polskiej litery.
+	ciecie := limit
+	for ciecie > 0 && !utf8.RuneStart(tresc[ciecie]) {
+		ciecie--
+	}
+	return tresc[:ciecie] + "…"
 }

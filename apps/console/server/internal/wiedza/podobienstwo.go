@@ -89,7 +89,8 @@ func Najblizsze(pozycje []Pozycja, pytanie []float32, ile int) []Trafienie {
 	trafienia := make([]Trafienie, 0, len(pozycje))
 	for _, pozycja := range pozycje {
 		podobienstwo := blisko(pozycja.Wektor, pytanie)
-		if podobienstwo <= 0 {
+		// Zapis „nie jest dodatnie" łapie też NaN, dla którego każde porównanie jest fałszem.
+		if !(podobienstwo > 0) {
 			continue
 		}
 		trafienia = append(trafienia, Trafienie{Pozycja: pozycja, Podobienst: podobienstwo})

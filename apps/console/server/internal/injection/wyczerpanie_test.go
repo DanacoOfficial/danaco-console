@@ -9,6 +9,31 @@ func TestRozpoznajWyczerpanieTuraUdanaZeStderr429(t *testing.T) {
 	}
 }
 
+// Kod 429 liczy się tylko jako osobny człon: port, identyfikator żądania albo
+// data bez separatorów nie mogą zablokować konta na godzinę.
+func TestRozpoznajWyczerpanieIgnorujeCyfry429WSrodkuLiczby(t *testing.T) {
+	nieudana := obserwacja{Tura: &ZakonczenieTury{Blad: true, Tekst: "połączenie z 127.0.0.1:14290 zerwane"}}
+	for _, tresc := range []string{
+		"połączenie z 127.0.0.1:14290 zerwane",
+		"request_id req_01429abc nie powiódł się",
+		"zapis z 20260429 odrzucony",
+	} {
+		if w, jest := rozpoznajWyczerpanie(nieudana, tresc); jest {
+			t.Errorf("%q uznano za wyczerpanie limitu: %+v", tresc, w)
+		}
+	}
+	for _, tresc := range []string{
+		"HTTP 429 Too Many Requests",
+		"status=429",
+		"error: 429.",
+		"429",
+	} {
+		if _, jest := rozpoznajWyczerpanie(nieudana, tresc); !jest {
+			t.Errorf("%q nie rozpoznano jako wyczerpanie limitu", tresc)
+		}
+	}
+}
+
 func TestRozpoznajWyczerpanieTuraNieudana(t *testing.T) {
 	nieudana := obserwacja{Tura: &ZakonczenieTury{Blad: true, Tekst: "coś poszło źle"}}
 	if _, jest := rozpoznajWyczerpanie(nieudana, "Usage limit reached"); !jest {

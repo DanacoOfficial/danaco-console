@@ -35,6 +35,21 @@ func TestKlientKanaluNiePodazaZaPrzekierowaniemNaInnyHost(t *testing.T) {
 	}
 }
 
+func TestKlientKanaluNieSchodziZHttpsNaHttpNaTymSamymHoscie(t *testing.T) {
+	klient := klientKanalu(Definicja{Kod: "k"})
+	pierwsze, _ := http.NewRequest(http.MethodPost, "https://api.example.com/v1/chat", nil)
+	nastepne, _ := http.NewRequest(http.MethodPost, "http://api.example.com/v1/chat", nil)
+	if err := klient.CheckRedirect(nastepne, []*http.Request{pierwsze}); err != http.ErrUseLastResponse {
+		t.Errorf("zejście z https na http: %v, oczekiwano ErrUseLastResponse", err)
+	}
+	// Podniesienie http -> https na tym samym hoście nadal przechodzi.
+	pierwsze, _ = http.NewRequest(http.MethodPost, "http://api.example.com/v1/chat", nil)
+	nastepne, _ = http.NewRequest(http.MethodPost, "https://api.example.com/v1/chat", nil)
+	if err := klient.CheckRedirect(nastepne, []*http.Request{pierwsze}); err != nil {
+		t.Errorf("podniesienie http -> https odrzucone: %v", err)
+	}
+}
+
 func TestBladOdpowiedziUkrywaKlucz(t *testing.T) {
 	serwer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)

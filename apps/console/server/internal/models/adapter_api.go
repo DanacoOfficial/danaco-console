@@ -44,6 +44,11 @@ func klientKanalu(d Definicja) *http.Client {
 			if req.URL.Host != via[0].URL.Host {
 				return http.ErrUseLastResponse
 			}
+			// Ten sam host, ale zejście z https na http: Go zdejmuje przy
+			// przekierowaniu tylko Authorization, więc klucz pojechałby otwartym tekstem.
+			if via[0].URL.Scheme == "https" && req.URL.Scheme != "https" {
+				return http.ErrUseLastResponse
+			}
 			return nil
 		},
 	}
@@ -175,7 +180,8 @@ func (k *KanalAPI) nadajCalosc(ctx context.Context, z Zapytanie, u Ujscie, tresc
 // Wolna funkcja, nie metoda: tej samej drogi używa kanał obrazowy.
 func bladOdpowiedzi(d Definicja, odpowiedz *http.Response) error {
 	surowe, _ := io.ReadAll(io.LimitReader(odpowiedz.Body, 8<<10))
-	komunikat := strings.TrimSpace(string(surowe))
+	// Odczyt ucięty na granicy bajtów może kończyć się połową litery.
+	komunikat := strings.TrimSpace(strings.ToValidUTF8(string(surowe), ""))
 	if sciezka := d.Parametr("sciezka_bledu"); sciezka != "" {
 		if wyjete, jest := WartoscZeSciezki(json.RawMessage(surowe), sciezka); jest {
 			komunikat = wyjete
