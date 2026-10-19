@@ -7,12 +7,17 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 )
 
 const (
 	CelWeryfikacja = "weryfikacja"
 	CelOdzyskanie  = "odzyskanie"
 )
+
+// zalegloscPotwierdzenia — jak długo po terminie wiersz drogi potwierdzenia
+// zostaje w tabeli, zanim zakładanie nowej drogi go sprzątnie.
+const zalegloscPotwierdzenia = 7 * 24 * time.Hour
 
 // Jednoznaczności pilnują wskaźniki na loginie i adresie, nie identyfikator wiersza (migracja 406, `decyzje.md` poz. 22).
 type KontoWlasciciela struct {
@@ -82,6 +87,10 @@ const (
 	wstawPotwierdzenieTozsamosci = `INSERT INTO potwierdzenie_tozsamosci
 	                                (skrot, cel, wygasa, uzyte, utworzono, konto_id)
 	                                VALUES (?, ?, ?, 0, ?, NULLIF(?, 0))`
+
+	// Klucz główny jest skrótem kodu o milionie wartości, więc wiersz po terminie
+	// zajmowałby miejsce nowemu kodowi i zwiększał szansę kolizji z każdym listem.
+	sprzatnijPotwierdzeniaPoTerminie = `DELETE FROM potwierdzenie_tozsamosci WHERE wygasa < ?`
 
 	potwierdzenieTozsamosciPoSkrocie = `SELECT skrot, cel, wygasa, uzyte, utworzono,
 	                                           COALESCE(konto_id, 0)
@@ -233,11 +242,22 @@ func (r *repozytoriumKontaWlasciciela) UstawAdresKonta(ctx context.Context,
 func (r *repozytoriumKontaWlasciciela) ZalozPotwierdzenie(ctx context.Context,
 	p PotwierdzenieTozsamosci) error {
 
+	sprzatanie, err := r.zapytania.przygotuj(ctx, sprzatnijPotwierdzeniaPoTerminie)
+	if err != nil {
+		return err
+	}
+	if _, err := sprzatanie.ExecContext(ctx, p.Utworzono-zalegloscPotwierdzenia.Milliseconds()); err != nil {
+		return fmt.Errorf("dane: nie można sprzątnąć dróg potwierdzenia po terminie: %w", err)
+	}
 	polecenie, err := r.zapytania.przygotuj(ctx, wstawPotwierdzenieTozsamosci)
 	if err != nil {
 		return err
 	}
 	if _, err := polecenie.ExecContext(ctx, p.Skrot, p.Cel, p.Wygasa, p.Utworzono, p.KontoId); err != nil {
+		if czyKolizja(err) {
+			// Kod trafił w skrót drogi, która jeszcze leży w tabeli; wołający losuje inny.
+			return fmt.Errorf("dane: skrót drogi potwierdzenia już istnieje: %w", ErrKolizjaWiersza)
+		}
 		return fmt.Errorf("dane: nie można założyć drogi potwierdzenia: %w", err)
 	}
 	return nil
