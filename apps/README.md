@@ -10,7 +10,7 @@ Budowa wydania (`deploy/steps/build`), sesje rozwoju.
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
 | `README.md` | ten opis | Danaco Agent (G3) | tak |
-| `console/` | produkt `console`: `.env.example`, `.gitignore`, `design/`, `desktop/`, `go.mod`, `go.sum`, `instalator/`, `klient/` (Danaco Console — klient: okno drogi wejscia, warstwa polaczenia i warstwa protokolu (package.json)), `packaging/`, `pomocniki/`, `przygotuj-drzewo.sh`, `scripts/` … | sesje rozwoju | tak |
+| `console/` | produkt `console`: `.env.example`, `.gitignore`, `design/`, `desktop/`, `go.mod`, `go.sum`, `instalator/`, `klient/` (Danaco Console — klient: okno drogi wejscia, warstwa polaczenia i warstwa protokolu (package.json)), `packaging/`, `pomocniki/`, `scripts/` … | sesje rozwoju | tak |
 
 ## Sprzątanie
 Zawartość zarządzana przez git; zmiany przez commit w repozytorium projektu. Pozycję spoza wykazu dopisuje ten, kto ją zakłada.
