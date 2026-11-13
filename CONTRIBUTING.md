@@ -16,13 +16,13 @@ Rewizja wchodzi przez drabinę weryfikacji:
 
 ```bash
 git config core.hooksPath .githooks
-bash narzedzia/drabina.sh szybka
+bash tools/console/drabina.sh szybka
 ```
 
 Na GitHubie te same szczeble powtarza przepływ `Kontrola`
 ([.github/workflows/kontrola.yml](.github/workflows/kontrola.yml)).
 Wytworów generatora kontraktu nie zmienia się ręcznie — powstają
-z `budowa/shared/contract.json`.
+z `apps/console/shared/contract.json`.
 
 ---
 

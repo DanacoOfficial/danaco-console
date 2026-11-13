@@ -21,11 +21,11 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version-file: budowa/go.mod
-          cache-dependency-path: budowa/go.sum
+          go-version-file: apps/console/go.mod
+          cache-dependency-path: apps/console/go.sum
 
       - name: Format
-        working-directory: budowa
+        working-directory: apps/console
         run: |
           NIESFORMATOWANE="$(gofmt -l .)"
           if [ -n "$NIESFORMATOWANE" ]; then
@@ -33,15 +33,15 @@ jobs:
           fi
 
       - name: Budowa
-        working-directory: budowa
+        working-directory: apps/console
         run: go build ./...
 
       - name: Analiza statyczna
-        working-directory: budowa
+        working-directory: apps/console
         run: go vet ./...
 
       - name: Sprawdziany kontraktu
-        working-directory: budowa
+        working-directory: apps/console
         run: go test ./shared/... -count=1
 
   klient:
@@ -54,18 +54,18 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: budowa/klient/package-lock.json
+          cache-dependency-path: apps/console/klient/package-lock.json
 
       - name: Zaleznosci
-        working-directory: budowa/klient
+        working-directory: apps/console/klient
         run: npm ci
 
       - name: Typy
-        working-directory: budowa/klient
+        working-directory: apps/console/klient
         run: npm run typy
 
       - name: Budowanie
-        working-directory: budowa/klient
+        working-directory: apps/console/klient
         run: npm run budowanie
 
   kontrakt:
@@ -79,14 +79,14 @@ jobs:
           node-version: 22
 
       - name: Generacja z zrodla prawdy
-        run: node budowa/shared/gen/generate.mjs
+        run: node apps/console/shared/gen/generate.mjs
 
       - name: Rozjazd wytworow
         run: |
           ROZJAZD="$(git status --porcelain \
-            budowa/shared/contract.go \
-            budowa/shared/contract.ts \
-            budowa/klient/src/wiazanie/rejestr-komend.ts)"
+            apps/console/shared/contract.go \
+            apps/console/shared/contract.ts \
+            apps/console/klient/src/wiazanie/rejestr-komend.ts)"
           if [ -n "$ROZJAZD" ]; then
             echo "Wytwory rozjechaly sie z contract.json:"; echo "$ROZJAZD"
             git --no-pager diff --stat
