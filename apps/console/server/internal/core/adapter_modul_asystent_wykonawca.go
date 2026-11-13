@@ -93,7 +93,11 @@ func (a *adapterAsystenta) podejmijZeStanu(ctx context.Context, kodZlecenia, sta
 	// Świeży mandat kasuje dawne odwołanie: `retry` i `resume` są decyzją późniejszą niż `cancel`.
 	a.zapomnijOdwolanie(kodZlecenia)
 	// Sprawcą biegu jest rdzeń: zlecenie leży w kolejce, a tutaj zmienia je własny wykonawca, nie gniazdo. Adresatem zdarzeń zostaje konto zamawiającego.
-	go a.wykonajZlecenie(zKontemZadania(zSprawcaRdzenia(a.zycie), ctx), kodZlecenia, stanWejscia)
+	kontekstZlecenia := zKontemZadania(zSprawcaRdzenia(a.zycie), ctx)
+	go func() {
+		defer odzyskajPanikeTla("zlecenie asystenta " + kodZlecenia)
+		a.wykonajZlecenie(kontekstZlecenia, kodZlecenia, stanWejscia)
+	}()
 }
 
 // wykonajZlecenie podejmuje jedno zlecenie z kolejki i prowadzi je do końca. Kolejność jest rozmyślna: stan, treść polecenia, okno, dopiero potem `running`. Brak treści albo kanału zamyka zlecenie stanem `failed` zamiast wiersza w `queued` bez powodu.

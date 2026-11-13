@@ -34,15 +34,15 @@ type adapterBiblioteki struct {
 	repozytorium dane.RepozytoriumBiblioteki
 	magazyn      *magazynTresciBiblioteki
 	kanaly       *models.Rejestr
-	uruchamiacz  session.Uruchamiacz
+	launcher     session.Launcher
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
 }
 
-func (a *adapterBiblioteki) ZNarzedziami(uruchamiacz session.Uruchamiacz,
+func (a *adapterBiblioteki) ZNarzedziami(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterBiblioteki {
 
-	a.uruchamiacz, a.rozstrzygacz, a.katalog = uruchamiacz, rozstrzygacz, katalog
+	a.launcher, a.rozstrzygacz, a.katalog = launcher, rozstrzygacz, katalog
 	return a
 }
 

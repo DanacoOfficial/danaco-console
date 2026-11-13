@@ -5,8 +5,8 @@ import {
   adresRdzeniaLokalnego,
   czyPochodzeniePowloki,
 } from './polaczenie/adres-rdzenia.ts';
-import { utworzTransport } from './polaczenie/gniazdo.ts';
-import { utworzKanal } from './protokol/kanal.ts';
+import { utworzTransport } from './polaczenie/socket.ts';
+import { utworzKanal } from './protokol/channel.ts';
 import { zadajPowitanie, zapomnijPowitanie } from './protokol/powitanie.ts';
 import { sesjaKlienta } from './protokol/sesja.ts';
 import { pilnujTokenu, tokenSesji, zapomnijTokenSesji } from './protokol/token-sesji.ts';
@@ -207,7 +207,7 @@ function ekranStartowyStoi(): boolean {
     (HTMLElement & { ekranStartowy?: unknown }) | null;
   return pole?.ekranStartowy !== undefined;
 }
-/* Okno nigdy niepokazane nie jest składane, a silnik widoku nie wywołuje wtedy
+/* Okno nigdy niepokazane nie jest składane, a mechanizm renderowania przeglądarki nie wywołuje wtedy
    `requestAnimationFrame` — samo czekanie na klatkę zamyka więc okno w zapętleniu:
    klatka czeka na pokazanie, pokazanie na klatkę. Klatka zostaje drogą pierwszą,
    a zegar drogą zapasową; pierwsza z nich pokazuje okno, druga nie robi nic. */

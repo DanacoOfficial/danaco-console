@@ -89,7 +89,7 @@ func (t Transkrypcja) Rozpoznano() bool {
 // Transkrybuj zamienia nagranie na tekst. Kolejność sprawdzeń nie jest
 // dowolna: najpierw nagranie, potem pomocnik. Dziennik zapisuje także
 // odmowy.
-func (s *Silnik) Transkrybuj(ctx context.Context, z Zlecenie) (Transkrypcja, error) {
+func (s *Usluga) Transkrybuj(ctx context.Context, z Zlecenie) (Transkrypcja, error) {
 	model := pierwszeNiepuste(z.Model, s.ustawienia.Model)
 	jezyk := pierwszeNiepuste(z.Jezyk, s.ustawienia.Jezyk)
 
@@ -103,7 +103,7 @@ func (s *Silnik) Transkrybuj(ctx context.Context, z Zlecenie) (Transkrypcja, err
 		return Transkrypcja{}, s.odnotujOdmowe(ctx, z, model, jezyk, err)
 	}
 
-	wynik, err := Uruchom(ctx, s.uruchamiacz, z.Okno, z.Zasady, z.Obszar, pomocnik,
+	wynik, err := Uruchom(ctx, s.launcher, z.Okno, z.Zasady, z.Obszar, pomocnik,
 		pomocnik.Argumenty(argumentyRozpoznania(nagranie, model, jezyk, s.ustawienia.KatalogModeli)...),
 		s.katalogPracy(z.Obszar), granicaTranskrypcji)
 	if err != nil {
@@ -140,19 +140,19 @@ func argumentyRozpoznania(nagranie Nagranie, model, jezyk, katalogModeli string)
 func odczytajRozpoznanie(wynik Wynik) (Transkrypcja, error) {
 	tresc := strings.TrimSpace(string(wynik.Wyjscie))
 	if tresc == "" {
-		return Transkrypcja{}, &BrakSilnika{Powod: "pomocnik transkrypcji nie oddał wyniku" +
+		return Transkrypcja{}, &BrakUslugi{Powod: "pomocnik transkrypcji nie oddał wyniku" +
 			ogonDiagnostyki(wynik.Diagnostyka) +
 			"; naprawa: sprawdzić gotowość silnika mowy przed nagrywaniem"}
 	}
 
 	var odpowiedz Transkrypcja
 	if err := json.Unmarshal([]byte(tresc), &odpowiedz); err != nil {
-		return Transkrypcja{}, &BrakSilnika{Powod: "odpowiedź pomocnika transkrypcji" +
+		return Transkrypcja{}, &BrakUslugi{Powod: "odpowiedź pomocnika transkrypcji" +
 			" jest nieczytelna (" + err.Error() + ")" + ogonDiagnostyki(wynik.Diagnostyka) +
 			"; naprawa: zgłosić usterkę pomocnika — serwer oczekuje odpowiedzi w JSON"}
 	}
 	if odmowa := strings.TrimSpace(odpowiedz.Blad); odmowa != "" {
-		return Transkrypcja{}, &BrakSilnika{Powod: odmowa}
+		return Transkrypcja{}, &BrakUslugi{Powod: odmowa}
 	}
 
 	// Pusty tekst nie jest odmową. Stan wchodzi uzupełniony, gdy pomocnik go

@@ -16,12 +16,12 @@
 | | |
 |---|---|
 | **Odbiorcy** | Designer (co, gdzie, w jakiej formie, do czego) i Deweloper (co zbudować) |
-| **Przeznaczenie** | Specyfikacja projektowa okna Konfiguracji — panelu programującego nakładkę na model bazowy, pełnego zestawu pól sterujących wywołaniem modelu, konfiguracji obu kanałów komunikacji operacyjnej, konfiguracji warstw widoczności oraz Panelu prowenancji wywołania |
+| **Przeznaczenie** | Specyfikacja projektowa okna Konfiguracji — panelu programującego warstwę overlay na model bazowy, pełnego zestawu pól sterujących wywołaniem modelu, konfiguracji obu kanałów komunikacji operacyjnej, konfiguracji warstw widoczności oraz Panelu prowenancji wywołania |
 | **Źródło** | Koncepcja platformy (autorytatywna), Model konfiguracji, Architektura techniczna, Integracja modeli, Specyfikacja agentów, Izolacja i konfigurowalność zależności, Specyfikacja okien operacyjnych, Bezpieczeństwo i uwierzytelnianie, System wizualny, Rozszerzenia |
 | **Autor koncepcji** | Operator (Dariusz Naharnowicz, Danaco Group) |
 | **Opracowanie** | Danaco Console — projekt UI |
 
-Dokument specyfikuje okno Konfiguracji Danaco Console — okno o statusie serca produktu, ponieważ to z niego programuje się nakładkę uruchamianą ponad modelem bazowym przy każdym jego wywołaniu. Okno skupia w jednym miejscu trzy zakresy nakładki ustalone w Modelu konfiguracji („Zachowanie modeli” 5.4, „Tożsamość modeli” 5.5, „Prompty systemowe” 5.6), scalając je w jeden dedykowany obszar roboczy **Nakładka i wywołanie modelu**, oraz udostępnia **Panel prowenancji**, dający Operatorowi dokładny, weryfikowalny podgląd tego, co faktycznie zostało przekazane modelowi przy danym wywołaniu.
+Dokument specyfikuje okno Konfiguracji Danaco Console — okno o statusie serca produktu, ponieważ to z niego programuje się warstwę overlay uruchamianą ponad modelem bazowym przy każdym jego wywołaniu. Okno skupia w jednym miejscu trzy zakresy warstwy overlay ustalone w Modelu konfiguracji („Zachowanie modeli” 5.4, „Tożsamość modeli” 5.5, „Prompty systemowe” 5.6), scalając je w jeden dedykowany obszar roboczy **Nakładka i wywołanie modelu**, oraz udostępnia **Panel prowenancji**, dający Operatorowi dokładny, weryfikowalny podgląd tego, co faktycznie zostało przekazane modelowi przy danym wywołaniu.
 
 ---
 
@@ -29,7 +29,7 @@ Dokument specyfikuje okno Konfiguracji Danaco Console — okno o statusie serca 
 
 - [Wprowadzenie i pozycja dokumentu](#wprowadzenie-i-pozycja-dokumentu)
 1. [Okno Konfiguracji jako serce produktu](#1-okno-konfiguracji-jako-serce-produktu)
-2. [Warstwowa konfiguracja nakładki: Konstytucja → Profil/Rola → Ekspertyza zadaniowa](#2-warstwowa-konfiguracja-nakładki-konstytucja--profilrola--ekspertyza-zadaniowa)
+2. [Warstwowa konfiguracja warstwy overlay: Konstytucja → Profil/Rola → Ekspertyza zadaniowa](#2-warstwowa-konfiguracja-warstwy-overlay-konstytucja--profilrola--ekspertyza-zadaniowa)
 3. [Pełny zestaw pól sterujących wywołaniem modelu](#3-pełny-zestaw-pól-sterujących-wywołaniem-modelu)
 4. [Profile ekspertów](#4-profile-ekspertów)
 5. [Dane dostępowe i zmienne środowiskowe](#5-dane-dostępowe-i-zmienne-środowiskowe)
@@ -46,7 +46,7 @@ Dokument specyfikuje okno Konfiguracji Danaco Console — okno o statusie serca 
 16. [Zgodność z zasadami nadrzędnymi platformy](#16-zgodność-z-zasadami-nadrzędnymi-platformy)
 17. [Scenariusze użycia](#17-scenariusze-użycia)
 18. [Słowniczek pojęć](#18-słowniczek-pojęć)
-- [Załącznik A. Zbiorczy szablon konfiguracji nakładki](#załącznik-a-zbiorczy-szablon-konfiguracji-nakładki)
+- [Załącznik A. Zbiorczy szablon konfiguracji warstwy overlay](#załącznik-a-zbiorczy-szablon-konfiguracji-warstwy-overlay)
 - [Załącznik B. Katalog ikon zastosowanych w oknie](#załącznik-b-katalog-ikon-zastosowanych-w-oknie)
 - [Załącznik C. Mapowanie pól na komunikaty WebSocket](#załącznik-c-mapowanie-pól-na-komunikaty-websocket)
 
@@ -72,7 +72,7 @@ Okno Konfiguracji jest, obok okna operacyjnego, jednym z dwóch okien realizują
 
 | Element zakresu | Ujęty | Nieujęty |
 |---|---|---|
-| Warstwowa konfiguracja nakładki (Konstytucja → Profil/Rola → Ekspertyza zadaniowa) wraz z pełnym zestawem pól treści nakładki | Tak — rozdz. 2 | — |
+| Warstwowa konfiguracja warstwy overlay (Konstytucja → Profil/Rola → Ekspertyza zadaniowa) wraz z pełnym zestawem pól treści warstwy overlay | Tak — rozdz. 2 | — |
 | Pełny zestaw pól sterujących wywołaniem modelu: system prompt jako podgląd wynikowy, harness, hooki, narzędzia dozwolone i zabronione, model, effort, kanał, parametry próbkowania, pula kont | Tak — rozdz. 3 | — |
 | Profile ekspertów wraz z wersjonowaniem, porównaniem wersji i galerią | Tak — rozdz. 4 | — |
 | Dane dostępowe, rejestr kluczy, zmienne środowiskowe procesu sesji | Tak — rozdz. 5 | — |
@@ -84,7 +84,7 @@ Okno Konfiguracji jest, obok okna operacyjnego, jednym z dwóch okien realizują
 | Import i eksport konfiguracji, migawki stanu | Tak — rozdz. 11 | — |
 | Makieta tekstowa, katalog elementów, stany | Tak — rozdz. 12–14 | — |
 | Wymiary, tokeny kolorów i typografii, ostateczny układ graficzny | — | Przedmiot prac wykonawczych, zgodnie z zastrzeżeniem rozdz. 1 Modelu konfiguracji |
-| Pozostałe zakresy okna Konfiguracji (Aplikacja, Procesy, Akcje, Rozszerzenia, Integracje, Historia, Pamięć, Izolacja, Karty sesji, Komponenty własne) | Przywołane w zakresie relacji do nakładki (rozdz. 6) | Pełna specyfikacja pozostaje przedmiotem Modelu konfiguracji |
+| Pozostałe zakresy okna Konfiguracji (Aplikacja, Procesy, Akcje, Rozszerzenia, Integracje, Historia, Pamięć, Izolacja, Karty sesji, Komponenty własne) | Przywołane w zakresie relacji do warstwy overlay (rozdz. 6) | Pełna specyfikacja pozostaje przedmiotem Modelu konfiguracji |
 
 Odbiorcami dokumentu są Designer, dla którego rozdziały 12–14 rozstrzygają co, gdzie i w jakiej formie znajduje się na ekranie, oraz Deweloper, dla którego rozdziały 2–11 i 15 oraz załączniki rozstrzygają, jaki mechanizm i jaki kontrakt komunikacji zostaje zbudowany.
 
@@ -96,12 +96,12 @@ Zasada wiążąca dla całości okna: żadna pozycja konfiguracji nie wprowadza 
 
 ### 1.1. Dlaczego serce produktu
 
-Danaco Console jest systemem operacyjnym do pracy z modelami sztucznej inteligencji (Koncepcja platformy, rozdz. 1) — każde zadanie wykonywane w dowolnym środowisku, module czy roli sprowadza się ostatecznie do wywołania modelu. Okno Konfiguracji jest jedynym miejscem, w którym Operator ustala, **czym ten model jest** w chwili wywołania: jaką tożsamość otrzymuje, jakimi zasadami się kieruje, jakich narzędzi może użyć, którym kanałem jest osiągany i ile wysiłku obliczeniowego angażuje. Poniższa tabela zestawia dwa okna aplikacji klienckiej i wskazuje, dlaczego to okno Konfiguracji — a nie okno operacyjne — jest miejscem programowania nakładki.
+Danaco Console jest systemem operacyjnym do pracy z modelami sztucznej inteligencji (Koncepcja platformy, rozdz. 1) — każde zadanie wykonywane w dowolnym środowisku, module czy roli sprowadza się ostatecznie do wywołania modelu. Okno Konfiguracji jest jedynym miejscem, w którym Operator ustala, **czym ten model jest** w chwili wywołania: jaką tożsamość otrzymuje, jakimi zasadami się kieruje, jakich narzędzi może użyć, którym kanałem jest osiągany i ile wysiłku obliczeniowego angażuje. Poniższa tabela zestawia dwa okna aplikacji klienckiej i wskazuje, dlaczego to okno Konfiguracji — a nie okno operacyjne — jest miejscem programowania warstwy overlay.
 
-| Okno aplikacji klienckiej | Rola | Relacja do nakładki na model |
+| Okno aplikacji klienckiej | Rola | Relacja do warstwy overlay na model |
 |---|---|---|
-| Okno operacyjne (Architektura, rozdz. 13) | Główna przestrzeń pracy — Chat Window, Execution Loop Window, obszar roboczy modułu | Konsumuje efekt nakładki przy każdym wywołaniu modelu; udostępnia uproszczony, kontekstowy skrót do warstwy sesji (rozdz. 3.1 Modelu konfiguracji) |
-| Okno Konfiguracji (Architektura, rozdz. 13) | Jedyne miejsce ustalania wszystkich zależności i zachowań platformy | Programuje nakładkę — miejsce, w którym powstaje to, co okno operacyjne wykonuje |
+| Okno operacyjne (Architektura, rozdz. 13) | Główna przestrzeń pracy — Chat Window, Execution Loop Window, obszar roboczy modułu | Konsumuje efekt warstwy overlay przy każdym wywołaniu modelu; udostępnia uproszczony, kontekstowy skrót do warstwy sesji (rozdz. 3.1 Modelu konfiguracji) |
+| Okno Konfiguracji (Architektura, rozdz. 13) | Jedyne miejsce ustalania wszystkich zależności i zachowań platformy | Programuje warstwę overlay — miejsce, w którym powstaje to, co okno operacyjne wykonuje |
 
 ### 1.2. Trzynaście zakresów okna Konfiguracji — struktura
 
@@ -111,11 +111,11 @@ Model konfiguracji (rozdz. 5) ustala trzynaście zakresów ustawień okna Konfig
 |---|---|---|
 | 5.1 | Aplikacja | Platforma jako całość: motyw, język, uwierzytelnianie, urządzenia, powiadomienia, warstwy widoczności |
 | 5.2 | Procesy | Osiem zakresów izolacji technicznej procesu sesji |
-| 5.3 | Akcje | Silnik kolejek i zadania modułu Automations, orkiestracja MultitaskingAI |
+| 5.3 | Akcje | Wykonawca kolejek i zadania modułu Automations, orkiestracja MultitaskingAI |
 | 5.4 | Zachowanie modeli | Kanał połączenia z modelem, dobór modelu, parametry wywołania |
 | 5.5 | Tożsamość modeli | Tożsamość agentów i wcielenia ról MultitaskingAI |
 | 5.6 | Prompty systemowe | Instrukcje systemowe projektu i agenta, budowa promptów przez Koordynatora |
-| 5.7 | Rozszerzenia | Wtyczki, umiejętności, konektory, serwery MCP |
+| 5.7 | Rozszerzenia | Rozszerzenia plugin, umiejętności, konektory, serwery MCP |
 | 5.8 | Integracje | Jawne powiązania między środowiskami, modułami, komponentami własnymi |
 | 5.9 | Historia | Przechowywanie i dostępność historii rozmów i sesji |
 | 5.10 | Pamięć | Zasoby pamięci kontekstowej na czterech poziomach |
@@ -149,11 +149,11 @@ Pozycja w nawigacji zakresów (rozdz. 3.2 Modelu konfiguracji) pozostaje potrój
 
 ---
 
-## 2. Warstwowa konfiguracja nakładki: Konstytucja → Profil/Rola → Ekspertyza zadaniowa
+## 2. Warstwowa konfiguracja warstwy overlay: Konstytucja → Profil/Rola → Ekspertyza zadaniowa
 
-### 2.1. Trzy warstwy nakładki
+### 2.1. Trzy warstwy overlay
 
-Nakładka jest tekstem instrukcji systemowej i towarzyszącym mu zestawem ustawień wywołania, faktycznie przekazywanym modelowi bazowemu przy każdym wywołaniu. Powstaje przez złożenie trzech warstw, uporządkowanych od najszerszej i najbardziej stabilnej do najwęższej i najbardziej ulotnej.
+Warstwa overlay jest tekstem instrukcji systemowej i towarzyszącym mu zestawem ustawień wywołania, faktycznie przekazywanym modelowi bazowemu przy każdym wywołaniu. Powstaje przez złożenie trzech warstw, uporządkowanych od najszerszej i najbardziej stabilnej do najwęższej i najbardziej ulotnej.
 
 | Warstwa | Czym jest | Stabilność | Pytanie, na które odpowiada |
 |---|---|---|---|
@@ -163,7 +163,7 @@ Nakładka jest tekstem instrukcji systemowej i towarzyszącym mu zestawem ustawi
 
 Trzy warstwy są interpretacyjną ramą nadaną trzem zakresom (5.4–5.6) oraz Konstytucji, która otrzymuje w tym oknie swoje właściwe miejsce. Poniższa tabela mapuje warstwy na zakresy i mechanizmy źródłowe.
 
-| Warstwa nakładki | Zakres okna Konfiguracji | Mechanizm źródłowy |
+| Warstwa overlay | Zakres okna Konfiguracji | Mechanizm źródłowy |
 |---|---|---|
 | Konstytucja | Prompty systemowe (5.6) — poziom nadrzędny wobec instrukcji projektu i agenta | Edytor własny okna Konfiguracji |
 | Profil / Rola | Tożsamość modeli (5.5) | Tożsamość i persona modelu (Integracja modeli, rozdz. 6); definicja agenta (Specyfikacja agentów, rozdz. 5) |
@@ -180,7 +180,7 @@ Zasada pełnej kompozycyjności (Koncepcja platformy, rozdz. 14, zasada 1) nakaz
 | Ekspertyza zadaniowa (statyczna) | Instructions Panel (moduł Workspace) — dla projektu; Skills Manager (moduł Agents) — dla agenta | Podgląd, tylko do odczytu, ze skrótem „Edytuj w Instructions Panel →” |
 | Ekspertyza zadaniowa (dynamiczna) | Budowana w czasie rzeczywistym przez Koordynatora (Model konfiguracji, 5.6) | Widoczna retrospektywnie, w Panelu prowenancji (rozdz. 10) danego wywołania |
 
-### 2.3. Kompozycja nakładki w jeden prompt systemowy
+### 2.3. Kompozycja warstwy overlay w jeden prompt systemowy
 
 Trzy warstwy łączą się w jeden, ciągły tekst przekazywany modelowi, zgodnie z zasadą pełnej kompozycyjności zastosowaną do instrukcji projektu i agenta („gdy agent zostaje przypisany do projektu… oba zestawy instrukcji obowiązują łącznie”, Specyfikacja agentów, rozdz. 5.3). Konstytucja nie jest nadpisywana przez warstwy węższe — jest do niej dokładana kolejna treść, aż do gotowego, wysyłanego tekstu.
 
@@ -249,7 +249,7 @@ Cztery warstwy ogólne (globalna, środowisko, projekt, sesja — rozdz. 4.1 Mod
 | Rola (MultitaskingAI) | — | Tak — nadpisanie definicji agenta | Tak — budowa dynamiczna przez Koordynatora |
 | Komponent własny (Agent) | — | Tak — wartość wyjściowa (Agent Builder) | Tak — skille agenta |
 
-### 2.6. Diagram warstw nakładki
+### 2.6. Diagram warstw overlay
 
 ```
 ╔══════════════════════════════════════════════════════════════════════╗
@@ -271,25 +271,25 @@ Cztery warstwy ogólne (globalna, środowisko, projekt, sesja — rozdz. 4.1 Mod
    Kompozycja (rozdz. 2.3) → PROMPT SYSTEMOWY → Panel prowenancji (rozdz. 10)
 ```
 
-### 2.7. Pola treści nakładki
+### 2.7. Pola treści warstwy overlay
 
-Warstwy nakładki składają się z nazwanych pól sterujących — każde z własnym zasięgiem warstwowym i objaśnieniem kontekstowym `[?]`. Wszystkie pola wchodzą do kompozycji promptu systemowego (rozdz. 2.3) albo do bloku `settings` Panelu prowenancji (rozdz. 10.2) i wszystkie podlegają dziedziczeniu warstw.
+Warstwy overlay składają się z nazwanych pól sterujących — każde z własnym zasięgiem warstwowym i objaśnieniem kontekstowym `[?]`. Wszystkie pola wchodzą do kompozycji promptu systemowego (rozdz. 2.3) albo do bloku `settings` Panelu prowenancji (rozdz. 10.2) i wszystkie podlegają dziedziczeniu warstw.
 
 | Pole | Co ustala | Efekt | Zasięgi |
 |---|---|---|---|
-| Negatyw (czego unikać) | Osobna sekcja „nie rób” dokładana do nakładki, jawnie oddzielona od zasad pozytywnych | Ogranicza powtarzalne błędy bez powiększania treści Konstytucji; podlega odrębnemu wersjonowaniu | globalna, środowisko, projekt, rola, agent |
+| Negatyw (czego unikać) | Osobna sekcja „nie rób” dokładana do warstwy overlay, jawnie oddzielona od zasad pozytywnych | Ogranicza powtarzalne błędy bez powiększania treści Konstytucji; podlega odrębnemu wersjonowaniu | globalna, środowisko, projekt, rola, agent |
 | Styl i ton wypowiedzi | Zwięzły zestaw ustawień stylu („zwięźle, urzędowo, bez emoji”) składany jako oddzielna warstwa tonu | Rozdziela „co robić” od „jak brzmieć”; zmiana tonu nie dotyka merytoryki | środowisko, projekt, sesja, rola, agent |
-| Słowniczek terminów projektu | Lista par „termin → znaczenie” wstrzykiwana do nakładki (skróty kancelarii, nazwy spraw) | Model używa terminologii organizacji od pierwszego promptu | projekt, agent |
+| Słowniczek terminów projektu | Lista par „termin → znaczenie” wstrzykiwana do warstwy overlay (skróty kancelarii, nazwy spraw) | Model używa terminologii organizacji od pierwszego promptu | projekt, agent |
 | Format i ograniczenia wyjścia | Format odpowiedzi (tekst / Markdown / JSON wg schematu), limit długości, wymagane sekcje | Powtarzalna, przewidywalna struktura odpowiedzi | sesja, rola, agent |
 | Język odpowiedzi | Język wyjścia niezależny od języka promptu; wartość domyślna dziedziczy z języka interfejsu | Spójność językowa w środowiskach wielojęzycznych | globalna, środowisko, sesja, rola |
 | Budżet kontekstu i tokenów | Miękkie budżety: docelowa długość kontekstu, limit tokenów odpowiedzi — parametr, nie bramka | Kontrola kosztu i czasu; przekroczenie skutkuje ostrzeżeniem w Panelu prowenancji, nie odrzuceniem wywołania | sesja, rola, agent |
-| Kolejność składania warstw | Podgląd i zmiana kolejności sekcji nakładki; wartość domyślna zgodna z rozdz. 2.3 | Elastyczność przy zachowaniu czytelnego porządku domyślnego | rola, agent |
+| Kolejność składania warstw | Podgląd i zmiana kolejności sekcji warstwy overlay; wartość domyślna zgodna z rozdz. 2.3 | Elastyczność przy zachowaniu czytelnego porządku domyślnego | rola, agent |
 
 Każde z pól ma treść objaśnienia `[?]` opisującą działanie i wpływ ustawienia — treść objaśnienia jest częścią definicji ustawienia (Model konfiguracji, rozdz. 3.3), nie elementem dodatkowym.
 
 ### 2.8. Sterowanie zasięgiem pola
 
-Mechanizmy wspólne dla wszystkich pól nakładki i pól wywołania — realizują warstwowość (Model konfiguracji, rozdz. 4) i regułę „pierwsza ustawiona warstwa wygrywa”.
+Mechanizmy wspólne dla wszystkich pól warstwy overlay i pól wywołania — realizują warstwowość (Model konfiguracji, rozdz. 4) i regułę „pierwsza ustawiona warstwa wygrywa”.
 
 | Mechanizm | Co robi | Efekt |
 |---|---|---|
@@ -305,7 +305,7 @@ Mechanizmy wspólne dla wszystkich pól nakładki i pól wywołania — realizuj
 
 ### 3.0. Zestawienie ogólne
 
-Poza treścią nakładki (rozdz. 2) — dostępną w podglądzie jako pole „System prompt” (rozdz. 3.1) — wywołanie modelu wymaga siedmiu dalszych pól. Ten sam zestaw siedmiu pól występuje identycznie w bloku „settings” Panelu prowenancji (rozdz. 10.2), w diagramie przepływu danych (rozdz. 10.4) i w zestawieniu zgodności z zasadami nadrzędnymi (rozdz. 16). Wszystkie podlegają zasadzie „brak ustawienia = wartość domyślna” (Koncepcja platformy, rozdz. 6.5) i mechanizmowi objaśnień kontekstowych `[?]` (rozdz. 3.9).
+Poza treścią warstwy overlay (rozdz. 2) — dostępną w podglądzie jako pole „System prompt” (rozdz. 3.1) — wywołanie modelu wymaga siedmiu dalszych pól. Ten sam zestaw siedmiu pól występuje identycznie w bloku „settings” Panelu prowenancji (rozdz. 10.2), w diagramie przepływu danych (rozdz. 10.4) i w zestawieniu zgodności z zasadami nadrzędnymi (rozdz. 16). Wszystkie podlegają zasadzie „brak ustawienia = wartość domyślna” (Koncepcja platformy, rozdz. 6.5) i mechanizmowi objaśnień kontekstowych `[?]` (rozdz. 3.9).
 
 | Pole | Co ustala | Warstwy | Zależność od kanału | Wartość domyślna |
 |---|---|---|---|---|
@@ -325,7 +325,7 @@ Pole nie jest edytowane bezpośrednio jako całość — jest **wynikiem** kompo
 
 ### 3.2. Harness
 
-Harness jest warstwą oprogramowania, która przyjmuje polecenie, przekazuje je modelowi wraz ze skomponowaną nakładką, obsługuje zgłoszone przez model wywołania narzędzi, przekazuje ich wyniki z powrotem do modelu i powtarza ten cykl aż do odpowiedzi końcowej. Harness nie jest jednym, jednolitym komponentem platformy — jego pochodzenie i zakres edytowalności zależą od wybranego kanału (rozdz. 3.7).
+Harness jest warstwą oprogramowania, która przyjmuje polecenie, przekazuje je modelowi wraz ze skomponowaną warstwą overlay, obsługuje zgłoszone przez model wywołania narzędzi, przekazuje ich wyniki z powrotem do modelu i powtarza ten cykl aż do odpowiedzi końcowej. Harness nie jest jednym, jednolitym komponentem platformy — jego pochodzenie i zakres edytowalności zależą od wybranego kanału (rozdz. 3.7).
 
 | Kanał | Kto dostarcza harness | Co jest tutaj edytowalne |
 |---|---|---|
@@ -353,13 +353,13 @@ Hooki są punktami zaczepienia w cyklu wywołania modelu, w których Operator po
 | Agent SDK | Bezpośrednia — biblioteka udostępnia własny mechanizm punktów zaczepienia |
 | API | Pośrednia — te same punkty cyklu realizowane przez rdzeń platformy, który wywołuje wskazaną automatykę bezpośrednio z orkiestracji sesji |
 
-Pięć punktów cyklu tworzy w interfejsie listę z akcją „+ dodaj punkt zaczepienia”. Każdy hook wskazuje automatykę modułu Automations — mechanizm nie dubluje silnika automatyk, lecz korzysta z niego wprost. Biblioteka gotowych hooków zasięgu globalnego zawiera zestawy startowe: „Zapis do repertorium”, „Powiadom po zakończeniu”, „Log wywołań narzędzi”, „Wzbogać wynik o znacznik czasu”. W jednym punkcie cyklu działa wiele hooków z ustalaną kolejnością i indywidualnym przełącznikiem włączenia (zasięgi: rola, agent) — wyłączenie hooka zachowuje jego definicję.
+Pięć punktów cyklu tworzy w interfejsie listę z akcją „+ dodaj punkt zaczepienia”. Każdy hook wskazuje automatykę modułu Automations — mechanizm nie dubluje wykonawcy automatyk, lecz korzysta z niego wprost. Biblioteka gotowych hooków zasięgu globalnego zawiera zestawy startowe: „Zapis do repertorium”, „Powiadom po zakończeniu”, „Log wywołań narzędzi”, „Wzbogać wynik o znacznik czasu”. W jednym punkcie cyklu działa wiele hooków z ustalaną kolejnością i indywidualnym przełącznikiem włączenia (zasięgi: rola, agent) — wyłączenie hooka zachowuje jego definicję.
 
 > **[?] Objaśnienie kontekstowe.** „Hook to dodatkowe działanie — najczęściej odwołanie do automatyki modułu Automations — wykonywane automatycznie w wybranym punkcie cyklu wywołania modelu. Brak podłączonych hooków oznacza cykl bez żadnego dodatkowego działania; podłączenie hooka nie wstrzymuje ani nie warunkuje przebiegu wywołania, wyłącznie dokłada do niego wybrane działanie.”
 
 ### 3.4. Narzędzia dozwolone i zabronione
 
-Pole wskazuje, z jakich narzędzi — rozszerzeń zarejestrowanych zgodnie z dokumentem Rozszerzenia (wtyczki, umiejętności, konektory, serwery MCP) oraz wbudowanych akcji modułowych — model korzysta w toku danego wywołania. Kontrakt nakładki niesie dwie odrębne listy: `AllowedTools` (dozwolone) i `DisallowedTools` (zabronione), każda z własnym edytorem wielokrotnego wyboru zasilanym rejestrem rozszerzeń (Rozszerzenia, rozdz. 7).
+Pole wskazuje, z jakich narzędzi — rozszerzeń zarejestrowanych zgodnie z dokumentem Rozszerzenia (rozszerzenia plugin, umiejętności, konektory, serwery MCP) oraz wbudowanych akcji modułowych — model korzysta w toku danego wywołania. Kontrakt warstwy overlay niesie dwie odrębne listy: `AllowedTools` (dozwolone) i `DisallowedTools` (zabronione), każda z własnym edytorem wielokrotnego wyboru zasilanym rejestrem rozszerzeń (Rozszerzenia, rozdz. 7).
 
 | Kontekst wywołania | Źródło wartości pola | Edytowalność tutaj |
 |---|---|---|
@@ -491,7 +491,7 @@ Poniższa tabela zbiera w jednym miejscu pola opisane w rozdziale 3, z treścią
 
 ### 4.1. Profil eksperta jako byt konfiguracji
 
-Profil eksperta jest nazwanym, wersjonowanym bytem konfiguracji nakładki — obok profili izolacji, zespołu, agenta i asystenta (Model konfiguracji, rozdz. 7.1). Profil eksperta zawiera spójny zestaw warstw nakładki i pól wywołania odpowiadający jednej osobowości roboczej, przełączany jednym gestem: Konstytucja lokalna, Profil/Rola, Ekspertyza zadaniowa, styl, negatyw, narzędzia, model, effort, kanał i hooki. Jeden przełącznik zmienia całą tożsamość Wykonawcy pracującego z Operatorem — „dziś Roman (redaktor), jutro Ignacy (analityk prawny)”.
+Profil eksperta jest nazwanym, wersjonowanym bytem konfiguracji warstwy overlay — obok profili izolacji, zespołu, agenta i asystenta (Model konfiguracji, rozdz. 7.1). Profil eksperta zawiera spójny zestaw warstw overlay i pól wywołania odpowiadający jednej osobowości roboczej, przełączany jednym gestem: Konstytucja lokalna, Profil/Rola, Ekspertyza zadaniowa, styl, negatyw, narzędzia, model, effort, kanał i hooki. Jeden przełącznik zmienia całą tożsamość Wykonawcy pracującego z Operatorem — „dziś Roman (redaktor), jutro Ignacy (analityk prawny)”.
 
 | Element | Działanie | Efekt |
 |---|---|---|
@@ -500,7 +500,7 @@ Profil eksperta jest nazwanym, wersjonowanym bytem konfiguracji nakładki — ob
 | Galeria ekspertów | Widok kart wszystkich profili z podglądem, stanem (aktywny / nieaktywny), ostatnim użyciem i akcją „Aktywuj” | Zarządzanie zestawem osobowości roboczych w jednym miejscu |
 | Harmonogram eksperta | Powiązanie profilu z regułą czasową modułu Automations („w dni robocze 8–16 aktywny Ignacy”) | Zmiana osobowości roboczej według kalendarza, z możliwością ręcznego nadpisania |
 
-Brak aktywnego profilu eksperta oznacza pracę na warstwach nakładki bez kapsuły. Aktywacja eksperta nakłada się na warstwy, nie kasuje ich; Operator nadpisuje dowolne pole eksperta na warstwie węższej w każdej chwili.
+Brak aktywnego profilu eksperta oznacza pracę na warstwach overlay bez kapsuły. Aktywacja eksperta nakłada się na warstwy, nie kasuje ich; Operator nadpisuje dowolne pole eksperta na warstwie węższej w każdej chwili.
 
 ### 4.2. Wersjonowanie profilu eksperta
 
@@ -539,7 +539,7 @@ Zgodnie z zasadą nadrzędną platformy (Koncepcja platformy, rozdz. 6) żadna z
 
 Trzy z ośmiu zakresów izolacji technicznej (Architektura, rozdz. 12) dotyczą bezpośrednio warstwy opisanej w niniejszym dokumencie (Integracja modeli, rozdz. 9).
 
-| Zakres izolacji technicznej | Relacja do nakładki i wywołania modelu | Stan domyślny |
+| Zakres izolacji technicznej | Relacja do warstwy overlay i wywołania modelu | Stan domyślny |
 |---|---|---|
 | Katalog danych i konfiguracji modelu | Czy dane i konfiguracja kanału modelu przypisanego sesji lub roli są przechowywane odrębnie, czy współdzielone | Wyłączony (współdzielony) |
 | Konto i token per sesja | Czy dane dostępowe kanału (w tym poszczególne konta puli Code CLI, rozdz. 3.8) są odrębne dla każdej sesji, czy współdzielone | Wyłączony (współdzielony) |
@@ -549,7 +549,7 @@ Skrót „Otwórz okno konfiguracji punktów izolacji →” dostępny z kolumny
 
 ### 6.2. Relacja do zakresu Integracje
 
-Zakres Integracje (5.8 Modelu konfiguracji) obejmuje jawne, konfigurowalne powiązania między elementami platformy — w tym powiązanie komponentu własnego (agenta) z modułem, w którym ma zastosowanie. Nakładka korzysta z tego mechanizmu wprost: przypisanie agenta do roli (sekcja Role) lub do projektu (Agent Manager) jest tą samą, jawną decyzją integracyjną, opisaną w rozdziale 5.8 — okno Nakładka i wywołanie modelu jej nie powtarza, lecz odsyła do niej skrótem widocznym przy warstwie Profil/Rola (rozdz. 2.2).
+Zakres Integracje (5.8 Modelu konfiguracji) obejmuje jawne, konfigurowalne powiązania między elementami platformy — w tym powiązanie komponentu własnego (agenta) z modułem, w którym ma zastosowanie. Warstwa overlay korzysta z tego mechanizmu wprost: przypisanie agenta do roli (sekcja Role) lub do projektu (Agent Manager) jest tą samą, jawną decyzją integracyjną, opisaną w rozdziale 5.8 — okno Nakładka i wywołanie modelu jej nie powtarza, lecz odsyła do niej skrótem widocznym przy warstwie Profil/Rola (rozdz. 2.2).
 
 ### 6.3. Relacja do Rozszerzeń i Permissions Center
 
@@ -563,7 +563,7 @@ Pole „Narzędzia dozwolone i zabronione” (rozdz. 3.4) czerpie treść z reje
 | Narzędzia dozwolone i zabronione | Pełny dostęp | Zgodnie z zasadą braku twardych blokad (Specyfikacja agentów, rozdz. 6.4) |
 | Hooki | Brak podłączonych | Cykl wywołania bez dodatkowego działania |
 | Pula kont Code CLI | Jedno, domyślnie skonfigurowane konto | Rotacja jest ustawieniem dodawanym świadomie |
-| Profil eksperta | Brak aktywnego | Praca na warstwach nakładki bez kapsuły profilu |
+| Profil eksperta | Brak aktywnego | Praca na warstwach overlay bez kapsuły profilu |
 | Zakresy izolacji technicznej powiązane z modelem (6.1) | Wszystkie trzy wyłączone | Pełna operacyjna swoboda procesu, zgodnie z rozdz. 6.6 Koncepcji platformy |
 
 ---
@@ -621,9 +621,9 @@ Execution Loop Window prezentuje komunikację między Koordynatorem a Wykonawcą
 | Prezentacja pętli | Widoczność kolejki zadań, komunikatów sterujących, wskaźników przebiegu i wyników kontroli jakości | pełna \| zwinięta do wskaźników | globalna, sesja |
 | Szerokość kolumny | Szerokość kolumny okna pętli wykonawczej | wartość w jednostkach siatki | globalna, środowisko, sesja |
 
-### 8.3. Relacja obu kanałów do nakładki
+### 8.3. Relacja obu kanałów do warstwy overlay
 
-Oba kanały korzystają z tej samej nakładki i tych samych pól wywołania (rozdz. 2–3), rozstrzyganych według warstwy zasięgu właściwej kanałowi. Wywołania modelu inicjowane z Chat Window oraz wywołania inicjowane przez Koordynatora w pętli wykonawczej trafiają do Panelu prowenancji (rozdz. 10) jako odrębne wpisy, rozróżniane polem kanału komunikacji — Operator ustala, czy dany prompt systemowy pochodzi z polecenia Użytkownika, czy z zadania przydzielonego przez Koordynatora.
+Oba kanały korzystają z tej samej warstwy overlay i tych samych pól wywołania (rozdz. 2–3), rozstrzyganych według warstwy zasięgu właściwej kanałowi. Wywołania modelu inicjowane z Chat Window oraz wywołania inicjowane przez Koordynatora w pętli wykonawczej trafiają do Panelu prowenancji (rozdz. 10) jako odrębne wpisy, rozróżniane polem kanału komunikacji — Operator ustala, czy dany prompt systemowy pochodzi z polecenia Użytkownika, czy z zadania przydzielonego przez Koordynatora.
 
 ---
 
@@ -779,16 +779,16 @@ Panel prowenancji daje Operatorowi dokładny, weryfikowalny podgląd tego, co fa
 | Miejsce w oknie | Kolumna prawa okna izolacji | Kolumna prawa okna Nakładka i wywołanie modelu |
 | Forma | `.dn-kod` — blok tekstowy formatowany | `.dn-kod` — blok tekstowy formatowany, pięć sekcji |
 
-Panel jest miejscem wglądu w treść budowaną dynamicznie: Ekspertyza zadaniowa komponowana przez Koordynatora nie ma stałego miejsca edycji, a Panel prowenancji pokazuje dokładny tekst dołożony do nakładki dla danego kroku procesu.
+Panel jest miejscem wglądu w treść budowaną dynamicznie: Ekspertyza zadaniowa komponowana przez Koordynatora nie ma stałego miejsca edycji, a Panel prowenancji pokazuje dokładny tekst dołożony do warstwy overlay dla danego kroku procesu.
 
 ### 10.2. Bloki zawartości
 
 | Blok | Zawartość | Zależność od trybu wywołania (rozdz. 3.7) |
 |---|---|---|
 | argv | Dosłowny zapis parametrów technicznie przekazanych przy wywołaniu | Code CLI: lista argumentów wiersza poleceń · Agent SDK: parametry wywołania biblioteki · API: nagłówki i parametry żądania HTTP |
-| system prompt | Pełny, skomponowany tekst nakładki (rozdz. 2.3), z wyraźnie oznaczonymi granicami trzech warstw, wyróżnieniem sekcji zbudowanej przez Koordynatora i wskazaniem poziomu zasięgu każdej warstwy | Niezależne od trybu |
+| system prompt | Pełny, skomponowany tekst warstwy overlay (rozdz. 2.3), z wyraźnie oznaczonymi granicami trzech warstw, wyróżnieniem sekcji zbudowanej przez Koordynatora i wskazaniem poziomu zasięgu każdej warstwy | Niezależne od trybu |
 | settings | Wynikowe wartości pól z rozdziału 3 (harness, hooki, narzędzia dozwolone i zabronione, model, effort, parametry próbkowania, kanał, pula kont) po uwzględnieniu dziedziczenia warstw | Niezależne od trybu — treść pól zależna od wybranego trybu |
-| warstwy i pochodzenie | Dla każdego pola nakładki i wywołania: warstwa zwycięska oraz wartość dziedziczona, z której pole zostało nadpisane | Niezależne od trybu |
+| warstwy i pochodzenie | Dla każdego pola warstwy overlay i wywołania: warstwa zwycięska oraz wartość dziedziczona, z której pole zostało nadpisane | Niezależne od trybu |
 | hash konstytucji i wersji eksperta | Skrót kryptograficzny (SHA-256) treści Konstytucji oraz kapsuły wersji profilu eksperta obowiązujących w chwili wywołania, w postaci skróconej z akcją skopiowania pełnej wartości | Niezależne od trybu; pole puste, gdy Konstytucja lub profil eksperta bez treści |
 
 Wartości pochodzące z odwołania do danych dostępowych (rozdz. 3.7–3.8, 5) — token narzędzia, klucz dostępu, dane logowania — wyświetlane są w bloku argv domyślnie w postaci jawnej i pełnej, zgodnie z zasadą, że Operator ma zawsze wgląd we własne dane dostępowe; maskowanie jest ustawieniem włączanym świadomie.
@@ -850,7 +850,7 @@ WYWOŁANIE MODELU (dowolny kanał — rozdz. 3.7; Chat Window albo Execution Loo
 
 ## 11. Import i eksport konfiguracji
 
-Konfiguracja nakładki, profili ekspertów, kanałów i profili parametrów przenosi się między instancjami i urządzeniami jako pliki w jawnym, czytelnym formacie.
+Konfiguracja warstwy overlay, profili ekspertów, kanałów i profili parametrów przenosi się między instancjami i urządzeniami jako pliki w jawnym, czytelnym formacie.
 
 | Element | Działanie | Efekt |
 |---|---|---|
@@ -859,7 +859,7 @@ Konfiguracja nakładki, profili ekspertów, kanałów i profili parametrów prze
 | Format pliku | Struktura pliku odwzorowuje szablon „Nakładka i wywołanie modelu” (Załącznik A): `nakladka`, `pola_wywolania`, `kanaly_komunikacji`, `warstwy_widocznosci`, `panel_prowenancji`; dane dostępowe zapisywane jako odwołania | Przejrzystość, edytowalność ręczna, brak wycieku danych dostępowych |
 | Eksport profilu eksperta | Spakowanie profilu wraz z wersją, hashem i notatką do jednego pliku | Współdzielenie sprawdzonych osobowości roboczych między urządzeniami i instancjami |
 | Import selektywny | Wybór pól i sekcji do zaimportowania, z decyzją „nadpisz / dołóż / pomiń” dla każdej pozycji | Łączenie konfiguracji zamiast wymiany całości |
-| Migawki konfiguracji | Nazwana migawka pełnego stanu okna Konfiguracji z datą i notatką; lista migawek z akcją „Przywróć” | Punkty przywracania przed większymi zmianami |
+| Migawki konfiguracji | Nazwana migawka pełnego stanu okna Konfiguracji z datą i notatką; lista migawek z akcją „Przywróć” | Punkty rollback przed większymi zmianami |
 | Zakres eksportu danych dostępowych | Eksport obejmuje odwołania; ustawienie „dołącz wartości jawne” udostępnia wartości dla przenosin bez połączenia sieciowego | Zgodność z zasadą „dane poza bazą” przy zachowanej przenośności |
 | Zgodność wersji schematu | Plik niesie numer wersji schematu konfiguracji; różnica wersji wywołuje ostrzeżenie i mapowanie pól, nie odrzucenie pliku | Trwałość plików konfiguracji |
 
@@ -1087,13 +1087,13 @@ Katalog opisuje element po elemencie wszystkie elementy okna. Kolumna „Forma i
 | 4 | Edytor tekstu Konstytucji | Pole edycji pełnej treści Konstytucji dla wybranego zasięgu | 1 | Widoczny bez interakcji | Duże pole tekstowe wieloliniowe (`.dn-textarea`), pełna szerokość sekcji | domyślny, edycja, zapisywanie, zapisano, błąd zapisu, pusty | Wpisywanie tekstu; przycisk „Zapisz” zatwierdza zmianę i przelicza hash |
 | 5 | Przycisk „Zapisz” (Konstytucja) | Zatwierdzenie edytowanej treści Konstytucji | 1 | Widoczny bez interakcji | Przycisk drugorzędny (`.dn-btn--zarys`), mały | domyślny, najechanie, wciśnięty, ładowanie, błąd | Zawsze aktywny; wysyła `config.set`; kliknięcie bez zmian nie wywołuje ruchu sieciowego; po potwierdzeniu serwera toast sukcesu i odświeżenie hasha |
 | 6 | Wyświetlacz hasha Konstytucji | Skrócony skrót SHA-256 treści obowiązującej Konstytucji | 1 | Widoczny bez interakcji | Etykieta monospaced z przyciskiem ikonowym kopiowania | domyślny, po kopiowaniu, pusty | Kliknięcie ikony kopiuje pełną wartość do schowka, pokazuje toast „Skopiowano” |
-| 7 | Selektor profilu eksperta | Wybór aktywnego profilu eksperta dla wybranej warstwy | 2 | Menu progresywne `Ekspert ▼` w kolumnie środkowej i w pasku kontekstu | Lista rozwijana (`.dn-select`) z etykietą wersji | domyślny, otwarta, wybrany, brak aktywnego | Wybór natychmiast aktywuje profil i odświeża pola nakładki oraz Panel prowenancji |
+| 7 | Selektor profilu eksperta | Wybór aktywnego profilu eksperta dla wybranej warstwy | 2 | Menu progresywne `Ekspert ▼` w kolumnie środkowej i w pasku kontekstu | Lista rozwijana (`.dn-select`) z etykietą wersji | domyślny, otwarta, wybrany, brak aktywnego | Wybór natychmiast aktywuje profil i odświeża pola warstwy overlay oraz Panel prowenancji |
 | 8 | Menu profilu eksperta | Operacje na profilu: wersje, przywrócenie, wariant, porównanie wersji, galeria, harmonogram, eksport | 3 | Menu kebab (⋮) przy selektorze eksperta | Menu kontekstowe (`.dn-menu`) | domyślny, otwarte | Wybór pozycji otwiera właściwy widok operacji |
 | 9 | Karta podglądu Profil/Rola | Podgląd tożsamości i instrukcji systemowych przypisanego agenta lub roli, tylko do odczytu | 1 | Widoczna bez interakcji | Karta (`.dn-karta`), średnia waga, treść przewijalna | domyślny, ładowanie, pusty | Nieinteraktywna poza przewijaniem — edycja przez skrót nr 10 |
 | 10 | Skrót „Edytuj w Agent Builder →” / „Edytuj w sekcji Role →” | Przejście do właściwego edytora danej warstwy | 1 | Widoczny bez interakcji | Łącze tekstowe akcentowane, małe | domyślny, najechanie, fokus | Kliknięcie nawiguje do wskazanego okna modułu Agents lub panelu orkiestracji |
 | 11 | Karta podglądu Ekspertyzy zadaniowej | Podgląd instrukcji systemowych projektu i skilli, tylko do odczytu | 1 | Widoczna bez interakcji | Karta (`.dn-karta`), średnia waga | domyślny, ładowanie, pusty | Nieinteraktywna poza przewijaniem |
 | 12 | Przełącznik „Budowa dynamiczna przez Koordynatora” | Włącza dokładanie ekspertyzy zadaniowej przez Koordynatora dla Wykonawców | 2 | Widoczny po rozwinięciu sekcji Ekspertyza zadaniowa | Przełącznik (`.dn-suwak`) z etykietą | włączony, wyłączony | Kliknięcie przełącza stan natychmiast (`config.set`); bez Koordynatora w zespole ustawienie zapisuje się z komunikatem o warunku jego działania |
-| 13 | Pole „Negatyw”, „Styl i ton”, „Słowniczek”, „Format wyjścia”, „Język odpowiedzi”, „Budżet” | Pola treści nakładki (rozdz. 2.7) | 2 | Zwinięta sekcja „Pola treści nakładki” rozwijana jednym kliknięciem | Pola tekstowe i listy rozwijane (`.dn-textarea`, `.dn-select`) | domyślny, edycja, dziedziczony, ustawiony jawnie | Zmiana wysyła `config.set`; wartość i warstwa widoczne w plakietce pola |
+| 13 | Pole „Negatyw”, „Styl i ton”, „Słowniczek”, „Format wyjścia”, „Język odpowiedzi”, „Budżet” | Pola treści warstwy overlay (rozdz. 2.7) | 2 | Zwinięta sekcja „Pola treści nakładki” rozwijana jednym kliknięciem | Pola tekstowe i listy rozwijane (`.dn-textarea`, `.dn-select`) | domyślny, edycja, dziedziczony, ustawiony jawnie | Zmiana wysyła `config.set`; wartość i warstwa widoczne w plakietce pola |
 | 14 | Plakietka warstwy pola | Wskazanie warstwy, na której ustawiono wartość, albo warstwy dziedziczenia | 1 | Widoczna bez interakcji przy każdym polu | Plakietka (`.dn-plakietka`), mała | ustawione jawnie, dziedziczone | Kliknięcie otwiera podgląd łańcucha dziedziczenia (element 15) |
 | 15 | Podgląd łańcucha dziedziczenia | Rozwinięcie pokazujące wszystkie warstwy pola z zaznaczeniem warstwy zwycięskiej | 3 | Rozwinięcie kontekstowe (popover) z plakietki warstwy | Panel popover (`.dn-popover`) | domyślny, ładowanie | Zawiera akcje „Przypnij / Odepnij / Przywróć dziedziczenie” |
 | 16 | Pole „Harness” | Podgląd i edycja parametrów pętli agentowej właściwej wybranemu kanałowi | 2 | Widoczne w sekcji „Pola wywołania” | Pole tekstowe lub lista rozwijana (`.dn-select`) zależna od kanału | domyślny, edytowalny, tylko do odczytu (Code CLI), zapisywanie | Zmiana wysyła `config.set`; dla Code CLI pole pozostaje klikalne i pokazuje wartość tylko do odczytu z objaśnieniem `[?]` |
@@ -1122,7 +1122,7 @@ Katalog opisuje element po elemencie wszystkie elementy okna. Kolumna „Forma i
 | 39 | Ikona objaśnienia kontekstowego `[?]` | Wywołanie treści objaśniającej działanie i wpływ ustawienia | 2 | Najechanie kursorem albo fokus klawiaturą | Mała ikona (`.dn-ikona--sm`, 14 px) w dymku (`.dn-tooltip`) | domyślny, dymek widoczny | Prezentuje treść z rozdz. 3.9 i z definicji ustawienia |
 | 40 | Nagłówek trybu (Panel prowenancji) | Wskazanie trybu wywołania, zasięgu i kanału komunikacji bieżącego podglądu | 1 | Widoczny bez interakcji | Etykieta tekstowa, mała, nad blokami treści | domyślny | Nieinteraktywny — aktualizuje się wraz z wyborem w kolumnach lewej i środkowej |
 | 41 | Blok „argv” | Dosłowny zapis parametrów technicznych wywołania, z danymi dostępowymi domyślnie jawnymi | 2 | Nagłówek sekcji `▸` w Panelu prowenancji | Blok kodu (`.dn-kod`), przewijalny, monospaced | domyślny, ładowanie, pusty | Rozwijany i zwijany nagłówkiem sekcji; zawartość tylko do odczytu, z przyciskiem kopiowania |
-| 42 | Blok „system prompt” | Pełny, skomponowany tekst nakładki z oznaczonymi granicami warstw i sekcją Koordynatora | 2 | Nagłówek sekcji `▸` w Panelu prowenancji | Blok kodu (`.dn-kod`), przewijalny, z wyróżnieniem nagłówków sekcji | domyślny, ładowanie, pusty | Rozwijany i zwijany; kopiowanie całości albo pojedynczej warstwy |
+| 42 | Blok „system prompt” | Pełny, skomponowany tekst warstwy overlay z oznaczonymi granicami warstw i sekcją Koordynatora | 2 | Nagłówek sekcji `▸` w Panelu prowenancji | Blok kodu (`.dn-kod`), przewijalny, z wyróżnieniem nagłówków sekcji | domyślny, ładowanie, pusty | Rozwijany i zwijany; kopiowanie całości albo pojedynczej warstwy |
 | 43 | Blok „settings” | Wynikowe wartości pól wywołania po dziedziczeniu, z oznaczeniem poziomu każdej wartości | 2 | Nagłówek sekcji `▸` w Panelu prowenancji | Blok kodu (`.dn-kod`) | domyślny, ładowanie | Rozwijany i zwijany; tylko do odczytu |
 | 44 | Blok „warstwy i pochodzenie” | Warstwa zwycięska i wartość dziedziczona dla każdego pola | 3 | Nagłówek sekcji `▸` w Panelu prowenancji | Blok kodu (`.dn-kod`) | domyślny, ładowanie | Tylko do odczytu; kliknięcie pozycji przenosi do pola w kolumnie środkowej |
 | 45 | Blok „hash konstytucji i wersji eksperta” | Skrócona i pełna wartość skrótów kryptograficznych | 2 | Nagłówek sekcji `▸` w Panelu prowenancji | Blok kodu (`.dn-kod`) dwuwierszowy + przyciski kopiowania | domyślny, pusty | Kopiowanie pełnej wartości do schowka |
@@ -1148,7 +1148,7 @@ Okno Konfiguracji stosuje regułę stopniowego ujawniania funkcjonalności do sa
 | Warstwa | Elementy okna Konfiguracji | Sposób wywołania |
 |---|---|---|
 | 1 | Nawigacja zakresów, selektor warstwy nakładki, edytor Konstytucji z przyciskiem zapisu i hashem, podglądy Profil/Rola i Ekspertyza zadaniowa, nagłówek i przycisk „Podgląd na żywo” Panelu prowenancji, toast potwierdzenia | Widoczne bez interakcji |
-| 2 | Selektor profilu eksperta, pola treści nakładki, pola wywołania (harness, hooki, narzędzia, model, effort, kanał, pula kont), przełącznik zapisu archiwalnego, bloki Panelu prowenancji, skrót do okna izolacji, objaśnienia `[?]` | Znacznik kontekstowy, menu progresywne `▼`, nagłówek sekcji `▸`, najechanie kursorem |
+| 2 | Selektor profilu eksperta, pola treści warstwy overlay, pola wywołania (harness, hooki, narzędzia, model, effort, kanał, pula kont), przełącznik zapisu archiwalnego, bloki Panelu prowenancji, skrót do okna izolacji, objaśnienia `[?]` | Znacznik kontekstowy, menu progresywne `▼`, nagłówek sekcji `▸`, najechanie kursorem |
 | 3 | Menu profilu eksperta, podgląd łańcucha dziedziczenia, parametry próbkowania, katalog kanałów modelu, model zapasowy, grupy narzędzi, podgląd efektywnego zestawu narzędzi, biblioteka hooków, rejestr kluczy, edytor zmiennych środowiskowych, oś czasu i porównanie prowenancji, eksport i migawki, macierz przypisania warstw | Menu kebab (⋮), menu hamburger (☰), panel popover, panel wysuwany |
 | 4 | Podgląd porównawczy modeli, rejestr zdarzeń kont, wyszukiwarka funkcji i ustawień, katalog skrótów klawiszowych, tryb administracyjny | Polecenie języka naturalnego w Chat Window, skrót klawiszowy, wyszukiwarka funkcji, tryb administracyjny, konfiguracja roli |
 
@@ -1238,7 +1238,7 @@ Zmiany dokonane w oknie Konfiguracji przekazywane są tym samym kanałem WebSock
 
 | Zakres | Polecenie (klient → serwer) | Zdarzenie (serwer → klient) |
 |---|---|---|
-| Nakładka — Konstytucja, Profil/Rola, Ekspertyza zadaniowa, pola treści nakładki | `config.get`, `config.set` | `config.changed` |
+| Warstwa overlay — Konstytucja, Profil/Rola, Ekspertyza zadaniowa, pola treści warstwy overlay | `config.get`, `config.set` | `config.changed` |
 | Pola wywołania (harness, hooki, narzędzia, model, effort, parametry próbkowania, kanał) | `model.channel.set`, `config.set` (Integracja modeli, rozdz. 8.2) | `config.changed`, `process.status` |
 | Pula kont Code CLI | `config.set` (atrybut puli w encji kanału modelu) | `config.changed` |
 | Profile ekspertów — zapis, wersja, przywrócenie, wariant | `expert.set`, `expert.version.restore` | `expert.changed` |
@@ -1281,7 +1281,7 @@ Urządzenie A                    Serwer                          Urządzenie A
 
 ### 15.3. Spójność z zasadą jednego źródła prawdy
 
-Serwer pozostaje jedynym źródłem prawdy (Architektura, rozdz. 1.3, zasada 6) również dla nakładki, profili ekspertów, konfiguracji kanałów komunikacji, warstw widoczności i Panelu prowenancji: każda zmiana dokonana na jednym urządzeniu jest rozgłaszana zdarzeniem `config.changed` do wszystkich pozostałych połączonych urządzeń — według sekwencji ustalonej w rozdziale 8 Modelu konfiguracji.
+Serwer pozostaje jedynym źródłem prawdy (Architektura, rozdz. 1.3, zasada 6) również dla warstwy overlay, profili ekspertów, konfiguracji kanałów komunikacji, warstw widoczności i Panelu prowenancji: każda zmiana dokonana na jednym urządzeniu jest rozgłaszana zdarzeniem `config.changed` do wszystkich pozostałych połączonych urządzeń — według sekwencji ustalonej w rozdziale 8 Modelu konfiguracji.
 
 ---
 
@@ -1289,7 +1289,7 @@ Serwer pozostaje jedynym źródłem prawdy (Architektura, rozdz. 1.3, zasada 6) 
 
 | Zasada nadrzędna (Koncepcja platformy, rozdz. 14) | Realizacja w oknie Konfiguracji |
 |---|---|
-| Pełna kompozycyjność | Trzy warstwy nakładki (rozdz. 2), pola wywołania (rozdz. 3), profile ekspertów (rozdz. 4) i ustawienia obu kanałów komunikacji (rozdz. 8) łączą się swobodnie — dowolna kombinacja Konstytucji, Profilu/Roli i Ekspertyzy zadaniowej, dowolny kanał, dowolny zestaw hooków |
+| Pełna kompozycyjność | Trzy warstwy overlay (rozdz. 2), pola wywołania (rozdz. 3), profile ekspertów (rozdz. 4) i ustawienia obu kanałów komunikacji (rozdz. 8) łączą się swobodnie — dowolna kombinacja Konstytucji, Profilu/Roli i Ekspertyzy zadaniowej, dowolny kanał, dowolny zestaw hooków |
 | Pełna konfigurowalność (zasada centralna) | Każde pole opisane w rozdziałach 2–11 podlega jawnej konfiguracji na poziomach zasięgu (rozdz. 2.4), bez wyjątku; brak ustawienia nigdy nie blokuje wywołania — przejmuje wartość dziedziczoną |
 | Jawność i konfigurowalność zależności | Relacje do izolacji (6.1), integracji (6.2), rozszerzeń (6.3) i uwierzytelniania (rozdz. 7) są widoczne wprost jako skróty w interfejsie; Panel prowenancji czyni jawnym również tekst budowany przez Koordynatora, a rejestr kluczy — miejsca użycia każdego klucza |
 | Stopniowe ujawnianie funkcjonalności | Warstwy widoczności (rozdz. 9) obejmują wszystkie funkcje okna; stan spoczynku prezentuje warstwę 1 i zwinięte wyzwalacze warstw 2–3, a każda funkcja pozostaje osiągalna jednym kliknięciem, skrótem klawiszowym albo poleceniem języka naturalnego |
@@ -1348,7 +1348,7 @@ Scenariusze ilustrują współdziałanie mechanizmów opisanych w rozdziałach 2
 | Krok | Działanie | Odniesienie |
 |---|---|---|
 | 1 | Operator w pasku kontekstu zmienia profil eksperta z „Roman” na „Ignacy” dla warstwy sesji | rozdz. 4.1, element 7 |
-| 2 | Pola nakładki i pola wywołania przyjmują wartości z kapsuły profilu; plakietki warstwy wskazują pochodzenie każdej wartości | rozdz. 2.8, 4.1 |
+| 2 | Pola warstwy overlay i pola wywołania przyjmują wartości z kapsuły profilu; plakietki warstwy wskazują pochodzenie każdej wartości | rozdz. 2.8, 4.1 |
 | 3 | Operator zestawia wersję 7 z wersją 6 profilu i odczytuje różnice pole po polu | rozdz. 4.2 |
 | 4 | Po wywołaniu Panel prowenancji pokazuje hash wersji eksperta, potwierdzający, którą wersją profilu obsłużono wiadomość | rozdz. 10.2 |
 
@@ -1383,12 +1383,12 @@ Scenariusze ilustrują współdziałanie mechanizmów opisanych w rozdziałach 2
 | Użytkownik | Rola zlecająca i zatwierdzająca działania platformy |
 | Koordynator | Komponent orkiestrujący platformy: dekomponuje zlecenie, przydziela i nadzoruje zadania, prowadzi pętlę wykonawczą |
 | Wykonawca | AI, agent albo system wykonawczy realizujący zadania |
-| Nakładka | Tekst instrukcji systemowej i towarzyszący mu zestaw ustawień wywołania, faktycznie przekazywany modelowi bazowemu; powstaje przez złożenie trzech warstw: Konstytucji, Profilu/Roli i Ekspertyzy zadaniowej (rozdz. 2) |
-| Konstytucja | Najwyższa, najbardziej stabilna warstwa nakładki — trwałe, firmowe zasady pracy AI obowiązujące każde wywołanie modelu na platformie albo w danym środowisku; edytowana wyłącznie w oknie Konfiguracji (rozdz. 2.1–2.2) |
-| Profil / Rola | Środkowa warstwa nakładki — tożsamość Wykonawcy: agent, rola środowiska MultitaskingAI albo profil asystenta; edytowana w Agent Builder lub w sekcji Role, prezentowana tutaj w podglądzie (rozdz. 2.1–2.2) |
-| Ekspertyza zadaniowa | Najwęższa warstwa nakładki — wiedza proceduralna właściwa konkretnemu zadaniu lub projektowi, statyczna albo budowana dynamicznie przez Koordynatora (rozdz. 2.1–2.2) |
-| Nakładka efektywna | Wynikowy, skomponowany tekst i zestaw ustawień po uwzględnieniu dziedziczenia między warstwami zasięgu, prezentowany w Panelu prowenancji (rozdz. 2.4, 10) |
-| Profil eksperta | Nazwana, wersjonowana kapsuła konfiguracji nakładki i pól wywołania, odpowiadająca jednej osobowości roboczej, przełączana jednym gestem (rozdz. 4) |
+| Warstwa overlay | Tekst instrukcji systemowej i towarzyszący mu zestaw ustawień wywołania, faktycznie przekazywany modelowi bazowemu; powstaje przez złożenie trzech warstw: Konstytucji, Profilu/Roli i Ekspertyzy zadaniowej (rozdz. 2) |
+| Konstytucja | Najwyższa, najbardziej stabilna warstwa overlay — trwałe, firmowe zasady pracy AI obowiązujące każde wywołanie modelu na platformie albo w danym środowisku; edytowana wyłącznie w oknie Konfiguracji (rozdz. 2.1–2.2) |
+| Profil / Rola | Środkowa warstwa overlay — tożsamość Wykonawcy: agent, rola środowiska MultitaskingAI albo profil asystenta; edytowana w Agent Builder lub w sekcji Role, prezentowana tutaj w podglądzie (rozdz. 2.1–2.2) |
+| Ekspertyza zadaniowa | Najwęższa warstwa overlay — wiedza proceduralna właściwa konkretnemu zadaniu lub projektowi, statyczna albo budowana dynamicznie przez Koordynatora (rozdz. 2.1–2.2) |
+| Warstwa overlay efektywna | Wynikowy, skomponowany tekst i zestaw ustawień po uwzględnieniu dziedziczenia między warstwami zasięgu, prezentowany w Panelu prowenancji (rozdz. 2.4, 10) |
+| Profil eksperta | Nazwana, wersjonowana kapsuła konfiguracji warstwy overlay i pól wywołania, odpowiadająca jednej osobowości roboczej, przełączana jednym gestem (rozdz. 4) |
 | Harness | Warstwa oprogramowania spinająca wywołanie modelu w pętlę agentową — model, narzędzie, wynik, model — aż do odpowiedzi końcowej; jej pochodzenie zależy od wybranego kanału (rozdz. 3.2) |
 | Hook | Punkt zaczepienia w cyklu wywołania modelu, w którym Operator podłącza dodatkowe działanie — najczęściej automatykę modułu Automations — bez warunkowania przebiegu wywołania (rozdz. 3.3) |
 | Narzędzia dozwolone i zabronione | Dwie listy rozszerzeń i wbudowanych akcji rozstrzygające, z czego model korzysta w toku danego wywołania (rozdz. 3.4) |
@@ -1407,7 +1407,7 @@ Scenariusze ilustrują współdziałanie mechanizmów opisanych w rozdziałach 2
 
 ---
 
-## Załącznik A. Zbiorczy szablon konfiguracji nakładki
+## Załącznik A. Zbiorczy szablon konfiguracji warstwy overlay
 
 Szablon redakcyjny wspierający implementację, łączący pola z rozdziałów 2–11. Wszystkie pola podlegają zasadzie „brak ustawienia = wartość domyślna”.
 
@@ -1551,7 +1551,7 @@ Zestaw ikon zgodny z zestawem 47 ikon systemu wizualnego (rozdz. 7.2 Systemu wiz
 | Pole | Polecenie zapisu | Zdarzenie potwierdzające |
 |---|---|---|
 | Konstytucja (treść) | `config.set` | `config.changed` |
-| Pola treści nakładki (negatyw, styl i ton, słowniczek, format wyjścia, język, budżet, kolejność warstw) | `config.set` | `config.changed` |
+| Pola treści warstwy overlay (negatyw, styl i ton, słowniczek, format wyjścia, język, budżet, kolejność warstw) | `config.set` | `config.changed` |
 | Profil / Rola (przypisanie) | `role.assign`, `agent.update` | `agent.changed` |
 | Ekspertyza zadaniowa (statyczna) | `config.set` (Instructions Panel) | `config.changed` |
 | Budowa dynamiczna przez Koordynatora | `config.set` | `config.changed` |
@@ -1578,4 +1578,4 @@ Zestaw ikon zgodny z zestawem 47 ikon systemu wizualnego (rozdz. 7.2 Systemu wiz
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

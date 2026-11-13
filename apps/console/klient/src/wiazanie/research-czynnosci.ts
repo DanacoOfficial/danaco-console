@@ -2,7 +2,7 @@
 // bo wykazy paneli są wymieniane w całości i wiersz nie przeżywa odświeżenia.
 import type { ErrorInfo } from '../../../shared/contract.ts';
 import type { Odsubskrybuj } from '../polaczenie/magistrala-zdarzen.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { oglos } from './ogloszenie.ts';
 
 export const NAGLOWEK_BADAN = 'Badania';

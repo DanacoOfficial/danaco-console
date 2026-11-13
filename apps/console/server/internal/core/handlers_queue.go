@@ -6,7 +6,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// zarejestrujKolejki wpina domenę kolejek jednego silnika pętli koordynator–wykonawca, wspólnego
+// zarejestrujKolejki wpina domenę kolejek jednego wykonawcy pętli koordynator–wykonawca, wspólnego
 // dla pętli sesyjnej i MultitaskingAI, żeby druga implementacja nie miała gdzie powstać.
 func zarejestrujKolejki(r *Rejestr, kolejki Kolejki, e *emiter) {
 	if r == nil || kolejki == nil {

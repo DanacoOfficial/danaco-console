@@ -1,5 +1,5 @@
 // Odpowiedzialność pliku: wejście profilu asystenta do tury zlecenia, jako warstwa promptu
-// dopisywana do nakładki zapytania, obok metod z adapter_modul_asystent_wykonawca.go.
+// dopisywana do warstwy overlay zapytania, obok metod z adapter_modul_asystent_wykonawca.go.
 package core
 
 import (
@@ -36,15 +36,15 @@ func (a *adapterAsystenta) profilZlecenia(ctx context.Context,
 }
 
 // uzupelnijProfil nakłada profil na zapytanie kanału złożone z okna: treść promptu dokłada
-// do warstwy profilu nakładki, a nastawy zasięgu tylko wtedy, gdy profil je niesie.
+// do warstwy profilu overlay, a nastawy zasięgu tylko wtedy, gdy profil je niesie.
 func uzupelnijProfil(profil dane.ProfilAsystenta, zapytanie *models.Zapytanie) {
 	if zapytanie == nil {
 		return
 	}
 	if warstwa := warstwaProfilu(profil); warstwa != "" {
-		zapytanie.Nakladka.ProfilRoli = zlozWarstwe(zapytanie.Nakladka.ProfilRoli, warstwa)
+		zapytanie.Overlay.ProfilRoli = zlozWarstwe(zapytanie.Overlay.ProfilRoli, warstwa)
 		// Prompt wbudowany zostaje w mocy, tryb rusza się wyłącznie, gdy profil ma co dopisać.
-		zapytanie.Nakladka.Tryb = injection.TrybDopisz
+		zapytanie.Overlay.Tryb = injection.TrybDopisz
 	}
 	if profil.KanalModelu != nil && strings.TrimSpace(*profil.KanalModelu) != "" {
 		zapytanie.Kanal = strings.TrimSpace(*profil.KanalModelu)

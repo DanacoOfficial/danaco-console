@@ -46,7 +46,7 @@ type Zestaw struct {
 	// Agenci to biblioteka ekspertów modułu Agents; ekspert jest komponentem
 	// własnym, żyje obok sesji.
 	Agenci RepozytoriumAgentow
-	// WarstwyAgenta to tożsamość własna eksperta: warstwy promptu i wtyczki,
+	// WarstwyAgenta to tożsamość własna eksperta: warstwy promptu i rozszerzenia plugin,
 	// katalog rozszerzeń powłoki.
 	WarstwyAgenta RepozytoriumWarstwAgenta
 	// WersjeAgenta i ArchiwumAgentow to jedna implementacja widziana dwoma
@@ -75,7 +75,7 @@ type Zestaw struct {
 	// roboczego zostaje na dysku.
 	Developer RepozytoriumDevelopera
 	// Automatyki to definicje, harmonogramy i przebiegi Automations; wykonuje
-	// je silnik kolejek.
+	// je wykonawca kolejek.
 	Automatyki RepozytoriumAutomatyk
 	// Biblioteka to pliki repozytorium wiedzy, ich wersje, etykiety i
 	// kolekcje; treść zostaje na dysku.
@@ -149,9 +149,9 @@ type Zestaw struct {
 	// WylaczeniaPamieci trzyma wyłączenia pamięci w zasięgu; to nie jest
 	// wpis pamięci ani jego zmiana.
 	WylaczeniaPamieci RepozytoriumWylaczenPamieci
-	// WyciszeniaNakladki trzyma wyciszenia nakładki Always On Display wraz
+	// WyciszeniaOverlay trzyma wyciszenia warstwy overlay Always On Display wraz
 	// z sygnałami wyzwalającymi.
-	WyciszeniaNakladki RepozytoriumWyciszenNakladki
+	WyciszeniaOverlay RepozytoriumWyciszenOverlay
 	// NagraniaMowy jest rejestrem bajtów przyjętych od okna, odkładanych
 	// przez mikrofon karty.
 	NagraniaMowy RepozytoriumNagranMowy
@@ -234,7 +234,7 @@ func Otworz(ctx context.Context, baza *store.Baza) (*Zestaw, error) {
 		SkrotyTekstowe:      noweRepozytoriumSkrotow(zapytania, baza.DB),
 		KontekstyPamieci:    noweRepozytoriumKontekstowPamieci(zapytania, baza.DB),
 		WylaczeniaPamieci:   noweRepozytoriumWylaczenPamieci(zapytania),
-		WyciszeniaNakladki:  noweRepozytoriumWyciszenNakladki(zapytania),
+		WyciszeniaOverlay:   noweRepozytoriumWyciszenOverlay(zapytania),
 		NagraniaMowy:        noweRepozytoriumNagranMowy(zapytania, baza.DB),
 		zapytania:           zapytania,
 		baza:                baza.DB,

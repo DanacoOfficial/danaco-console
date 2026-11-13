@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// Plik sprawdza straż odbiornika zerowego w porcie doraźnych dołożeń narzędzi: adapter wchodzi
+// Plik sprawdza mechanizm guard odbiornika zerowego w porcie doraźnych dołożeń narzędzi: adapter wchodzi
 // przez interfejs, gdzie wskaźnik zerowy przechodzi porównanie z nil u wołającego.
 func TestPortDolozenNieGasiRdzeniaPrzyOdbiornikuZerowym(t *testing.T) {
 	var zerowy *adapterNarzedziSesji
@@ -27,7 +27,7 @@ func TestPortDolozenNieGasiRdzeniaPrzyOdbiornikuZerowym(t *testing.T) {
 	}
 }
 
-// Ta sama straż działa na drugim wejściu portu: czynność Operatora, nie tura modelu w tej samej rozmowie.
+// Ten sam mechanizm guard działa na drugim wejściu portu: czynność Operatora, nie tura modelu w tej samej rozmowie.
 func TestCzynnosciDolozenNieGasiaRdzeniaPrzyOdbiornikuZerowym(t *testing.T) {
 	var zerowy *adapterNarzedziSesji
 

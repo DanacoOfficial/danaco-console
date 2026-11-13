@@ -1,4 +1,4 @@
-// Straże bramy kontraktu: rdzeń wykonuje żądanie dopiero po sprawdzeniu go
+// Mechanizmy guard bramy kontraktu: rdzeń wykonuje żądanie dopiero po sprawdzeniu go
 // wobec kontraktu. Odmowa niezgodnego żądania ma nazwać pole, o które idzie,
 // a nie zostawić wołającego przy milczeniu.
 package core

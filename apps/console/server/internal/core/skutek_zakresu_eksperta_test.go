@@ -70,20 +70,20 @@ func TestSkutekModulowEkspertaOdmawiaNalozenia(t *testing.T) {
 	}
 
 	// Odmowa: ten sam ekspert nakładany na okno modułu spoza zakresu.
-	straz := NowaStrazEksperta(zmontowany.dane.Agenci, zmontowany.dane.Moduly)
+	guard := NowyGuardEksperta(zmontowany.dane.Agenci, zmontowany.dane.Moduly)
 	obcy := numerModuluSprawdzianu(t, baza, "studio")
-	if err := straz.SprawdzModulOkna(zycie, ekspert, obcy); err == nil {
+	if err := guard.SprawdzModulOkna(zycie, ekspert, obcy); err == nil {
 		t.Fatal("straż wpuściła eksperta do modułu spoza jego zakresu — zawężenie jest napisem, nie regułą")
 	}
 	wlasny := numerModuluSprawdzianu(t, baza, "terminal")
-	if err := straz.SprawdzModulOkna(zycie, ekspert, wlasny); err != nil {
+	if err := guard.SprawdzModulOkna(zycie, ekspert, wlasny); err != nil {
 		t.Fatalf("straż odmówiła w module, który JEST w zakresie eksperta: %v", err)
 	}
 
-	// Lista pusta znaczy brak ograniczenia — i straż ma wtedy milczeć.
+	// Lista pusta znaczy brak ograniczenia — i mechanizm guard ma wtedy milczeć.
 	wykonajUdana(t, zmontowany, zycie, shared.CommandAgentModulesSet,
 		shared.AgentModulesSetRequest{AgentId: ekspert, ModuleCodes: []string{}}, nil)
-	if err := straz.SprawdzModulOkna(zycie, ekspert, obcy); err != nil {
+	if err := guard.SprawdzModulOkna(zycie, ekspert, obcy); err != nil {
 		t.Fatalf("lista pusta zawęziła zamiast zdjąć ograniczenie: %v", err)
 	}
 }
@@ -122,12 +122,12 @@ func TestSkutekUprawnieniaModuluOdmawiaNalozenia(t *testing.T) {
 		t.Fatalf("odebranie modułu nie doszło do bazy: wierszy %d", odebrane)
 	}
 
-	straz := NowaStrazEksperta(zmontowany.dane.Agenci, zmontowany.dane.Moduly)
-	if err := straz.SprawdzModulOkna(zycie, ekspert, numerModuluSprawdzianu(t, baza, "studio")); err == nil {
+	guard := NowyGuardEksperta(zmontowany.dane.Agenci, zmontowany.dane.Moduly)
+	if err := guard.SprawdzModulOkna(zycie, ekspert, numerModuluSprawdzianu(t, baza, "studio")); err == nil {
 		t.Fatal("straż wpuściła eksperta do modułu, który mu odebrano")
 	}
 
-	// agent.permission.remove przywraca stan bez ustawienia, więc straż
+	// agent.permission.remove przywraca stan bez ustawienia, więc mechanizm guard
 	// przestaje odmawiać dostępu.
 	grupa := shared.AgentPermissionGroup(shared.AgentPermissionGroupModules)
 	var zdjecie shared.AgentPermissionRemoveResponse
@@ -142,7 +142,7 @@ func TestSkutekUprawnieniaModuluOdmawiaNalozenia(t *testing.T) {
 	if zostalo != 0 {
 		t.Fatalf("wpis uprawnienia został w bazie po zdjęciu: wierszy %d", zostalo)
 	}
-	if err := straz.SprawdzModulOkna(zycie, ekspert, numerModuluSprawdzianu(t, baza, "studio")); err != nil {
+	if err := guard.SprawdzModulOkna(zycie, ekspert, numerModuluSprawdzianu(t, baza, "studio")); err != nil {
 		t.Fatalf("straż odmawia mimo zdjęcia zawężenia: %v", err)
 	}
 }
@@ -167,8 +167,8 @@ func TestSkutekSubagentNetworkOdmawiaPowolania(t *testing.T) {
 		t.Fatalf("wyłączenie Subagent Network nie doszło do bazy: granica %d", po)
 	}
 
-	straz := NowaStrazEksperta(zmontowany.dane.Agenci, zmontowany.dane.Moduly)
-	wartosc, dotyczy := straz.GranicaPodagentowEksperta(zycie, ekspert)
+	guard := NowyGuardEksperta(zmontowany.dane.Agenci, zmontowany.dane.Moduly)
+	wartosc, dotyczy := guard.GranicaPodagentowEksperta(zycie, ekspert)
 	if !dotyczy || wartosc != 0 {
 		t.Fatalf("straż nie widzi wyłączenia: granica=%d dotyczy=%v", wartosc, dotyczy)
 	}
@@ -177,7 +177,7 @@ func TestSkutekSubagentNetworkOdmawiaPowolania(t *testing.T) {
 	trzy := 3
 	wykonajUdana(t, zmontowany, zycie, shared.CommandAgentSubagentSet,
 		shared.AgentSubagentSetRequest{AgentId: ekspert, Enabled: true, Limit: &trzy}, nil)
-	wartosc, _ = straz.GranicaPodagentowEksperta(zycie, ekspert)
+	wartosc, _ = guard.GranicaPodagentowEksperta(zycie, ekspert)
 	if wartosc != 3 {
 		t.Fatalf("granica własna eksperta nie obowiązuje: %d", wartosc)
 	}

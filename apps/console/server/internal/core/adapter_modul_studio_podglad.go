@@ -89,7 +89,7 @@ func (a *adapterStudia) WyrenderujPodglad(ctx context.Context,
 }
 
 // PorownajWizualnie obsługuje `studio.diff.visual`: porównuje wyrys obu
-// wersji tym samym silnikiem i tymi samymi nastawami, nie ich tekst.
+// wersji tym samym mechanizmem renderowania i tymi samymi nastawami, nie ich tekst.
 func (a *adapterStudia) PorownajWizualnie(ctx context.Context,
 	z shared.StudioDiffVisualRequest) (shared.StudioDiffVisualResponse, error) {
 
@@ -127,7 +127,7 @@ func (a *adapterStudia) PorownajWizualnie(ctx context.Context,
 
 	okno := wartoscTekstu(z.WindowId)
 	obszary := []shared.StudioVisualDiffRegion{}
-	nakladki := []string{}
+	overlay := []string{}
 	// Strona, której druga wersja nie ma, wychodzi jako zmiana całej strony.
 	dluzsza := len(kartyBazy)
 	if len(kartyCelu) > dluzsza {
@@ -150,7 +150,7 @@ func (a *adapterStudia) PorownajWizualnie(ctx context.Context,
 		}
 		obszary = append(obszary, stroneObszary...)
 
-		bajty, err := pngZeStronyStudia(nakladkaRoznicyStudia(stronaCelu, stroneObszary))
+		bajty, err := pngZeStronyStudia(overlayRoznicyStudia(stronaCelu, stroneObszary))
 		if err != nil {
 			return shared.StudioDiffVisualResponse{}, err
 		}
@@ -160,10 +160,10 @@ func (a *adapterStudia) PorownajWizualnie(ctx context.Context,
 		if err != nil {
 			return shared.StudioDiffVisualResponse{}, err
 		}
-		nakladki = append(nakladki, zasob.Id)
+		overlay = append(overlay, zasob.Id)
 	}
 
-	return shared.StudioDiffVisualResponse{Regions: obszary, OverlayAssetIds: nakladki}, nil
+	return shared.StudioDiffVisualResponse{Regions: obszary, OverlayAssetIds: overlay}, nil
 }
 
 // nastawyPodgladuStudia składa nastawy strony: z profilu wydania, gdy Operator

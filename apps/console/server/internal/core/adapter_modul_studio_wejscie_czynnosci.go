@@ -687,7 +687,7 @@ func wejscieNazwaObrazuZAdresu(adres string) string {
 }
 
 // wejscieObrazZeSieci pobiera obraz z adresu. Idzie tą samą drogą, którą
-// kolejka wczytywania pobiera strony (`net/http`, bez silnika przeglądarki).
+// kolejka wczytywania pobiera strony (`net/http`, bez sterownika przeglądarki).
 func (a *adapterStudia) wejscieObrazZeSieci(ctx context.Context, adres string) ([]byte, error) {
 	rozbity, err := url.Parse(strings.TrimSpace(adres))
 	if err != nil || rozbity.Host == "" {
@@ -1224,17 +1224,17 @@ func (a *adapterStudia) WniesZeSieci(ctx context.Context,
 // wejscieTytulStrony wyjmuje tytuł strony z jej treści. Tytuł idzie do zapisu
 // pochodzenia — bez niego wykaz źródeł pisma niósłby same adresy.
 func wejscieTytulStrony(tresc, zapasowy string) string {
-	nizej := strings.ToLower(tresc)
+	nizej := maleASCII(tresc)
 	poczatek := strings.Index(nizej, "<title")
 	if poczatek < 0 {
 		return zapasowy
 	}
-	poczatek = strings.Index(nizej[poczatek:], ">")
-	if poczatek < 0 {
+	przesuniecie := strings.Index(nizej[poczatek:], ">")
+	if przesuniecie < 0 {
 		return zapasowy
 	}
-	reszta := tresc[poczatek+1:]
-	koniec := strings.Index(strings.ToLower(reszta), "</title>")
+	reszta := tresc[poczatek+przesuniecie+1:]
+	koniec := strings.Index(maleASCII(reszta), "</title>")
 	if koniec < 0 {
 		return zapasowy
 	}

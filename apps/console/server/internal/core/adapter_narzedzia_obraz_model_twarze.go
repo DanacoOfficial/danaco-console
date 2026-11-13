@@ -11,8 +11,10 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"time"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/zewnetrzne"
 )
 
@@ -28,9 +30,13 @@ const (
 	// interpretera i wczytanie wag dokładają swoje.
 	granicaOdtwarzaniaTwarzy = 10 * time.Minute
 
-	// katalogWagTwarzyLinux to miejsce wag sieci twarzowej na serwerze, poza
+	// katalogWagTwarzyLinux to domyślne miejsce wag sieci twarzowej na serwerze, poza
 	// `/usr/local/share/<silnik>`, bo wagi nie są składnikiem pakietu programu.
 	katalogWagTwarzyLinux = "/opt/danaco-modele/twarze"
+
+	// zmiennaKatalogModeli nazywa zmienną środowiska z korzeniem drzewa modeli;
+	// wagi twarzy leżą w jego podkatalogu `twarze`.
+	zmiennaKatalogModeli = "DANACO_MODELS_DIR"
 
 	// wagiOdtwarzaniaTwarzy to plik wag samej sieci odtwarzającej twarz,
 	// wydany jako format PyTorcha, którego ncnn nie publikuje.
@@ -68,13 +74,18 @@ func narzedzieOdtwarzaniaTwarzy() zewnetrzne.Narzedzie {
 }
 
 // katalogWagTwarzy oddaje miejsce trzech zestawów wag przebiegu twarzowego:
-// na Linuksie drzewo modeli stoi pod `/opt`, w wydaniu Windows obok rdzenia.
+// w wydaniu Windows obok rdzenia, na Linuksie w drzewie modeli wskazanym zmienną
+// zmiennaKatalogModeli (ta sama, którą drabina podaje sprawdzianom), a bez niej
+// w stałym katalogu wdrożeniowym.
 func katalogWagTwarzy() string {
 	if zewnetrzne.TorAktywny() {
 		return zewnetrzne.ModelNexusa("twarze")
 	}
 	if runtime.GOOS == "windows" {
 		return filepath.Join(katalogWagWindows(), "twarze", "modele")
+	}
+	if korzen := strings.TrimSpace(envvars.Getenv(zmiennaKatalogModeli)); korzen != "" {
+		return filepath.Join(korzen, "twarze")
 	}
 	return katalogWagTwarzyLinux
 }
@@ -160,13 +171,13 @@ func (a *adapterNarzedziObrazuModelu) poprawTwarze(ctx context.Context,
 	}
 	wyjscie := filepath.Join(pracownia.katalog, "twarze.png")
 
-	if a.wspolne == nil || a.wspolne.uruchamiacz == nil {
+	if a.wspolne == nil || a.wspolne.launcher == nil {
 		return nil, 0, bladZapleczaNiedostepnegoModeluObrazu(
 			"serwer nie ma uruchamiacza procesów — pomocnik twarzy nie ma czym wystartować; " +
 				"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
 	}
 	okno, zasady, obszar := a.wspolne.zasiegNarzedzi(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.wspolne.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.wspolne.launcher, okno, zasady, obszar,
 		narzedzieOdtwarzaniaTwarzy(),
 		[]string{skrypt, pracownia.wyjscie, wyjscie,
 			filepath.Join(katalog, wagiOdtwarzaniaTwarzy), katalog},
@@ -187,7 +198,7 @@ func (a *adapterNarzedziObrazuModelu) poprawTwarze(ctx context.Context,
 		return nil, 0, bladZapleczaNiedostepnegoModeluObrazu(
 			"przebieg poprawiania twarzy nie doszedł do skutku: " + odpowiedz.Powod)
 	}
-	bajty, err := odczytajWynikSilnika(wyjscie, "GFPGAN")
+	bajty, err := odczytajWynikProgramu(wyjscie, "GFPGAN")
 	if err != nil {
 		return nil, 0, err
 	}

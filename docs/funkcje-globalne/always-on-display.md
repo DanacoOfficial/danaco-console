@@ -49,7 +49,7 @@
 
 Always On Display jest globalnym agentem towarzyszącym Operatora. Nie posiada własnego środowiska ani modułu, nie tworzy przestrzeni roboczej i nie zakłada nowych sesji; obecny jest jednocześnie we wszystkich częściach platformy jako nadrzędna warstwa inteligencji ponad środowiskami, modułami, projektami i sesjami (`architektura/koncepcja-platformy.md`, rozdz. 5.3, 12.2). Kluczowa idea funkcji brzmi: osobisty agent operacyjny obecny zawsze i wszędzie.
 
-Funkcja jest przekrojowa wobec całej platformy. Ten sam awatar, ten sam mechanizm sugestii, ten sam tor głosowy i ta sama powierzchnia interakcji obowiązują w czterech środowiskach (TalkIn, WorkSpace, CodeStudio, MultitaskingAI), w piętnastu modułach oraz na stronie głównej. Środowisko MultitaskingAI jest przypadkiem szczególnym: funkcja pełni tam dodatkowo rolę warstwy centralnej nadzorującej zespół ról i silnik kolejek — specyfikę tej roli opisuje `srodowiska/multitaskingai.md` (rozdz. 2), a niniejszy dokument obowiązuje w pozostałym zakresie bez zmian.
+Funkcja jest przekrojowa wobec całej platformy. Ten sam awatar, ten sam mechanizm sugestii, ten sam tor głosowy i ta sama powierzchnia interakcji obowiązują w czterech środowiskach (TalkIn, WorkSpace, CodeStudio, MultitaskingAI), w piętnastu modułach oraz na stronie głównej. Środowisko MultitaskingAI jest przypadkiem szczególnym: funkcja pełni tam dodatkowo rolę warstwy centralnej nadzorującej zespół ról i wykonawcę kolejek — specyfikę tej roli opisuje `srodowiska/multitaskingai.md` (rozdz. 2), a niniejszy dokument obowiązuje w pozostałym zakresie bez zmian.
 
 Dwa kanały komunikacji operacyjnej są dla Always On Display źródłem sygnału i miejscem skutku. **Chat Window** — kanał Użytkownik ↔ Wykonawca — przyjmuje przeniesione sugestie jako polecenia i pozostaje centralnym punktem pracy oraz podstawowym mechanizmem sterowania wszystkimi procesami platformy. **Execution Loop Window** — kanał Koordynator ↔ Wykonawca — dostarcza stan pętli wykonawczej, punkty decyzyjne oczekujące na zatwierdzenie oraz wyniki kontroli jakości, na których opiera się wyzwalanie sugestii.
 
@@ -217,7 +217,7 @@ Makieta 2 — Powierzchnia interakcji jako rozszerzenie boczne (po aktywacji awa
 
 ## 3. Reguły wyzwalania proaktywnych sugestii
 
-Rozdział obowiązuje we wszystkich środowiskach i modułach platformy. Środowisko MultitaskingAI stosuje te same reguły, rozszerzone o zdarzenia zespołu ról i silnika kolejek opisane w `srodowiska/multitaskingai.md` (rozdz. 2).
+Rozdział obowiązuje we wszystkich środowiskach i modułach platformy. Środowisko MultitaskingAI stosuje te same reguły, rozszerzone o zdarzenia zespołu ról i wykonawcy kolejek opisane w `srodowiska/multitaskingai.md` (rozdz. 2).
 
 ### 3.1. Zasada wyzwalania
 
@@ -239,7 +239,7 @@ Always On Display nie komentuje pracy w sposób ciągły. Sugestia powstaje wył
 | Źródło | Nośnik | Zakres odczytu |
 |---|---|---|
 | Execution Loop Window | Zdarzenia pętli wykonawczej kanału Koordynator ↔ Wykonawca | Stan pętli, dekompozycja zlecenia, punkty decyzyjne, wyniki kontroli jakości, decyzje o ponowieniu |
-| Silnik kolejek | Zdarzenia zadań i kolejek | Stan zadania, czas oczekiwania, liczba ponowień, wypełnienie kolejki |
+| Wykonawca kolejek | Zdarzenia zadań i kolejek | Stan zadania, czas oczekiwania, liczba ponowień, wypełnienie kolejki |
 | Moduły platformy | Zdarzenia okien operacyjnych modułów | Zakończenie zadania, dostępny wynik, konflikt zasobu, brak konfiguracji |
 | Harmonogram i automatyki | Reguły czasowe modułu Automations | Terminy, cykle, uruchomienia i ich wynik |
 | Chat Window | Strumień kanału Użytkownik ↔ Wykonawca | Treść zlecenia, zatwierdzenia, przerwania — jako kontekst rozumienia sytuacji |
@@ -752,4 +752,4 @@ Operator prowadzi w module Roundtable debatę wymagającą pełnej uwagi i wycis
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

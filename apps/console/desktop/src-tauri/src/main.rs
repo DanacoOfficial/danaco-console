@@ -11,13 +11,13 @@ mod nastawy;
 mod okno;
 mod polecenia;
 mod rdzen;
-mod sekret;
-mod ustawienia;
+mod secret;
+mod settings;
 mod wskazanie;
 mod zamkniecie;
 mod zasobnik;
 
-use ustawienia::Ustawienia;
+use settings::Ustawienia;
 
 fn main() {
     // Instaluje hak paniki jako pierwszą instrukcję, by przechwycić panikę składania aplikacji.
@@ -38,5 +38,11 @@ fn main() {
         .setup(montaz::zloz)
         .build(tauri::generate_context!())
         .expect("złożenie powłoki Danaco Console")
-        .run(|_aplikacja, _zdarzenie| {});
+        .run(|aplikacja, zdarzenie| {
+            // Każde wyjście z procesu (nie tylko menu zasobnika) wygasza rdzeń poboczny;
+            // inaczej osierocony rdzeń trzymałby port i odrzucał nowy sekret.
+            if let tauri::RunEvent::Exit = zdarzenie {
+                zamkniecie::wygas_rdzen_poboczny(aplikacja);
+            }
+        });
 }

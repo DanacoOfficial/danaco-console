@@ -405,5 +405,5 @@ func TestRegulaNaMiarzeBezZrodlaNiePowstaje(t *testing.T) {
 }
 
 // wykorzystanieKontekstu trzyma import kontekstu przy sprawdzianach, które
-// posługują się nim wyłącznie przez uprząż.
+// posługują się nim wyłącznie przez test runner.
 var _ = context.Background

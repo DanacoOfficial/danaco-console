@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: dwie komendy rodziny queue.* — queue.list, wykaz kolejek silnika pętli sesyjnej, oraz queue.link, wiązanie kolejki z bytami.
+// Odpowiedzialność pliku: dwie komendy rodziny queue.* — queue.list, wykaz kolejek wykonawcy pętli sesyjnej, oraz queue.link, wiązanie kolejki z bytami.
 package core
 
 import (

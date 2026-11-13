@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/zewnetrzne"
 	"danacoconsole/shared"
 )
@@ -53,7 +54,7 @@ var narzedzieTiki = zewnetrzne.Narzedzie{
 // wskazanie zmienną DANACO_TIKA, gdy jest ustawione, inaczej katalog typowy
 // tego pakietu na maszynie.
 func katalogTiki() string {
-	if wskazany := strings.TrimSpace(os.Getenv(zmiennaTiki)); wskazany != "" {
+	if wskazany := strings.TrimSpace(envvars.Getenv(zmiennaTiki)); wskazany != "" {
 		return wskazany
 	}
 	return katalogTikiTypowy

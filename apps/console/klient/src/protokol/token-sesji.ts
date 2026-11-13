@@ -2,7 +2,7 @@
 // zerwaniu musi go nieść z powrotem.
 import { Command, EnvelopeStatus, type AuthSession } from '../../../shared/contract.ts';
 import { odlozToken, podjetyToken, zapomnijToken } from './magazyn-tokenu.ts';
-import type { Kanal } from './kanal.ts';
+import type { Kanal } from './channel.ts';
 
 // Token podjęty z magazynu stoi tu przed pierwszym powitaniem: `connection.hello`
 // niesie go od razu, więc powrót do karty odrzuconej przez system wraca do pracy,

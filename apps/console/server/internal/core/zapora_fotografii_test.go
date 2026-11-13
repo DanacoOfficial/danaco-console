@@ -8,8 +8,8 @@ import (
 
 // Zapora jest napisana grubo — na wystąpienie nazwy w pliku, bez rozróżniania kodu od komentarza.
 
-// silnikiSpozaInstalki wylicza nazwy programów, których w obszarze Design być nie może; biblioteki Go wkompilowane w binarium są dozwolone wszędzie.
-var silnikiSpozaInstalki = []string{
+// programySpozaInstalki wylicza nazwy programów, których w obszarze Design być nie może; biblioteki Go wkompilowane w binarium są dozwolone wszędzie.
+var programySpozaInstalki = []string{
 	"vips",
 	"imagemagick",
 	"potrace",
@@ -37,7 +37,7 @@ var wolaniaWlasneProcesu = []string{
 
 // plikiDesignuZOdczytemPisma to jedyny wyjątek tej zapory: Tesseract rozpoznaje pismo w design.mockup.import, bo czytnika liter w czystym Go nie ma, a biblioteka Go dla obrazu i wektora istnieje wszędzie indziej.
 var plikiDesignuZOdczytemPisma = map[string]string{
-	"adapter_modul_design_makiety_zrzut.go": "tesseract",
+	"adapter_design_mockup_screenshot.go": "tesseract",
 }
 
 // najmniejszaLiczbaPlikowDesign to podłoga liczby plików obszaru Design, jaką obie zapory tego pliku muszą przejrzeć; stan repozytorium niesie 41 takich plików. Samo zero nie łapie erozji, w której prefiks traci większość plików, a jeden pozostały jest czysty.
@@ -105,9 +105,9 @@ func TestWarsztatFotografiiNieWolaProcesu(t *testing.T) {
 	}
 }
 
-// TestObszarDesignNieWymieniaSilnikowObrazuSpozaInstalki pilnuje, żeby nazwy silników obrazu i konturów nie pojawiły się w plikach obszaru Design żadną drogą, także przez komentarz.
-func TestObszarDesignNieWymieniaSilnikowObrazuSpozaInstalki(t *testing.T) {
-	if len(silnikiSpozaInstalki) == 0 {
+// TestObszarDesignNieWymieniaProgramowObrazuSpozaInstalki pilnuje, żeby nazwy programów obrazu i konturów nie pojawiły się w plikach obszaru Design żadną drogą, także przez komentarz.
+func TestObszarDesignNieWymieniaProgramowObrazuSpozaInstalki(t *testing.T) {
+	if len(programySpozaInstalki) == 0 {
 		t.Fatal("wykaz silnikiSpozaInstalki jest pusty; zapora bez wykazu silników nie sprawdza niczego")
 	}
 	wpisy, err := os.ReadDir(".")
@@ -131,11 +131,11 @@ func TestObszarDesignNieWymieniaSilnikowObrazuSpozaInstalki(t *testing.T) {
 		sprawdzonych++
 
 		maly := strings.ToLower(string(tresc))
-		for _, silnik := range silnikiSpozaInstalki {
-			if strings.Contains(maly, silnik) {
+		for _, program := range programySpozaInstalki {
+			if strings.Contains(maly, program) {
 				t.Errorf("plik %s wymienia silnik %s; instalka Operatora go nie niesie, więc "+
 					"funkcja od niego zależna byłaby u Operatora odmową — a nazwa w treści pliku "+
-					"jest wskazówką ku tej szkodzie", nazwa, silnik)
+					"jest wskazówką ku tej szkodzie", nazwa, program)
 			}
 		}
 	}

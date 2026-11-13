@@ -205,7 +205,7 @@ func (b *BrakDanychAkcji) Error() string {
 }
 
 // Unwrap nie ma czego oddać — odmowa rozstrzyga się na brakującym kluczu mapy,
-// a nie na cudzym błędzie (tak samo jak `BrakSilnika` i `BrakNagrania`).
+// a nie na cudzym błędzie (tak samo jak `BrakUslugi` i `BrakNagrania`).
 func (b *BrakDanychAkcji) Unwrap() error { return nil }
 
 // NieAkcjaPlatformy jest odmową: ktoś prosi o złożenie wywołania komendy dla

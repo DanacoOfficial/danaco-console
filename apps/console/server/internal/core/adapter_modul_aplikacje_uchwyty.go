@@ -1,5 +1,5 @@
 // Plik wpina komendy portu Aplikacje modulu Apps do rejestru rdzenia; adapter laczy
-// adapter_modul_aplikacje.go, adapter_modul_aplikacje_wdrozenie.go i
+// adapter_modul_aplikacje.go, adapter_apps_deployment.go i
 // adapter_modul_aplikacje_odczyt.go w jeden typ adapterAplikacji.
 package core
 

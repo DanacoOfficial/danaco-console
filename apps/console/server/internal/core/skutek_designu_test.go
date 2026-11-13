@@ -19,7 +19,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// ── Uprząż pomiaru ──────────────────────────────────────────────────────────
+// ── Test runner pomiaru ──────────────────────────────────────────────────────────
 
 // polaczenieOboczneDesignu otwiera drugie połączenie do pliku bazy stanowiska.
 // Osobne połączenie, nie pula rdzenia: pomiar ma powiedzieć, co leży W PLIKU,

@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: most modułu Translate do modelu — wybór kanału, złożenie polecenia przekładu, wywołanie modelu i rozgłoszenie zmiany panelu, dla przekładu, przekładu zwrotnego i rozpoznania języka.
+// Odpowiedzialność pliku: powiązanie modułu Translate z modelem — wybór kanału, złożenie polecenia przekładu, wywołanie modelu i rozgłoszenie zmiany panelu, dla przekładu, przekładu zwrotnego i rozpoznania języka.
 package core
 
 import (

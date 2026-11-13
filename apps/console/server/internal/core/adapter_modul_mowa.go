@@ -1,5 +1,5 @@
 // Wypełnienie portu Mowa dwiema komendami obszaru speech: przełożenie żądań
-// kontraktu na zlecenia silnika mowy oraz przełożenie jego typowanych odmów na
+// kontraktu na zlecenia usługi mowy oraz przełożenie jego typowanych odmów na
 // kody kontraktu, ze złożeniem trójki okno, zasady i obszar zasięgu platformy
 // dla każdego wywołania.
 package core
@@ -18,7 +18,7 @@ import (
 )
 
 type adapterMowy struct {
-	uruchamiacz   session.Uruchamiacz
+	launcher      session.Launcher
 	dziennik      mowa.Dziennik
 	rozstrzygacz  *konfig.Rozstrzygacz
 	katalog       *KatalogRoboczy
@@ -29,8 +29,8 @@ type adapterMowy struct {
 	nadajnik      *emiter
 }
 
-func nowyAdapterMowy(uruchamiacz session.Uruchamiacz) *adapterMowy {
-	return &adapterMowy{uruchamiacz: uruchamiacz, nasluchy: nowyRejestrNasluchow()}
+func nowyAdapterMowy(launcher session.Launcher) *adapterMowy {
+	return &adapterMowy{launcher: launcher, nasluchy: nowyRejestrNasluchow()}
 }
 
 func (a *adapterMowy) ZMagazynemNagran(nagrania dane.RepozytoriumNagranMowy,
@@ -65,7 +65,7 @@ func (a *adapterMowy) Gotowosc(ctx context.Context,
 
 	odsluchGotowy, odsluchPowod := gotowoscOdsluchu()
 
-	dostepnosc, err := a.silnik(ustawienia).Dostepnosc(ctx, okno, zasady, obszar)
+	dostepnosc, err := a.usluga(ustawienia).Dostepnosc(ctx, okno, zasady, obszar)
 	if err != nil {
 		return shared.SpeechAvailabilityGetResponse{
 			Available:          false,
@@ -82,7 +82,7 @@ func (a *adapterMowy) Gotowosc(ctx context.Context,
 		WakeWordAvailable:  wskaznikPrawdy(dostepnosc.Gotowy),
 		ListenAvailable:    wskaznikPrawdy(dostepnosc.Gotowy && przyjmowanie),
 		Python:             wskaznikTekstu(dostepnosc.Python),
-		Engine:             wskaznikTekstu(dostepnosc.Silnik),
+		Engine:             wskaznikTekstu(dostepnosc.Usluga),
 		Model:              wskaznikTekstu(pierwszyNiepustyTekst(dostepnosc.Model, ustawienia.Model)),
 		Reason:             wskaznikTekstu(dostepnosc.Powod),
 		SynthesisAvailable: wskaznikPrawdy(odsluchGotowy),
@@ -107,7 +107,7 @@ func (a *adapterMowy) Przepisz(ctx context.Context,
 	}
 	// Odnośnik pod katalogiem nagrań przyjętych wydaje wyłącznie rejestr
 	// zawężony do konta żądania. Ścieżka spoza tego katalogu to plik Operatora
-	// (`research.source.transcribe`, dyktowanie z dysku) i idzie do silnika
+	// (`research.source.transcribe`, dyktowanie z dysku) i idzie do usługi
 	// bez zmiany.
 	if a.wKataloguNagranPrzyjetych(odnosnik) {
 		if a.nagrania == nil {
@@ -124,7 +124,7 @@ func (a *adapterMowy) Przepisz(ctx context.Context,
 	ustawienia := a.ustawienia(ctx)
 	okno, zasady, obszar := a.zasiegPlatformy(ctx)
 
-	transkrypcja, err := a.silnik(ustawienia).Transkrybuj(ctx, mowa.Zlecenie{
+	transkrypcja, err := a.usluga(ustawienia).Transkrybuj(ctx, mowa.Zlecenie{
 		Odnosnik: odnosnik,
 		Jezyk:    wartoscTekstu(z.Language),
 		Model:    wartoscTekstu(z.Model),
@@ -133,7 +133,7 @@ func (a *adapterMowy) Przepisz(ctx context.Context,
 		Obszar:   obszar,
 	})
 	if err != nil {
-		return shared.SpeechTranscribeResponse{}, bladSilnikaMowy(err)
+		return shared.SpeechTranscribeResponse{}, bladProgramuMowy(err)
 	}
 
 	return shared.SpeechTranscribeResponse{
@@ -146,8 +146,8 @@ func (a *adapterMowy) Przepisz(ctx context.Context,
 	}, nil
 }
 
-func (a *adapterMowy) silnik(ustawienia mowa.Ustawienia) *mowa.Silnik {
-	return mowa.NowySilnik(a.uruchamiacz).ZUstawieniami(ustawienia).ZDziennikiem(a.dziennik)
+func (a *adapterMowy) usluga(ustawienia mowa.Ustawienia) *mowa.Usluga {
+	return mowa.NowaUsluga(a.launcher).ZUstawieniami(ustawienia).ZDziennikiem(a.dziennik)
 }
 
 func (a *adapterMowy) ustawienia(ctx context.Context) mowa.Ustawienia {
@@ -183,7 +183,7 @@ func (a *adapterMowy) zasiegPlatformy(ctx context.Context) (session.Okno, sessio
 	return okno, zasady, obszar
 }
 
-func bladSilnikaMowy(err error) error {
+func bladProgramuMowy(err error) error {
 	var brakNagrania *mowa.BrakNagrania
 	if errors.As(err, &brakNagrania) {
 		return bladZadaniaMowy(brakNagrania.Error())
@@ -191,10 +191,10 @@ func bladSilnikaMowy(err error) error {
 
 	var brakPomocnika *mowa.BrakPomocnika
 	var brakInterpretera *mowa.BrakInterpretera
-	var brakSilnika *mowa.BrakSilnika
+	var brakUslugi *mowa.BrakUslugi
 	if errors.As(err, &brakPomocnika) ||
 		errors.As(err, &brakInterpretera) ||
-		errors.As(err, &brakSilnika) {
+		errors.As(err, &brakUslugi) {
 		return odmowaMowy(shared.ErrorCodeChannelUnavailable, err.Error())
 	}
 

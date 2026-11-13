@@ -113,12 +113,12 @@ func Zmontuj(kontekst context.Context, m Montaz) (*Zmontowany, error) {
 	// Apps składa się tu, nie w zlozPorty, bo montaż musi zamknąć jego nasłuch po zatrzymaniu.
 	aplikacje := nowyAdapterAplikacji(repozytoria.Aplikacje).ZOknami(nadzorca.Rejestr()).
 		ZMagazynem(m.Konfiguracja.KatalogDanych).ZKatalogiemRozszerzen(repozytoria.Rozszerzenia()).
-		ZUruchamiaczem(injection.UruchamiaczOkien(), rozstrzygacz, katalogRoboczy)
+		ZLauncher(injection.LauncherOkien(), rozstrzygacz, katalogRoboczy)
 
-	// Zakresy narzędzi ma dwóch czytelników: port ZakresyNarzedzi rdzenia i straż komend modelu.
+	// Zakresy narzędzi ma dwóch czytelników: port ZakresyNarzedzi rdzenia i mechanizm guard komend modelu.
 	zakresyNarzedzi := NowyPortZakresowNarzedzi(repozytoria.ZakresyNarzedzi, repozytoria.Asystent)
-	// Straż zakresu eksperta czyta bibliotekę i katalog modułów przy nakładaniu eksperta na okno.
-	strazEkspertow := NowaStrazEksperta(repozytoria.Agenci, repozytoria.Moduly)
+	// Mechanizm guard zakresu eksperta czyta bibliotekę i katalog modułów przy nakładaniu eksperta na okno.
+	guardEkspertow := NowyGuardEksperta(repozytoria.Agenci, repozytoria.Moduly)
 
 	porty := zlozPorty(skladPortow{
 		zycie: kontekst, kolejki: kolejki, diagnostyka: diagnostyka,
@@ -134,7 +134,7 @@ func Zmontuj(kontekst context.Context, m Montaz) (*Zmontowany, error) {
 		szynaZdarzen: szynaZdarzen, nasluch: nasluch,
 		dolozenia:       dolozeniaNarzedzi,
 		zakresyNarzedzi: zakresyNarzedzi,
-		strazEkspertow:  strazEkspertow,
+		guardEkspertow:  guardEkspertow,
 		nadajnik:        nastawyNadajnika(m.Konfiguracja),
 	})
 	rdzen := Zloz(porty)
@@ -153,7 +153,13 @@ func Zmontuj(kontekst context.Context, m Montaz) (*Zmontowany, error) {
 	}
 	// Tor strumieni wiąże turę z gniazdem zamawiającym; wpis robi adapter rozmowy przy otwarciu tury.
 	rozmowa.ZTorem(nasluch.tor)
-	rdzen.ZeStrazaZakresow(zakresyNarzedzi)
+	rdzen.ZeGuardZakresow(zakresyNarzedzi)
+	// Sesje i okna żyją w rejestrze nadzorcy; granicę konta na nich rdzeń pilnuje sam.
+	rdzen.ZPrzynaleznosciaBytow(przynaleznoscZRejestru{
+		rejestr: nadzorca.Rejestr(), konta: repozytoria.KontoWlasciciela})
+	// Ścieżki z żądań modelu (sourcePath i pokrewne) respektują izolację plików okna, o ile jest włączona.
+	rdzen.ZeGuardSciezekModelu(nowaIzolacjaSciezekModelu(rozstrzygacz, katalogRoboczy, nadzorca.Rejestr(),
+		noweSerweryMcpOkna(repozytoria.Nadania, repozytoria.PunktyDostepu, repozytoria.Okna)))
 	rdzen.ZObserwatoremNiepowodzen(diagnostyka)
 	// Diagnostyka jest odbiorcą odmów — zdarzenia zaczepów mają być w Errors
 	// Panel faktami, nie ciszą.

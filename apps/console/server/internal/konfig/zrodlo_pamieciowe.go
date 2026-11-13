@@ -4,7 +4,7 @@ import "sync"
 
 // zrodloPamieciowe trzyma ustawienia w pamięci procesu i jest pełnoprawną
 // implementacją interfejsu Zrodlo, obsługującą rdzeń uruchomiony bez
-// warstwy trwałości oraz nakładkę ustawień ważnych do końca biegu procesu.
+// warstwy trwałości oraz warstwę overlay ustawień ważnych do końca biegu procesu.
 type zrodloPamieciowe struct {
 	zamek sync.RWMutex
 	wpisy map[kluczWpisu]Wpis
@@ -54,7 +54,13 @@ func (z *zrodloPamieciowe) Usun(poziom Poziom, kluczZasiegu, klucz string) {
 	}
 	z.zamek.Lock()
 	defer z.zamek.Unlock()
-	delete(z.wpisy, kluczem(Adres{Poziom: poziom, KluczZasiegu: kluczZasiegu}, klucz))
+	// Wpisy mogą leżeć pod różnymi osiami (platforma, własna oś): kasowanie
+	// po samym poziomie, zasięgu i kluczu zdejmuje je wszystkie.
+	for adres, wpis := range z.wpisy {
+		if wpis.Poziom == poziom && wpis.KluczZasiegu == kluczZasiegu && wpis.Klucz == klucz {
+			delete(z.wpisy, adres)
+		}
+	}
 }
 
 // Wpisy zwraca zapisy spod adresów wskazanych na liście, pomijając wpisy

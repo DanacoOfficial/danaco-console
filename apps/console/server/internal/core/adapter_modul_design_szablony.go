@@ -56,7 +56,7 @@ func (a *adapterDesignu) ZapiszSzablonPromptu(ctx context.Context,
 		Wykluczenia: z.Prompt.Exclusions,
 		Ziarno:      z.Prompt.Seed,
 		Warianty:    z.Prompt.Variants,
-		Silnik:      z.Prompt.Engine,
+		Model:       z.Prompt.Engine,
 		Kreatywnosc: z.Prompt.Creativity,
 	})
 	if err != nil {
@@ -152,7 +152,7 @@ func szablonPromptuKontraktuDesignu(s dane.SzablonPromptuDesignu) shared.DesignP
 			Exclusions:  s.Wykluczenia,
 			Seed:        s.Ziarno,
 			Variants:    s.Warianty,
-			Engine:      s.Silnik,
+			Engine:      s.Model,
 			Creativity:  s.Kreatywnosc,
 		},
 		UpdatedAt: chwilaBazy(s.Zaktualizowano),
@@ -175,7 +175,7 @@ func promptKontraktuDesignu(p dane.PromptDesignu) shared.DesignPrompt {
 		Exclusions:  p.Wykluczenia,
 		Seed:        p.Ziarno,
 		Variants:    p.Warianty,
-		Engine:      p.Silnik,
+		Engine:      p.Model,
 		Creativity:  p.Kreatywnosc,
 	}
 }

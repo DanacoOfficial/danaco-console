@@ -70,7 +70,7 @@ Strona dystrybucji i konsumpcji pokrywa sześć obszarów:
 
 | Obszar | Zakres w module Apps |
 |---|---|
-| Katalog rozszerzeń | Przeglądanie, wyszukiwanie, filtrowanie, kuracja i zestawianie aplikacji, wtyczek, umiejętności, konektorów i serwerów MCP z obu źródeł (Danaco Plugin, Personal) |
+| Katalog rozszerzeń | Przeglądanie, wyszukiwanie, filtrowanie, kuracja i zestawianie aplikacji, rozszerzeń plugin, umiejętności, konektorów i serwerów MCP z obu źródeł (Danaco Plugin, Personal) |
 | Instalacja i cykl życia | Instalacja Personal (przesłanie pliku), włączanie i wyłączanie, wersjonowanie, aktualizacja, cofnięcie do wcześniejszej wersji, dziennik zmian |
 | Uprawnienia, zaufanie i sandbox | Przegląd i nadawanie zakresu uprawnień, izolacja techniczna, weryfikacja podpisów i pochodzenia, audyt uprawnień |
 | Serwery MCP | Rejestr serwerów MCP, transporty (stdio/SSE/HTTP), odkrywanie narzędzi, zasobów i promptów, inspektor i próbne wywołania |
@@ -136,7 +136,7 @@ MCP & Connector Console · Publisher Panel
 | Frontend Workspace | Praca nad warstwą frontendową | Obszar roboczy, kolumny równoległe | 1 | Kafel nawigacyjny Product Buildera | Nie |
 | Backend Workspace | Praca nad warstwą backendową | Obszar roboczy, kolumny równoległe | 1 | Kafel nawigacyjny Product Buildera | Nie |
 | Deployment Panel | Zarządzanie udostępnieniem produktu | Obszar roboczy | 1 | Kafel nawigacyjny Product Buildera | Nie |
-| App Catalog | Katalog aplikacji, wtyczek, umiejętności, konektorów i serwerów MCP | Obszar roboczy, siatka kart | 1 | Kafel nawigacyjny; polecenie w Chat Window | Nie |
+| App Catalog | Katalog aplikacji, rozszerzeń plugin, umiejętności, konektorów i serwerów MCP | Obszar roboczy, siatka kart | 1 | Kafel nawigacyjny; polecenie w Chat Window | Nie |
 | Installed Apps Manager | Rejestr, stan włączenia, wersje i cykl życia rozszerzeń | Obszar roboczy, lista | 1 | Kafel nawigacyjny; wyzwalacz `Zainstalowane ▼` w App Catalog | Nie |
 | Permissions & Trust Center | Uprawnienia, sandbox, podpisy i pochodzenie | Kolumna boczna, otwierana jako rozszerzenie boczne | 2 | Znacznik uprawnień na karcie rozszerzenia; menu `⋮` pozycji katalogu | Nie |
 | Integrations Hub | Konektory i serwery MCP w jednym widoku | Obszar roboczy | 1 | Kafel nawigacyjny | Nie |
@@ -479,7 +479,7 @@ Każda ukryta funkcja jest osiągalna jednym kliknięciem, jednym skrótem klawi
 
 | Pole | Treść |
 |---|---|
-| Cel | Katalog aplikacji, wtyczek, umiejętności, konektorów i serwerów MCP z obu źródeł rejestru |
+| Cel | Katalog aplikacji, rozszerzeń plugin, umiejętności, konektorów i serwerów MCP z obu źródeł rejestru |
 | Zawartość | Siatka kart pozycji katalogu z opisem, wersją, źródłem i stanem |
 | Waga wizualna | Prawa kolumna dominująca — obszar roboczy |
 
@@ -655,7 +655,7 @@ Każda ukryta funkcja jest osiągalna jednym kliknięciem, jednym skrótem klawi
 | Lista odkrytych narzędzi, zasobów i promptów | Prezentacja definicji udostępnianych przez serwer wraz ze schematami | 3 | Otwarcie konsoli z menu `⋮` Integrations Hub |
 | Formularz argumentów | Pola wejściowe generowane ze schematu `JSON Schema` narzędzia | 3 | Wybór narzędzia z listy |
 | Próbne wywołanie | Wykonanie `tools/call` lub testu konektora z podglądem odpowiedzi surowej i sformatowanej | 3 | Przycisk `Wywołaj` |
-| Piaskownica testu umiejętności i wtyczki | Uruchomienie umiejętności lub wtyczki na przykładowym wejściu bez podłączania do agenta produkcyjnego | 3 | Zakładka `Piaskownica` |
+| Sandbox testu umiejętności i rozszerzenia plugin | Uruchomienie umiejętności lub rozszerzenia plugin na przykładowym wejściu bez podłączania do agenta produkcyjnego | 3 | Zakładka `Piaskownica` |
 | Wybór podzbioru narzędzi dla agenta | Wskazanie narzędzi serwera przekazywanych do Connectors Manager modułu Agents | 3 | Przycisk `Przekaż do Agents` |
 | Podgląd logu JSON-RPC | Strumień komunikatów żądanie, odpowiedź i notyfikacja między platformą a serwerem MCP | 4 | Polecenie języka naturalnego; skrót klawiszowy |
 | Log diagnostyczny rozszerzenia | Strumień zdarzeń i błędów wybranego rozszerzenia, spójny z modułem Diagnostics | 4 | Polecenie języka naturalnego; wyszukiwarka funkcji |
@@ -963,7 +963,7 @@ App Catalog — rozszerzenie dostępne obok Danaco Plugin
 |---|---|---|---|
 | Developer, Terminal | Apps integruje funkcjonalności obu modułów w ramach jednego, ustrukturyzowanego procesu budowy produktu | Konfiguracyjne | Frontend Workspace, Backend Workspace (edytor, Git Panel, konsola) |
 | Design | Zasoby wizualne dla warstwy frontendowej pochodzą z modułu Design | Konfiguracyjne | Frontend Workspace — selektor zasobów |
-| Agents | Przygotowane i przetestowane umiejętności, wtyczki, konektory i serwery MCP są podłączane w Skills Manager, Connectors Manager i Permissions Center | Konfiguracyjne, jednokierunkowe | MCP & Connector Console — przekazanie podzbioru narzędzi |
+| Agents | Przygotowane i przetestowane umiejętności, rozszerzenia plugin, konektory i serwery MCP są podłączane w Skills Manager, Connectors Manager i Permissions Center | Konfiguracyjne, jednokierunkowe | MCP & Connector Console — przekazanie podzbioru narzędzi |
 | Okno konfiguracji | Apps jest operacyjnym frontem sekcji „rozszerzenia" rejestru; zmiany rozgłaszane na wszystkie urządzenia (`extension.*`, `config.*`) | Konfiguracyjne, dwukierunkowe | Installed Apps Manager; sekcja „rozszerzenia" okna konfiguracji |
 | MultitaskingAI | Realizacja złożonych projektów jest naturalnym zastosowaniem środowiska MultitaskingAI, w szczególności podziału na Executor 1 i Executor 2 przy równoległej pracy nad backendem i frontendem; rozszerzenia wchodzą w skład profili ról z izolacją na poziomie „Rola" | Konfiguracyjne | Okno konfiguracji; Chat Window — przełącznik wykonawcy |
 | Automations | Wdrożenie, instalacja, aktualizacja i sprawdzenia kondycji są wyzwalane automatyką zdarzeniową; webhooki działają jako wyzwalacze | Konfiguracyjne | Deployment Panel, Integrations Hub — powiązanie z Automations |
@@ -981,7 +981,7 @@ Każda pozycja katalogu podaje nazwę funkcji, jej działanie oraz zależności 
 
 | Funkcja | Co robi | Zależności |
 |---|---|---|
-| **Katalog rozszerzeń** | Jeden widok wszystkich rozszerzeń rejestru — wtyczki, umiejętności, konektory, serwery MCP — z obu źródeł, z kartą pozycji (opis, wersja, źródło, stan) | `extension.list` (WebSocket); render karty `.dn-karta`; encja Rozszerzenie (`architektura/model-danych.md`, rozdz. 9) |
+| **Katalog rozszerzeń** | Jeden widok wszystkich rozszerzeń rejestru — rozszerzenia plugin, umiejętności, konektory, serwery MCP — z obu źródeł, z kartą pozycji (opis, wersja, źródło, stan) | `extension.list` (WebSocket); render karty `.dn-karta`; encja Rozszerzenie (`architektura/model-danych.md`, rozdz. 9) |
 | **Wyszukiwarka pełnotekstowa katalogu** | Szukanie po nazwie, opisie, kategorii, udostępnianych narzędziach i znacznikach, z podpowiedziami | Indeks pełnotekstowy Go (`blevesearch/bleve`); metadane manifestu |
 | **Filtry i fasety** | Zawężanie po rodzaju, źródle, stanie włączenia, transporcie MCP, dostawcy konektora i poziomie uprawnień | Fasety nad indeksem `bleve`; schemat kategorii |
 | **Kuratorskie kolekcje i zestawy** | Nazwane, oznaczone kolorem zestawy rozszerzeń instalowane i aktywowane grupowo | Definicja kolekcji `JSON`; wsad grupowy do `extension.toggle` |
@@ -1041,15 +1041,15 @@ Każda pozycja katalogu podaje nazwę funkcji, jej działanie oraz zależności 
 | **Podgląd limitów szybkości** | Prezentacja limitów usługi, liczników zużycia i kolejkowania wywołań konektora | Liczniki rdzenia; nagłówki `Retry-After` i `X-RateLimit-*` |
 | **Katalog webhooków wychodzących** | Konfiguracja zdarzeń platformy wypychanych do systemów zewnętrznych, jawna i konfigurowalna | Kanał zdarzeń; podpis wychodzący HMAC; integracja z **Automations** |
 
-### 7.6. Wtyczki i umiejętności
+### 7.6. Rozszerzenia plugin i umiejętności
 
 | Funkcja | Co robi | Zależności |
 |---|---|---|
-| **Menedżer wtyczek** | Zarządzanie wtyczkami dostarczającymi nowe funkcje, narzędzia i akcje modułom oraz agentom; podgląd udostępnianych narzędzi | Rodzaj „wtyczka" (`architektura/rozszerzenia.md`, rozdz. 1); Skills Manager (Agents) |
+| **Menedżer rozszerzeń plugin** | Zarządzanie rozszerzeniami plugin dostarczającymi nowe funkcje, narzędzia i akcje modułom oraz agentom; podgląd udostępnianych narzędzi | Rodzaj „plugin" (`architektura/rozszerzenia.md`, rozdz. 1); Skills Manager (Agents) |
 | **Menedżer umiejętności** | Katalog umiejętności — zdefiniowanych sposobów wykonania zadań — z zakresem zastosowania edytowalnym w konfiguracji | Rodzaj „umiejętność"; atrybut Konfiguracja = zakres zastosowania (`architektura/model-danych.md`, rozdz. 9) |
-| **Podgląd narzędzi udostępnianych przez wtyczkę** | Rozwinięcie, jakie konkretne narzędzia i akcje wtyczka wnosi i z jakimi parametrami | Manifest wtyczki; schematy narzędzi `JSON Schema` |
-| **Piaskownica testu umiejętności** | Uruchomienie umiejętności lub wtyczki na przykładowym wejściu bez podłączania do agenta produkcyjnego | Sandbox (rozdz. 7.3); `kanal_modelu` do próbnego przebiegu |
-| **Powiązanie z rolą MultitaskingAI** | Wskazanie, które umiejętności i wtyczki wchodzą w skład profilu roli (Executor, Validator) | Profil roli (`srodowiska/multitaskingai.md`, rozdz. 13); poziom zasięgu „Rola" |
+| **Podgląd narzędzi udostępnianych przez rozszerzenie plugin** | Rozwinięcie, jakie konkretne narzędzia i akcje plugin wnosi i z jakimi parametrami | Manifest rozszerzenia plugin; schematy narzędzi `JSON Schema` |
+| **Sandbox testu umiejętności** | Uruchomienie umiejętności lub rozszerzenia plugin na przykładowym wejściu bez podłączania do agenta produkcyjnego | Sandbox (rozdz. 7.3); `kanal_modelu` do próbnego przebiegu |
+| **Powiązanie z rolą MultitaskingAI** | Wskazanie, które umiejętności i rozszerzenia plugin wchodzą w skład profilu roli (Executor, Validator) | Profil roli (`srodowiska/multitaskingai.md`, rozdz. 13); poziom zasięgu „Rola" |
 
 ### 7.7. Publikacja, pakowanie i wydawanie
 
@@ -1178,4 +1178,4 @@ Zgodnie z Modelem konfiguracji (warstwy: aplikacja, proces, akcja, sesja) i zasa
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

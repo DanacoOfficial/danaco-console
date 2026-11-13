@@ -2,7 +2,7 @@
 // wraz z grupami oraz subskrypcja kanału. Adres bierze się z paska adresu.
 
 import { Command, type BrowserReadingItem, type BrowserSource } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import {
   adresWymagany,

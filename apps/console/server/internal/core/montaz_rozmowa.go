@@ -40,7 +40,7 @@ func zlozRozmowe(s skladRozmowy) (*adapterRozmowy, *session.Petla) {
 		ZZdarzeniami(s.zdarzenia).
 		// Rejestrator bloków dostaje kontekst życia rdzenia; zapis dobiega końca po rozłączeniu klienta.
 		ZBlokami(nowyRejestratorBlokow(s.zycie, s.repozytoria.Bloki, s.montaz.Dziennik)).
-		// Magazyn załączników rozmowy stoi na tym samym katalogu danych co sejf poświadczeń i biblioteki.
+		// Magazyn załączników rozmowy stoi na tym samym katalogu danych co magazyn poświadczeń i biblioteki.
 		ZZalacznikami(s.montaz.Konfiguracja.KatalogDanych)
 
 	petla := session.NowaPetla(s.nadzorca,
@@ -56,8 +56,8 @@ func zlozRozmowe(s skladRozmowy) (*adapterRozmowy, *session.Petla) {
 		// Ekspert wskazany w oknie wnosi warstwy promptu, model bazowy i nastawy tym samym składaczem.
 		ZAgentami(nowyAdapterTozsamosciAgenta(s.repozytoria.Agenci, s.repozytoria.WarstwyAgenta)).
 		ZKatalogiemRoboczym(s.katalog).
-		// Dziennik idzie do składacza mostów, gdy brakuje binarium serwera narzędzi.
-		ZMostami(noweMostyOkna(s.repozytoria.Nadania, s.repozytoria.PunktyDostepu, s.repozytoria.Okna).
+		// Dziennik idzie do składacza serwerów MCP, gdy brakuje binarium serwera narzędzi.
+		ZSerweramiMcp(noweSerweryMcpOkna(s.repozytoria.Nadania, s.repozytoria.PunktyDostepu, s.repozytoria.Okna).
 			ZDziennikiem(s.montaz.Dziennik)).
 		// Rozstrzygacz podaje nakład rozumowania i kanał zapasowy; rejestr tłumaczy kod na model.
 		ZParametramiWykonania(noweWykonanieZKonfiguracji(s.rozstrzygacz, s.repozytoria.Kanaly)).

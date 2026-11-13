@@ -81,10 +81,10 @@ type Tlumaczenie interface {
 	SprawdzTaktowanieNapisow(ctx context.Context, z shared.TranslateSubtitleTimingCheckRequest) (shared.TranslateSubtitleTimingCheckResponse, error)
 	ZlozScenariuszDubbingu(ctx context.Context, z shared.TranslateDubbingScriptBuildRequest) (shared.TranslateDubbingScriptBuildResponse, error)
 
-	// --- silniki, pivot i przebieg pakietowy (`*_silniki.go`) ---
-	WykazProfiliSilnikow(ctx context.Context, z shared.TranslateEngineProfileListRequest) (shared.TranslateEngineProfileListResponse, error)
-	UstawProfilSilnika(ctx context.Context, z shared.TranslateEngineProfileSetRequest) (shared.TranslateEngineProfileSetResponse, error)
-	PorownajSilniki(ctx context.Context, z shared.TranslateEngineCompareRequest) (shared.TranslateEngineCompareResponse, error)
+	// --- dostawcy, pivot i przebieg pakietowy (`*_silniki.go`) ---
+	WykazProfiliDostawcow(ctx context.Context, z shared.TranslateEngineProfileListRequest) (shared.TranslateEngineProfileListResponse, error)
+	UstawProfilDostawcy(ctx context.Context, z shared.TranslateEngineProfileSetRequest) (shared.TranslateEngineProfileSetResponse, error)
+	PorownajDostawcow(ctx context.Context, z shared.TranslateEngineCompareRequest) (shared.TranslateEngineCompareResponse, error)
 	PolitykaPivota(ctx context.Context, z shared.TranslatePivotPolicyGetRequest) (shared.TranslatePivotPolicyGetResponse, error)
 	UstawPolitykePivota(ctx context.Context, z shared.TranslatePivotPolicySetRequest) (shared.TranslatePivotPolicySetResponse, error)
 	UruchomPakiet(ctx context.Context, z shared.TranslateBatchRunRequest) (shared.TranslateBatchRunResponse, error)
@@ -92,8 +92,8 @@ type Tlumaczenie interface {
 	// --- wymiana zewnętrzna (`*_wymiana_zewnetrzna.go`) ---
 	ZlozPakietPrzekazania(ctx context.Context, z shared.TranslateHandoffBuildRequest) (shared.TranslateHandoffBuildResponse, error)
 	PrzyjmijPakietPrzekazania(ctx context.Context, z shared.TranslateHandoffReceiveRequest) (shared.TranslateHandoffReceiveResponse, error)
-	PrzyjmijZrodloMostu(ctx context.Context, z shared.TranslateBridgeSourceReceiveRequest) (shared.TranslateBridgeSourceReceiveResponse, error)
-	OdesljWynikMostu(ctx context.Context, z shared.TranslateBridgeResultSendRequest) (shared.TranslateBridgeResultSendResponse, error)
+	PrzyjmijZrodloSerweraMcp(ctx context.Context, z shared.TranslateBridgeSourceReceiveRequest) (shared.TranslateBridgeSourceReceiveResponse, error)
+	OdesljWynikSerweraMcp(ctx context.Context, z shared.TranslateBridgeResultSendRequest) (shared.TranslateBridgeResultSendResponse, error)
 	WydajWytwor(ctx context.Context, z shared.TranslateArtifactPublishRequest) (shared.TranslateArtifactPublishResponse, error)
 	WykazKrokow(ctx context.Context, z shared.TranslateStepListRequest) (shared.TranslateStepListResponse, error)
 }
@@ -185,10 +185,10 @@ func zarejestrujTlumaczenie(r *Rejestr, m Tlumaczenie, e *emiter) {
 	r.Zarejestruj(shared.CommandTranslateSubtitleTimingCheck, obsluz(m.SprawdzTaktowanieNapisow))
 	r.Zarejestruj(shared.CommandTranslateDubbingScriptBuild, obsluz(m.ZlozScenariuszDubbingu))
 
-	// silniki, pivot i przebieg pakietowy
-	r.Zarejestruj(shared.CommandTranslateEngineProfileList, obsluz(m.WykazProfiliSilnikow))
-	r.Zarejestruj(shared.CommandTranslateEngineProfileSet, obsluz(m.UstawProfilSilnika))
-	r.Zarejestruj(shared.CommandTranslateEngineCompare, obsluz(m.PorownajSilniki))
+	// dostawcy, pivot i przebieg pakietowy
+	r.Zarejestruj(shared.CommandTranslateEngineProfileList, obsluz(m.WykazProfiliDostawcow))
+	r.Zarejestruj(shared.CommandTranslateEngineProfileSet, obsluz(m.UstawProfilDostawcy))
+	r.Zarejestruj(shared.CommandTranslateEngineCompare, obsluz(m.PorownajDostawcow))
 	r.Zarejestruj(shared.CommandTranslatePivotPolicyGet, obsluz(m.PolitykaPivota))
 	r.Zarejestruj(shared.CommandTranslatePivotPolicySet, obsluz(m.UstawPolitykePivota))
 	r.Zarejestruj(shared.CommandTranslateBatchRun, obsluz(m.UruchomPakiet))
@@ -196,8 +196,8 @@ func zarejestrujTlumaczenie(r *Rejestr, m Tlumaczenie, e *emiter) {
 	// wymiana zewnętrzna
 	r.Zarejestruj(shared.CommandTranslateHandoffBuild, obsluz(m.ZlozPakietPrzekazania))
 	r.Zarejestruj(shared.CommandTranslateHandoffReceive, obsluz(m.PrzyjmijPakietPrzekazania))
-	r.Zarejestruj(shared.CommandTranslateBridgeSourceReceive, obsluz(m.PrzyjmijZrodloMostu))
-	r.Zarejestruj(shared.CommandTranslateBridgeResultSend, obsluz(m.OdesljWynikMostu))
+	r.Zarejestruj(shared.CommandTranslateBridgeSourceReceive, obsluz(m.PrzyjmijZrodloSerweraMcp))
+	r.Zarejestruj(shared.CommandTranslateBridgeResultSend, obsluz(m.OdesljWynikSerweraMcp))
 	r.Zarejestruj(shared.CommandTranslateArtifactPublish, obsluz(m.WydajWytwor))
 	r.Zarejestruj(shared.CommandTranslateStepList, obsluz(m.WykazKrokow))
 

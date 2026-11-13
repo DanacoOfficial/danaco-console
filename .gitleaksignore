@@ -1,4 +1,8 @@
 # Fałszywe trafienia gitleaks (F11.5, 14.10.2026, sprawdzone bez wypisywania wartości):
-# stała znacznika pliku klucza DPAPI (nie klucz) i hasło-atrapa w teście jednostkowym.
+# stała znacznika pliku klucza DPAPI (nie klucz) i hasło-mock w teście jednostkowym.
+# UWAGA (do rozstrzygnięcia przy pierwszym biegu gitleaks na pełnej historii): obu commitów poniżej nie ma w tym
+# repozytorium (git cat-file -t zwraca błąd), więc odciski są martwe i nie wyciszą trafień; w commitach po
+# migracji katalogów (545ce69) ścieżki to apps/console/..., a numery linii mogły się zmienić. Nowe odciski trzeba
+# przepisać z wyniku `gitleaks git` (pole Fingerprint) — bez gitleaksa w środowisku nie dało się ich wyliczyć.
 dfe2b3465d7719aac9c3a35da9065f89ce391764:budowa/server/internal/dane/sejf_klucz_windows.go:generic-api-key:17
 62c578c2cae6d279343384a512a8054aea36bd0a:budowa/server/internal/core/skutek_wejscia_test.go:generic-api-key:215

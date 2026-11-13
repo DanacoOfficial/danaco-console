@@ -1,4 +1,4 @@
-// Plik obsługuje powołanie podagentów (`subagent.spawn`): zakładanie wierszy podagentów, zasilenie silnika kolejek ich pracą i puszczenie jej w tle, każdego na własnej kolejce.
+// Plik obsługuje powołanie podagentów (`subagent.spawn`): zakładanie wierszy podagentów, zasilenie wykonawcy kolejek ich pracą i puszczenie jej w tle, każdego na własnej kolejce.
 package core
 
 import (
@@ -9,6 +9,7 @@ import (
 
 	"danacoconsole/server/internal/dane"
 	"danacoconsole/server/internal/podagenci"
+	"danacoconsole/server/internal/protocol"
 	"danacoconsole/shared"
 )
 
@@ -37,9 +38,9 @@ func (a *adapterPodagentow) Powolaj(ctx context.Context,
 	}
 	// Zakres eksperta czytany przed powołaniem: bez Subagent Network powołanie nie idzie dalej.
 	ile := a.liczbaPowolania(z.Count)
-	if a.straz != nil {
+	if a.guard != nil {
 		kod := wartoscTekstu(okno.AgentKod)
-		if granica, dotyczy := a.straz.GranicaPodagentowEksperta(ctx, kod); dotyczy {
+		if granica, dotyczy := a.guard.GranicaPodagentowEksperta(ctx, kod); dotyczy {
 			if granica <= 0 {
 				return shared.SubagentSpawnResponse{}, odmowaPodagentowEksperta(kod)
 			}
@@ -50,6 +51,21 @@ func (a *adapterPodagentow) Powolaj(ctx context.Context,
 			}
 		}
 	}
+	// Granica jednoczesności: do GranicaSieci czynnych podagentów pod oknem (C-11).
+	// Pomiar i założenie nie są jedną transakcją, więc równoległe powołania tego
+	// samego okna mogą przekroczyć granicę o kilku; limit jest ogrodzeniem, nie rygorem.
+	przydzial, err := podagenci.PrzydzialOkna(ctx, a.repozytorium, z.WindowId, &ile)
+	if err != nil {
+		return shared.SubagentSpawnResponse{}, bladPodagentow(err)
+	}
+	if przydzial.Pelna() {
+		return shared.SubagentSpawnResponse{}, protocol.JakoError(protocol.NowyBlad(
+			shared.ErrorCodeConflict, "podagenci: "+przydzial.Powod))
+	}
+	if przydzial.Powod != "" {
+		a.zapisz("subagent.spawn: %s", przydzial.Powod)
+	}
+	ile = przydzial.Ile
 	powolani, err := a.repozytorium.ZalozPodagentow(ctx,
 		a.wierszePowolania(ctx, z, okno, ile))
 	if err != nil {
@@ -138,9 +154,9 @@ func (a *adapterPodagentow) biegOkna(ctx context.Context, okno dane.Okno) *int64
 	return nil
 }
 
-// puscWTle uruchamia pracę podagenta silnikiem kolejek, nie czekając na wynik.
+// puscWTle uruchamia pracę podagenta przez wykonawcę kolejek, nie czekając na wynik.
 //
-// Silnik niewpięty nie udaje wykonania: podagent zostaje wtedy w stanie
+// Program niewpięty nie udaje wykonania: podagent zostaje wtedy w stanie
 // `pending`, czyli powołany i nierozpoczęty, zamiast oznaczonego jako zrobiony
 // bez wykonawcy.
 func (a *adapterPodagentow) puscWTle(ctx context.Context, podagent dane.Podagent, okno dane.Okno) {
@@ -165,6 +181,7 @@ func (a *adapterPodagentow) puscWTle(ctx context.Context, podagent dane.Podagent
 	go func() {
 		// Odwołanie zwalnia się zawsze, inaczej wykaz prac rósłby z każdym powołaniem.
 		defer odwolaj()
+		defer odzyskajPanikeTla("praca podagenta " + podagent.Kod)
 		defer a.zapomnijPrace(podagent.Kod)
 		if err := a.wykonaj(zycie, podagent, okno); err != nil {
 			a.zapisz("subagent.spawn: praca podagenta %s nie doszła do skutku: %v", podagent.Kod, err)
@@ -178,7 +195,7 @@ func (a *adapterPodagentow) puscWTle(ctx context.Context, podagent dane.Podagent
 	}()
 }
 
-// wykonaj zakłada kolejkę podagenta, wiąże ją z jego wierszem i prowadzi pracę przez silnik, a po jej zakończeniu przepisuje stan pozycji na stan podagenta. Pozycja i wiązanie idą przed wejściem w stan `running`.
+// wykonaj zakłada kolejkę podagenta, wiąże ją z jego wierszem i prowadzi pracę przez wykonawcę, a po jej zakończeniu przepisuje stan pozycji na stan podagenta. Pozycja i wiązanie idą przed wejściem w stan `running`.
 func (a *adapterPodagentow) wykonaj(ctx context.Context, podagent dane.Podagent, okno dane.Okno) error {
 	kolejkaID, err := a.kolejki.repozytorium.UtworzKolejke(ctx, dane.Kolejka{
 		Nazwa: podagent.Kod, Rodzaj: rodzajKolejkiPodagenta, Stan: shared.QueueStatusIdle,
@@ -209,7 +226,7 @@ func (a *adapterPodagentow) wykonaj(ctx context.Context, podagent dane.Podagent,
 	return a.przepiszStanPozycji(ctx, podagent.Kod, kolejkaID, pozycjaID)
 }
 
-// przepiszStanPozycji przenosi stan pozycji kolejki na stan podagenta. Automat stanu jest jeden: cyklem życia zlecenia rządzi silnik kolejek, a wiersz podagenta jest jego odwzorowaniem dla panelu.
+// przepiszStanPozycji przenosi stan pozycji kolejki na stan podagenta. Automat stanu jest jeden: cyklem życia zlecenia rządzi wykonawca kolejek, a wiersz podagenta jest jego odwzorowaniem dla panelu.
 func (a *adapterPodagentow) przepiszStanPozycji(ctx context.Context,
 	kod string, kolejkaID, pozycjaID int64) error {
 

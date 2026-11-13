@@ -17,7 +17,7 @@ import type {
   AppValidationIssue,
   DeveloperFile,
 } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
 import { oglos } from './ogloszenie.ts';
@@ -706,7 +706,7 @@ async function sprawdzPakiet({ kanal, korzen, idOkna }: Otoczenie): Promise<void
   oglos(NAGLOWEK, `Pakiet ma ${uwagi.length} uwag.`, 'ostrzezenie');
 }
 
-/* Podpis idzie odwołaniem do klucza w sejfie rdzenia; materiał klucza nie
+/* Podpis idzie odwołaniem do klucza w magazynie poświadczeń rdzenia; materiał klucza nie
    przechodzi przez okno ani przez ogłoszenie. */
 async function podpiszPakiet({ kanal, korzen, idOkna }: Otoczenie, panel: string): Promise<void> {
   const cel = pakiet(idOkna());
@@ -892,7 +892,7 @@ async function dziennikUslugi({ kanal, korzen, idOkna }: Otoczenie): Promise<voi
   if (wynik.wynik.lines.length === 0) oglos(NAGLOWEK, 'Dziennik usługi jest pusty.');
 }
 
-/* Wartości tajne rdzeń oddaje odwołaniem do sejfu, nie treścią; wykaz nazywa
+/* Wartości tajne rdzeń oddaje odwołaniem do magazynu poświadczeń, nie treścią; wykaz nazywa
    odwołanie, żeby nie udawał, że zna wartość. */
 async function odczytajZmienne({ kanal, korzen, idOkna }: Otoczenie, panel: string):
 Promise<void> {
@@ -923,7 +923,7 @@ async function ustawZmienna({ kanal, korzen, idOkna }: Otoczenie, panel: string)
       { klucz: 'srodowisko', etykieta: 'Środowisko', wybor: SRODOWISKA },
       { klucz: 'nazwa', etykieta: 'Nazwa zmiennej', podpowiedz: 'PORT', wymagane: true },
       { klucz: 'wartosc', etykieta: 'Wartość jawna' },
-      { klucz: 'sejf', etykieta: 'Odwołanie do sejfu', podpowiedz: 'Zamiast wartości jawnej' },
+      { klucz: 'magazynPoswiadczen', etykieta: 'Odwołanie do sejfu', podpowiedz: 'Zamiast wartości jawnej' },
     ],
     wykonanie: 'Ustaw zmienną',
   });
@@ -932,7 +932,7 @@ async function ustawZmienna({ kanal, korzen, idOkna }: Otoczenie, panel: string)
     windowId: idOkna(),
     environment: (wartosci.srodowisko ?? AppDeployEnvironment.Dev) as AppDeployEnvironment,
     name: wartosci.nazwa ?? '',
-    ...(wartosci.sejf === '' ? { value: wartosci.wartosc } : { secretRef: wartosci.sejf }),
+    ...(wartosci.magazynPoswiadczen === '' ? { value: wartosci.wartosc } : { secretRef: wartosci.magazynPoswiadczen }),
   });
   if (!wynik.udany) {
     oglos(NAGLOWEK, wynik.blad?.message ?? 'Rdzeń odmówił ustawienia zmiennej.', 'ostrzezenie');

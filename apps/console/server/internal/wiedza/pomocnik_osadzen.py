@@ -117,8 +117,8 @@ def ksztaltWag(katalog):
     return sposob, normalizacja, wymiar
 
 
-def silnikNaWagachStojacych(model, katalog, ukladWag):
-    """Składa silnik na wagach, które już leżą w katalogu, bez pobierania.
+def osadzarkaNaWagachStojacych(model, katalog, ukladWag):
+    """Składa usługę osadzeń na wagach, które już leżą w katalogu, bez pobierania.
 
     Nazwa modelu zostaje ta z nastawy, bo pod nią rdzeń zapisuje każdą pozycję
     wskaźnika i pod nią zawęża odczyt przy szukaniu. Gdy biblioteka zna tę nazwę
@@ -145,8 +145,8 @@ def silnikNaWagachStojacych(model, katalog, ukladWag):
                          specific_model_path=katalog)
 
 
-def zbudujSilnik(model, katalog):
-    """Oddaje silnik osadzeń: na wagach stojących albo pobierający własne."""
+def zbudujOsadzarke(model, katalog):
+    """Oddaje usługę osadzeń: na wagach stojących albo pobierającą własne."""
     try:
         from fastembed import TextEmbedding
     except Exception as blad:
@@ -157,7 +157,7 @@ def zbudujSilnik(model, katalog):
     if ukladWag:
         # Odmowa tutaj jest innym brakiem niż przy pobieraniu: wagi już są na dysku.
         try:
-            return silnikNaWagachStojacych(model, katalog, ukladWag)
+            return osadzarkaNaWagachStojacych(model, katalog, ukladWag)
         except Brak:
             raise
         except Exception as blad:
@@ -185,16 +185,16 @@ def main():
     wagaMb = int(zlecenie.get("wagaMb") or 0)
 
     try:
-        silnik = zbudujSilnik(model, katalog)
+        osadzarka = zbudujOsadzarke(model, katalog)
     except Brak as nazwany:
         brak(nazwany.rodzaj, nazwany.powod, wagaMb)
 
-    # Wykaz tekstów pusty znaczy pytanie o gotowość silnika, nie żądanie osadzenia.
+    # Wykaz tekstów pusty znaczy pytanie o gotowość usługi osadzeń, nie żądanie osadzenia.
     if not teksty:
         odpowiedz({"ok": True, "model": model, "wymiar": 0, "wektory": []})
 
     try:
-        wektory = [[float(x) for x in w] for w in silnik.embed(teksty)]
+        wektory = [[float(x) for x in w] for w in osadzarka.embed(teksty)]
     except Exception as blad:  # noqa: BLE001
         brak("liczenie", "osadzanie nie powiodło się: " + str(blad), wagaMb)
 

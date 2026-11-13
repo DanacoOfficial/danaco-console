@@ -21,7 +21,7 @@ type adapteryModulow struct {
 	kolejki     *adapterKolejek
 	automatyki  *adapterAutomatyk
 	diagnostyka *adapterDiagnostyki
-	// mowa uruchamia pomocnika transkrypcji z tego samego uruchamiacza procesów co pozostałe moduły.
+	// mowa uruchamia pomocnika transkrypcji z tego samego portu Launcher procesów co pozostałe moduły.
 	mowa *adapterMowy
 	// doradcy prowadzi konsultację silniejszym modelem; stoi na rejestrze kanałów i dzienniku bazy.
 	doradcy *adapterDoradcow
@@ -34,21 +34,23 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	katalogRoboczy *KatalogRoboczy, telemetria *telemetriaPostepu,
 	szynaZdarzen Nadajnik, kanaly *models.Rejestr) adapteryModulow {
 
-	// Terminal i Developer stoją na tym samym uruchamiaczu procesów i rozstrzygaczu zasad izolacji.
-	terminal := nowyAdapterTerminala(nadzorca.Rejestr(), injection.UruchamiaczOkien()).
+	// Terminal i Developer stoją na tym samym porcie Launcher procesów i rozstrzygaczu zasad izolacji.
+	terminal := nowyAdapterTerminala(nadzorca.Rejestr(), injection.LauncherOkien()).
 		ZTrwaloscia(repozytoria.Terminal).
 		ZIzolacja(rozstrzygacz, katalogRoboczy).
 		ZKatalogiemDanych(m.Konfiguracja.KatalogDanych).
+		ZPrzynaleznoscia(przynaleznoscZRejestru{rejestr: nadzorca.Rejestr(), konta: repozytoria.KontoWlasciciela}).
+		ZKontami(repozytoria.KontoWlasciciela).
 		ZWyjsciem(szynaZdarzen)
 	przygotujTerminal(kontekst, terminal, m.Dziennik)
 
-	developer := nowyAdapterDevelopera(nadzorca.Rejestr(), injection.UruchamiaczOkien()).
+	developer := nowyAdapterDevelopera(nadzorca.Rejestr(), injection.LauncherOkien()).
 		ZTrwaloscia(repozytoria.Developer).
 		ZIzolacja(rozstrzygacz, katalogRoboczy).
 		ZKanalami(kanaly)
 	przygotujDevelopera(kontekst, developer, m.Dziennik)
 
-	// Jeden adapter kolejek służy domenie kolejek, MultitaskingAI i Automations — silnik jest jeden.
+	// Jeden adapter kolejek służy domenie kolejek, MultitaskingAI i Automations — wykonawca jest jeden.
 	kolejki := nowyAdapterKolejek(repozytoria.Kolejki).
 		ZSesjami(repozytoria.Sesje).
 		ZTelemetria(telemetria).
@@ -57,7 +59,7 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	// Automatyki stoją na tym samym adapterze kolejek, dzieląc port modułu i budzik harmonogramu.
 	automatyki := nowyAdapterAutomatyk(repozytoria.Automatyki).ZKolejkami(kolejki).
 		ZUkladem(repozytoria.UkladOrkiestracji).ZOknami(repozytoria.Okna).
-		ZSejfem(dane.NowySejfPlikowy(m.Konfiguracja.KatalogDanych)).
+		ZMagazynemPoswiadczen(dane.NowyMagazynPoswiadczenPlikowy(m.Konfiguracja.KatalogDanych)).
 		/* Poczta przebiegów: list o zakończeniu idzie na adres konta, do którego
 		   należy automatyka. Konto nadawcze bierze się z nastaw startowych —
 		   adapter ustawień powstaje przy montażu portów, później niż moduły. */
@@ -70,8 +72,8 @@ func zlozAdapteryModulow(kontekst context.Context, m Montaz, repozytoria *dane.Z
 	diagnostyka := nowyAdapterDiagnostyki(kontekst, repozytoria.Diagnostyka)
 	diagnostyka.PodepnijDziennik(m.Dziennik)
 
-	// Silnik mowy stoi na uruchamiaczu i źródłach izolacji tych samych co Terminal i Developer.
-	mowaModulu := nowyAdapterMowy(injection.UruchamiaczOkien()).
+	// Program mowy stoi na porcie Launcher i źródłach izolacji tych samych co Terminal i Developer.
+	mowaModulu := nowyAdapterMowy(injection.LauncherOkien()).
 		ZIzolacja(rozstrzygacz, katalogRoboczy)
 	if m.Baza != nil {
 		mowaModulu = mowaModulu.ZDziennikiem(mowa.NowyDziennik(m.Baza.DB))

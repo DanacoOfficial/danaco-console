@@ -33,7 +33,7 @@ const (
 	przedrostekPromptuDesign = "prompt-"
 
 	// Magazyn zasobów leży w katalogu danych rdzenia, obok magazynu biblioteki
-	// i sejfu poświadczeń — przeżywa restart tak samo jak wiersz w bazie.
+	// i magazynu poświadczeń — przeżywa restart tak samo jak wiersz w bazie.
 	podkatalogDesignu        = "design"
 	podkatalogZasobowDesignu = "zasoby"
 )

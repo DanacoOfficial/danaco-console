@@ -11,10 +11,10 @@ import (
 
 // Utrwalenie wyboru eksperta w wierszu okna: drugie ogniwo obok pamięci nadzorcy, nie druga prawda.
 
-// ZeStrazaEksperta wpina straż zakresu eksperta. Bez niej nałożenie idzie bez
+// ZeGuardEksperta wpina mechanizm guard zakresu eksperta. Bez niego nałożenie idzie bez
 // sprawdzenia — stanem wyjściowym platformy jest pełny dostęp.
-func (a *adapterOkien) ZeStrazaEksperta(straz StrazEksperta) *adapterOkien {
-	a.straz = straz
+func (a *adapterOkien) ZeGuardEksperta(guard GuardEksperta) *adapterOkien {
+	a.guard = guard
 	return a
 }
 
@@ -38,8 +38,8 @@ func (a *adapterOkien) utrwalAgentaOkna(ctx context.Context, idOkna string, agen
 		return nil
 	}
 	// Zakres eksperta czytany jest tutaj, bo tutaj ekspert wchodzi do okna.
-	if a.straz != nil && kod != "" {
-		if err := a.straz.SprawdzModulOkna(ctx, kod, wiersz.ModulID); err != nil {
+	if a.guard != nil && kod != "" {
+		if err := a.guard.SprawdzModulOkna(ctx, kod, wiersz.ModulID); err != nil {
 			return err
 		}
 	}

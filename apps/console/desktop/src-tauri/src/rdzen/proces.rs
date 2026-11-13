@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 
 use crate::dziennik;
-use crate::ustawienia::{Ustawienia, ZMIENNA_PORT, ZMIENNA_SEKRET_NAWIAZANIA};
+use crate::settings::{Ustawienia, ZMIENNA_PORT, ZMIENNA_SEKRET_NAWIAZANIA};
 
 /// Nazwa pliku wykonywalnego rdzenia obok powłoki. Ustala ją katalog programu
 /// rdzenia (`server/cmd/danaco-console`); powłoka szuka go w swoim katalogu,
@@ -29,13 +29,15 @@ pub fn uruchom_obok(ustawienia: &Ustawienia) -> Option<Child> {
     }
     let plik = plik_rdzenia()?;
     let sekret = ustawienia.sekret_dla_rdzenia();
-    let dziecko = Command::new(&plik)
+    let mut polecenie = Command::new(&plik);
+    polecenie
         .env(ZMIENNA_SEKRET_NAWIAZANIA, &sekret)
         .env(ZMIENNA_PORT, ustawienia.port().to_string())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn();
+        .stderr(Stdio::null());
+    bez_okna_konsoli(&mut polecenie);
+    let dziecko = polecenie.spawn();
     match dziecko {
         Ok(dziecko) => {
             ustawienia.odnotuj_proces_poboczny(sekret);
@@ -54,6 +56,19 @@ pub fn uruchom_obok(ustawienia: &Ustawienia) -> Option<Child> {
         }
     }
 }
+
+/// Powłoka nie ma konsoli (`windows_subsystem = "windows"`), więc rdzeń będący
+/// programem konsolowym dostałby od systemu własne, widoczne okno konsoli na
+/// cały czas pracy. Poza Windows polecenie zostaje bez zmian.
+#[cfg(windows)]
+fn bez_okna_konsoli(polecenie: &mut Command) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    polecenie.creation_flags(CREATE_NO_WINDOW);
+}
+
+#[cfg(not(windows))]
+fn bez_okna_konsoli(_polecenie: &mut Command) {}
 
 /// Wygasza proces poboczny rdzenia przy zamknięciu powłoki; rdzeń zostawiony
 /// żywy trzymałby port zajęty do następnego uruchomienia maszyny.

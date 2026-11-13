@@ -1,5 +1,5 @@
-// Plik obsługuje siedem komend rodziny aod.* nakładki Always On Display: stan
-// nakładki, wysłanie wiadomości, polecenie głosowe, komplet kontekstu,
+// Plik obsługuje siedem komend rodziny aod.* warstwy overlay Always On Display: stan
+// warstwy overlay, wysłanie wiadomości, polecenie głosowe, komplet kontekstu,
 // podpowiedzi oraz przypięcie i odpięcie obserwowanego procesu.
 package core
 
@@ -17,10 +17,10 @@ import (
 	"danacoconsole/shared"
 )
 
-// adapterNakladkiAod wypełnia port NakladkaAod, składając odpowiedź kontraktu
+// adapterOverlayAod wypełnia port OverlayAod, składając odpowiedź kontraktu
 // z bytów, które zna telemetria, nadzorca sesji, port rozmowy, moduł
 // Assistant i katalog akcji.
-type adapterNakladkiAod struct {
+type adapterOverlayAod struct {
 	nadzorca   *session.Nadzorca
 	telemetria *telemetriaPostepu
 	obecnosc   *rejestrObecnosci
@@ -30,14 +30,14 @@ type adapterNakladkiAod struct {
 	komplety   zrodloKompletuOkna
 	urzadzenia dane.RepozytoriumUrzadzen
 	przypiecia *pamiecPrzypiecAod
-	// wyciszenia jest magazynem wyciszeń nakładki i sygnałów klas zdarzeń,
+	// wyciszenia jest magazynem wyciszeń warstwy overlay i sygnałów klas zdarzeń,
 	// trwałym w bazie danych.
-	wyciszenia dane.RepozytoriumWyciszenNakladki
+	wyciszenia dane.RepozytoriumWyciszenOverlay
 }
 
-// zlecenieGlosoweAsystenta jest tą częścią modułu Assistant, której nakładka
+// zlecenieGlosoweAsystenta jest tą częścią modułu Assistant, której warstwa overlay
 // naprawdę używa. Zlecenie asystenta ma w rdzeniu jednego właściciela
-// — moduł Assistant — i nakładka go nie dubluje.
+// — moduł Assistant — i warstwa overlay go nie dubluje.
 type zlecenieGlosoweAsystenta interface {
 	PolecenieGlosowe(ctx context.Context,
 		z shared.AssistantVoiceCommandRequest) (shared.AssistantVoiceCommandResponse, error)
@@ -47,16 +47,16 @@ type zlecenieGlosoweAsystenta interface {
 // Wypełnia je adapter przenoszenia kontekstu — ten sam, którym jedzie
 // `context.transfer`, bo komplet okna jest jeden.
 type zrodloKompletuOkna interface {
-	KompletOkna(idOkna string, ograniczenieHistorii int) (shared.ContextBundle, error)
+	KompletOkna(ctx context.Context, idOkna string, ograniczenieHistorii int) (shared.ContextBundle, error)
 }
 
-// nowyAdapterNakladkiAod wiąże nakładkę z nadzorcą sesji, rejestrem telemetrii
+// nowyAdapterOverlayAod wiąże warstwę overlay z nadzorcą sesji, rejestrem telemetrii
 // i rejestrem obecności. Pamięć przypięć powstaje od razu — przypięcie procesu
 // ma działać także wtedy, gdy pozostałych źródeł nie wpięto.
-func nowyAdapterNakladkiAod(nadzorca *session.Nadzorca, telemetria *telemetriaPostepu,
-	obecnosc *rejestrObecnosci) *adapterNakladkiAod {
+func nowyAdapterOverlayAod(nadzorca *session.Nadzorca, telemetria *telemetriaPostepu,
+	obecnosc *rejestrObecnosci) *adapterOverlayAod {
 
-	return &adapterNakladkiAod{
+	return &adapterOverlayAod{
 		nadzorca:   nadzorca,
 		telemetria: telemetria,
 		obecnosc:   obecnosc,
@@ -65,55 +65,55 @@ func nowyAdapterNakladkiAod(nadzorca *session.Nadzorca, telemetria *telemetriaPo
 }
 
 // ZRozmowa wpina port rozmowy — drogę, którą `aod.chat.send` zakłada
-// wiadomość w rozmowie prowadzonej przez nakładkę.
-func (a *adapterNakladkiAod) ZRozmowa(r Rozmowa) *adapterNakladkiAod {
+// wiadomość w rozmowie prowadzonej przez warstwę overlay.
+func (a *adapterOverlayAod) ZRozmowa(r Rozmowa) *adapterOverlayAod {
 	a.rozmowa = r
 	return a
 }
 
 // ZAsystentem wpina moduł Assistant — jedynego właściciela zleceń asystenta,
-// z którego nakładka odczytuje polecenie głosowe.
-func (a *adapterNakladkiAod) ZAsystentem(z zlecenieGlosoweAsystenta) *adapterNakladkiAod {
+// z którego warstwa overlay odczytuje polecenie głosowe.
+func (a *adapterOverlayAod) ZAsystentem(z zlecenieGlosoweAsystenta) *adapterOverlayAod {
 	a.asystent = z
 	return a
 }
 
 // ZPodpowiedziami wpina katalog akcji — źródło pozycji `aod.suggestion`
-// pokazywanych w nakładce jako podpowiedzi.
-func (a *adapterNakladkiAod) ZPodpowiedziami(r *RejestrAkcji) *adapterNakladkiAod {
+// pokazywanych w warstwie overlay jako podpowiedzi.
+func (a *adapterOverlayAod) ZPodpowiedziami(r *RejestrAkcji) *adapterOverlayAod {
 	a.akcje = r
 	return a
 }
 
-// ZKontekstem wpina magazyn kompletu kontekstu okien, z którego nakładka
+// ZKontekstem wpina magazyn kompletu kontekstu okien, z którego warstwa overlay
 // odczytuje komplet dla okna żądania.
-func (a *adapterNakladkiAod) ZKontekstem(z zrodloKompletuOkna) *adapterNakladkiAod {
+func (a *adapterOverlayAod) ZKontekstem(z zrodloKompletuOkna) *adapterOverlayAod {
 	a.komplety = z
 	return a
 }
 
-// ZUrzadzeniami wpina katalog maszyn. Bez niego nakładka nie ma jak sprawdzić
+// ZUrzadzeniami wpina katalog maszyn. Bez niego warstwa overlay nie ma jak sprawdzić
 // urządzenia wskazanego przez żądanie i mówi to wprost, zamiast przyjmować
 // identyfikator, którego nikt nie potwierdził.
-func (a *adapterNakladkiAod) ZUrzadzeniami(r dane.RepozytoriumUrzadzen) *adapterNakladkiAod {
+func (a *adapterOverlayAod) ZUrzadzeniami(r dane.RepozytoriumUrzadzen) *adapterOverlayAod {
 	a.urzadzenia = r
 	return a
 }
 
 // ── aod.status.get ──────────────────────────────────────────────────────────
 
-// StanNakladki obsługuje `aod.status.get`: oddaje stan nakładki Always On
-// Display — urządzenie, kartę i okno pokazywane w nakładce, procesy
+// StanOverlay obsługuje `aod.status.get`: oddaje stan warstwy overlay Always On
+// Display — urządzenie, kartę i okno pokazywane w warstwie overlay, procesy
 // przypięte do obserwacji i liczbę procesów w biegu.
-func (a *adapterNakladkiAod) StanNakladki(ctx context.Context,
+func (a *adapterOverlayAod) StanOverlay(ctx context.Context,
 	z shared.AodStatusGetRequest) (shared.AodStatusGetResponse, error) {
 
-	urzadzenie, err := a.urzadzenieNakladki(ctx, z.DeviceId)
+	urzadzenie, err := a.urzadzenieOverlay(ctx, z.DeviceId)
 	if err != nil {
 		return shared.AodStatusGetResponse{}, err
 	}
 	if a.telemetria == nil {
-		return shared.AodStatusGetResponse{}, bladBrakuSkladnikaNakladki(
+		return shared.AodStatusGetResponse{}, bladBrakuSkladnikaOverlay(
 			"rejestr telemetrii postępu")
 	}
 	stan := shared.AodStatus{
@@ -122,7 +122,7 @@ func (a *adapterNakladkiAod) StanNakladki(ctx context.Context,
 		RunningProcessCount: a.procesyWBiegu(),
 		UpdatedAt:           time.Now().UTC().UnixMilli(),
 	}
-	// Okno i karta w nakładce biorą się z ostatniego punktu pracy; brak
+	// Okno i karta w warstwie overlay biorą się z ostatniego punktu pracy; brak
 	// pracy zostawia pola puste.
 	if okno, jest := a.oknoOstatniejCzynnosci(); jest {
 		stan.ActiveWindowId = tekstOpcjonalny(okno.Id)
@@ -137,7 +137,7 @@ func (a *adapterNakladkiAod) StanNakladki(ctx context.Context,
 // procesyWBiegu liczy procesy telemetrii o stanie `running`. Kontrakt pyta
 // o procesy w biegu, więc `pending`, `paused` i stany końcowe do liczby nie
 // wchodzą.
-func (a *adapterNakladkiAod) procesyWBiegu() int {
+func (a *adapterOverlayAod) procesyWBiegu() int {
 	biegnace := 0
 	for _, odpis := range a.telemetria.Odpisy() {
 		if odpis.Stan == shared.ProgressStatusRunning {
@@ -150,21 +150,21 @@ func (a *adapterNakladkiAod) procesyWBiegu() int {
 // ── aod.observe.attach ──────────────────────────────────────────────────────
 
 // PrzypnijObserwacje obsługuje `aod.observe.attach`: przypina proces do
-// obserwacji w nakładce wskazanego urządzenia, odmawiając kodem `not_found`,
+// obserwacji w warstwie overlay wskazanego urządzenia, odmawiając kodem `not_found`,
 // gdy rejestr telemetrii procesu nie zna.
-func (a *adapterNakladkiAod) PrzypnijObserwacje(ctx context.Context,
+func (a *adapterOverlayAod) PrzypnijObserwacje(ctx context.Context,
 	z shared.AodObserveAttachRequest) (shared.AodObserveAttachResponse, error) {
 
-	urzadzenie, err := a.urzadzenieNakladki(ctx, z.DeviceId)
+	urzadzenie, err := a.urzadzenieOverlay(ctx, z.DeviceId)
 	if err != nil {
 		return shared.AodObserveAttachResponse{}, err
 	}
 	if z.ProcessId == "" {
-		return shared.AodObserveAttachResponse{}, bladZadaniaNakladki(
+		return shared.AodObserveAttachResponse{}, bladZadaniaOverlay(
 			"przypięcie obserwacji bez wskazania procesu")
 	}
 	if a.telemetria == nil {
-		return shared.AodObserveAttachResponse{}, bladBrakuSkladnikaNakladki(
+		return shared.AodObserveAttachResponse{}, bladBrakuSkladnikaOverlay(
 			"rejestr telemetrii postępu")
 	}
 	if !a.czyProcesZnany(z.ProcessId) {
@@ -179,23 +179,23 @@ func (a *adapterNakladkiAod) PrzypnijObserwacje(ctx context.Context,
 // ── aod.observe.detach ──────────────────────────────────────────────────────
 
 // OdepnijObserwacje obsługuje `aod.observe.detach`: zdejmuje proces z
-// obserwacji w nakładce wskazanego urządzenia, odmawiając kodem `not_found`,
+// obserwacji w warstwie overlay wskazanego urządzenia, odmawiając kodem `not_found`,
 // gdy przypięcia nie było.
-func (a *adapterNakladkiAod) OdepnijObserwacje(ctx context.Context,
+func (a *adapterOverlayAod) OdepnijObserwacje(ctx context.Context,
 	z shared.AodObserveDetachRequest) (shared.AodObserveDetachResponse, error) {
 
-	urzadzenie, err := a.urzadzenieNakladki(ctx, z.DeviceId)
+	urzadzenie, err := a.urzadzenieOverlay(ctx, z.DeviceId)
 	if err != nil {
 		return shared.AodObserveDetachResponse{}, err
 	}
 	if z.ProcessId == "" {
-		return shared.AodObserveDetachResponse{}, bladZadaniaNakladki(
+		return shared.AodObserveDetachResponse{}, bladZadaniaOverlay(
 			"odpięcie obserwacji bez wskazania procesu")
 	}
 	if !a.przypiecia.odepnij(urzadzenie, z.ProcessId) {
 		return shared.AodObserveDetachResponse{}, protocol.JakoError(protocol.NowyBlad(
 			shared.ErrorCodeNotFound, "nakładka AOD: proces "+z.ProcessId+
-				" nie jest przypięty do obserwacji "+opisNakladki(urzadzenie)))
+				" nie jest przypięty do obserwacji "+opisOverlay(urzadzenie)))
 	}
 	return shared.AodObserveDetachResponse{
 		AttachedProcessIds: a.przypiecia.Wykaz(urzadzenie),
@@ -204,7 +204,7 @@ func (a *adapterNakladkiAod) OdepnijObserwacje(ctx context.Context,
 
 // czyProcesZnany mówi, czy rejestr telemetrii zna proces o tym
 // identyfikatorze, rozstrzygając, czy przypięcie wskazuje byt istniejący.
-func (a *adapterNakladkiAod) czyProcesZnany(idProcesu string) bool {
+func (a *adapterOverlayAod) czyProcesZnany(idProcesu string) bool {
 	for _, odpis := range a.telemetria.Odpisy() {
 		if odpis.Id == idProcesu {
 			return true
@@ -215,9 +215,9 @@ func (a *adapterNakladkiAod) czyProcesZnany(idProcesu string) bool {
 
 // ── ustalenia wspólne żądań ─────────────────────────────────────────────────
 
-// urzadzenieNakladki sprawdza urządzenie wskazane w żądaniu i oddaje klucz
-// nakładki; żądanie bez urządzenia daje klucz pusty zamiast odmowy.
-func (a *adapterNakladkiAod) urzadzenieNakladki(ctx context.Context,
+// urzadzenieOverlay sprawdza urządzenie wskazane w żądaniu i oddaje klucz
+// warstwy overlay; żądanie bez urządzenia daje klucz pusty zamiast odmowy.
+func (a *adapterOverlayAod) urzadzenieOverlay(ctx context.Context,
 	wskazane *string) (string, error) {
 
 	kod := wartoscTekstu(wskazane)
@@ -225,11 +225,11 @@ func (a *adapterNakladkiAod) urzadzenieNakladki(ctx context.Context,
 		return "", nil
 	}
 	if a.urzadzenia == nil {
-		return "", bladBrakuSkladnikaNakladki("katalog urządzeń")
+		return "", bladBrakuSkladnikaOverlay("katalog urządzeń")
 	}
 	numer, err := strconv.ParseInt(kod, 10, 64)
 	if err != nil || numer <= 0 {
-		return "", bladZadaniaNakladki("identyfikator urządzenia " + strconv.Quote(kod) +
+		return "", bladZadaniaOverlay("identyfikator urządzenia " + strconv.Quote(kod) +
 			" nie jest identyfikatorem katalogu urządzeń")
 	}
 	if _, err := a.urzadzenia.Pobierz(ctx, numer); errors.Is(err, dane.ErrBrakWiersza) {
@@ -241,12 +241,12 @@ func (a *adapterNakladkiAod) urzadzenieNakladki(ctx context.Context,
 	return kod, nil
 }
 
-// oknoZadania ustala okno, którego dotyczy żądanie nakładki: wskazane
+// oknoZadania ustala okno, którego dotyczy żądanie warstwy overlay: wskazane
 // wprost, okno karty sesji albo — gdy żądanie nie wskazało niczego — okno
 // ostatniego punktu pracy odnotowanego przez telemetrię.
-func (a *adapterNakladkiAod) oknoZadania(idOkna, idSesji *string) (session.Okno, error) {
+func (a *adapterOverlayAod) oknoZadania(idOkna, idSesji *string) (session.Okno, error) {
 	if a.nadzorca == nil {
-		return session.Okno{}, bladBrakuSkladnikaNakladki("nadzorca sesji i okien")
+		return session.Okno{}, bladBrakuSkladnikaOverlay("nadzorca sesji i okien")
 	}
 	if id := wartoscTekstu(idOkna); id != "" {
 		okno, err := a.nadzorca.Rejestr().Okno(id)
@@ -269,8 +269,8 @@ func (a *adapterNakladkiAod) oknoZadania(idOkna, idSesji *string) (session.Okno,
 
 // oknoKartySesji wskazuje okno karty sesji: to, w którym praca szła ostatnio,
 // a bez takiego zapisu — pierwsze okno otwarte. Karta bez otwartego okna nie ma
-// czego pokazać nakładce i mówi to odmową, nie pustką.
-func (a *adapterNakladkiAod) oknoKartySesji(idSesji string) (session.Okno, error) {
+// czego pokazać warstwie overlay i mówi to odmową, nie pustką.
+func (a *adapterOverlayAod) oknoKartySesji(idSesji string) (session.Okno, error) {
 	if _, err := a.nadzorca.Rejestr().Sesja(idSesji); err != nil {
 		return session.Okno{}, bladSesji(err)
 	}
@@ -303,7 +303,7 @@ func (a *adapterNakladkiAod) oknoKartySesji(idSesji string) (session.Okno, error
 // oknoOstatniejCzynnosci oddaje okno ostatniego punktu pracy, o ile nadal jest
 // otwarte. Ślad okna już zamkniętego nie opisuje niczego, więc nie zastępuje
 // odpowiedzi.
-func (a *adapterNakladkiAod) oknoOstatniejCzynnosci() (session.Okno, bool) {
+func (a *adapterOverlayAod) oknoOstatniejCzynnosci() (session.Okno, bool) {
 	if a.obecnosc == nil || a.nadzorca == nil {
 		return session.Okno{}, false
 	}
@@ -319,7 +319,7 @@ func (a *adapterNakladkiAod) oknoOstatniejCzynnosci() (session.Okno, bool) {
 }
 
 // Ostatnie oddaje najświeższy punkt pracy spośród wszystkich okien. Bliźniak
-// metod `Okno` i `Sesja`, osobny dlatego, że nakładka pyta nie o wskazany byt,
+// metod `Okno` i `Sesja`, osobny dlatego, że warstwa overlay pyta nie o wskazany byt,
 // lecz o to, gdzie praca szła ostatnio.
 func (p *pamiecCzynnosci) Ostatnie() (czynnoscOkna, bool) {
 	if p == nil {
@@ -339,45 +339,45 @@ func (p *pamiecCzynnosci) Ostatnie() (czynnoscOkna, bool) {
 	return najswiezszy, najswiezszy.IdOkna != ""
 }
 
-// ── pamięć przypięć nakładki ────────────────────────────────────────────────
+// ── pamięć przypięć warstwy overlay ────────────────────────────────────────────────
 
-// pamiecPrzypiecAod wiąże nakładkę urządzenia z procesami przypiętymi do
-// obserwacji. Klucz pusty jest nakładką żądania bez urządzenia — jedną, tak
+// pamiecPrzypiecAod wiąże warstwę overlay urządzenia z procesami przypiętymi do
+// obserwacji. Klucz pusty jest warstwą overlay żądania bez urządzenia — jedną, tak
 // jak jeden jest Operator.
 type pamiecPrzypiecAod struct {
-	mu       sync.RWMutex
-	nakladki map[string]map[string]struct{}
+	mu      sync.RWMutex
+	overlay map[string]map[string]struct{}
 }
 
 // nowaPamiecPrzypiecAod zakłada pustą pamięć przypięć, gotową do przyjęcia
 // pierwszego przypięcia procesu.
 func nowaPamiecPrzypiecAod() *pamiecPrzypiecAod {
-	return &pamiecPrzypiecAod{nakladki: map[string]map[string]struct{}{}}
+	return &pamiecPrzypiecAod{overlay: map[string]map[string]struct{}{}}
 }
 
-// przypnij dopisuje proces do obserwacji nakładki. Przypięcie powtórzone nie
+// przypnij dopisuje proces do obserwacji warstwy overlay. Przypięcie powtórzone nie
 // zmienia niczego — wykaz jest zbiorem, nie dziennikiem.
-func (p *pamiecPrzypiecAod) przypnij(nakladka, idProcesu string) {
+func (p *pamiecPrzypiecAod) przypnij(overlay, idProcesu string) {
 	if p == nil || idProcesu == "" {
 		return
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if p.nakladki[nakladka] == nil {
-		p.nakladki[nakladka] = map[string]struct{}{}
+	if p.overlay[overlay] == nil {
+		p.overlay[overlay] = map[string]struct{}{}
 	}
-	p.nakladki[nakladka][idProcesu] = struct{}{}
+	p.overlay[overlay][idProcesu] = struct{}{}
 }
 
-// odepnij zdejmuje proces z obserwacji nakładki i mówi, czy było co
+// odepnij zdejmuje proces z obserwacji warstwy overlay i mówi, czy było co
 // zdejmować, żeby wołający rozróżnił zmianę od braku zmiany.
-func (p *pamiecPrzypiecAod) odepnij(nakladka, idProcesu string) bool {
+func (p *pamiecPrzypiecAod) odepnij(overlay, idProcesu string) bool {
 	if p == nil {
 		return false
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	procesy, jest := p.nakladki[nakladka]
+	procesy, jest := p.overlay[overlay]
 	if !jest {
 		return false
 	}
@@ -386,22 +386,22 @@ func (p *pamiecPrzypiecAod) odepnij(nakladka, idProcesu string) bool {
 	}
 	delete(procesy, idProcesu)
 	if len(procesy) == 0 {
-		delete(p.nakladki, nakladka)
+		delete(p.overlay, overlay)
 	}
 	return true
 }
 
-// Wykaz oddaje procesy przypięte do nakładki, uporządkowane po identyfikatorze
-// — nakładka ma wyglądać tak samo przy każdym odczycie. Wykaz jest zawsze
+// Wykaz oddaje procesy przypięte do warstwy overlay, uporządkowane po identyfikatorze
+// — warstwa overlay ma wyglądać tak samo przy każdym odczycie. Wykaz jest zawsze
 // tablicą, nigdy brakiem wartości: pusta obserwacja to fakt, nie cisza.
-func (p *pamiecPrzypiecAod) Wykaz(nakladka string) []string {
+func (p *pamiecPrzypiecAod) Wykaz(overlay string) []string {
 	procesy := []string{}
 	if p == nil {
 		return procesy
 	}
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	for idProcesu := range p.nakladki[nakladka] {
+	for idProcesu := range p.overlay[overlay] {
 		procesy = append(procesy, idProcesu)
 	}
 	sort.Strings(procesy)
@@ -410,25 +410,25 @@ func (p *pamiecPrzypiecAod) Wykaz(nakladka string) []string {
 
 // ── odmowy ──────────────────────────────────────────────────────────────────
 
-// bladZadaniaNakladki nazywa żądanie niezgodne z kontraktem — błąd
+// bladZadaniaOverlay nazywa żądanie niezgodne z kontraktem — błąd
 // Operatora, nie rdzenia, i wraca kodem walidacji.
-func bladZadaniaNakladki(powod string) error {
+func bladZadaniaOverlay(powod string) error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeValidationFailed,
 		"nakładka AOD: "+powod))
 }
 
-// bladBrakuSkladnikaNakladki nazywa składnik rdzenia, którego nie wpięto.
+// bladBrakuSkladnikaOverlay nazywa składnik rdzenia, którego nie wpięto.
 // Odpowiedź pusta byłaby tu ciszą udającą wynik.
-func bladBrakuSkladnikaNakladki(byt string) error {
+func bladBrakuSkladnikaOverlay(byt string) error {
 	return protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 		"nakładka AOD: "+byt+" niewpięty — odpowiedzi nie ma skąd złożyć"))
 }
 
-// opisNakladki nazywa nakładkę w treści odmowy: urządzenia albo tę jedyną,
+// opisOverlay nazywa warstwę overlay w treści odmowy: urządzenia albo tę jedyną,
 // gdy żądanie urządzenia nie wskazało.
-func opisNakladki(nakladka string) string {
-	if nakladka == "" {
+func opisOverlay(overlay string) string {
+	if overlay == "" {
 		return "nakładki bez wskazanego urządzenia"
 	}
-	return "nakładki urządzenia " + nakladka
+	return "nakładki urządzenia " + overlay
 }

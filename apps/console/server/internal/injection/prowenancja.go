@@ -8,15 +8,15 @@ import (
 )
 
 // Prowenancja opisuje, co dokładnie poszło do modelu: wiersz argumentów, prompt
-// systemowy, ustawienia i skrót nakładki. Jest wyłącznie zapisem warunków
+// systemowy, ustawienia i skrót warstwy overlay. Jest wyłącznie zapisem warunków
 // wywołania — niczego nie dopuszcza ani nie wstrzymuje.
 type Prowenancja struct {
 	Program         string   `json:"program"`
 	Argv            []string `json:"argv"`
 	PromptSystemowy string   `json:"systemPrompt"`
-	TrybNakladki    string   `json:"overlayMode"`
-	WarstwyNakladki []string `json:"overlayLayers"`
-	SkrotNakladki   string   `json:"overlayHash"`
+	TrybOverlay     string   `json:"overlayMode"`
+	WarstwyOverlay  []string `json:"overlayLayers"`
+	SkrotOverlay    string   `json:"overlayHash"`
 	Model           string   `json:"model"`
 	ModelZapasowy   string   `json:"fallbackModel"`
 	Naklad          string   `json:"effort"`
@@ -37,14 +37,14 @@ type Prowenancja struct {
 
 // ZlozProwenancje zbiera prowenancję jednej próby wywołania. Próba druga
 // i dalsze wynikają z rotacji konta; powód zmiany niesie pole PowodProby.
-func ZlozProwenancje(u Ustawienia, n Nakladka, argv []string, konto Konto, proba int, powod string) Prowenancja {
+func ZlozProwenancje(u Ustawienia, n Overlay, argv []string, konto Konto, proba int, powod string) Prowenancja {
 	return Prowenancja{
 		Program:         u.Program,
 		Argv:            argv,
 		PromptSystemowy: n.Prompt(),
-		TrybNakladki:    trybNakladki(n),
-		WarstwyNakladki: n.NazwyWarstw(),
-		SkrotNakladki:   n.Skrot(),
+		TrybOverlay:     trybOverlay(n),
+		WarstwyOverlay:  n.NazwyWarstw(),
+		SkrotOverlay:    n.Skrot(),
 		Model:           u.Model,
 		ModelZapasowy:   u.ModelZapasowy,
 		Naklad:          u.Naklad,
@@ -78,7 +78,7 @@ func zrodloKonta(u Ustawienia, konto Konto, proba int) string {
 	}
 }
 
-func trybNakladki(n Nakladka) string {
+func trybOverlay(n Overlay) string {
 	if n.Tryb == TrybZastap {
 		return TrybZastap
 	}

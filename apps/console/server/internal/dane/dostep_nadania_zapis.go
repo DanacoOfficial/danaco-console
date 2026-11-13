@@ -155,7 +155,7 @@ func (r *repozytoriumNadan) Usun(ctx context.Context, id int64) error {
 }
 
 // trafienieNadania odróżnia zapis zatrzymany przez granicę konta (ErrKolizjaWiersza)
-// od zapisu w wiersz, którego nie ma (ErrBrakWiersza); silnik obu przypadków nie rozróżnia.
+// od zapisu w wiersz, którego nie ma (ErrBrakWiersza); system bazy danych obu przypadków nie rozróżnia.
 func (r *repozytoriumNadan) trafienieNadania(ctx context.Context, transakcja *sql.Tx,
 	wynik sql.Result, id int64) error {
 

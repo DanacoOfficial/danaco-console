@@ -1,5 +1,5 @@
 // Plik doprowadza do zapytania kanału katalog roboczy sesji i konfigurację
-// mostów MCP okna rozmowy, dwa różne byty pochodzące z osobnych dróg
+// serwerów MCP okna rozmowy, dwa różne byty pochodzące z osobnych dróg
 // rozstrzygania.
 package core
 
@@ -18,10 +18,10 @@ func (a *adapterRozmowy) ZKatalogiemRoboczym(k *KatalogRoboczy) *adapterRozmowy 
 	return a
 }
 
-// ZMostami wpina składacz konfiguracji mostów MCP okna rozmowy do zapytania
+// ZSerweramiMcp wpina składacz konfiguracji serwerów MCP okna rozmowy do zapytania
 // kierowanego do kanału modelu.
-func (a *adapterRozmowy) ZMostami(m *mostyOkna) *adapterRozmowy {
-	a.mosty = m
+func (a *adapterRozmowy) ZSerweramiMcp(m *serweryMcpOkna) *adapterRozmowy {
+	a.serweryMcp = m
 	return a
 }
 
@@ -32,7 +32,7 @@ func (a *adapterRozmowy) ZParametramiWykonania(p ParametryWykonania) *adapterRoz
 	return a
 }
 
-// uzupelnijSrodowisko dokłada do zapytania katalog sesji, konfigurację mostów
+// uzupelnijSrodowisko dokłada do zapytania katalog sesji, konfigurację serwerów MCP
 // oraz parametry wykonania z konfiguracji, osobno od czystej funkcji
 // zapytanieKanalu.
 func (a *adapterRozmowy) uzupelnijSrodowisko(ctx context.Context, okno session.Okno,
@@ -42,10 +42,10 @@ func (a *adapterRozmowy) uzupelnijSrodowisko(ctx context.Context, okno session.O
 		return
 	}
 	zapytanie.KatalogSesji = a.katalogSesji(okno)
-	if a.mosty != nil {
-		// Konfiguracja MCP okna niesie mosty z nadań i narzędzia platformy pod jednym przełącznikiem.
+	if a.serweryMcp != nil {
+		// Konfiguracja MCP okna niesie serwery MCP z nadań i narzędzia platformy pod jednym przełącznikiem.
 		zapytanie.KonfiguracjaMCP = a.zKonfiguracjaZestawu(ctx, okno,
-			a.mosty.tekstZNarzedziami(ctx, okno.Id))
+			a.serweryMcp.tekstZNarzedziami(ctx, okno.Id))
 	}
 	a.uzupelnijWykonanie(ctx, okno, zapytanie)
 }

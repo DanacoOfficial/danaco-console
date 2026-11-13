@@ -1,4 +1,4 @@
-// Plik wybiera cel działania i wyprowadza stan kolejki, dopełniając silnik wykonania pytaniami
+// Plik wybiera cel działania i wyprowadza stan kolejki, dopełniając wykonawcę kolejki pytaniami
 // pobocznymi, które da się sprawdzić bez dotykania bazy.
 package core
 

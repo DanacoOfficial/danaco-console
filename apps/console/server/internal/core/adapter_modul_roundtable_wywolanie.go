@@ -38,7 +38,7 @@ func (a *adapterDebaty) wywolajModelDebaty(ctx context.Context,
 		Wiadomosc: nowyIdentyfikator(przedrostekWypowiedzi),
 		Tresc:     tresc,
 		Kanal:     kanal,
-		Nakladka:  models.Nakladka{ProfilRoli: promptSystemowy},
+		Overlay:   models.Overlay{ProfilRoli: promptSystemowy},
 	}
 	if err := a.kanaly.Wyslij(ctx, zapytanie, ujscie); err != nil {
 		return "", odmowaKanaluDebaty(kanal, err)

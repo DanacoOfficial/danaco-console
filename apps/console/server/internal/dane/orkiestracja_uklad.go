@@ -1,5 +1,5 @@
 // Plik gromadzi trzy dopełnienia układu zależności — bramkę dołączenia, grupę
-// kroków i krok wycofujący — oraz spięcie kolejek automatyki z silnikiem
+// kroków i krok wycofujący — oraz spięcie kolejek automatyki z wykonawcą kolejek
 // środowiska MultitaskingAI, zapisane w tabelach rodziny orkiestracja.
 package dane
 
@@ -44,7 +44,7 @@ type SpiecieMultitaskingu struct {
 
 // RepozytoriumUkladuOrkiestracji jest kontraktem trzech dopełnień układu
 // zależności — bramek, grup i kompensacji — oraz spięcia kolejek automatyki
-// z silnikiem MultitaskingAI.
+// z wykonawcą kolejek MultitaskingAI.
 type RepozytoriumUkladuOrkiestracji interface {
 	BramkiUkladu(ctx context.Context, automatykaID int64) ([]BramkaUkladu, error)
 	ZapiszBramkeUkladu(ctx context.Context, automatykaID int64, bramka BramkaUkladu) error
@@ -327,7 +327,7 @@ func (r *repozytoriumUkladuOrkiestracji) ZapiszKompensacjeUkladu(ctx context.Con
 	return nil
 }
 
-// SpiecieAutomatyki oddaje stan spięcia automatyki z silnikiem kolejek
+// SpiecieAutomatyki oddaje stan spięcia automatyki z wykonawcą kolejek
 // środowiska MultitaskingAI wraz z kolejkami objętymi spięciem.
 func (r *repozytoriumUkladuOrkiestracji) SpiecieAutomatyki(ctx context.Context,
 	automatykaID int64, kodAutomatyki string) (SpiecieMultitaskingu, error) {
@@ -357,7 +357,7 @@ func (r *repozytoriumUkladuOrkiestracji) SpiecieAutomatyki(ctx context.Context,
 	return stan, nil
 }
 
-// ZapiszSpiecieAutomatyki spina albo rozłącza kolejki automatyki z silnikiem
+// ZapiszSpiecieAutomatyki spina albo rozłącza kolejki automatyki z wykonawcą
 // kolejek środowiska MultitaskingAI: przestawia rodzaj kolejek i wiąże je
 // z oknem roli, a rozłączenie zdejmuje to wiązanie.
 func (r *repozytoriumUkladuOrkiestracji) ZapiszSpiecieAutomatyki(ctx context.Context,

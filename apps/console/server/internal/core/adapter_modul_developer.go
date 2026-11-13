@@ -29,8 +29,8 @@ type adapterDevelopera struct {
 	sesjeDebugowania *rejestrSesjiDebugowania
 	// okna daje tryb uprawnień okna, sesję i listę katalogów roboczych; bez niego moduł nie tknie pliku.
 	okna *session.Rejestr
-	// uruchamiacz jest portem warstwy kanału — jedyną drogą startu procesu.
-	uruchamiacz session.Uruchamiacz
+	// launcher jest portem warstwy kanału — jedyną drogą startu procesu.
+	launcher session.Launcher
 	// rozstrzygacz i katalog składają zasady izolacji obowiązujące w oknie oraz katalog zastępczy.
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
@@ -39,13 +39,13 @@ type adapterDevelopera struct {
 	przyrost func(context.Context, shared.ChangeKind, shared.DeveloperBuild, string)
 }
 
-// nowyAdapterDevelopera wiąże port z rejestrem okien i uruchamiaczem procesów, oddając adapter gotowy do dalszego wpięcia zależności.
-func nowyAdapterDevelopera(okna *session.Rejestr, uruchamiacz session.Uruchamiacz) *adapterDevelopera {
+// nowyAdapterDevelopera wiąże port z rejestrem okien i portem launcher procesów, oddając adapter gotowy do dalszego wpięcia zależności.
+func nowyAdapterDevelopera(okna *session.Rejestr, launcher session.Launcher) *adapterDevelopera {
 	return &adapterDevelopera{
 		rejestr:          nowyRejestrBudowan(),
 		sesjeDebugowania: nowyRejestrSesjiDebugowania(),
 		okna:             okna,
-		uruchamiacz:      uruchamiacz,
+		launcher:         launcher,
 	}
 }
 

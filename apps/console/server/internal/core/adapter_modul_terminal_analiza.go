@@ -45,7 +45,7 @@ type analizatorPowloki struct {
 
 // narzedzieShellCheck, narzedzieShfmt i narzedziePowerShell są programami
 // analizy zmierzonymi na maszynie rdzenia. Deklaracje stoją tutaj, a sonda
-// startowa bierze je stąd (`zaleznosci_zewnetrzne.go`).
+// startowa bierze je stąd (`external_dependencies.go`).
 var (
 	narzedzieShellCheck = zewnetrzne.Narzedzie{
 		Nazwa: "ShellCheck", Program: "shellcheck", Pakiet: "shellcheck", Nexus: "shellcheck",
@@ -87,15 +87,15 @@ var analizatory = map[shared.TerminalShell]analizatorPowloki{
 		rozszerzenie: ".ps1",
 		argumenty: func(sciezka string) []string {
 			return []string{"-NoLogo", "-NoProfile", "-NonInteractive", "-Command",
-				"Invoke-ScriptAnalyzer -Path '" + sciezka +
-					"' | Select-Object Line,Column,Severity,Message,RuleName | ConvertTo-Json -Compress -AsArray"}
+				"Invoke-ScriptAnalyzer -Path " + cudzyslowPowerShell(sciezka) +
+					" | Select-Object Line,Column,Severity,Message,RuleName | ConvertTo-Json -Compress -AsArray"}
 		},
 		czytaj: func(wyjscie, _ string) []shared.TerminalLintFinding {
 			return uwagiPowerShell(wyjscie)
 		},
 		formatowanie: func(sciezka string) (zewnetrzne.Narzedzie, []string) {
 			return narzedziePowerShell, []string{"-NoLogo", "-NoProfile", "-NonInteractive",
-				"-Command", "Invoke-Formatter -ScriptDefinition (Get-Content -Raw '" + sciezka + "')"}
+				"-Command", "Invoke-Formatter -ScriptDefinition (Get-Content -Raw " + cudzyslowPowerShell(sciezka) + ")"}
 		},
 	},
 	shared.TerminalShellNode: {
@@ -193,7 +193,7 @@ func (a *adapterTerminala) SprawdzSkrypt(ctx context.Context,
 			Analyzer:          analizator.narzedzie.Nazwa + " (" + analizator.narzedzie.Program + ")",
 		}, nil
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.TerminalScriptLintResponse{}, bladWykonaniaTerminala(
 			"serwer nie ma uruchamiacza procesów, więc nie uruchomi programu analizy")
 	}
@@ -208,7 +208,7 @@ func (a *adapterTerminala) SprawdzSkrypt(ctx context.Context,
 		AnalyzerAvailable: true,
 		Analyzer:          analizator.narzedzie.Nazwa + " (" + analizator.narzedzie.Program + ")",
 	}
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, session.Okno{}, session.Zasady{},
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, session.Okno{}, session.Zasady{},
 		session.Obszar{}, analizator.narzedzie, analizator.argumenty(sciezka),
 		filepath.Dir(sciezka), granicaCzasuAnalizy)
 	// Kod wyjścia różny od zera jest wynikiem analizy, nie usterką rdzenia.
@@ -226,7 +226,7 @@ func (a *adapterTerminala) SprawdzSkrypt(ctx context.Context,
 	if z.Format != nil && *z.Format && analizator.formatowanie != nil {
 		narzedzie, argumenty := analizator.formatowanie(sciezka)
 		if zewnetrzne.Stoi(narzedzie) {
-			sformatowane, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, session.Okno{},
+			sformatowane, err := zewnetrzne.Wolaj(ctx, a.launcher, session.Okno{},
 				session.Zasady{}, session.Obszar{}, narzedzie, argumenty,
 				filepath.Dir(sciezka), granicaCzasuAnalizy)
 			// Formatowanie nieudane nie unieważnia analizy; pole treści
@@ -410,4 +410,11 @@ func wagaUwagi(poziom string) shared.TerminalLintSeverity {
 // uruchamianiu albo obsłudze programu analizy.
 func bladWykonaniaTerminala(powod string) error {
 	return protocolBladTerminala(shared.ErrorCodeInternalError, powod)
+}
+
+// cudzyslowPowerShell ujmuje napis w apostrofy PowerShella, podwajając
+// apostrofy w środku (inaczej ścieżka z apostrofem psuje polecenie albo
+// wstrzykuje do niego obce).
+func cudzyslowPowerShell(napis string) string {
+	return napisPowerShell(napis)
 }

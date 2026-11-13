@@ -230,7 +230,7 @@ func wersjaEkspertaKontraktu(kodAgenta string, w dane.WersjaAgenta) shared.Agent
 		Summary:  wskaznikTekstu(w.Powod),
 		Author:   wskaznikTekstu(w.Autor),
 		Checksum: wskaznikTekstu(sumaTozsamosci(w)),
-		Mode:     trybWarstwyKontraktu(w.TrybNakladki),
+		Mode:     trybWarstwyKontraktu(w.TrybOverlay),
 	}
 	if chwila, ok := chwilaZapisu(w.Zapisano); ok {
 		wersja.CreatedAt = chwila
@@ -244,7 +244,7 @@ func sumaTozsamosci(w dane.WersjaAgenta) string {
 		w.Nazwa, w.Opis, w.InstrukcjeSystemowe,
 		wartoscWskaznikaTekstu(w.KanalKod), wartoscWskaznikaTekstu(w.Model),
 		wartoscWskaznikaTekstu(w.Transport), w.ParametryJSON,
-		w.ImieWlasne, w.Favikon, w.UstawieniaJSON, w.TrybNakladki,
+		w.ImieWlasne, w.Favikon, w.UstawieniaJSON, w.TrybOverlay,
 	}, "\x1f")))
 	return hex.EncodeToString(skrot[:])
 }
@@ -258,7 +258,7 @@ func wartoscWskaznikaTekstu(tekst *string) string {
 	return *tekst
 }
 
-// trybWarstwyKontraktu przekłada tryb nakładki promptu na wyliczenie kontraktu.
+// trybWarstwyKontraktu przekłada tryb warstwy overlay promptu na wyliczenie kontraktu.
 // Trzeci stan niesie brak wartości, nie trzecia wartość wyliczenia: pusty tryb
 // znaczy prompt globalny, więc pole wychodzi puste.
 func trybWarstwyKontraktu(tryb string) *shared.IdentityMode {

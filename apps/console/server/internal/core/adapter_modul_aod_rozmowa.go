@@ -1,4 +1,4 @@
-// Cztery komendy nakładki AOD, które nie dotyczą obserwacji procesów:
+// Cztery komendy warstwy overlay AOD, które nie dotyczą obserwacji procesów:
 // wiadomość, komplet kontekstu, podpowiedzi i polecenie głosowe. Wiadomość
 // idzie portem rozmowy, polecenie głosowe idzie modułem Assistant, a
 // podpowiedzi pochodzą z katalogu akcji.
@@ -15,19 +15,19 @@ import (
 
 // ── aod.chat.send ───────────────────────────────────────────────────────────
 
-// WyslijZNakladki obsługuje `aod.chat.send`. Oddaje obok odpowiedzi kontraktu
+// WyslijZOverlay obsługuje `aod.chat.send`. Oddaje obok odpowiedzi kontraktu
 // całą przyjętą wiadomość — rozgłoszenie `message.changed` należy do uchwytu
 // i bez treści wiadomości nie miałoby czego rozgłosić.
-func (a *adapterNakladkiAod) WyslijZNakladki(ctx context.Context,
+func (a *adapterOverlayAod) WyslijZOverlay(ctx context.Context,
 	z shared.AodChatSendRequest) (shared.AodChatSendResponse, shared.Message, error) {
 
 	if z.Text == "" {
 		return shared.AodChatSendResponse{}, shared.Message{},
-			bladZadaniaNakladki("wiadomość z nakładki bez treści")
+			bladZadaniaOverlay("wiadomość z nakładki bez treści")
 	}
 	if a.rozmowa == nil {
 		return shared.AodChatSendResponse{}, shared.Message{},
-			bladBrakuSkladnikaNakladki("port rozmowy")
+			bladBrakuSkladnikaOverlay("port rozmowy")
 	}
 	okno, err := a.oknoZadania(z.WindowId, z.SessionId)
 	if err != nil {
@@ -53,22 +53,22 @@ func (a *adapterNakladkiAod) WyslijZNakladki(ctx context.Context,
 
 // ── aod.context.get ─────────────────────────────────────────────────────────
 
-// KontekstNakladki obsługuje `aod.context.get`: oddaje komplet kontekstu okna
+// KontekstOverlay obsługuje `aod.context.get`: oddaje komplet kontekstu okna
 // — ten sam, który przenosi `context.transfer` i który zasila Context
-// Panel. Magazyn kompletu jest jeden na cały rdzeń; nakładka czyta z niego,
+// Panel. Magazyn kompletu jest jeden na cały rdzeń; warstwa overlay czyta z niego,
 // a nie z drugiego, własnego.
-func (a *adapterNakladkiAod) KontekstNakladki(_ context.Context,
+func (a *adapterOverlayAod) KontekstOverlay(ctx context.Context,
 	z shared.AodContextGetRequest) (shared.AodContextGetResponse, error) {
 
 	if a.komplety == nil {
-		return shared.AodContextGetResponse{}, bladBrakuSkladnikaNakladki(
+		return shared.AodContextGetResponse{}, bladBrakuSkladnikaOverlay(
 			"magazyn kompletu kontekstu okien")
 	}
 	okno, err := a.oknoZadania(z.WindowId, z.SessionId)
 	if err != nil {
 		return shared.AodContextGetResponse{}, err
 	}
-	komplet, err := a.komplety.KompletOkna(okno.Id, wartoscLiczby(z.HistoryLimit))
+	komplet, err := a.komplety.KompletOkna(ctx, okno.Id, wartoscLiczby(z.HistoryLimit))
 	if err != nil {
 		return shared.AodContextGetResponse{}, err
 	}
@@ -77,19 +77,19 @@ func (a *adapterNakladkiAod) KontekstNakladki(_ context.Context,
 
 // KompletOkna oddaje komplet kontekstu wskazanego okna wraz z historią rozmowy
 // przyciętą do granicy żądania. Granica niedodatnia nie zawęża niczego.
-func (a *adapterPrzenoszenia) KompletOkna(idOkna string,
+func (a *adapterPrzenoszenia) KompletOkna(ctx context.Context, idOkna string,
 	ograniczenieHistorii int) (shared.ContextBundle, error) {
 
 	if a == nil || a.nadzorca == nil {
-		return shared.ContextBundle{}, bladBrakuSkladnikaNakladki(
+		return shared.ContextBundle{}, bladBrakuSkladnikaOverlay(
 			"magazyn kompletu kontekstu okien")
 	}
 	okno, err := a.nadzorca.Rejestr().Okno(idOkna)
 	if err != nil {
 		return shared.ContextBundle{}, bladSesji(err)
 	}
-	komplet := uzupelnijZrodlem(a.magazyn.Odczytaj(okno.Id), okno,
-		a.projekt(okno.IdSesji), a.historiaZGranica(okno.Id, ograniczenieHistorii))
+	komplet := uzupelnijZrodlem(a.magazyn.Odczytaj(ctx, okno.Id), okno,
+		a.projekt(okno.IdSesji), a.historiaZGranica(ctx, okno.Id, ograniczenieHistorii))
 	// Granica dotyczy kompletu, nie samego odczytu dziennika.
 	komplet.HistoryMessageIds = ogonOdwolan(komplet.HistoryMessageIds, ograniczenieHistorii)
 	return komplet, nil
@@ -97,7 +97,7 @@ func (a *adapterPrzenoszenia) KompletOkna(idOkna string,
 
 // historiaZGranica odczytuje identyfikatory wiadomości okna, najwyżej tyle, ile
 // dopuszcza granica; granica niedodatnia nie zawęża wykazu wiadomości.
-func (a *adapterPrzenoszenia) historiaZGranica(idOkna string, granica int) []string {
+func (a *adapterPrzenoszenia) historiaZGranica(ctx context.Context, idOkna string, granica int) []string {
 	if a.historia == nil {
 		return nil
 	}
@@ -105,12 +105,12 @@ func (a *adapterPrzenoszenia) historiaZGranica(idOkna string, granica int) []str
 	if granica > 0 {
 		ograniczenie = &granica
 	}
-	wiadomosci, _ := a.historia.Wykaz(idOkna, nil, ograniczenie)
+	wiadomosci, _ := a.historia.Wykaz(ctx, idOkna, nil, ograniczenie)
 	return identyfikatoryWiadomosci(wiadomosci)
 }
 
 // ogonOdwolan zostawia najwyżej tyle ostatnich odwołań, ile dopuszcza granica.
-// Historia rośnie w przód, więc obcięcie idzie od początku — nakładce potrzebne
+// Historia rośnie w przód, więc obcięcie idzie od początku — warstwie overlay potrzebne
 // są wiadomości najświeższe, nie najstarsze.
 func ogonOdwolan(odwolania []string, granica int) []string {
 	if granica <= 0 || len(odwolania) <= granica {
@@ -124,11 +124,11 @@ func ogonOdwolan(odwolania []string, granica int) []string {
 // Podpowiedzi obsługuje aod.suggestion: oddaje podpowiedzi następnego kroku
 // w kolejności ważności, od bytu najwęższego (okno) do najszerszego (cała
 // platforma), złożone z pozycji katalogu akcji.
-func (a *adapterNakladkiAod) Podpowiedzi(ctx context.Context,
+func (a *adapterOverlayAod) Podpowiedzi(ctx context.Context,
 	z shared.AodSuggestionRequest) (shared.AodSuggestionResponse, error) {
 
 	if a.akcje == nil {
-		return shared.AodSuggestionResponse{}, bladBrakuSkladnikaNakladki("katalog akcji")
+		return shared.AodSuggestionResponse{}, bladBrakuSkladnikaOverlay("katalog akcji")
 	}
 	okno, jest, err := a.oknoPodpowiedzi(z)
 	if err != nil {
@@ -151,7 +151,7 @@ func (a *adapterNakladkiAod) Podpowiedzi(ctx context.Context,
 // byt nieistniejący jest odmawiane; żądanie niewskazujące niczego odmowy nie
 // dostaje — zostają wtedy podpowiedzi całej platformy, bo są prawdziwe
 // niezależnie od okna.
-func (a *adapterNakladkiAod) oknoPodpowiedzi(
+func (a *adapterOverlayAod) oknoPodpowiedzi(
 	z shared.AodSuggestionRequest) (session.Okno, bool, error) {
 
 	if idProcesu := wartoscTekstu(z.ProcessId); idProcesu != "" {
@@ -171,9 +171,9 @@ func (a *adapterNakladkiAod) oknoPodpowiedzi(
 // oknoProcesu wskazuje okno procesu obserwowanego. Proces nieznany rejestrowi
 // telemetrii jest bytem nieistniejącym — odpowiedź złożona z podpowiedzi
 // globalnych byłaby wtedy ciszą udającą wynik.
-func (a *adapterNakladkiAod) oknoProcesu(idProcesu string) (session.Okno, bool, error) {
+func (a *adapterOverlayAod) oknoProcesu(idProcesu string) (session.Okno, bool, error) {
 	if a.telemetria == nil {
-		return session.Okno{}, false, bladBrakuSkladnikaNakladki("rejestr telemetrii postępu")
+		return session.Okno{}, false, bladBrakuSkladnikaOverlay("rejestr telemetrii postępu")
 	}
 	for _, odpis := range a.telemetria.Odpisy() {
 		if odpis.Id != idProcesu {
@@ -202,7 +202,7 @@ type zasiegPodpowiedzi struct {
 // pozycjeZasiegow zbiera pozycje katalogu akcji od bytu najwęższego do
 // najszerszego, bez powtórzeń. Kolejność zasięgów jest kolejnością ważności
 // podpowiedzi: to, co dotyczy tego okna, stoi przed tym, co dotyczy platformy.
-func (a *adapterNakladkiAod) pozycjeZasiegow(ctx context.Context, okno session.Okno,
+func (a *adapterOverlayAod) pozycjeZasiegow(ctx context.Context, okno session.Okno,
 	jest bool) []AkcjaKatalogu {
 
 	zasiegi := []zasiegPodpowiedzi{}
@@ -232,7 +232,7 @@ func (a *adapterNakladkiAod) pozycjeZasiegow(ctx context.Context, okno session.O
 // pozycjeZasiegu odczytuje czynne pozycje jednego zasięgu i porządkuje je
 // kolejnością katalogu, tą samą drogą przez port Akcje, którą czyta
 // action.list.
-func (a *adapterNakladkiAod) pozycjeZasiegu(ctx context.Context, poziom shared.ConfigScope,
+func (a *adapterOverlayAod) pozycjeZasiegu(ctx context.Context, poziom shared.ConfigScope,
 	klucz string, oknoZnane bool) []AkcjaKatalogu {
 
 	if poziom != shared.ConfigScopeGlobal && klucz == "" {
@@ -262,7 +262,7 @@ func (a *adapterNakladkiAod) pozycjeZasiegu(ctx context.Context, poziom shared.C
 }
 
 // warunekSpelniony mówi, czy podpowiedź da się w ogóle wykonać z tego, co
-// nakładka ma w ręku: rozstrzyga wyłącznie warunek okna i karty sesji, resztę
+// warstwa overlay ma w ręku: rozstrzyga wyłącznie warunek okna i karty sesji, resztę
 // wymaganych bytów uznaje za niespełnioną.
 func warunekSpelniony(pozycja AkcjaKatalogu, oknoZnane bool) bool {
 	warunek := wartoscTekstu(pozycja.Requires)
@@ -298,20 +298,20 @@ func podpowiedzZAkcji(pozycja AkcjaKatalogu, okno session.Okno, jest bool,
 
 // ── aod.voice.command ───────────────────────────────────────────────────────
 
-// PolecenieGlosoweNakladki obsługuje aod.voice.command: kieruje polecenie
-// wydane w nakładce do modułu Assistant i oddaje założone zlecenie. Żądanie
+// PolecenieGlosoweOverlay obsługuje aod.voice.command: kieruje polecenie
+// wydane w warstwie overlay do modułu Assistant i oddaje założone zlecenie. Żądanie
 // bez transkrypcji i bez nagrania odmawia, bo nie ma czego wykonać.
-func (a *adapterNakladkiAod) PolecenieGlosoweNakladki(ctx context.Context,
+func (a *adapterOverlayAod) PolecenieGlosoweOverlay(ctx context.Context,
 	z shared.AodVoiceCommandRequest) (shared.AodVoiceCommandResponse, error) {
 
 	transkrypcja := wartoscTekstu(z.Transcript)
 	nagranie := wartoscTekstu(z.AudioRef)
 	if transkrypcja == "" && nagranie == "" {
-		return shared.AodVoiceCommandResponse{}, bladZadaniaNakladki(
+		return shared.AodVoiceCommandResponse{}, bladZadaniaOverlay(
 			"polecenie głosowe bez transkrypcji i bez odnośnika do nagrania")
 	}
 	if a.asystent == nil {
-		return shared.AodVoiceCommandResponse{}, bladBrakuSkladnikaNakladki("moduł Assistant")
+		return shared.AodVoiceCommandResponse{}, bladBrakuSkladnikaOverlay("moduł Assistant")
 	}
 	okno, err := a.oknoZadania(z.WindowId, z.SessionId)
 	if err != nil {
@@ -332,7 +332,7 @@ func (a *adapterNakladkiAod) PolecenieGlosoweNakladki(ctx context.Context,
 	}, nil
 }
 
-// Zgodność adaptera przenoszenia z kształtem, którego potrzebuje nakładka,
+// Zgodność adaptera przenoszenia z kształtem, którego potrzebuje warstwa overlay,
 // sprawdzana jest przy kompilacji — wpięcie w montażu nie rozjedzie się po
 // cichu.
 var _ zrodloKompletuOkna = (*adapterPrzenoszenia)(nil)

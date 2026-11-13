@@ -9,16 +9,16 @@ import (
 	"strings"
 )
 
-// PrzedrostekSejfu znakuje odwołanie wskazujące wpis sejfu poświadczeń,
+// PrzedrostekMagazynuPoswiadczen znakuje odwołanie wskazujące wpis magazynu poświadczeń,
 // a nie zmienną środowiskową otoczenia procesu.
-const PrzedrostekSejfu = "sejf:"
+const PrzedrostekMagazynuPoswiadczen = "sejf:"
 
 // Rodzaje źródła poświadczenia. Wartości są częścią zdania dla Operatora, więc
 // brzmią po polsku i w dopełniaczu — wchodzą w „poświadczeniem z ...".
 const (
-	// ZrodloSejf — odwołanie wskazuje wpis sejfu poświadczeń, a nie nazwę
+	// ZrodloMagazynPoswiadczen — odwołanie wskazuje wpis magazynu poświadczeń, a nie nazwę
 	// zmiennej środowiskowej otoczenia procesu.
-	ZrodloSejf = "sejf"
+	ZrodloMagazynPoswiadczen = "sejf"
 	// ZrodloSrodowisko — odwołanie jest nazwą zmiennej środowiskowej,
 	// odczytywanej z otoczenia procesu w chwili wywołania.
 	ZrodloSrodowisko = "środowisko"
@@ -34,10 +34,10 @@ type Poswiadczenie struct {
 	// Odwolanie jest zapisem z wiersza rejestru, w całości („sejf:konto-firmowe"
 	// albo „OPENAI_API_KEY").
 	Odwolanie string
-	// Zrodlo mówi, jaką drogą odwołanie się rozwiązuje: ZrodloSejf,
+	// Zrodlo mówi, jaką drogą odwołanie się rozwiązuje: ZrodloMagazynPoswiadczen,
 	// ZrodloSrodowisko albo ZrodloBrak.
 	Zrodlo string
-	// Byt jest nazwą samego wpisu, bez przedrostka sejfu.
+	// Byt jest nazwą samego wpisu, bez przedrostka magazynu poświadczeń.
 	Byt string
 }
 
@@ -49,25 +49,25 @@ func RozpoznajPoswiadczenie(odwolanie string) Poswiadczenie {
 	if oczyszczone == "" {
 		return Poswiadczenie{Zrodlo: ZrodloBrak}
 	}
-	if byt, jest := strings.CutPrefix(oczyszczone, PrzedrostekSejfu); jest {
+	if byt, jest := strings.CutPrefix(oczyszczone, PrzedrostekMagazynuPoswiadczen); jest {
 		return Poswiadczenie{
 			Odwolanie: oczyszczone,
-			Zrodlo:    ZrodloSejf,
+			Zrodlo:    ZrodloMagazynPoswiadczen,
 			Byt:       strings.TrimSpace(byt),
 		}
 	}
 	return Poswiadczenie{Odwolanie: oczyszczone, Zrodlo: ZrodloSrodowisko, Byt: oczyszczone}
 }
 
-// ZSejfu odpowiada, czy poświadczenie idzie z sejfu. Osobna metoda, bo pytanie
+// ZMagazynuPoswiadczen odpowiada, czy poświadczenie idzie z magazynu poświadczeń. Osobna metoda, bo pytanie
 // pada w kilku miejscach, a porównanie z napisem rozjeżdża się przy literówce.
-func (p Poswiadczenie) ZSejfu() bool { return p.Zrodlo == ZrodloSejf }
+func (p Poswiadczenie) ZMagazynuPoswiadczen() bool { return p.Zrodlo == ZrodloMagazynPoswiadczen }
 
 // Opis nazywa źródło poświadczenia tak, jak ma je przeczytać człowiek.
 // Wchodzi w środek zdania, więc zaczyna się małą literą i nie ma kropki.
 func (p Poswiadczenie) Opis() string {
 	switch p.Zrodlo {
-	case ZrodloSejf:
+	case ZrodloMagazynPoswiadczen:
 		return "poświadczeniem z sejfu, wpis „" + p.Byt + "”"
 	case ZrodloSrodowisko:
 		return "poświadczeniem ze zmiennej środowiskowej " + p.Byt
@@ -84,7 +84,7 @@ const WskazanieOdwolania = "channel.update (pole config, klucz „credentialRef�
 // które kontrakt rzeczywiście ma.
 func (p Poswiadczenie) Naprawa() string {
 	switch p.Zrodlo {
-	case ZrodloSejf:
+	case ZrodloMagazynPoswiadczen:
 		return "naprawa: zapisać ważny klucz w sejfie pod wpisem „" + p.Byt +
 			"” komendą account.update (pole credential; przy koncie nowym account.add), " +
 			"albo wskazać kanałowi inne odwołanie komendą " + WskazanieOdwolania
@@ -93,7 +93,7 @@ func (p Poswiadczenie) Naprawa() string {
 			" i uruchomić serwer ponownie — zmienna czytana jest przy wysyłce, " +
 			"z otoczenia procesu serwera; trwalej: przenieść klucz do sejfu " +
 			"(account.update, pole credential) i wskazać kanałowi odwołanie „" +
-			PrzedrostekSejfu + "<nazwa konta>” komendą " + WskazanieOdwolania
+			PrzedrostekMagazynuPoswiadczen + "<nazwa konta>” komendą " + WskazanieOdwolania
 	default:
 		return "naprawa: wskazać kanałowi odwołanie do poświadczenia komendą " +
 			WskazanieOdwolania + " — punkt końcowy żąda uwierzytelnienia, " +
@@ -341,7 +341,7 @@ func skroc(tresc string) string {
 	if len(tresc) <= granicaKomunikatu {
 		return tresc
 	}
-	return strings.TrimSpace(tresc[:granicaKomunikatu]) + "…"
+	return strings.TrimSpace(strings.TrimSuffix(przytnijDoBajtow(tresc, granicaKomunikatu), "…")) + "…"
 }
 
 // najkrotszySekret jest progiem, poniżej którego wycinanie robi więcej szkody

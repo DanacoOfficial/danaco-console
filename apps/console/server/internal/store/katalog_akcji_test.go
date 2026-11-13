@@ -109,8 +109,8 @@ func pozycjeBezPokrycia(pozycje []pozycjaKatalogu, komendy map[string]bool) []st
 	return bezPokrycia
 }
 
-// TestZaporaKataloguWykrywaAtrape dowodzi, że zapora katalogu akcji naprawdę wykrywa wiersz udający działającą kontrolkę.
-func TestZaporaKataloguWykrywaAtrape(t *testing.T) {
+// TestZaporaKataloguWykrywaMock dowodzi, że zapora katalogu akcji naprawdę wykrywa wiersz udający działającą kontrolkę.
+func TestZaporaKataloguWykrywaMock(t *testing.T) {
 	komendy := komendyKontraktu(t)
 	if komendy["komenda.ktorej.nie.ma"] {
 		t.Fatal("kontrakt niesie komendę użytą w tym sprawdzianie jako nieistniejącą — " +

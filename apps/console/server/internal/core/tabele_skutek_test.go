@@ -12,11 +12,11 @@ import (
 	"danacoconsole/shared"
 )
 
-// tabelaUprzazSprawdzianu składa adapter modułu nad bazą sprawdzianu.
+// tabelaTestRunnerSprawdzianu składa adapter modułu nad bazą sprawdzianu.
 //
 // Adapter woła się wprost, bo wpięcie tych komend do rejestru robi prowadzący
 // odcinek — sprawdzian nie ma prawa czekać na cudzą robotę, żeby zmierzyć swoją.
-func tabelaUprzazSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
+func tabelaTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
 	t.Helper()
 	zmontowany, zycie, _ := zmontujDoPomiaruSkutku(t)
 	dokument := dokumentZTrescia(t, zmontowany, zycie, "okno-tabele",
@@ -96,7 +96,7 @@ func tabelaRoznicaMiar(pierwsza, druga float64) float64 {
 // TestTabelaWstawionaMaSiatkeISzerokosci mierzy założenie tabeli: pełna siatka,
 // policzone szerokości i powtarzanie wiersza nagłówkowego.
 func TestTabelaWstawionaMaSiatkeISzerokosci(t *testing.T) {
-	adapter, zycie, dokument := tabelaUprzazSprawdzianu(t)
+	adapter, zycie, dokument := tabelaTestRunnerSprawdzianu(t)
 
 	wstawiona, err := adapter.WstawTabele(zycie, shared.StudioTableInsertRequest{
 		DocumentId: dokument, Offset: 0, Rows: 3, Columns: 4,
@@ -123,7 +123,7 @@ func TestTabelaWstawionaMaSiatkeISzerokosci(t *testing.T) {
 // scalenie komórek nie ma prawa zostawić szerokości zerowych, a treść komórek
 // wchłoniętych nie ma prawa przepaść.
 func TestTabelaPoScaleniuMaPoliczoneSzerokosci(t *testing.T) {
-	adapter, zycie, dokument := tabelaUprzazSprawdzianu(t)
+	adapter, zycie, dokument := tabelaTestRunnerSprawdzianu(t)
 
 	komorki, err := json.Marshal([]shared.StudioTableCell{
 		{Row: 1, Column: 0, Text: wskaznik("lewa")},
@@ -169,7 +169,7 @@ func TestTabelaPoScaleniuMaPoliczoneSzerokosci(t *testing.T) {
 // TestTabelaSortowanieOmijaNaglowek mierzy sortowanie: wiersz nagłówkowy stoi na
 // miejscu, a wiersze zawartości idą w porządku liczbowym CAŁE.
 func TestTabelaSortowanieOmijaNaglowek(t *testing.T) {
-	adapter, zycie, dokument := tabelaUprzazSprawdzianu(t)
+	adapter, zycie, dokument := tabelaTestRunnerSprawdzianu(t)
 
 	komorki, err := json.Marshal([]shared.StudioTableCell{
 		{Row: 0, Column: 0, Text: wskaznik("Pozycja")},
@@ -257,7 +257,7 @@ func TestTabelaZamianaTekstuNaTabeleZdejmujeTekst(t *testing.T) {
 // TestTabelaZamianaNaTekstOddajeBilansPominiec pilnuje uczciwości: scalenie
 // i postać komórek nie przechodzą do tekstu i nie wolno tego przemilczeć.
 func TestTabelaZamianaNaTekstOddajeBilansPominiec(t *testing.T) {
-	adapter, zycie, dokument := tabelaUprzazSprawdzianu(t)
+	adapter, zycie, dokument := tabelaTestRunnerSprawdzianu(t)
 
 	wstawiona, err := adapter.WstawTabele(zycie, shared.StudioTableInsertRequest{
 		DocumentId: dokument, Offset: 0, Rows: 2, Columns: 2,
@@ -298,7 +298,7 @@ func TestTabelaZamianaNaTekstOddajeBilansPominiec(t *testing.T) {
 // TestTabelaUsuniecieCalejSiatkiOdmawia pilnuje granicy: tabela bez ani jednego
 // wiersza nie jest tabelą i rdzeń mówi, czym się ją usuwa.
 func TestTabelaUsuniecieCalejSiatkiOdmawia(t *testing.T) {
-	adapter, zycie, dokument := tabelaUprzazSprawdzianu(t)
+	adapter, zycie, dokument := tabelaTestRunnerSprawdzianu(t)
 
 	wstawiona, err := adapter.WstawTabele(zycie, shared.StudioTableInsertRequest{
 		DocumentId: dokument, Offset: 0, Rows: 2, Columns: 2,
@@ -322,7 +322,7 @@ func TestTabelaUsuniecieCalejSiatkiOdmawia(t *testing.T) {
 // TestTabelaWstawienieKolumnyZachowujeSzerokosci mierzy, że kolumna wstawiona
 // nie jest kolumną zerowej szerokości.
 func TestTabelaWstawienieKolumnyZachowujeSzerokosci(t *testing.T) {
-	adapter, zycie, dokument := tabelaUprzazSprawdzianu(t)
+	adapter, zycie, dokument := tabelaTestRunnerSprawdzianu(t)
 
 	wstawiona, err := adapter.WstawTabele(zycie, shared.StudioTableInsertRequest{
 		DocumentId: dokument, Offset: 0, Rows: 2, Columns: 2,
@@ -350,7 +350,7 @@ func TestTabelaWstawienieKolumnyZachowujeSzerokosci(t *testing.T) {
 // TestTabelaPostacBezCechyOdmawia pilnuje zakazu odpowiedzi udanej bez skutku: ustawienie
 // postaci tabeli bez wskazania ani jednej cechy ma odmówić, a nie zameldować sukces.
 func TestTabelaPostacBezCechyOdmawia(t *testing.T) {
-	adapter, zycie, dokument := tabelaUprzazSprawdzianu(t)
+	adapter, zycie, dokument := tabelaTestRunnerSprawdzianu(t)
 
 	wstawiona, err := adapter.WstawTabele(zycie, shared.StudioTableInsertRequest{
 		DocumentId: dokument, Offset: 0, Rows: 2, Columns: 2,

@@ -3,6 +3,9 @@
 // kilka razy.
 package podagenci
 
+// UWAGA (audyt C-N04): ZapiszStan i DomknijNieczynnych nie mają wywołań produkcyjnych; wiersze
+// "biegnące" bez procesu są domykane dziś tylko po restarcie rdzenia (PosprzatajPoRestarcie).
+
 import (
 	"context"
 	"fmt"

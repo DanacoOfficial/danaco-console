@@ -12,14 +12,14 @@ import (
 	"danacoconsole/server/internal/session"
 )
 
-// ZMostami wpina składacz konfiguracji mostów MCP okna — ten sam, którym
+// ZSerweramiMcp wpina składacz konfiguracji serwerów MCP okna — ten sam, którym
 // jedzie rozmowa. Sprawdzenie na nil jest tu z tego samego powodu co przy
 // `ZMowa`.
-func (a *adapterAsystenta) ZMostami(m *mostyOkna) *adapterAsystenta {
+func (a *adapterAsystenta) ZSerweramiMcp(m *serweryMcpOkna) *adapterAsystenta {
 	if m == nil {
 		return a
 	}
-	a.mosty = m
+	a.serweryMcp = m
 	return a
 }
 
@@ -29,10 +29,10 @@ func (a *adapterAsystenta) ZMostami(m *mostyOkna) *adapterAsystenta {
 func (a *adapterAsystenta) uzupelnijNarzedzia(ctx context.Context, okno session.Okno,
 	zapytanie *models.Zapytanie) {
 
-	if a == nil || a.mosty == nil || zapytanie == nil || okno.Id == "" {
+	if a == nil || a.serweryMcp == nil || zapytanie == nil || okno.Id == "" {
 		return
 	}
-	tekst := a.mosty.tekstZNarzedziami(ctx, okno.Id)
+	tekst := a.serweryMcp.tekstZNarzedziami(ctx, okno.Id)
 	if tekst == "" {
 		return
 	}
@@ -57,7 +57,7 @@ func zZasiegiemKlawiatury(tekst string, okno session.Okno) string {
 	if len(argumenty) == 0 {
 		return tekst
 	}
-	var konfiguracja KonfiguracjaMostu
+	var konfiguracja KonfiguracjaSerweraMcp
 	if err := json.Unmarshal([]byte(tekst), &konfiguracja); err != nil {
 		return tekst
 	}

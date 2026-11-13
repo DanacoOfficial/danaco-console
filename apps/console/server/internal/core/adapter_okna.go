@@ -18,7 +18,7 @@ type adapterOkien struct {
 	wiezie       czytelnikWiezi
 	kanaly       czytelnikKanalow
 	moduly       czytelnikModulow
-	straz        StrazEksperta
+	guard        GuardEksperta
 	// konta rozstrzyga granicę wykazu okien: bez wskazania sesji wykaz szedłby
 	// po rejestrze całej instalacji, więc konto musi być czym rozstrzygnąć.
 	konta dane.RepozytoriumKontaWlasciciela
@@ -120,6 +120,10 @@ func (a *adapterOkien) Utworz(ctx context.Context, z shared.WindowCreateRequest)
 	}
 	// Kodem opisuje okno rejestr sesji i kolumna bazy; inaczej `session.open` opisałby okno inaczej, niż zostało założone.
 	z.ModuleId = a.kodModulu(ctx, z.ModuleId)
+	// Model zakłada okno w trybie uprawnień nie wyższym niż okno, z którego pracuje; Operator z interfejsu sufitu nie ma.
+	if err := a.sprawdzTrybZalozonegoOkna(ctx, z); err != nil {
+		return shared.WindowCreateResponse{}, err
+	}
 	okno, err := a.nadzorca.OtworzOkno(z.SessionId, ustawieniaOkna(z))
 	if err != nil {
 		return shared.WindowCreateResponse{}, bladSesji(err)
@@ -166,6 +170,10 @@ func (a *adapterOkien) dolozWiezi(ctx context.Context, lista []shared.Window) {
 
 // Zapis do bazy stoi po zmianie w rejestrze nadzorcy, nie przed nią.
 func (a *adapterOkien) Zmien(ctx context.Context, z shared.WindowUpdateRequest) (shared.WindowUpdateResponse, error) {
+	// Model tryb uprawnień okna może zachować albo obniżyć, nie podnieść.
+	if err := a.sprawdzTrybZmienianegoOkna(ctx, z); err != nil {
+		return shared.WindowUpdateResponse{}, err
+	}
 	okno, err := a.nadzorca.Rejestr().ZmienOkno(z.WindowId, zmianaOkna(z))
 	if err != nil {
 		return shared.WindowUpdateResponse{}, bladSesji(err)

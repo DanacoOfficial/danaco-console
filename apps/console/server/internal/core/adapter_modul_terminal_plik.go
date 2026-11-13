@@ -30,7 +30,7 @@ const granicaCzasuOdczytuZdalnego = 30 * time.Second
 
 // narzedzieSSH jest programem powłoki zdalnej. Deklaracja stoi tutaj, bo tu
 // leży pierwsza czynność, która woła `ssh` poza kartą; sonda startowa bierze ją
-// z tego miejsca (`zaleznosci_zewnetrzne.go`), zamiast wypisywać nazwę drugi raz.
+// z tego miejsca (`external_dependencies.go`), zamiast wypisywać nazwę drugi raz.
 var narzedzieSSH = zewnetrzne.Narzedzie{
 	Nazwa:   "OpenSSH",
 	Program: "ssh",
@@ -42,7 +42,7 @@ var narzedzieSSH = zewnetrzne.Narzedzie{
 func (a *adapterTerminala) OdczytajPlik(ctx context.Context,
 	z shared.TerminalFileReadRequest) (shared.TerminalFileReadResponse, error) {
 
-	karta, err := a.kartaZadania(z.SessionId)
+	karta, err := a.kartaZadania(ctx, z.SessionId)
 	if err != nil {
 		return shared.TerminalFileReadResponse{}, err
 	}
@@ -101,7 +101,7 @@ func (a *adapterTerminala) odczytZdalny(ctx context.Context, karta *kartaTermina
 	okno session.Okno, wskazanie string, granica int,
 	ogon *int) (shared.TerminalFileReadResponse, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.TerminalFileReadResponse{}, protocol.JakoError(protocol.NowyBlad(
 			shared.ErrorCodeInternalError, "moduł Terminal: serwer nie ma uruchamiacza procesów"))
 	}
@@ -116,7 +116,7 @@ func (a *adapterTerminala) odczytZdalny(ctx context.Context, karta *kartaTermina
 	argumenty := append([]string{"-T"}, zdalne...)
 	argumenty = append(argumenty, "cat", "--", sciezka)
 
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, a.zasadyOkna(okno),
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, a.zasadyOkna(okno),
 		a.obszarOkna(okno), narzedzieSSH, argumenty, karta.katalog, granicaCzasuOdczytuZdalnego)
 	if err != nil {
 		var brak *zewnetrzne.BrakNarzedzia

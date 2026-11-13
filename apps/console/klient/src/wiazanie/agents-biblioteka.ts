@@ -191,7 +191,10 @@ export function zwiazBiblioteke(
     const karta = kartaMoze;
     const id = karta.dataset.ekspert ?? '';
     if (id === '') return;
-    const czynnosc = cel.closest<HTMLElement>('[data-czynnosc]')?.dataset.czynnosc;
+    const przycisk = cel.closest<HTMLElement>('[data-czynnosc]');
+    const czynnosc = przycisk?.dataset.czynnosc;
+    // Usunięcie z archiwum jest nieodwracalne: jedno naciśnięcie tylko je zapowiada.
+    if (czynnosc === 'usun' && przycisk !== null && !potwierdzUsuniecie(przycisk)) return;
     void wykonajCzynnosc(czynnosc ?? (stanWykazu === 'archiwum' ? '' : 'edytuj'), id);
   }, stan.przy);
 
@@ -216,4 +219,29 @@ export function zwiazBiblioteke(
   }, stan.przy);
 
   return { odswiez: przeladuj };
+}
+
+const CZAS_POTWIERDZENIA_MS = 4000;
+
+/* Pierwsze naciśnięcie zamienia napis na zapowiedź skutku, drugie wykonuje;
+   bez drugiego przycisk wraca sam. */
+function potwierdzUsuniecie(przycisk: HTMLElement): boolean {
+  if (przycisk.dataset.potwierdzenie === 'czeka') {
+    przycisk.textContent = przycisk.dataset.napisPrzed ?? przycisk.textContent;
+    delete przycisk.dataset.potwierdzenie;
+    delete przycisk.dataset.napisPrzed;
+    return true;
+  }
+  przycisk.dataset.napisPrzed = przycisk.textContent ?? '';
+  przycisk.dataset.potwierdzenie = 'czeka';
+  przycisk.textContent = 'Na stałe? Naciśnij ponownie';
+  oglos('Usunięcie', 'Usunięcie eksperta jest nieodwracalne — naciśnij „Usuń" jeszcze raz, '
+    + 'żeby je potwierdzić.', 'ostrzezenie');
+  globalThis.setTimeout(() => {
+    if (przycisk.dataset.potwierdzenie !== 'czeka') return;
+    przycisk.textContent = przycisk.dataset.napisPrzed ?? '';
+    delete przycisk.dataset.potwierdzenie;
+    delete przycisk.dataset.napisPrzed;
+  }, CZAS_POTWIERDZENIA_MS);
+  return false;
 }

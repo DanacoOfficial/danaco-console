@@ -17,8 +17,8 @@ import (
 // Operatora przed platformą, a odesłanie do dziennika rdzenia prowadzi tam,
 // gdzie on nie sięga.
 const dwieDrogiKontaNadawczego = "konto nadawcze ustawia się na dwa sposoby: " +
-	"zmiennymi środowiska przy starcie serwera (DANACO_NADAWCA_HOST, DANACO_NADAWCA_ADRES " +
-	"i pozostałe DANACO_NADAWCA_*) albo nastawami mailer.host i mailer.address " +
+	"zmiennymi środowiska przy starcie serwera (DANACO_SENDER_HOST, DANACO_SENDER_ADDRESS " +
+	"i pozostałe DANACO_SENDER_*) albo nastawami mailer.host i mailer.address " +
 	"w oknie Konfiguracji, w kategorii „Konto nadawcze platformy”"
 
 // NastawyPlatformy jest portem odczytu pojedynczej nastawy poziomu `aplikacja`.

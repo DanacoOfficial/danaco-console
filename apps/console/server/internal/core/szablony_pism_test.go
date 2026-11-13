@@ -14,7 +14,7 @@ import (
 // TestSzablonZDokumentuNiesiePostacIPola mierzy wymaganie Właściciela wprost:
 // szablon niesie arkusz stylów, nastawy strony, nagłówek, stopkę i pola NARAZ.
 func TestSzablonZDokumentuNiesiePostacIPola(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	postac := wejscieDokumentWzorcowy("")
 	// Znacznik pola w treści pisma wzorcowego — tak Operator zaznacza miejsce
@@ -118,7 +118,7 @@ func TestSzablonZDokumentuNiesiePostacIPola(t *testing.T) {
 // TestSzablonFabrycznegoNieDaSieUsunac mierzy odmowę NAZWANĄ, wzorem
 // `studio.operation.delete` dla operacji fabrycznych.
 func TestSzablonFabrycznegoNieDaSieUsunac(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	skladnica, err := adapter.wejscieSkladnica()
 	if err != nil {
@@ -176,7 +176,7 @@ func TestSzablonFabrycznegoNieDaSieUsunac(t *testing.T) {
 // TestSzablonPoleZmianaIUsuniecie mierzy warsztat pól: dołożenie, zmianę
 // i zdjęcie pola tą samą drogą.
 func TestSzablonPoleZmianaIUsuniecie(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	szablon, err := adapter.ZapiszSzablonPisma(zycie, shared.StudioTemplateSaveRequest{
 		Name: "Wzór z polami",
@@ -226,7 +226,7 @@ func TestSzablonPoleZmianaIUsuniecie(t *testing.T) {
 // TestSzablonWypelnieniePolNieUkrywaBrakow mierzy zasadę: pole wymagane bez
 // wartości zostaje w treści WIDOCZNE, a odpowiedź je wymienia.
 func TestSzablonWypelnieniePolNieUkrywaBrakow(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	postac := wejscieDokumentWzorcowy("")
 	postac.Blocks[2].Runs[0].Text = "Adresat: {{adresat}}. Kwota: {{kwota}} złotych."
@@ -318,7 +318,7 @@ func TestSzablonWypelnieniePolNieUkrywaBrakow(t *testing.T) {
 // pliku i wniesienie go z powrotem. Pola mają się odtworzyć ze znaczników treści,
 // bo żaden format biurowy nie niesie wykazu pól platformy.
 func TestSzablonObiegPlikuOperatora(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	postac := wejscieDokumentWzorcowy("")
 	postac.Blocks[2].Runs[0].Text = "Adresat: {{adresat}}."
@@ -396,7 +396,7 @@ func TestSzablonObiegPlikuOperatora(t *testing.T) {
 // TestSzablonZakladaDokumentZPostacia mierzy założenie dokumentu Z SZABLONU:
 // nowa strona ma stanąć na papierze firmowym, nie na domyślnym.
 func TestSzablonZakladaDokumentZPostacia(t *testing.T) {
-	adapter, zycie := wejscieUprzazSprawdzianu(t)
+	adapter, zycie := wejscieTestRunnerSprawdzianu(t)
 
 	postac := wejscieDokumentWzorcowy("")
 	tresc := wejscieTrescZPostaci(&postac)

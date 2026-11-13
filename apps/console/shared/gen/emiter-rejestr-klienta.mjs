@@ -4,7 +4,7 @@
 
 import { linieNaglowka } from './naglowek.mjs';
 
-/** Składa treść budowa/klient/src/wiazanie/rejestr-komend.ts z modelu kontraktu. */
+/** Składa treść apps/console/klient/src/wiazanie/rejestr-komend.ts z modelu kontraktu. */
 export function emitujRejestrKlienta(model) {
   const naglowek = linieNaglowka(model.kontrakt, 'rejestr-komend.ts');
   const wpisy = model.komendy.map((k) => `  Command.${k.staly},`);

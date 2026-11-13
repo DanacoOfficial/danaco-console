@@ -11,7 +11,7 @@
 // i bez łańcucha budowy — wyjściem jest katalog plików, które serwer po prostu
 // oddaje. Krój pisma, style i skrypt idą w treści strony, nie z cudzego adresu.
 import { mkdir, writeFile, readFile, rm, cp, stat } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { STRONY } from './tresc/strony.mjs';
@@ -64,8 +64,8 @@ if (!Array.isArray(wykaz.wydania)) {
 // Bez poświadczeń pozycja wchodzi jako NIESPRAWDZONA i tak jest meldowana.
 const CZAS_ODBIORU_MS = 15000;
 
-const ZMIENNA_UZYTKOWNIKA = 'DANACO_KANAL_UZYTKOWNIK';
-const ZMIENNA_HASLA = 'DANACO_KANAL_HASLO';
+const ZMIENNA_UZYTKOWNIKA = 'DANACO_RELEASE_CHANNEL_USER';
+const ZMIENNA_HASLA = 'DANACO_RELEASE_CHANNEL_PASSWORD';
 
 /** Nagłówek uwierzytelnienia kanału albo brak, gdy środowisko go nie niesie. */
 function naglowkiKanalu() {
@@ -159,9 +159,9 @@ await rm(WYJSCIE, { recursive: true, force: true });
 await mkdir(WYJSCIE, { recursive: true });
 
 // MATERIAŁ MARKI IDZIE DO WYJŚCIA, NIE JEST DOWIĄZANY. Żetony, kroje pisma, znak
-// marki i zrzuty okien pochodzą z dostawy Właściciela (`design/`), która leży
-// POZA kontrolą wersji — witryna dowiązująca do niej stanęłaby na maszynie,
-// gdzie tej dostawy nie ma, i wyglądała jak dokument bez stylu. Dlatego pliki
+// marki i zrzuty okien pochodzą z dostawy Właściciela (`apps/console/design/`).
+// Witryna nie dowiązuje do niej: `dist` ma być samowystarczalny po złożeniu,
+// a nie dokumentem bez stylu zależnym od położenia katalogu obok. Dlatego pliki
 // są skopiowane raz do `witryna/media/`, a stąd wchodzą do `dist/media/`
 // przy każdym złożeniu; `dist` jest kasowany na wejściu, więc kopia musi być tu.
 const MEDIA = join(KATALOG, 'media');
@@ -198,9 +198,16 @@ if (media) {
 // rozstrzyga Właściciel, nie generator. Skutek uboczny do wiadomości: trzy
 // prototypy samodzielne mają w nagłówku odnośnik powrotny do `INDEKS.html`,
 // który tu nie odpowiada; jest to odnośnik wewnątrz dostawy, nie element okna.
-const DOSTAWA = join(KATALOG, '..', '..', 'design');
+const DOSTAWA = join(KATALOG, '..', 'design');
 const PROTOTYPY = join(WYJSCIE, 'prototypy');
 const DO_SKOPIOWANIA = ['05-okna', 'zasoby'];
+// Witryna jest publiczna: kopiujemy pliki wyświetlane (lista dozwolona rozszerzeń),
+// bez wewnętrznej dokumentacji (.md) i skryptów (.py) leżących obok prototypów.
+const DOZWOLONE_ROZSZERZENIA = new Set(['.html', '.css', '.js', '.mjs', '.woff', '.woff2', '.ttf', '.otf', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.json', '.mp4', '.webm', '.webmanifest', '.txt']);
+const tylkoPubliczne = (zrodlo) => {
+  const rozszerzenie = extname(zrodlo).toLowerCase();
+  return rozszerzenie === '' || DOZWOLONE_ROZSZERZENIA.has(rozszerzenie);
+};
 
 let rodziny = [];
 try {
@@ -208,7 +215,7 @@ try {
   await mkdir(PROTOTYPY, { recursive: true });
   for (const czlon of DO_SKOPIOWANIA) {
     try {
-      await cp(join(DOSTAWA, czlon), join(PROTOTYPY, czlon), { recursive: true });
+      await cp(join(DOSTAWA, czlon), join(PROTOTYPY, czlon), { recursive: true, filter: tylkoPubliczne });
     } catch (powod) {
       // Brak jednego członu nie przerywa kopiowania pozostałych: pętla przerwana
       // na pierwszym braku zostawia okna bez arkuszy i skryptu, czyli strony

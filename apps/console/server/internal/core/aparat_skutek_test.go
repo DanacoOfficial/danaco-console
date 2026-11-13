@@ -9,9 +9,9 @@ import (
 	"danacoconsole/shared"
 )
 
-// aparatUprzazSprawdzianu składa adapter modułu i dokument z dwoma nagłówkami
+// aparatTestRunnerSprawdzianu składa adapter modułu i dokument z dwoma nagłówkami
 // rozdziałów, gotowy do sprawdzianów spisu treści, przypisów i bibliografii.
-func aparatUprzazSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
+func aparatTestRunnerSprawdzianu(t *testing.T) (*adapterStudia, context.Context, string) {
 	t.Helper()
 	zmontowany, zycie, _ := zmontujDoPomiaruSkutku(t)
 	dokument := dokumentZTrescia(t, zmontowany, zycie, "okno-aparat",
@@ -88,7 +88,7 @@ func aparatElementSprawdzianu(t *testing.T, adapter *adapterStudia, zycie contex
 // TestSpisTresciZgadzaSieZNaglowkami jest wymaganiem zlecenia wprost: spis po
 // odświeżeniu zgadza się z nagłówkami dokumentu.
 func TestSpisTresciZgadzaSieZNaglowkami(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 	aparatNadajNaglowki(t, adapter, zycie, dokument, map[int]int{0: 1, 2: 1})
 
 	spis, err := adapter.WstawElementAparatu(zycie, shared.StudioApparatusInsertRequest{
@@ -135,7 +135,7 @@ func TestSpisTresciZgadzaSieZNaglowkami(t *testing.T) {
 // TestPrzypisPrzenumerowujeSiePoWstawieniuPrzedNim jest wymaganiem zlecenia
 // wprost: przypis wstawiony PRZED innym przestawia numerację obu.
 func TestPrzypisPrzenumerowujeSiePoWstawieniuPrzedNim(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	dalszy, err := adapter.WstawElementAparatu(zycie, shared.StudioApparatusInsertRequest{
 		DocumentId: dokument, Kind: shared.StudioApparatusKindFootnote,
@@ -189,7 +189,7 @@ func TestPrzypisPrzenumerowujeSiePoWstawieniuPrzedNim(t *testing.T) {
 // TestUsunieciePrzypisuPrzenumerowujePozostale mierzy drugą stronę tej samej
 // zasady: po usunięciu przypisu numery nie mają dziur.
 func TestUsunieciePrzypisuPrzenumerowujePozostale(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	kody := make([]string, 0, 3)
 	for _, miejsce := range []int{5, 20, 45} {
@@ -226,7 +226,7 @@ func TestUsunieciePrzypisuPrzenumerowujePozostale(t *testing.T) {
 // TestSpisTabelNieswiezyPoZmianiePodpisuTabeli mierzy powiązanie dwóch obszarów:
 // zmiana podpisu tabeli unieważnia spis tabel, a znacznik przeżywa zapis.
 func TestSpisTabelNieswiezyPoZmianiePodpisuTabeli(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	tabela, err := adapter.WstawTabele(zycie, shared.StudioTableInsertRequest{
 		DocumentId: dokument, Offset: 0, Rows: 2, Columns: 2,
@@ -283,7 +283,7 @@ func TestSpisTabelNieswiezyPoZmianiePodpisuTabeli(t *testing.T) {
 // TestBibliografiaSkladaSieZPowolan mierzy bibliografię wraz z numeracją
 // powołań: numer w treści i pozycja wykazu mają być tym samym źródłem.
 func TestBibliografiaSkladaSieZPowolan(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.WstawElementAparatu(zycie, shared.StudioApparatusInsertRequest{
 		DocumentId: dokument, Kind: shared.StudioApparatusKindCitation, Offset: wskaznik(30),
@@ -335,7 +335,7 @@ func TestBibliografiaSkladaSieZPowolan(t *testing.T) {
 // TestOdwolanieDoNieistniejacegoCeluOdmawia pilnuje, żeby odsyłacz w nikąd nie
 // wchodził do pisma, a odmowa nazywała wprost brakujący identyfikator celu.
 func TestOdwolanieDoNieistniejacegoCeluOdmawia(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	_, err := adapter.WstawElementAparatu(zycie, shared.StudioApparatusInsertRequest{
 		DocumentId: dokument, Kind: shared.StudioApparatusKindCrossReference,
@@ -352,7 +352,7 @@ func TestOdwolanieDoNieistniejacegoCeluOdmawia(t *testing.T) {
 // TestPrzypisBezBrzmieniaOdmawia pilnuje zakazu odpowiedzi „ok" z pustym
 // wynikiem: przypis bez treści i zakładka bez nazwy kończą się odmową.
 func TestPrzypisBezBrzmieniaOdmawia(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.WstawElementAparatu(zycie, shared.StudioApparatusInsertRequest{
 		DocumentId: dokument, Kind: shared.StudioApparatusKindFootnote, Offset: wskaznik(0),
@@ -369,7 +369,7 @@ func TestPrzypisBezBrzmieniaOdmawia(t *testing.T) {
 // TestOdswiezenieAparatuBezElementowOdmawia pilnuje, że odświeżenie aparatu
 // bez ani jednego elementu wraca jako odmowa, nie jako czynność wykonana.
 func TestOdswiezenieAparatuBezElementowOdmawia(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.OdswiezAparat(zycie, shared.StudioApparatusRefreshRequest{
 		DocumentId: dokument,
@@ -381,7 +381,7 @@ func TestOdswiezenieAparatuBezElementowOdmawia(t *testing.T) {
 // TestZakladkaNieUdajeOdswiezenia pilnuje uczciwości bilansu: element, którego
 // nie ma z czego przeliczyć, jest wymieniony w pominięciach.
 func TestZakladkaNieUdajeOdswiezenia(t *testing.T) {
-	adapter, zycie, dokument := aparatUprzazSprawdzianu(t)
+	adapter, zycie, dokument := aparatTestRunnerSprawdzianu(t)
 
 	if _, err := adapter.WstawElementAparatu(zycie, shared.StudioApparatusInsertRequest{
 		DocumentId: dokument, Kind: shared.StudioApparatusKindBookmark, Offset: wskaznik(3),

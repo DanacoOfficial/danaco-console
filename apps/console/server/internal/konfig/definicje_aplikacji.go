@@ -103,12 +103,15 @@ func definicjeAplikacji() []Definicja {
 			DozwoloneZasiegi: []Poziom{PoziomAplikacji},
 		},
 		{
-			Klucz:    KluczNadawcaStartTLS,
-			Domyslna: "true",
-			Rodzaj:   RodzajLogiczna,
-			Objasnienie: "Czy rozmowa z serwerem poczty ma zostać zaszyfrowana. Zdjęcie tego ma " +
-				"sens wyłącznie dla przekaźnika na tej samej maszynie i jest zapisem jawnym, " +
-				"nie przeoczeniem.",
+			// Bez wartości domyślnej w katalogu: domyślny zapis „true” przesłaniałby
+			// DANACO_SENDER_STARTTLS=false podane przy starcie. Pusto znaczy „nie
+			// wskazano” i obowiązuje wybór ze startu (domyślnie szyfrowanie włączone).
+			Klucz:  KluczNadawcaStartTLS,
+			Rodzaj: RodzajLogiczna,
+			Objasnienie: "Czy rozmowa z serwerem poczty ma zostać zaszyfrowana. Bez zapisu obowiązuje " +
+				"wybór ze startu serwera (DANACO_SENDER_STARTTLS), domyślnie szyfrowanie włączone. " +
+				"Zdjęcie tego ma sens wyłącznie dla przekaźnika na tej samej maszynie i jest " +
+				"zapisem jawnym, nie przeoczeniem.",
 			DozwoloneZasiegi: []Poziom{PoziomAplikacji},
 		},
 	}

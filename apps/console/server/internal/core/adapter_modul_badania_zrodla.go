@@ -11,7 +11,6 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"errors"
-	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -773,7 +772,7 @@ func adresArchiwalnyBadania(ctx context.Context, adres string) (string, error) {
 }
 
 // PrzepiszNagranie obsługuje `research.source.transcribe`. Transkrypcja idzie
-// silnikiem rozpoznania mowy rdzenia — tym samym, którym jedzie Assistant.
+// usługą mowy rdzenia — tą samą, którą jedzie Assistant.
 func (a *adapterBadan) PrzepiszNagranie(ctx context.Context,
 	z shared.ResearchSourceTranscribeRequest) (shared.ResearchSourceTranscribeResponse, error) {
 
@@ -929,7 +928,7 @@ func trescZadaniaBadania(base64Tresc, sciezka *string) ([]byte, error) {
 		return bajty, nil
 	}
 	if sciezka != nil && strings.TrimSpace(*sciezka) != "" {
-		bajty, err := os.ReadFile(strings.TrimSpace(*sciezka))
+		bajty, err := odczytajPlikZwykly(strings.TrimSpace(*sciezka), granicaPlikuZeSciezki)
 		if err != nil {
 			return nil, protokolBladBadania(shared.ErrorCodeValidationFailed,
 				"nie można odczytać pliku "+*sciezka+": "+err.Error())

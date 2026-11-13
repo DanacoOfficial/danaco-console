@@ -2,7 +2,7 @@
 // wywołania oraz zajętość okna rozmowy.
 import { ClipboardEntryKind, Command } from '../../../shared/contract.ts';
 import type { ClipboardEntry, TextSnippet } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
 import { oglos } from './ogloszenie.ts';

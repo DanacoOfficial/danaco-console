@@ -2,7 +2,7 @@
    i kafle odpowiedzią `environment.enter`, a kafel bez pokrycia zdejmuje. */
 
 import { Command, type Environment, type Module } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 

@@ -595,8 +595,8 @@ w tle i otwiera okno interfejsu; komunikacja Klienta z Rdzeniem odbywa się po
 połączeniu WebSocket, domyślnie na porcie **17870**. Konfiguracja Rdzenia jest
 przyjmowana warstwowo — wartość domyślna, następnie zmienna środowiska,
 następnie argument wywołania — a zmiennymi rozpoznawanymi przez Rdzeń są
-wyłącznie: `DANACO_ROLA`, `DANACO_PORT`, `DANACO_DATA_DIR`,
-`DANACO_KATALOG_KLIENTA` oraz `DANACO_KATALOG_PROFILI`.
+wyłącznie: `DANACO_ROLE`, `DANACO_PORT`, `DANACO_DATA_DIR`,
+`DANACO_CLIENT_DIR` oraz `DANACO_PROFILES_DIR`.
 
 Konfiguracja pakietu instalacyjnego Powłoki wskazuje nazwę produktu
 „Danaco Console”, identyfikator `pl.danaco.console`, wydawcę

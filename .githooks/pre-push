@@ -16,11 +16,14 @@ skan() { # zakres commitów -> kod 0, gdy gitleaks nie znalazł sekretów
 	# (zatwierdzone wyjątki dla fałszywych trafień); strumień `gitleaks stdin` nie zna ścieżek plików, więc wyjątków
 	# z .gitleaksignore nie stosuje. Na serwerze bez gitleaks klon jest skanowany na danaco-nexus tylko, gdy istnieje tam
 	# ten sam katalog; w pozostałych przypadkach zostaje strumień przez SSH.
+	# Wywołania ssh poza potokiem noszą -n: skan idzie z wnętrza pętli `while read` czytającej listę
+	# odnośników ze standardowego wejścia, a ssh bez -n zjadłby jej resztę (kolejne odnośniki
+	# pozostałyby niesprawdzone, w tym push do main i nadpisanie historii).
 	local ROOT; ROOT=$(git rev-parse --show-toplevel)
 	if command -v gitleaks >/dev/null 2>&1; then
 		gitleaks git --no-banner --redact --log-opts="$1" "$ROOT" >/dev/null 2>&1
-	elif ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus "test -d '$ROOT/.git' -o -f '$ROOT/.git'" 2>/dev/null; then
-		ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus "cd '$ROOT' && gitleaks git --no-banner --redact --log-opts='$1' ." >/dev/null 2>&1
+	elif ssh -n -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus "test -d '$ROOT/.git' -o -f '$ROOT/.git'" 2>/dev/null; then
+		ssh -n -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus "cd '$ROOT' && gitleaks git --no-banner --redact --log-opts='$1' ." >/dev/null 2>&1
 	else
 		git log -p --no-color "$1" | ssh -o BatchMode=yes -o ConnectTimeout=10 -T danaco-nexus 'gitleaks stdin --no-banner --redact' >/dev/null 2>&1
 	fi

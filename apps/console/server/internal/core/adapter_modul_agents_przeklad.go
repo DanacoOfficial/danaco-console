@@ -91,7 +91,7 @@ func ekspertKontraktu(a dane.Agent) shared.Agent {
 		DisplayName:  wskaznikTekstu(a.ImieWlasne),
 		Favicon:      wskaznikTekstu(a.Favikon),
 		// Tryb oddawany zawsze, także gdy jest domyślny, by nie zostawiać domysłu.
-		Mode: trybKontraktu(a.TrybNakladki),
+		Mode: trybKontraktu(a.TrybOverlay),
 		// Poziomy pamięci oddawane zawsze, także puste — pusty wycinek jest
 		// odpowiedzią pamięć wyłączona.
 		MemoryLevels: poziomyKontraktu(a.PoziomyPamieci),
@@ -228,10 +228,10 @@ func warstwyKontraktu(wiersze []dane.WarstwaAgenta) []shared.AgentLayer {
 	return warstwy
 }
 
-// wtyczkaKontraktu przekłada wiersz wtyczki na strukturę AgentPlugin, kodem
+// pluginKontraktu przekłada wiersz rozszerzenia plugin na strukturę AgentPlugin, kodem
 // trwałym, nie numerem wiersza — tak samo jak konektor.
-func wtyczkaKontraktu(w dane.WtyczkaAgenta) shared.AgentPlugin {
-	wtyczka := shared.AgentPlugin{
+func pluginKontraktu(w dane.PluginAgenta) shared.AgentPlugin {
+	plugin := shared.AgentPlugin{
 		Id:      w.Kod,
 		AgentId: w.AgentKod,
 		Name:    w.Nazwa,
@@ -240,14 +240,14 @@ func wtyczkaKontraktu(w dane.WtyczkaAgenta) shared.AgentPlugin {
 		Enabled: w.Aktywna,
 	}
 	if chwila, ok := chwilaZapisu(w.Utworzono); ok {
-		wtyczka.CreatedAt = int(chwila)
+		plugin.CreatedAt = int(chwila)
 	}
-	return wtyczka
+	return plugin
 }
 
-// kodyWtyczek zbiera kody wtyczek do pola `Agent.pluginIds`. Ekspert niesie
+// kodyPlugin zbiera kody rozszerzeń plugin do pola `Agent.pluginIds`. Ekspert niesie
 // wskazania, a nie treść — pełna struktura wraca wynikiem `agent.plugin.add`.
-func kodyWtyczek(wiersze []dane.WtyczkaAgenta) []string {
+func kodyPlugin(wiersze []dane.PluginAgenta) []string {
 	if len(wiersze) == 0 {
 		return nil
 	}

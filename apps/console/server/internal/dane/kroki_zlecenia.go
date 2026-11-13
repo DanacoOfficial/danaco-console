@@ -20,7 +20,7 @@ const (
 )
 
 // Akcje dziennika kolejki zapisywane przez sterowanie krokiem. Idą do tego
-// samego `log_akcji_kolejki`, co działania silnika — jeden ślad, nie dwa.
+// samego `log_akcji_kolejki`, co działania wykonawcy kolejki — jeden ślad, nie dwa.
 const (
 	AkcjaWstrzymanieKroku = "wstrzymanie_kroku"
 	AkcjaDecyzjaOKroku    = "decyzja_o_kroku"

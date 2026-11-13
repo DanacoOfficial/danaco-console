@@ -16,15 +16,15 @@ TRYB="${TRYB#-}"
 # ~/go/bin należy do roota prowizjonującego i nie jest na ścieżce procesu serwera,
 # a program niewidoczny na ścieżce jest dla sondy rdzenia brakiem programu.
 GOBIN_ARSENALU="${DANACO_GOBIN:-/usr/local/bin}"
-KATALOG_MODELI="${DANACO_KATALOG_MODELI:-/opt/danaco-arsenal/modele-mowy}"
-SRODOWISKO_MOWY="${DANACO_SRODOWISKO_MOWY:-/opt/danaco-arsenal/mowa}"
+KATALOG_MODELI="${DANACO_MODEL_DIR:-/opt/danaco-arsenal/modele-mowy}"
+SRODOWISKO_MOWY="${DANACO_SPEECH_ENV:-/opt/danaco-arsenal/mowa}"
 
 # Zaplecze pythonowe stoi poza wykazem zależności, ponieważ rdzeń woła oba
 # środowiska interpreterem, a nie nazwą programu; ich brak widać dopiero odmową.
-SRODOWISKO_WIEDZY="${DANACO_SRODOWISKO_WIEDZY:-/opt/danaco/silniki/wiedza}"
-SRODOWISKO_TWARZY="${DANACO_SRODOWISKO_TWARZY:-/opt/danaco/silniki/twarze}"
-KATALOG_WAG_TWARZY="${DANACO_KATALOG_WAG_TWARZY:-/opt/danaco-modele/twarze}"
-OPAKOWANIE_TWARZY="${DANACO_OPAKOWANIE_TWARZY:-/usr/local/bin/danaco-twarze}"
+SRODOWISKO_WIEDZY="${DANACO_KNOWLEDGE_ENV:-/opt/danaco/silniki/wiedza}"
+SRODOWISKO_TWARZY="${DANACO_FACE_ENV:-/opt/danaco/silniki/twarze}"
+KATALOG_WAG_TWARZY="${DANACO_FACE_WEIGHTS_DIR:-/opt/danaco-modele/twarze}"
+OPAKOWANIE_TWARZY="${DANACO_FACE_WRAPPER:-/usr/local/bin/danaco-twarze}"
 
 # Nazwy plików wag przebiegu twarzowego przepisane ze stałych rdzenia, który
 # sprawdza obecność wszystkich trzech przed startem pomocnika.
@@ -34,7 +34,7 @@ WAGI_PODZIALU="parsing_parsenet.pth"
 
 # INDEKS_TORCH wskazuje składnicę kół PyTorcha liczących na procesorze, ponieważ
 # wdrożenie jest procesorowe, a indeks domyślny ciąga wielogigabajtową warstwę CUDA.
-INDEKS_TORCH="${DANACO_INDEKS_TORCH:-https://download.pytorch.org/whl/cpu}"
+INDEKS_TORCH="${DANACO_TORCH_INDEX:-https://download.pytorch.org/whl/cpu}"
 
 # PAKIETY_POZA_WYKAZEM zbiera pakiety dystrybucji nieobecne w wykazie zależności,
 # bez których arsenał serwera pozostaje niekompletny; powód każdego stoi w dokumentacji.
@@ -112,21 +112,22 @@ padnij() {
 # odnajdzRdzen wskazuje binarium rdzenia, które wypisze wykaz. Kolejność:
 # wskazanie wprost, binarium obok skryptu albo w wydaniu, ścieżka systemu.
 odnajdzRdzen() {
-	if [ -n "${DANACO_RDZEN:-}" ]; then
-		[ -x "$DANACO_RDZEN" ] || padnij "DANACO_RDZEN wskazuje plik nieuruchamialny: $DANACO_RDZEN"
-		printf '%s\n' "$DANACO_RDZEN"
+	if [ -n "${DANACO_CORE:-}" ]; then
+		[ -x "$DANACO_CORE" ] || padnij "DANACO_CORE wskazuje plik nieuruchamialny: $DANACO_CORE"
+		printf '%s\n' "$DANACO_CORE"
 		return
 	fi
 	for kandydat in \
 		"$SKRYPTY/danaco-console" \
 		"$BUDOWA/danaco-console" \
-		"$BUDOWA/wydania/2.0.0/danaco-console"; do
+		$(ls -1d "$BUDOWA"/wydania/*/danaco-console 2>/dev/null | sort -r); do
 		if [ -x "$kandydat" ]; then
 			printf '%s\n' "$kandydat"
 			return
 		fi
 	done
-	if sciezka="$(command -v danaco-console 2>/dev/null)"; then
+	# Jako root nie szukamy rdzenia po PATH: uruchamiałby się to, co ktoś tam podłożył.
+	if [ "$(id -u)" -ne 0 ] && sciezka="$(command -v danaco-console 2>/dev/null)"; then
 		printf '%s\n' "$sciezka"
 		return
 	fi
@@ -137,9 +138,9 @@ odnajdzRdzen() {
 # biorąc je z pliku wskazanego zmienną albo z binarium rdzenia.
 pobierzWykaz() {
 	local surowy rdzen
-	if [ -n "${DANACO_WYKAZ_PLIK:-}" ]; then
-		[ -r "$DANACO_WYKAZ_PLIK" ] || padnij "DANACO_WYKAZ_PLIK nieczytelny: $DANACO_WYKAZ_PLIK"
-		surowy="$(cat "$DANACO_WYKAZ_PLIK")"
+	if [ -n "${DANACO_CATALOG_FILE:-}" ]; then
+		[ -r "$DANACO_CATALOG_FILE" ] || padnij "DANACO_CATALOG_FILE nieczytelny: $DANACO_CATALOG_FILE"
+		surowy="$(cat "$DANACO_CATALOG_FILE")"
 	elif rdzen="$(odnajdzRdzen)" && surowy="$("$rdzen" --wykaz-zaleznosci 2>/dev/null)" &&
 		[ -n "$surowy" ]; then
 		: # wykaz policzony przez rdzeń — źródło właściwe
@@ -147,7 +148,7 @@ pobierzWykaz() {
 		# Rdzenia nie ma czym zapytać, więc wykaz idzie z odpisu awaryjnego.
 		printf 'UWAGA: nie odczytano wykazu z rdzenia (danaco-console --wykaz-zaleznosci).\n' >&2
 		printf '       Jadę wykazem awaryjnym wpisanym w ten skrypt. Wykaz policzony przez\n' >&2
-		printf '       rdzeń wskażesz zmienną DANACO_RDZEN albo DANACO_WYKAZ_PLIK.\n' >&2
+		printf '       rdzeń wskażesz zmienną DANACO_CORE albo DANACO_CATALOG_FILE.\n' >&2
 		surowy="$(czytajWykazAwaryjny)"
 	fi
 	printf '%s\n' "$surowy" | awk -F'\t' 'NF>=3 && $1 !~ /^#/ && $1 != ""'
@@ -157,9 +158,9 @@ pobierzWykaz() {
 # wykazu mowy nie zatrzymuje prowizjonowania — warstwa mowy zostaje wtedy
 # pominięta z komunikatem, bo reszta arsenału jest od niej niezależna.
 pobierzWykazMowy() {
-	if [ -n "${DANACO_WYKAZ_MOWY_PLIK:-}" ]; then
-		[ -r "$DANACO_WYKAZ_MOWY_PLIK" ] || padnij "DANACO_WYKAZ_MOWY_PLIK nieczytelny: $DANACO_WYKAZ_MOWY_PLIK"
-		cat "$DANACO_WYKAZ_MOWY_PLIK" | awk -F'\t' 'NF>=2 && $1 !~ /^#/'
+	if [ -n "${DANACO_SPEECH_CATALOG_FILE:-}" ]; then
+		[ -r "$DANACO_SPEECH_CATALOG_FILE" ] || padnij "DANACO_SPEECH_CATALOG_FILE nieczytelny: $DANACO_SPEECH_CATALOG_FILE"
+		cat "$DANACO_SPEECH_CATALOG_FILE" | awk -F'\t' 'NF>=2 && $1 !~ /^#/'
 		return 0
 	fi
 	local rdzen
@@ -282,7 +283,7 @@ trybPlan() {
 
 	zglos "DECYZYJNA — silnik kontenerów WSTRZYMANY decyzją Właściciela [$(policzWarstwe "$wykaz" decyzyjna)]"
 	wypiszWarstwe "$wykaz" decyzyjna
-	printf '  NIE stawiany. Włączenie wymaga wyraźnego żądania: DANACO_SILNIK_KONTENEROW=tak\n'
+	printf '  NIE stawiany. Włączenie wymaga wyraźnego żądania: DANACO_CONTAINER_RUNTIME=tak\n'
 
 	printf '\nPlan wypisany. Nic nie zmieniono. Postawienie: bash %s postaw\n' "${BASH_SOURCE[0]}"
 }
@@ -318,10 +319,10 @@ planMowy() {
 	printf '            katalog: %s (rdzeniowi wskazać ustawieniem %s)\n' \
 		"$KATALOG_MODELI" "$(wartoscMowy rozpoznanie.ustawienie-katalogu-modeli)"
 	printf '            pobranie „small" to około 480 MB; rozmiar zmierzony po pobraniu wypisze tryb postaw\n'
-	printf '            pomiń pobranie: DANACO_BEZ_WAG_MOWY=1 (pierwsze użycie mikrofonu czeka wtedy na sieć)\n'
+	printf '            pomiń pobranie: DANACO_NO_SPEECH_WEIGHTS=1 (pierwsze użycie mikrofonu czeka wtedy na sieć)\n'
 }
 
-# Zaplecze wiedzy stawia środowisko pythonowe silnika wiedzy, przesiewu
+# Zaplecze wiedzy stawia środowisko pythonowe usługi wiedzy, przesiewu
 # wyszukiwania oraz osi obrazu, którego wykaz zależności rdzenia nie wypisuje.
 planWiedzy() {
 	printf '  środowisko pythonowe: %s\n' "$SRODOWISKO_WIEDZY"
@@ -561,6 +562,21 @@ trybPostaw() {
 	command -v apt-get >/dev/null 2>&1 ||
 		padnij "brak apt-get; warstwy obowiązkowej nie da się postawić automatycznie na tej dystrybucji. Pakiety: $apt"
 	apt-get update
+	# Nazwy zmieniane między wydaniami dystrybucji: gdy wskazanej nie ma w indeksie,
+	# bierzemy zastępczą (apt-get install przerwałby całe postawienie na nieznanym pakiecie).
+	local nazwa zastepcza="" pakiet
+	for pakiet in $apt; do
+		nazwa="$pakiet"
+		if ! apt-cache show "$pakiet" >/dev/null 2>&1; then
+			case "$pakiet" in
+			7zip) nazwa="p7zip-full" ;;
+			chromium-browser) nazwa="chromium" ;;
+			esac
+			[ "$nazwa" = "$pakiet" ] || printf '  pakiet %s nieznany w indeksie — używam %s\n' "$pakiet" "$nazwa"
+		fi
+		zastepcza="$zastepcza $nazwa"
+	done
+	apt="$zastepcza"
 	# Do pakietów wykazu dochodzą pakiety spoza wykazu, z jednego miejsca.
 	# shellcheck disable=SC2086
 	apt-get install -y $apt $PAKIETY_POZA_WYKAZEM
@@ -581,6 +597,8 @@ trybPostaw() {
 	zglos "Warstwa warsztatu Go"
 	if command -v go >/dev/null 2>&1; then
 		# GOBIN idzie do /usr/local/bin, bo ~/go/bin nie stoi na ścieżce serwera.
+		# Polecenia w pętlach poniżej dostają </dev/null: czytałyby wykaz z potoku pętli
+		# i połykały jego resztę, a pozycje po nich zostałyby cicho pominięte.
 		printf '%s\n' "$wykaz" | awk -F'\t' '$1=="warsztat-go" {print $3}' |
 			while read -r polecenie; do
 				# Polecenie nie zaczynające się od go install idzie jako krok ręczny.
@@ -592,9 +610,15 @@ trybPostaw() {
 					;;
 				esac
 				printf '  GOBIN=%s %s\n' "$GOBIN_ARSENALU" "$polecenie"
+				# Bez eval: tylko `go install <ścieżka>[@wersja]`, rozbite na słowa.
+				[[ "$polecenie" =~ ^go\ install\ [A-Za-z0-9._/@-]+$ ]] || {
+					printf '  ODRZUCONO (kształt polecenia spoza dozwolonego): %s\n' "$polecenie"
+					continue
+				}
 				(
 					export GOBIN="$GOBIN_ARSENALU"
-					eval "$polecenie"
+					read -r -a slowa <<<"$polecenie"
+					"${slowa[@]}" </dev/null
 				) || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
@@ -606,7 +630,13 @@ trybPostaw() {
 		printf '%s\n' "$wykaz" | awk -F'\t' '$1=="warsztat-npm" {print $3}' |
 			while read -r polecenie; do
 				printf '  %s\n' "$polecenie"
-				eval "$polecenie" || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
+				# Bez eval: tylko `npm i -g <pakiety>`, rozbite na słowa.
+				[[ "$polecenie" =~ ^npm\ i\ -g\ [A-Za-z0-9._/@\ -]+$ ]] || {
+					printf '  ODRZUCONO (kształt polecenia spoza dozwolonego): %s\n' "$polecenie"
+					continue
+				}
+				read -r -a slowa <<<"$polecenie"
+				"${slowa[@]}" </dev/null || printf '  UWAGA: nie powiodło się: %s\n' "$polecenie"
 			done
 	else
 		printf '  pominięto: brak npm na ścieżce\n'
@@ -618,7 +648,7 @@ trybPostaw() {
 			while IFS=$'\t' read -r pakiet nazwa; do
 				local nazwaSnapa="${pakiet%% *}"
 				printf '  snap install %s (dla %s)\n' "$nazwaSnapa" "$nazwa"
-				snap install "$nazwaSnapa" ||
+				snap install "$nazwaSnapa" </dev/null ||
 					printf '  UWAGA: snap install %s nie powiódł się\n' "$nazwaSnapa"
 			done
 		printf '  PAMIĘTAJ: człony poza snapem (np. moduł PSScriptAnalyzer) to osobny krok Install-Module\n'
@@ -642,8 +672,8 @@ trybPostaw() {
 	wypiszWarstwe "$wykaz" model-recznie
 
 	zglos "Warstwa decyzyjna — silnik kontenerów"
-	if [ "${DANACO_SILNIK_KONTENEROW:-}" = "tak" ]; then
-		printf '  stawiam na wyraźne żądanie (DANACO_SILNIK_KONTENEROW=tak)\n'
+	if [ "${DANACO_CONTAINER_RUNTIME:-}" = "tak" ]; then
+		printf '  stawiam na wyraźne żądanie (DANACO_CONTAINER_RUNTIME=tak)\n'
 		printf '%s\n' "$wykaz" | awk -F'\t' '$1=="decyzyjna" {print $3}' | head -1 |
 			while read -r podpowiedz; do
 				printf '  podpowiedź wykazu: %s → stawiam docker.io\n' "$podpowiedz"
@@ -651,7 +681,7 @@ trybPostaw() {
 		apt-get install -y docker.io || printf '  UWAGA: instalacja docker.io nie powiodła się\n'
 	else
 		printf '  WSTRZYMANY decyzją Właściciela — NIE stawiam.\n'
-		printf '  Włączenie wprost: DANACO_SILNIK_KONTENEROW=tak (zakładka Containers odmawia bez niego)\n'
+		printf '  Włączenie wprost: DANACO_CONTAINER_RUNTIME=tak (zakładka Containers odmawia bez niego)\n'
 	fi
 
 	printf '\nArsenał postawiony. Weryfikacja: sonda startowa rdzenia albo bash %s sprawdz\n' "${BASH_SOURCE[0]}"
@@ -693,15 +723,15 @@ postawMowe() {
 	printf '  rdzeniowi wskazać interpreter ustawieniem %s = %s/bin/python\n' \
 		"$(wartoscMowy rozpoznanie.ustawienie-interpretera)" "$SRODOWISKO_MOWY"
 
-	if [ "${DANACO_BEZ_WAG_MOWY:-}" = "1" ]; then
-		printf '  wagi modelu POMINIĘTE na żądanie (DANACO_BEZ_WAG_MOWY=1) — pierwsze nagranie czeka na sieć\n'
+	if [ "${DANACO_NO_SPEECH_WEIGHTS:-}" = "1" ]; then
+		printf '  wagi modelu POMINIĘTE na żądanie (DANACO_NO_SPEECH_WEIGHTS=1) — pierwsze nagranie czeka na sieć\n'
 		return
 	fi
 	pobierzWagiMowy "$model"
 }
 
 # pobierzWagiMowy ściąga wagi modelu z góry. Parametry ładowania (procesor, int8)
-# są te same, którymi pracuje pomocnik (pomocniki/transkrypcja/silnik.py) — wagi
+# są te same, którymi pracuje pomocnik (pomocniki/transkrypcja/transcriber.py) — wagi
 # mają zostać pobrane w tej postaci, w której zostaną potem użyte.
 pobierzWagiMowy() {
 	local model="$1"
@@ -730,7 +760,7 @@ PYTHON
 }
 
 WYKAZ="$(pobierzWykaz)"
-[ -n "$WYKAZ" ] || padnij "wykaz zależności jest pusty — sprawdź źródło (binarium rdzenia albo DANACO_WYKAZ_PLIK)"
+[ -n "$WYKAZ" ] || padnij "wykaz zależności jest pusty — sprawdź źródło (binarium rdzenia albo DANACO_CATALOG_FILE)"
 WYKAZ_MOWY="$(pobierzWykazMowy || true)"
 
 case "$TRYB" in

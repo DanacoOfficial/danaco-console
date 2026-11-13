@@ -360,7 +360,7 @@ Execution Loop Window prezentuje komunikację między Koordynatorem a Wykonawcą
 - Snippet manager — własne, parametryzowane fragmenty kodu wielokrotnego użytku, wyzwalane prefiksem.
 - Zmiana motywu kolorystycznego kodu, rozmiaru czcionki, zawijania wierszy.
 - Podgląd na żywo (live preview) dla plików renderowalnych: Markdown, HTML, Mermaid, SVG — w kolumnie obok źródła.
-- Nakładka pokrycia testami na treści pliku.
+- Warstwa overlay pokrycia testami na treści pliku.
 - Eksport, pobranie pliku, kopiowanie ścieżki, kopiowanie pełnej zawartości.
 
 **Makieta tekstowa.**
@@ -388,7 +388,7 @@ Execution Loop Window prezentuje komunikację między Koordynatorem a Wykonawcą
 | Obszar treści | Edytowalny obszar kodu | Główna przestrzeń pisania i odczytu kodu | Duży, dominujący blok, przewijany | pusty stan (brak otwartego pliku) · edycja · tylko odczyt | Wpisywanie, zaznaczanie, wielokursorowość | Środek kolumny | 1 | Widoczny bez interakcji |
 | Pasek pływający zaznaczenia AI | Mały kontekstowy pasek narzędzi | Szybki dostęp do operacji kontekstowych AI na zaznaczonym kodzie | Mały, unoszący się nad zaznaczeniem | ukryty · widoczny (po zaznaczeniu ≥ 1 znaku) | Kliknięcie operacji wysyła zaznaczenie do Chat Window z gotowym poleceniem | Nad zaznaczonym fragmentem kodu | 3 | Panel popover pojawiający się nad zaznaczeniem; element zbiorczy `Więcej ▼` zawiera pełną listę operacji kontekstowych |
 | Pole Grep w plikach | Pole wyszukiwania globalnego | Wyszukiwanie wzorca w całym repozytorium, z zamianą masową | Pole `.dn-input` rozwijane w panel wyników | zwinięte · rozwinięte · wyniki listowane | Enter uruchamia wyszukiwanie; kliknięcie wyniku otwiera plik w miejscu trafienia | Pasek narzędzi edytora | 2 | Ikona wyszukiwania w pasku narzędzi albo skrót klawiszowy; pole zwija się po otwarciu wyniku. Zamiana masowa w całym repozytorium należy do warstwy 4 |
-| Paleta poleceń | Modal wyszukiwarki poleceń | Klawiaturowy dostęp do wszystkich funkcji edytora | Wąski modal wyśrodkowany, pole `.dn-input` w nagłówku | zamknięta · otwarta (`Ctrl/Cmd + K`) | Wpisanie frazy filtruje listę poleceń; Enter wykonuje wybrane | Nakładka nad edytorem | 4 | Wyszukiwarka funkcji wywoływana skrótem `Ctrl/Cmd + K`; brak reprezentacji wizualnej w stanie spoczynku |
+| Paleta poleceń | Modal wyszukiwarki poleceń | Klawiaturowy dostęp do wszystkich funkcji edytora | Wąski modal wyśrodkowany, pole `.dn-input` w nagłówku | zamknięta · otwarta (`Ctrl/Cmd + K`) | Wpisanie frazy filtruje listę poleceń; Enter wykonuje wybrane | Warstwa modalna nad edytorem | 4 | Wyszukiwarka funkcji wywoływana skrótem `Ctrl/Cmd + K`; brak reprezentacji wizualnej w stanie spoczynku |
 | Pasek statusu edytora | Wiersz informacyjny | Język pliku, kodowanie, znaki końca linii, wcięcia, liczba błędów lintera, gałąź Git | Mały, niski pasek, tekst pomocniczy | brak błędów · błędy/ostrzeżenia (plakietka z liczbą) | Kliknięcie liczby błędów otwiera listę problemów pliku | Stopka kolumny edytora | 1 | Widoczny bez interakcji |
 | Wskaźnik lintera w linii | Podkreślenie faliste pod kodem | Sygnalizuje błąd lub ostrzeżenie statycznej analizy | Bardzo mały, wewnątrz linii kodu | brak · ostrzeżenie (żółte) · błąd (czerwone) | Najechanie pokazuje treść komunikatu w `.dn-tooltip`, z podpowiedzią poprawki | W treści kodu | 1 | Widoczny w treści kodu; treść komunikatu w `.dn-tooltip` przy najechaniu |
 
@@ -541,7 +541,7 @@ Okno monitora procesu łączy dwie części: **Build Output** — strumień budo
 - Log procesu budowania aktualizowany na żywo kanałem WebSocket.
 - Plakietka statusu budowania: w toku, sukces, błąd, przerwane.
 - Wynik testów — lista z rozróżnieniem przeszedł/nie przeszedł/pominięty, pasek postępu wykonania zestawu.
-- Pokrycie kodu testami (code coverage) — podsumowanie procentowe, z rozbiciem na pliki i nakładką na treść w Code Editor.
+- Pokrycie kodu testami (code coverage) — podsumowanie procentowe, z rozbiciem na pliki i warstwą overlay na treści w Code Editor.
 - Filtrowanie logu: błędy, ostrzeżenia, informacje.
 - Wyszukiwanie pełnotekstowe w logu budowania.
 - Przejście z komunikatu błędu wprost do odpowiedniej linii w Code Editor („kliknij, aby otworzyć”), na podstawie rozpoznania wzorca `plik:linia:kolumna`.
@@ -959,14 +959,14 @@ Każda pozycja: nazwa funkcji, opis działania oraz zależności techniczne (bib
 
 | Funkcja | Co robi | Zależności |
 |---|---|---|
-| **Silnik edytora wieloplikowy** | Karty, podział widoku (split) na kolejne kolumny, wielokursorowość, zaznaczanie kolumnowe, zwijanie bloków, minimapa | Monaco Editor lub CodeMirror 6 (frontend); model dokumentu przez WebSocket |
+| **Komponent edytora wieloplikowy** | Karty, podział widoku (split) na kolejne kolumny, wielokursorowość, zaznaczanie kolumnowe, zwijanie bloków, minimapa | Monaco Editor lub CodeMirror 6 (frontend); model dokumentu przez WebSocket |
 | **Podświetlanie składni tree-sitter** | Inkrementalne, składniowo poprawne podświetlanie i zwijanie dla 40+ języków | `tree-sitter` + gramatyki (go, ts, js, python, rust, java, c/cpp, sql, yaml, json…); bindingi `smacker/go-tree-sitter` |
-| **Serwer języka (LSP)** | Autouzupełnianie sygnatur, podgląd typu przy najechaniu, przejdź do definicji i implementacji, znajdź wystąpienia, diagnostyka na żywo, akcje kodu | Protokół **LSP**; serwery: `gopls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `clangd`, `jdtls`; most LSP↔WebSocket |
+| **Serwer języka (LSP)** | Autouzupełnianie sygnatur, podgląd typu przy najechaniu, przejdź do definicji i implementacji, znajdź wystąpienia, diagnostyka na żywo, akcje kodu | Protokół **LSP**; serwery: `gopls`, `typescript-language-server`, `pyright`, `rust-analyzer`, `clangd`, `jdtls`; adapter LSP↔WebSocket |
 | **Refaktoryzacje semantyczne** | Zmiana nazwy symbolu globalnie, wyodrębnienie funkcji lub zmiennej, wstawienie w miejscu, przeniesienie symbolu, organizacja importów | LSP `rename`/`codeAction`; podgląd zmian jako różnica wielo-plikowa |
 | **Formatowanie i styl** | Formatowanie dokumentu lub zaznaczenia wg reguł repozytorium, wybór wcięć, format przy zapisie | `gofmt`/`goimports`, `prettier`, `black`, `rustfmt`; konfiguracja z `.editorconfig` |
 | **Linter i analiza statyczna w linii** | Podkreślenia błędów i ostrzeżeń na żywo, szybka poprawka, reguły per repozytorium | `golangci-lint`, `eslint`, `ruff`/`pylint`, `staticcheck`; format wyjścia SARIF |
 | **Nawigacja klawiaturowa** | Paleta poleceń, szybkie otwarcie pliku (dopasowanie rozmyte), przejdź do symbolu, ścieżka symbolu w pasku okruchów | dopasowanie rozmyte `sahilm/fuzzy`; indeks symboli z LSP `documentSymbol` |
-| **Wyszukiwanie i zamiana** | W pliku (wyrażenia regularne), globalnie w repozytorium z podglądem i zamianą masową, filtry glob i reguły ignorowania | silnik `ripgrep`; RE2 (Go `regexp`); poszanowanie `.gitignore` |
+| **Wyszukiwanie i zamiana** | W pliku (wyrażenia regularne), globalnie w repozytorium z podglądem i zamianą masową, filtry glob i reguły ignorowania | program `ripgrep`; RE2 (Go `regexp`); poszanowanie `.gitignore` |
 | **Snippet manager** | Własne, parametryzowane fragmenty wielokrotnego użytku, wyzwalane prefiksem | format snippetów LSP (placeholdery `$1`); przechowywanie w `ustawienie` (zasięg projekt lub globalny) |
 | **Adnotacja autora (blame) w linii** | Kto i kiedy zmienił linię, przejście do commitu | `go-git` log per linia; powiązanie z Git Panel |
 | **Margines zmian (gutter diff)** | Znaczniki dodano/zmieniono/usunięto względem HEAD, cofnięcie zmiany linii | różnica katalog roboczy↔HEAD: `sergi/go-diff` / `hexops/gotextdiff` |
@@ -1008,7 +1008,7 @@ Każda pozycja: nazwa funkcji, opis działania oraz zależności techniczne (bib
 | **Zadania budowania i uruchomień** | Definicje zadań (budowanie, uruchomienie, test, obserwacja zmian), profile deweloperski i produkcyjny, wybór platformy docelowej | `zadanie` (model danych); wykonanie przez **Terminal** (warstwa wykonawcza) |
 | **Log na żywo (WebSocket)** | Strumień budowania, plakietka statusu, filtry błędów, ostrzeżeń i informacji, wyszukiwanie w logu | kanał WebSocket `proces_sesji`; parser komunikatów kompilatora |
 | **Przejście błąd → linia kodu** | Kliknięcie komunikatu otwiera plik w miejscu błędu | parser ścieżek `plik:linia:kolumna`; mapowanie do Code Editor |
-| **Wynik testów i pokrycie** | Przeszedł/nie przeszedł/pominięty, pasek postępu, pokrycie procentowe z rozbiciem na pliki i podświetleniem linii | format `go test -json`, JUnit XML, `lcov`/`cobertura`; nakładka pokrycia w edytorze |
+| **Wynik testów i pokrycie** | Przeszedł/nie przeszedł/pominięty, pasek postępu, pokrycie procentowe z rozbiciem na pliki i podświetleniem linii | format `go test -json`, JUnit XML, `lcov`/`cobertura`; warstwa overlay pokrycia w edytorze |
 | **Historia przebiegów** | Lista poprzednich budowań z czasem, wynikiem i skrótem commitu; ponowne uruchomienie | `zadanie` archiwum; powiązanie ze skrótem Git |
 | **Tryb obserwacji zmian** | Automatyczne przebudowanie i przeładowanie przy zmianie plików | `fsnotify`; sygnał do warstwy wykonawczej |
 | **Eksport raportu** | Raport budowania i testów do pliku (Markdown, JUnit, HTML) | serializatory; format JUnit XML i HTML |
@@ -1045,7 +1045,7 @@ Każda pozycja: nazwa funkcji, opis działania oraz zależności techniczne (bib
 | **Edycja danych w siatce** | Edycja wierszy w miejscu, wstawianie i usuwanie z generowaniem SQL | generator DML; transakcja z podglądem przed zapisem |
 | **Migracje** | Podgląd, tworzenie i uruchamianie migracji schematu | `golang-migrate`; formaty migracji `.sql` i `.go` |
 | **Zapytanie z języka naturalnego (AI)** | Generowanie SQL z opisu na podstawie schematu połączenia | `kanal_modelu` + wprowadzony schemat jako kontekst |
-| **Podgląd planu zapytania** | EXPLAIN/ANALYZE z wizualizacją kosztów | parser planu per silnik (Postgres, MySQL) |
+| **Podgląd planu zapytania** | EXPLAIN/ANALYZE z wizualizacją kosztów | parser planu per system bazy danych (Postgres, MySQL) |
 
 ### 7.8. Kontenery i środowiska wykonawcze (Containers)
 
@@ -1091,9 +1091,9 @@ Każda pozycja: nazwa funkcji, opis działania oraz zależności techniczne (bib
 | Kontenery | Docker SDK Go | Podman REST API | wspólne API OCI |
 | OpenAPI | `getkin/kin-openapi` | `pb33f/libopenapi` | walidacja 3.x |
 | SBOM i podatności | `syft` + `grype` | OSV-Scanner | formaty CycloneDX i SPDX, wyjście SARIF |
-| Sterowniki baz danych | `pgx`, `go-sql-driver/mysql`, `mattn/go-sqlite3` | `database/sql` generyczny | dobór per silnik |
+| Sterowniki baz danych | `pgx`, `go-sql-driver/mysql`, `mattn/go-sqlite3` | `database/sql` generyczny | dobór per system bazy danych |
 | Debugowanie | adaptery **DAP** | natywne API (`delve`) | DAP ujednolica obsługę wielu języków |
-| Serwery języka | most do serwerów LSP | wbudowane parsery | serwery działają jako procesy zewnętrzne w warstwie Terminal |
+| Serwery języka | adapter do serwerów LSP | wbudowane parsery | serwery działają jako procesy zewnętrzne w warstwie Terminal |
 
 ---
 
@@ -1191,4 +1191,4 @@ Zgodnie z rozdz. 5.3 oraz oknem konfiguracji punktów izolacji Operator steruje 
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

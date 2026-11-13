@@ -145,7 +145,7 @@ func (r *repozytoriumDesignu) KolekcjeDesignu(ctx context.Context,
 	if err := wiersze.Err(); err != nil {
 		return nil, fmt.Errorf("dane: przerwany odczyt kolekcji design okna %q: %w", okno, err)
 	}
-	// Zasoby idą osobnym odczytem po zamknięciu kursora: silnik bazy nie lubi zapytań zagnieżdżonych.
+	// Zasoby idą osobnym odczytem po zamknięciu kursora: system bazy danych nie lubi zapytań zagnieżdżonych.
 	for numer := range lista {
 		zasoby, err := r.ZasobyKolekcjiDesignu(ctx, lista[numer].ID)
 		if err != nil {

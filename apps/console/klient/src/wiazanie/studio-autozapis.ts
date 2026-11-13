@@ -10,7 +10,7 @@ import {
 } from '../../../shared/contract.ts';
 import type { Odsubskrybuj } from '../polaczenie/magistrala-zdarzen.ts';
 import { zglosUchwyt } from '../polaczenie/rozdzielacz-zdarzen.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { nazwijOdmowe, wskazDokumentOkna } from './studio-dokument.ts';
@@ -42,6 +42,8 @@ export function zwiazAutozapis(
   let dokument: StudioDocument | null = null;
   let nastawy: StudioAutosaveSettings | null = null;
   let odliczanie = 0;
+  // Karta zamknięta przed odpowiedzią rdzenia nie dostaje zegara, którego nikt już nie zatrzyma.
+  let zwolnione = false;
 
   const opisz = (): void => {
     wezly.napis.textContent = opisStanu(nastawy);
@@ -87,6 +89,7 @@ export function zwiazAutozapis(
   };
 
   const przyjmijNastawy = (przyjete: StudioAutosaveSettings): void => {
+    if (zwolnione) return;
     nastawy = przyjete;
     opisz();
     ustawOdliczanie();
@@ -133,6 +136,7 @@ export function zwiazAutozapis(
   });
 
   return () => {
+    zwolnione = true;
     sterowanie.abort();
     zatrzymajOdliczanie();
     odlacz();

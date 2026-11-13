@@ -1,6 +1,6 @@
 // Odpowiedzialność pliku: zaplecze wspólne wszystkim rodzinom modułu Browser
 // dołożonym ponad migawkę i notatkę — magazyn bajtów sesji przeglądania,
-// silnik przeglądarki, przekłady czasu oraz odmowy nazywające brak.
+// sterownik przeglądarki, przekłady czasu oraz odmowy nazywające brak.
 package core
 
 import (
@@ -78,13 +78,13 @@ func (a *adapterPrzegladarki) ZMagazynem(katalogDanych string) *adapterPrzeglada
 	return a
 }
 
-// ZSilnikiem wpina silnik przeglądarki wraz z jego zasięgiem izolacji. Bez niego
+// ZeSterownikiem wpina sterownik przeglądarki wraz z jego zasięgiem izolacji. Bez niego
 // rodziny wymagające uruchomienia strony (zrzut, DOM, konsola, sieć, emulacja,
 // przewinięcie) odmawiają zdaniem nazywającym brak.
-func (a *adapterPrzegladarki) ZSilnikiem(uruchamiacz session.Uruchamiacz,
+func (a *adapterPrzegladarki) ZeSterownikiem(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterPrzegladarki {
 
-	a.silnik = &silnikPrzegladarki{uruchamiacz: uruchamiacz, rozstrzygacz: rozstrzygacz, katalog: katalog}
+	a.sterownik = &sterownikPrzegladarki{launcher: launcher, rozstrzygacz: rozstrzygacz, katalog: katalog}
 	return a
 }
 
@@ -124,31 +124,31 @@ func (a *adapterPrzegladarki) odczytajTresc(odwolanie string) ([]byte, error) {
 	return bajty, nil
 }
 
-// upewnijSieOSilniku odmawia wcześnie, gdy nie ma czym uruchomić strony,
-// zamiast pozwolić rodzinom wymagającym silnika dojść do niepowodzenia dalej w
+// upewnijSieOSterowniku odmawia wcześnie, gdy nie ma czym uruchomić strony,
+// zamiast pozwolić rodzinom wymagającym sterownika przeglądarki dojść do niepowodzenia dalej w
 // łańcuchu.
-func (a *adapterPrzegladarki) upewnijSieOSilniku(komenda string) error {
-	if a.silnik == nil {
+func (a *adapterPrzegladarki) upewnijSieOSterowniku(komenda string) error {
+	if a.sterownik == nil {
 		return bladZapleczaPrzegladarki("serwer nie ma silnika przeglądarki — komenda " + komenda +
 			" wymaga uruchomienia strony; naprawa: podpiąć warstwę kanału przy składaniu serwera")
 	}
-	if err := a.silnik.dostepny(); err != nil {
-		return bladSilnikaPrzegladarki(komenda, err)
+	if err := a.sterownik.dostepny(); err != nil {
+		return bladSterownikaPrzegladarki(komenda, err)
 	}
 	return nil
 }
 
-// otworzStrone otwiera stronę silnikiem i oddaje sesję wraz z jej wynikiem.
+// otworzStrone otwiera stronę sterownikiem przeglądarki i oddaje sesję wraz z jej wynikiem.
 // Wołający zamyka sesję — inaczej proces przeglądarki zostaje na maszynie.
 func (a *adapterPrzegladarki) otworzStrone(ctx context.Context, komenda string,
 	nastawy nastawyStrony) (*sesjaStrony, wynikOtwarcia, error) {
 
-	if err := a.upewnijSieOSilniku(komenda); err != nil {
+	if err := a.upewnijSieOSterowniku(komenda); err != nil {
 		return nil, wynikOtwarcia{}, err
 	}
-	sesja, wynik, err := a.silnik.otworz(ctx, nastawy)
+	sesja, wynik, err := a.sterownik.otworz(ctx, nastawy)
 	if err != nil {
-		return nil, wynikOtwarcia{}, bladSilnikaPrzegladarki(komenda, err)
+		return nil, wynikOtwarcia{}, bladSterownikaPrzegladarki(komenda, err)
 	}
 	return sesja, wynik, nil
 }
@@ -248,10 +248,10 @@ func bladNieznanegoBytu(co, wskazanie string) error {
 		"moduł Browser: nie ma "+co+" o wskazaniu: "+wskazanie))
 }
 
-// bladSilnikaPrzegladarki przekłada niepowodzenie silnika na odmowę kontraktu,
+// bladSterownikaPrzegladarki przekłada niepowodzenie sterownika przeglądarki na odmowę kontraktu,
 // kodem `channel_unavailable` wspólnym dla braku programu i usterki
 // uruchomienia, z treścią nazywającą różnicę wprost.
-func bladSilnikaPrzegladarki(komenda string, err error) error {
+func bladSterownikaPrzegladarki(komenda string, err error) error {
 	if err == nil {
 		return nil
 	}

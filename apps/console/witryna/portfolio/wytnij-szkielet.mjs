@@ -14,7 +14,7 @@
 //
 //   szkielet-grupy.html   — dla paczki wgrywanej NA danaco-group.pl. Odnośniki
 //                           zostają względne, bo strona stanie obok pozostałych.
-//   szkielet-kanalu.html  — dla kanału wydań (pobierz.danaco-group.pl). To OSOBNY
+//   channel-skeleton.html  — dla kanału wydań (pobierz.danaco-group.pl). To OSOBNY
 //                           host: `o-nas.html` nie istnieje tam i dałoby błąd 404,
 //                           więc odnośniki do stron grupy są rozwinięte do adresu
 //                           bezwzględnego — podobnie arkusz, godło i favikon,
@@ -173,7 +173,7 @@ await writeFile(
 );
 
 await writeFile(
-  join(KATALOG, 'szkielet-kanalu.html'),
+  join(KATALOG, 'channel-skeleton.html'),
   szablon({
     kanoniczny: 'https://pobierz.danaco-group.pl/{{ADRES}}',
     naglowekKodu: rozwinOdnosniki(naglowek),
@@ -185,5 +185,5 @@ await writeFile(
 );
 
 console.log('wycięte z:', zrodloSciezka);
-console.log('szablony: portfolio/szkielet-grupy.html, portfolio/szkielet-kanalu.html');
+console.log('szablony: portfolio/szkielet-grupy.html, portfolio/channel-skeleton.html');
 console.log('dopisane pozycje menu:', POZYCJE.map((p) => p.nazwa).join(' · '));

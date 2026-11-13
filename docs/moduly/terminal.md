@@ -1049,7 +1049,7 @@ Każda pozycja obejmuje nazwę funkcji, opis działania oraz zależności techni
 | Runner zadań | Wykrywa i uruchamia zadania z `package.json`, `Makefile`, `Taskfile.yml`, `justfile` | Parsery: `Makefile`, JSON (`package.json`), YAML (`Taskfile`), `justfile`; wykonanie w rdzeniu |
 | Harmonogram zadań | Cykliczne uruchomienia po wyrażeniu cron lub o wskazanym czasie; kalendarz nadchodzących uruchomień | `robfig/cron` (Go); format crontab; encja zadania harmonogramu |
 | Wyzwalacze plikowe | Uruchomienie polecenia przy zmianie plików i katalogów (tłumienie powtórzeń, wzorce) | `fsnotify` (Go); wzorce glob |
-| Potoki i sekwencje poleceń | Łańcuch kroków z warunkami (sukces/porażka), zmiennymi i równoległością | DSL potoku (YAML); silnik wykonania w rdzeniu; graf zależności kroków |
+| Potoki i sekwencje poleceń | Łańcuch kroków z warunkami (sukces/porażka), zmiennymi i równoległością | DSL potoku (YAML); wykonawca potoku w rdzeniu; graf zależności kroków |
 | Kolejka zadań i przebiegi | Historia przebiegów zadania: status, czas, wynik, ponowienie; kolejkowanie | Encja przebiegu; rejestr w SQLite; strumień na żywo |
 | Powiadomienia o zakończeniu | Alert (globalny i Mobile) po zakończeniu długiego zadania oraz przy błędzie | Integracja z funkcją globalną Mobile i powiadomieniami platformy; próg czasu w konfiguracji |
 | Wyzwalacze zdarzeniowe | Uruchomienie polecenia na zdarzenie: webhook, wpis w Diagnostics, koniec innego zadania | Jawne, konfigurowalne powiązanie z modułem Automations |
@@ -1073,11 +1073,11 @@ Każda pozycja obejmuje nazwę funkcji, opis działania oraz zależności techni
 | Rejestracja sesji | Nagranie sesji jako odtwarzalny plik z osią czasu | Format `asciicast` v2 (JSON‑lines); rejestrator w rdzeniu |
 | Odtwarzanie | Przewijanie wykonania krok po kroku lub w przyspieszeniu w Output Console | Player oparty na `asciicast`; render w kliencie |
 | Eksport transkryptu i dziennika | Zapis karty lub zakresu do `.txt`, `.log`, `.md`, `.html` (z kolorami) | Konwersja ANSI→HTML; szablony eksportu |
-| Parser strukturalny wyniku | Rozpoznanie JSON i tabel w wyniku oraz render jako tabela lub drzewo | Silnik zgodny z `jq` (`itchyny/gojq`); wykrywanie formatu |
+| Parser strukturalny wyniku | Rozpoznanie JSON i tabel w wyniku oraz render jako tabela lub drzewo | Biblioteka zgodna z `jq` (`itchyny/gojq`); wykrywanie formatu |
 | Wykresy zasobów procesu | Sparkline CPU/RAM/IO per proces i zbiorczo, na żywo | Metryki z rdzenia (`shirou/gopsutil`); strumień WebSocket |
 | Rejestr i drzewo procesów | Pełny rejestr uruchomień z hierarchią potomków, filtrami, akcjami (zakończenie, wstrzymanie, ponowienie) | `gopsutil`; sygnały POSIX / Job Objects (Windows) |
 | Wykrywanie wzorców błędów | Oznaczenie linii błędu, kodu wyjścia i wyjątku plakietką oraz akcją | Reguły wzorców; przekazanie do Diagnostics (Errors Panel) |
-| Różnicowanie wyników | Porównanie wyjścia dwóch uruchomień obok siebie | Silnik diff w Go (`sergi/go-diff`); render kolorowy |
+| Różnicowanie wyników | Porównanie wyjścia dwóch uruchomień obok siebie | Biblioteka diff w Go (`sergi/go-diff`); render kolorowy |
 | Dziennik pętli wykonawczej | Zapis zlecenia, zadań, komunikatów sterujących i wyników kontroli jakości | Encje `zlecenie`, `zadanie_petli`, `komunikat_sterujacy`; eksport do `.md` i `.json` |
 
 ### 7.7. Narzędzia wiersza poleceń wbudowane w moduł
@@ -1156,4 +1156,4 @@ Wszystkie punkty są jawne, warstwowe (globalny → środowisko → projekt → 
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

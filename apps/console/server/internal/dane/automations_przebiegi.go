@@ -90,7 +90,7 @@ func (r *repozytoriumAutomatyk) Przebieg(ctx context.Context, kod string) (Przeb
 
 // PrzebiegKolejki odnajduje przebieg realizowany przez wskazaną kolejkę.
 // Kolejka bez przebiegu wraca jako ErrBrakWiersza — nie każda kolejka jest
-// wykonaniem automatyki (pętla sesyjna korzysta z tego samego silnika).
+// wykonaniem automatyki (pętla sesyjna korzysta z tego samego wykonawcy).
 func (r *repozytoriumAutomatyk) PrzebiegKolejki(ctx context.Context, kolejkaID int64) (Przebieg, error) {
 	return r.jedenPrzebieg(ctx, pobierzPrzebiegKolejki, kolejkaID,
 		fmt.Sprintf("przebieg kolejki %d", kolejkaID))

@@ -64,7 +64,7 @@ type komentarz struct {
 
 func main() {
 	if len(os.Args) != 3 {
-		fmt.Fprintln(os.Stderr, "użycie: redakcja -budowa|-jezyk|-tokeny <plik>")
+		fmt.Fprintln(os.Stderr, "użycie: redakcja -budowa|-jezyk|-tokeny|-bezkomentarzy <plik>")
 		os.Exit(2)
 	}
 	tryb, sciezka := os.Args[1], os.Args[2]

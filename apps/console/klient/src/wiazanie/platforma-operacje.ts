@@ -2,7 +2,7 @@
 // komend kontraktu. Wykaz rodzin bierze się z rejestru komend, więc żadna
 // rodzina nie wypada poza zasięg; etykiety znane niosą nazwę czytelną.
 
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { zwiazKatalogModulu } from './katalog-modulu.ts';
 import { REJESTR_KOMEND } from './rejestr-komend.ts';
 
@@ -73,10 +73,10 @@ export function otworzOperacjePlatformy(kanal: Kanal): void {
     otwarte = null;
     return;
   }
-  const nakladka = dokument.createElement('div');
-  nakladka.className = 'dn-modal-nakladka';
-  nakladka.setAttribute('role', 'dialog');
-  nakladka.setAttribute('aria-label', 'Operacje platformy');
+  const overlay = dokument.createElement('div');
+  overlay.className = 'dn-modal-nakladka';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', 'Operacje platformy');
 
   const okno = dokument.createElement('div');
   okno.className = 'dn-modal dn-modal--szeroki';
@@ -96,20 +96,20 @@ export function otworzOperacjePlatformy(kanal: Kanal): void {
   const obszar = dokument.createElement('div');
   obszar.className = 'sta-obszar';
   okno.append(obszar);
-  nakladka.append(okno);
-  dokument.body.append(nakladka);
-  otwarte = nakladka;
+  overlay.append(okno);
+  dokument.body.append(overlay);
+  otwarte = overlay;
 
   for (const [rodzina, nazwa] of rodzinyKontraktu()) {
     zwiazKatalogModulu(kanal, '', obszar, rodzina, nazwa);
   }
 
   const zamknijPanel = (): void => {
-    nakladka.remove();
+    overlay.remove();
     otwarte = null;
   };
   zamknij.addEventListener('click', zamknijPanel);
-  nakladka.addEventListener('click', (zdarzenie) => {
-    if (zdarzenie.target === nakladka) zamknijPanel();
+  overlay.addEventListener('click', (zdarzenie) => {
+    if (zdarzenie.target === overlay) zamknijPanel();
   });
 }

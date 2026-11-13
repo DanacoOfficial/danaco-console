@@ -1,4 +1,4 @@
-// Odpowiedzialność pliku: moduł Terminal — wypełnienie portu Terminal czterema komendami obszaru terminal.*, przy każdym procesie sprawdzanymi uprawnieniami, izolacją i uruchamiaczem kanału.
+// Odpowiedzialność pliku: moduł Terminal — wypełnienie portu Terminal czterema komendami obszaru terminal.*, przy każdym procesie sprawdzanymi uprawnieniami, izolacją i portem Launcher kanału.
 package core
 
 import (
@@ -32,8 +32,8 @@ type adapterTerminala struct {
 	obserwacje *rejestrObserwacji
 	// okna daje tryb uprawnień okna i jego sesję; bez tego moduł nie uruchamia żadnego procesu.
 	okna *session.Rejestr
-	// uruchamiacz jest portem warstwy kanału — jedyną drogą startu procesu.
-	uruchamiacz session.Uruchamiacz
+	// launcher jest portem warstwy kanału — jedyną drogą startu procesu.
+	launcher session.Launcher
 	// rozstrzygacz i katalog składają zasady izolacji obowiązujące w oknie.
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
@@ -43,16 +43,37 @@ type adapterTerminala struct {
 	wyjscie *nadawcaWyjscia
 	// zmiana rozgłasza `terminal.process.changed`. Podpina ją obsługiwacz.
 	zmiana func(context.Context, shared.ChangeKind, shared.TerminalProcess)
+	// przynaleznosc mówi, czyja jest sesja i czyje okno; rejestr kart i procesów jest jeden na rdzeń, więc bez niej konta widziałyby swoje procesy nawzajem.
+	przynaleznosc PrzynaleznoscBytow
+	// konta daje wykaz kont, po których idzie odtworzenie kart przy starcie: zapytania kart są zawężone do konta.
+	konta dane.RepozytoriumKontaWlasciciela
 }
 
-// nowyAdapterTerminala wiąże port z rejestrem okien i uruchamiaczem procesów, zakładając rejestry tuneli i obserwacji.
-func nowyAdapterTerminala(okna *session.Rejestr, uruchamiacz session.Uruchamiacz) *adapterTerminala {
+// ZKontami wskazuje wykaz kont, po którym moduł odtwarza karty zapisane przez poprzedni bieg rdzenia.
+func (a *adapterTerminala) ZKontami(konta dane.RepozytoriumKontaWlasciciela) *adapterTerminala {
+	a.konta = konta
+	return a
+}
+
+// ZPrzynaleznoscia wpina rozstrzyganie, do którego konta należą karty, procesy i wyjście terminala.
+func (a *adapterTerminala) ZPrzynaleznoscia(p PrzynaleznoscBytow) *adapterTerminala {
+	a.przynaleznosc = p
+	return a
+}
+
+// cudzy mówi, że karta albo proces z podanej sesji i okna należy do innego konta niż konto żądania.
+func (a *adapterTerminala) cudzy(ctx context.Context, idSesji, oknoKod string) bool {
+	return bytCudzy(ctx, a.przynaleznosc, idSesji, oknoKod)
+}
+
+// nowyAdapterTerminala wiąże port z rejestrem okien i portem Launcher procesów, zakładając rejestry tuneli i obserwacji.
+func nowyAdapterTerminala(okna *session.Rejestr, launcher session.Launcher) *adapterTerminala {
 	return &adapterTerminala{
-		rejestr:     nowyRejestrTerminala(),
-		tunele:      nowyRejestrTuneli(),
-		obserwacje:  nowyRejestrObserwacji(),
-		okna:        okna,
-		uruchamiacz: uruchamiacz,
+		rejestr:    nowyRejestrTerminala(),
+		tunele:     nowyRejestrTuneli(),
+		obserwacje: nowyRejestrObserwacji(),
+		okna:       okna,
+		launcher:   launcher,
 	}
 }
 
@@ -93,31 +114,38 @@ func (a *adapterTerminala) Przygotuj(ctx context.Context) error {
 	if _, err := a.repozytorium.OsierociProcesy(ctx); err != nil {
 		return err
 	}
-	karty, err := a.repozytorium.Karty(ctx)
+	// Praca procesu bez zamawiającego idzie po kontach po kolei (decyzja 34): zapytanie bez konta sięga tylko kart konta najstarszego.
+	konteksty, err := kontekstyKont(ctx, a.konta)
 	if err != nil {
 		return err
 	}
-	for _, wiersz := range karty {
-		if wiersz.Stan == shared.TerminalSessionStatusExited {
-			continue
+	for _, kontekstKonta := range konteksty {
+		karty, err := a.repozytorium.Karty(kontekstKonta)
+		if err != nil {
+			return err
 		}
-		karta := &kartaTerminala{
-			kod:        wiersz.Kod,
-			oknoKod:    wiersz.OknoKod,
-			idSesji:    a.sesjaOkna(wiersz.OknoKod),
-			powloka:    wiersz.Powloka,
-			tytul:      wartoscTekstu(wiersz.Tytul),
-			katalog:    wartoscTekstu(wiersz.KatalogRoboczy),
-			srodowisko: map[string]string{},
-			stan:       shared.TerminalSessionStatusRunning,
-			utworzono:  time.UnixMilli(chwilaBazy(wiersz.Utworzono)).UTC(),
-			celZdalny:  wiersz.CelZdalny,
-			hostKod:    wartoscTekstu(wiersz.HostKod),
+		for _, wiersz := range karty {
+			if wiersz.Stan == shared.TerminalSessionStatusExited {
+				continue
+			}
+			karta := &kartaTerminala{
+				kod:        wiersz.Kod,
+				oknoKod:    wiersz.OknoKod,
+				idSesji:    a.sesjaOkna(wiersz.OknoKod),
+				powloka:    wiersz.Powloka,
+				tytul:      wartoscTekstu(wiersz.Tytul),
+				katalog:    wartoscTekstu(wiersz.KatalogRoboczy),
+				srodowisko: map[string]string{},
+				stan:       shared.TerminalSessionStatusRunning,
+				utworzono:  time.UnixMilli(chwilaBazy(wiersz.Utworzono)).UTC(),
+				celZdalny:  wiersz.CelZdalny,
+				hostKod:    wartoscTekstu(wiersz.HostKod),
+			}
+			if wiersz.PortZdalny != nil {
+				karta.portZdalny = int(*wiersz.PortZdalny)
+			}
+			a.rejestr.ZapiszKarte(karta)
 		}
-		if wiersz.PortZdalny != nil {
-			karta.portZdalny = int(*wiersz.PortZdalny)
-		}
-		a.rejestr.ZapiszKarte(karta)
 	}
 	// Tunele i obserwacje poprzedniego biegu nie biegną: uchwyt do nich zginął tak jak do procesów.
 	if _, err := a.repozytorium.OsierocTunele(ctx); err != nil {

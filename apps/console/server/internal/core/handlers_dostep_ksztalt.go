@@ -1,5 +1,5 @@
 // Plik sprawdza kształt punktu dostępu, żądanie wobec więzów schematu, i
-// rozkłada adres mostu na kolumny wiersza.
+// rozkłada adres serwera MCP na kolumny wiersza.
 package core
 
 import (
@@ -47,15 +47,15 @@ func odmowaUrzadzeniaPunktu(err error) error {
 	return err
 }
 
-// rozlozAdresPunktu rozkłada adres mostu na kolumny wiersza. Katalog lokalny
+// rozlozAdresPunktu rozkłada adres serwera MCP na kolumny wiersza. Katalog lokalny
 // adresu nie ma — nie sięga się do niego po SSH.
 func rozlozAdresPunktu(punkt *dane.PunktDostepu, host, endpoint *string) {
 	if punkt.Rodzaj == shared.AccessPointKindLocalDirectory {
 		punkt.Host = wartoscTekstu(host)
 		return
 	}
-	adres := AdresMostu(shared.AccessPoint{Id: punkt.Kod, Host: host, Endpoint: endpoint,
-		BridgeName: tekstOpcjonalny(punkt.NazwaMostu)})
+	adres := AdresSerweraMcp(shared.AccessPoint{Id: punkt.Kod, Host: host, Endpoint: endpoint,
+		BridgeName: tekstOpcjonalny(punkt.NazwaSerweraMcp)})
 	punkt.Host = adres.Host
 	punkt.Uzytkownik = adres.Uzytkownik
 	if port, err := strconv.Atoi(adres.Port); err == nil {

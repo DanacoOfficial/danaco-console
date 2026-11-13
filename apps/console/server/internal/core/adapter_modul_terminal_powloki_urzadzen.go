@@ -14,7 +14,7 @@ import (
 )
 
 // Programy powłok urządzeniowych. Deklaracje stoją tu, a sonda startowa bierze
-// je stąd (`zaleznosci_zewnetrzne.go`) — nazwa wypisana drugi raz rozjechałaby
+// je stąd (`external_dependencies.go`) — nazwa wypisana drugi raz rozjechałaby
 // się z pierwszą przy pierwszej zmianie pakietu.
 var (
 	narzedzieDocker = zewnetrzne.Narzedzie{
@@ -52,6 +52,9 @@ var powlokiUrzadzen = map[shared.TerminalShell]struct {
 				return nil, fmt.Errorf(
 					"karta powłoki kontenera nie wskazuje kontenera — podaj pole containerRef.containerId")
 			}
+			if err := celBezPrzelacznika("kontener", kontener); err != nil {
+				return nil, err
+			}
 			// `-i` bez `-t`: proces rdzenia nie ma terminala znakowego, a `-t`
 			// zażądałoby go bez konsoli.
 			argumenty := []string{"exec", "-i"}
@@ -68,6 +71,12 @@ var powlokiUrzadzen = map[shared.TerminalShell]struct {
 			if pod == "" {
 				return nil, fmt.Errorf(
 					"karta powłoki poda nie wskazuje poda — podaj pole containerRef.podName")
+			}
+			for pole, wartosc := range map[string]string{"pod": pod, "kontener": karta.kontener,
+				"kontekst klastra": karta.kontekstKlastra, "przestrzeń nazw": karta.przestrzenNazw} {
+				if err := celBezPrzelacznika(pole, wartosc); err != nil {
+					return nil, err
+				}
 			}
 			argumenty := make([]string, 0, 10)
 			if kontekst := strings.TrimSpace(karta.kontekstKlastra); kontekst != "" {
@@ -92,6 +101,9 @@ var powlokiUrzadzen = map[shared.TerminalShell]struct {
 			if urzadzenie == "" {
 				return nil, fmt.Errorf(
 					"karta konsoli szeregowej nie wskazuje urządzenia — podaj pole serialDevice")
+			}
+			if err := celBezPrzelacznika("urządzenie szeregowe", urzadzenie); err != nil {
+				return nil, err
 			}
 			predkosc := karta.predkoscPortu
 			if predkosc <= 0 {
@@ -123,6 +135,9 @@ var powlokiUrzadzen = map[shared.TerminalShell]struct {
 			// nazwa użytkownika w adresie odpada.
 			if miejsce := strings.LastIndex(cel, "@"); miejsce >= 0 {
 				cel = cel[miejsce+1:]
+			}
+			if err := celBezPrzelacznika("adres celu", cel); err != nil {
+				return nil, err
 			}
 			argumenty := []string{cel}
 			if karta.portZdalny > 0 {

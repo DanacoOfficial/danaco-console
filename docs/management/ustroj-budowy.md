@@ -73,7 +73,7 @@ niesprawdzalne („poprawić jakość", „ujednolicić wygląd") nie jest kryte
 Sesja pracuje w osobnym drzewie roboczym Git, nie w drzewie głównym:
 
 ```bash
-bash narzedzia/nowy-teren.sh <nazwa> <galaz-bazowa>
+bash tools/console/nowy-teren.sh <nazwa> <galaz-bazowa>
 ```
 
 Skrypt zakłada gałąź `teren/<nazwa>` na wskazanej gałęzi bazowej, tworzy drzewo
@@ -163,7 +163,7 @@ Poniższe reguły obowiązują bezwarunkowo i nie podlegają ocenie sytuacyjnej.
   odczytem drzewa, nie przypomnieniem sobie: wykaz plików, przeszukanie nazw,
   uruchomienie tego, co znalezione. Teren otwarty na przedmiot już istniejący
   jest pracą do wyrzucenia — zdarzyło się to przy generatorze typów kontraktu,
-  który stał gotowy w `budowa/shared/gen/` wraz z testem świeżości.
+  który stał gotowy w `apps/console/shared/gen/` wraz z testem świeżości.
 - **Pomiar odróżnia brak wyniku od wyniku pustego.** Skrypt, który może zwrócić
   zero albo pustkę, musi najpierw potwierdzić, że zmierzył to, co miał zmierzyć.
   Zero naruszeń na stronie, która się nie wczytała, nie jest wynikiem — jest

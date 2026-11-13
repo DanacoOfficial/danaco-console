@@ -113,18 +113,18 @@ type RepozytoriumTlumaczen interface {
 	ZapiszKwestieNapisow(ctx context.Context, oknoID, panelID int64, kwestie []KwestiaNapisow) error
 	KwestieNapisow(ctx context.Context, oknoID, panelID int64) ([]KwestiaNapisow, error)
 
-	// --- silniki i wymiana zewnętrzna (`tlumaczenie_wymiana_zewnetrzna.go`) ---
-	ProfileSilnikow(ctx context.Context, zasieg, zasiegID string) ([]ProfilSilnika, error)
-	ProfilSilnikaPoKodzie(ctx context.Context, kod string) (ProfilSilnika, error)
-	ZapiszProfilSilnika(ctx context.Context, profil ProfilSilnika) (ProfilSilnika, error)
+	// --- dostawcy i wymiana zewnętrzna (`tlumaczenie_wymiana_zewnetrzna.go`) ---
+	ProfileDostawcow(ctx context.Context, zasieg, zasiegID string) ([]ProfilDostawcy, error)
+	ProfilDostawcyPoKodzie(ctx context.Context, kod string) (ProfilDostawcy, error)
+	ZapiszProfilDostawcy(ctx context.Context, profil ProfilDostawcy) (ProfilDostawcy, error)
 	PolitykaPivotaZasiegu(ctx context.Context, zasieg, zasiegID string) (PolitykaPivota, error)
 	ZapiszPolitykePivota(ctx context.Context, polityka PolitykaPivota) (PolitykaPivota, error)
 	ZapiszPakietPrzekazania(ctx context.Context, pakiet PakietPrzekazania) (PakietPrzekazania, error)
 	PakietPrzekazania(ctx context.Context, kod string) (PakietPrzekazania, error)
 	ZalozZleceniePakietu(ctx context.Context, kod string, oknoID int64, pozycje []PozycjaPakietuTlumaczenia) error
 	PozycjePakietu(ctx context.Context, kod string) ([]PozycjaPakietuTlumaczenia, error)
-	ZapiszMost(ctx context.Context, most MostTlumaczenia) error
-	Most(ctx context.Context, oknoID int64) (MostTlumaczenia, error)
+	ZapiszPowiazanie(ctx context.Context, powiazanie PowiazanieTlumaczenia) error
+	Powiazanie(ctx context.Context, oknoID int64) (PowiazanieTlumaczenia, error)
 }
 
 const (

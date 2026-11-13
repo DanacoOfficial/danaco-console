@@ -13,7 +13,7 @@ import (
 	"danacoconsole/server/internal/store"
 )
 
-// Uprząż sprawdzianów rdzenia montuje rdzeń prawdziwy nad bazą jednorazową w katalogu tymczasowym.
+// Test runner sprawdzianów rdzenia montuje rdzeń prawdziwy nad bazą jednorazową w katalogu tymczasowym.
 
 // zmontujDoSprawdzenia składa rdzeń nad świeżą bazą i pilnuje zwolnienia
 // zasobów po zakończeniu sprawdzianu. Zwraca zmontowany rdzeń wraz z jego
@@ -33,7 +33,7 @@ func zmontujZDziennikiem(t *testing.T) (*Zmontowany, context.Context, *dziennikD
 	return zmontowany, zycie, dziennik
 }
 
-// zmontujNadDziennikiem jest wspólnym montażem obu uprzęży. Osobna, bo dwa
+// zmontujNadDziennikiem jest wspólnym montażem obu wariantów test runner. Osobna, bo dwa
 // montaże rozjechałyby się przy pierwszej zmianie nastaw sprawdzianu.
 func zmontujNadDziennikiem(t *testing.T, zapis io.Writer) (*Zmontowany, context.Context) {
 	t.Helper()
@@ -56,7 +56,7 @@ func zmontujNadDziennikiem(t *testing.T, zapis io.Writer) (*Zmontowany, context.
 	// Pakietu klienta sprawdzian nie ma i mieć nie musi: montaż opisuje ich brak jako dopuszczalny.
 	ustawienia.KatalogKlienta = ""
 	ustawienia.KatalogProfili = ""
-	// Port zerowy: uprząż nie wystawia nasłuchu, więc żaden port nie jest zajmowany.
+	// Port zerowy: test runner nie wystawia nasłuchu, więc żaden port nie jest zajmowany.
 	ustawienia.Port = 0
 
 	zmontowany, err := Zmontuj(zycie, Montaz{

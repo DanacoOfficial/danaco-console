@@ -101,7 +101,7 @@ Centrum dowodzenia niesie **komplet ikon modułów**, żeby produkt miał swój
 prawdziwy kształt. Przejście prowadzi wyłącznie do Studio. Każde inne
 zatrzymuje się na komunikacie mówiącym, co się w tym miejscu wydarzy.
 
-**Zapora przed atrapą — reguła bezwzględna.** Okno zapowiedziane **nie powstaje
+**Zapora przed treścią zastępczą — reguła bezwzględna.** Okno zapowiedziane **nie powstaje
 jako pusta skorupa i nie przedstawia danych, których nie ma**. Żadnych
 przykładowych sesji, liczników, nazw plików ani metryk wpisanych po to, żeby
 okno wyglądało na pełne.

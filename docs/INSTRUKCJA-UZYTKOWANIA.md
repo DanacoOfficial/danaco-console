@@ -23,7 +23,7 @@
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Opis produktu](README.md) · [Instalacja i konfiguracja](INSTALACJA-I-KONFIGURACJA.md) · [Licencja produktu](LICENSE.md) · [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
 | **Prototypy odniesienia** | nie dotyczy — dokument klasy Stan wdrożenia opisuje interfejs zbudowany, nie projektowany; prototypy przywołują opracowania klasy Specyfikacja docelowa |
-| **Źródła normatywne** | `apps/console/shared/contract.json` · `apps/console/client/src/` · `apps/console/server/internal/store/` · `apps/console/scripts/` |
+| **Źródła normatywne** | `apps/console/shared/contract.json` · `apps/console/klient/src/` · `apps/console/server/internal/store/` · `apps/console/scripts/` |
 | **Zasada nadrzędna** | Instrukcja opisuje wyłącznie to, co Operator może dziś wykonać; funkcja nieosiągalna z interfejsu jest oznaczona, nie przemilczana. |
 
 ---
@@ -78,7 +78,7 @@
    - [8.2 Dziewięć kontrolek](#82-dziewięć-kontrolek)
    - [8.3 Zestawienie skuteczności ustawień okna](#83-zestawienie-skuteczności-ustawień-okna)
 9. [Praca z modułami](#9-praca-z-modułami)
-10. [Obsługa narzędzi — mosty MCP, katalogi, nadania](#10-obsługa-narzędzi--mosty-mcp-katalogi-nadania)
+10. [Obsługa narzędzi — serwery MCP, katalogi, nadania](#10-obsługa-narzędzi--serwery-mcp-katalogi-nadania)
    - [10.1 Okno „Dostępy i katalog roboczy”](#101-okno-dostępy-i-katalog-roboczy)
    - [10.2 Punkty dostępu](#102-punkty-dostępu)
    - [10.3 Nadania dostępu per okno](#103-nadania-dostępu-per-okno)
@@ -173,7 +173,7 @@ Wersja v2.0 ma status **Deweloperski** i tak należy ją traktować w praktyce e
 2. **Świeża instalacja nie wykona ani jednej tury modelu bez ręcznego doprowadzenia.** Rejestr kanałów modelu startuje pusty, katalog kont startuje pusty, a interfejs nie zawiera ekranu do założenia kanału. Procedurę doprowadzenia opisuje rozdział [2.7](#27-doprowadzenie-świeżej-instalacji-do-stanu-zdolnego-do-rozmowy).
 3. **Model nie pamięta poprzednich tur okna.** Każda wypowiedź jest osobnym wywołaniem bez historii. Jest to najważniejsze ograniczenie tej wersji i opisuje je rozdział [5.8](#58-brak-pamięci-między-turami--ograniczenie-krytyczne).
 
-Poza tymi trzema punktami działa jednak pełna, sprawna droga wykonawcza: wypowiedź Operatora trafia do procesu modelu, odpowiedź wraca strumieniem, rozmowa zapisuje się w bazie, a tożsamość modelu, tryb uprawnień, katalogi robocze i mosty MCP realnie zmieniają sposób uruchomienia procesu.
+Poza tymi trzema punktami działa jednak pełna, sprawna droga wykonawcza: wypowiedź Operatora trafia do procesu modelu, odpowiedź wraca strumieniem, rozmowa zapisuje się w bazie, a tożsamość modelu, tryb uprawnień, katalogi robocze i serwery MCP realnie zmieniają sposób uruchomienia procesu.
 
 ### 1.4 Terminologia obowiązująca
 
@@ -253,7 +253,7 @@ Zmiany istotne dla treści dokumentu, wprowadzone pracami naprawczymi względem 
 | Dokumentacja repozytorium | `shared/README.md` doprowadzony do 53 komend; `model-danych.md` dostał sekcję pokrycia; [README.md](README.md) i rozdziały 1–3 `kontrakt.md` wyrównane do kontraktu wykonawczego — te cztery pliki ([README.md](README.md), `apps/console/docs/kontrakt.md`, `apps/console/docs/model-danych.md`, `apps/console/shared/README.md`) są jedynymi zmienionymi w bieżącym stanie repozytorium (zweryfikowano zestawieniem zmian w drzewie roboczym); ścieżki `apps/console/docs/kontrakt.md`, `apps/console/docs/model-danych.md` i `apps/console/shared/README.md` opisują drzewo repozytorium budowy sprzed reorganizacji dokumentacji — nie istnieją w bieżącym drzewie, a ich rolę informacyjną przejęły [Kontrakty komunikacji](architektura/kontrakty-komunikacji.md) i [Model danych](architektura/model-danych.md) w katalogu `docs/architektura/` korzenia repozytorium. Komunikat tego zapisu deklaruje ponadto aktualizację zapisu decyzji architektonicznych i znanych luk — dopisanie decyzji o moście MCP oraz zamknięcie trzech luk i aktualizację czwartej — lecz materiały te nie są obecne w tym repozytorium. Operator czytający wyłącznie kod repozytorium nie ma jak zweryfikować tej części zmiany z samego drzewa źródłowego — musi albo zaufać komunikatowi zapisu, albo sięgnąć po katalog `opracowania/` osobno, poza tym pobraniem drzewa roboczego | rozdz. 6, 10, 18 (w miejscach cytujących te rejestry) |
 | Sprawdziany | doszły sprawdziany widoków w jsdom (stos dymków, motyw, pulpit, strefa sesji, podsumowanie ustawień) oraz testy logiki startu powłoki w Ruście; kontrole żywotności obecne w bramie w bieżącym stanie repozytorium — osiągalność drzewa interfejsu (`apps/console/scripts/osiagalnosc.mjs`: 435/435 osiągalnych, 0 naruszeń), wywołania komend kontraktu i eksporty Go bez odbiorcy (`apps/console/scripts/wywolania-kontraktu.mjs`, `apps/console/scripts/eksporty-go.mjs`) — kończą się bez naruszeń niezastrzeżonych długiem jawnym, zweryfikowane ponownym uruchomieniem na czystej kopii tego zapisu; kontrola pokrycia klas CSS (`apps/console/scripts/klasy-css.mjs`) do bramy na tym zapisie jeszcze nie należy — jej dopisanie jest osobnym, nieukończonym zadaniem — i przy zastosowaniu do kodu z tego zapisu wykazuje jedną klasę bez definicji — zob. wiersz „Warstwa wizualna” wyżej; zdanie „brama jest pełna: 0 naruszeń” obejmuje więc kontrole, które na tym zapisie faktycznie istnieją, nie całość kontroli dopisanych później | rozdz. 18 (tabela zbiorcza) |
 
-**Co prace naprawcze NIE zmieniły** — pozostaje w mocy wszystko, co ten dokument opisuje jako ATRAPĘ, NIEZINTEGROWANE albo BRAK: zaczyn kanału głównego i konta na świeżej instalacji, ciągłość rozmowy między turami (`--resume` nadal nigdy nie podawane), dotarcie modelu/modelu zapasowego/nakładu rozumowania/hosta wykonania do wywołania, egzekutory izolacji, 64 z 79 wierszy katalogu okien operacyjnych w bazie (rozdz. 7), silnik kolejek, 39 narzędzi platformy dla modelu bez konsumenta, większość nawigacji platformy (wyjątek opisany niżej), historia rozmowy po odświeżeniu (`message.list` nadal bez wywołania), zasięg wykonania jako etykieta, kanał SSH. Jedyny wyjątek w nawigacji platformy: `session.list`/`session.bind`/`session.focus` są dziś wywoływane — przez nową strefę „Sesje w tle” na stronie głównej.
+**Co prace naprawcze NIE zmieniły** — pozostaje w mocy wszystko, co ten dokument opisuje jako ATRAPĘ, NIEZINTEGROWANE albo BRAK: zaczyn kanału głównego i konta na świeżej instalacji, ciągłość rozmowy między turami (`--resume` nadal nigdy nie podawane), dotarcie modelu/modelu zapasowego/nakładu rozumowania/hosta wykonania do wywołania, egzekutory izolacji, 64 z 79 wierszy katalogu okien operacyjnych w bazie (rozdz. 7), wykonawca kolejek, 39 narzędzi platformy dla modelu bez konsumenta, większość nawigacji platformy (wyjątek opisany niżej), historia rozmowy po odświeżeniu (`message.list` nadal bez wywołania), zasięg wykonania jako etykieta, kanał SSH. Jedyny wyjątek w nawigacji platformy: `session.list`/`session.bind`/`session.focus` są dziś wywoływane — przez nową strefę „Sesje w tle” na stronie głównej.
 
 **Powód, dla którego sama adnotacja o zapisie nie wystarcza.** Instrukcja jest dostarczana **wewnątrz** pakietu produktu, obok plików wykonywalnych zbudowanych z tego samego drzewa roboczego. Gdyby dokument opisywał stan starszy niż zbudowany produkt, Operator czytałby opis funkcji innych niż te, które ma przed sobą — a dokument, którego zadaniem jest umożliwienie samodzielnej obsługi, stałby się źródłem błędu. Dlatego wszystkie twierdzenia o zachowaniu klienta, powłoki i skryptów zostały zweryfikowane ponownie względem zapisu bieżącego stanu repozytorium, a nie względem zapisu stanu sprzed prac naprawczych, na którym praca się zaczęła.
 
@@ -294,7 +294,7 @@ Powłoka jest wariantem zalecanym, ponieważ sama stawia rdzeń w tle i sama roz
 
 1. **Zbuduj rdzeń.** Z katalogu `budowa` wykonaj budowanie punktu wejścia `./server/cmd/danaco-console`. Plik wykonywalny nazywa się `danaco-console.exe` (Windows) albo `danaco-console`.
 2. **Umieść plik wykonywalny w miejscu, w którym powłoka go znajdzie.** Powłoka przeszukuje miejsca w ustalonej kolejności:
-   1. ścieżka wskazana zmienną `DANACO_RDZEN`,
+   1. ścieżka wskazana zmienną `DANACO_CORE`,
    2. katalog pliku wykonywalnego powłoki oraz jego podkatalog `rdzen`,
    3. katalog `budowa`, `budowa\bin`, `budowa\server`,
    4. `C:\DanacoConsole_App`.
@@ -303,11 +303,11 @@ Powłoka jest wariantem zalecanym, ponieważ sama stawia rdzeń w tle i sama roz
 
 **Co robi powłoka przy starcie:**
 
-- odczytuje ustawienia ze zmiennych środowiska (`DANACO_PORT`, `DANACO_RDZEN`, `DANACO_ADRES_INTERFEJSU`);
+- odczytuje ustawienia ze zmiennych środowiska (`DANACO_PORT`, `DANACO_CORE_HOST`, `DANACO_CORE_SCHEME`, `DANACO_HANDSHAKE_SECRET`);
 - sprawdza, czy pod portem rdzenia ktoś już nasłuchuje; **jeżeli tak — nie stawia drugiego procesu**, tylko dołącza do zastanego;
 - w przeciwnym razie stawia rdzeń jako proces potomny z przełącznikami `--role all --port <port>`, bez okna konsoli i we własnej grupie procesów, po czym czeka na nasłuch do dziesięciu sekund;
 - kieruje wyjście rdzenia do pliku `rdzen-powloki.log` w katalogu danych;
-- rozstrzyga źródło interfejsu w kolejności: adres wskazany zmienną → tryb deweloperski → pakiet serwowany przez rdzeń pod `http://127.0.0.1:<port>` → pakiet osadzony w powłoce;
+- rozstrzyga źródło interfejsu w kolejności: tryb deweloperski → pakiet serwowany przez rdzeń pod `http://127.0.0.1:<port>` → pakiet osadzony w powłoce;
 - otwiera okno o rozmiarze początkowym 1440 × 900 (minimalny 960 × 640) i stawia ikonę w zasobniku systemowym.
 
 Brak binarki rdzenia, odmowa startu albo minięcie czasu oczekiwania **nie wstrzymują otwarcia okna**. Okno pojawia się mimo to, a przyczyna trafia do opisu stanu rdzenia dostępnego z menu zasobnika.
@@ -328,15 +328,20 @@ Podwójne kliknięcie ikony zasobnika przywraca okno.
 
 Rdzeń da się uruchomić bez powłoki — jest to wariant właściwy dla pracy z interfejsem w przeglądarce oraz dla diagnostyki.
 
-Plik wykonywalny przyjmuje pięć przełączników:
+Plik wykonywalny przyjmuje jedenaście przełączników:
 
 | Przełącznik | Znaczenie | Wartość domyślna |
 |---|---|---|
 | `--role` | rola procesu: `hub`, `agent`, `all` | `all` |
 | `--port` | port nasłuchu | `17870` |
 | `--dane` | katalog danych rdzenia | `%LOCALAPPDATA%\DanacoConsole` |
-| `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `client\dist` względem katalogu roboczego |
+| `--klient` | katalog pakietu interfejsu serwowanego obok gniazda | `klient\dist` względem katalogu roboczego |
 | `--profile` | katalog profili kanału głównego (konta rotacji) | pusty |
+| `--adres` | interfejs nasłuchu | pusty — pętla zwrotna `127.0.0.1` |
+| `--wszystkie-interfejsy` | nasłuch na wszystkich interfejsach maszyny | `false` |
+| `--tls-certyfikat`, `--tls-klucz` | para plików TLS; wskazanie obu włącza `wss` | pusty — otwarty tekst |
+| `--wymog-logowania` | `true`/`false`: czy połączenie musi przedstawić token bramki | pusty — rozstrzyga adres nasłuchu |
+| `--pochodzenia` | wzorce nagłówka Origin, po przecinku | pusty — wyłącznie pochodzenia własne |
 
 Znaczenie ról:
 
@@ -346,7 +351,7 @@ Znaczenie ról:
 
 Przy pierwszym uruchomieniu rdzeń zakłada katalog danych i stosuje komplet migracji bazy. Migracje są wkompilowane w plik wykonywalny, stosowane w jednej transakcji na krok i opatrzone sumą kontrolną, więc uruchomienie na istniejącej bazie nie wymaga żadnej czynności ręcznej. Baza jest jednym plikiem `danaco-console.db` wewnątrz katalogu danych.
 
-Po uruchomieniu rdzenia interfejs otwiera się pod adresem `http://127.0.0.1:17870/`, o ile katalog `client\dist` istnieje i został wskazany (bezpośrednio przełącznikiem `--klient`, zmienną `DANACO_KATALOG_KLIENTA` albo pośrednio przez powłokę). Nieistniejący katalog pakietu **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, lecz przeglądarka nie ma wtedy czego wyświetlić.
+Po uruchomieniu rdzenia interfejs otwiera się pod adresem `http://127.0.0.1:17870/`, o ile katalog pakietu (domyślnie `klient\dist`) istnieje i został wskazany (bezpośrednio przełącznikiem `--klient`, zmienną `DANACO_CLIENT_DIR` albo pośrednio przez powłokę). Nieistniejący katalog pakietu **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, lecz przeglądarka nie ma wtedy czego wyświetlić.
 
 ### 2.4 Uruchomienie interfejsu z serwera rozwojowego
 
@@ -408,7 +413,7 @@ Skrypt wykonuje pięć kroków w ustalonej kolejności:
 | `client\dist\` | pakiet interfejsu; leży obok rdzenia — trafia do niego powłoka albo sam rdzeń, na warunkach opisanych niżej |
 | `*.md` | dokumentacja produktu |
 
-Układ ten odpowiada kolejności poszukiwań stosowanej przez powłokę (rozdział 2.2): powłoka szuka pliku `danaco-console.exe` obok siebie, a katalog `client\dist` wskazuje rdzeniowi zmienną `DANACO_KATALOG_KLIENTA`. Rdzeń **sam** rozstrzyga tę ścieżkę wyłącznie względem katalogu roboczego swojego procesu (`filepath.Join("client","dist")`, rozdział [2.3](#23-uruchomienie-samego-rdzenia)) — nie sięga po własną ścieżkę pliku wykonywalnego. Obok binarki rdzenia szuka **powłoka** (najpierw `<katalog rdzenia>\client\dist`, potem `<katalog rdzenia>\dist`, potem `client\dist` z drzewa repozytorium) i przekazuje wynik rdzeniowi tą samą zmienną `DANACO_KATALOG_KLIENTA`; powłoka dodatkowo stawia katalog roboczy procesu rdzenia na katalogu jego binarki, więc w praktyce obie ścieżki poszukiwań prowadzą do tego samego miejsca. Wydanie nie wymaga zatem żadnej dodatkowej konfiguracji ścieżek — pod warunkiem uruchamiania rdzenia przez powłokę albo z katalogu jego własnej binarki jako katalogu roboczego; uruchomienie rdzenia z innego katalogu roboczego, bez powłoki, wymaga jawnego przełącznika `--klient` albo zmiennej `DANACO_KATALOG_KLIENTA`.
+Układ ten odpowiada kolejności poszukiwań stosowanej przez powłokę (rozdział 2.2): powłoka szuka pliku `danaco-console.exe` obok siebie, a katalog `client\dist` wskazuje rdzeniowi zmienną `DANACO_CLIENT_DIR`. Rdzeń **sam** rozstrzyga tę ścieżkę wyłącznie względem katalogu roboczego swojego procesu (`filepath.Join("client","dist")`, rozdział [2.3](#23-uruchomienie-samego-rdzenia)) — nie sięga po własną ścieżkę pliku wykonywalnego. Obok binarki rdzenia szuka **powłoka** (najpierw `<katalog rdzenia>\client\dist`, potem `<katalog rdzenia>\dist`, potem `client\dist` z drzewa repozytorium) i przekazuje wynik rdzeniowi tą samą zmienną `DANACO_CLIENT_DIR`; powłoka dodatkowo stawia katalog roboczy procesu rdzenia na katalogu jego binarki, więc w praktyce obie ścieżki poszukiwań prowadzą do tego samego miejsca. Wydanie nie wymaga zatem żadnej dodatkowej konfiguracji ścieżek — pod warunkiem uruchamiania rdzenia przez powłokę albo z katalogu jego własnej binarki jako katalogu roboczego; uruchomienie rdzenia z innego katalogu roboczego, bez powłoki, wymaga jawnego przełącznika `--klient` albo zmiennej `DANACO_CLIENT_DIR`.
 
 > **Zasada ochrony dokumentacji.** Skrypt pakowania **nigdy nie usuwa ani nie nadpisuje plików `*.md`** w katalogu wyjściowym. Czyszczenie obejmuje wyłącznie podkatalog `client\`, i to z wyłączeniem plików `*.md`. Powtórne wydanie do katalogu, w którym leży dokumentacja produktu, jest więc bezpieczne — dokumenty przetrwają wymianę plików wykonywalnych i pakietu interfejsu.
 
@@ -416,12 +421,9 @@ Układ ten odpowiada kolejności poszukiwań stosowanej przez powłokę (rozdzia
 
 **Wariant pełny** — rdzeń, pakiet interfejsu i powłoka natywna. Wymaga zainstalowanych narzędzi Go, Node.js wraz z npm, Rust wraz z cargo oraz `tauri-cli`.
 
-**Wariant „rdzeń + klient”** — bez powłoki natywnej. Powstaje w dwóch przypadkach:
+**Wariant „rdzeń + klient”** — bez powłoki natywnej. Powstaje **samoczynnie**, gdy w systemie nie ma `cargo` albo `tauri-cli`; skrypt zgłasza wtedy pominięcie kroku wraz z poleceniem instalacji narzędzia i **kontynuuje pracę**, zamiast przerywać wydanie.
 
-1. **na żądanie**, przez ustawienie zmiennej `DANACO_BEZ_POWLOKI=1` przed wywołaniem skryptu;
-2. **samoczynnie**, gdy w systemie nie ma `cargo` albo `tauri-cli`; skrypt zgłasza wtedy pominięcie kroku wraz z poleceniem instalacji narzędzia i **kontynuuje pracę**, zamiast przerywać wydanie.
-
-Zachowanie z punktu drugiego jest zastosowaniem zasady fail-open: brak narzędzia opcjonalnego nie unieważnia wydania, lecz zawęża jego wynik. Wynik wariantu „rdzeń + klient” uruchamia się plikiem `danaco-console.exe`, a interfejs otwiera się w przeglądarce pod adresem `http://127.0.0.1:17870/`. Skrypt wypisuje na końcu, który wariant powstał i jak go uruchomić.
+Zachowanie to jest zastosowaniem zasady fail-open: brak narzędzia opcjonalnego nie unieważnia wydania, lecz zawęża jego wynik. Wynik wariantu „rdzeń + klient” uruchamia się plikiem `danaco-console.exe`, a interfejs otwiera się w przeglądarce pod adresem `http://127.0.0.1:17870/`. Skrypt wypisuje na końcu, który wariant powstał i jak go uruchomić.
 
 **Powtórka budowania pakietu klienta jest zamierzona.** Krok 2 buduje pakiet klienta, a krok 4 uruchamia `cargo tauri build`, które przez `beforeBuildCommand` buduje ten pakiet ponownie. Powtórzenie jest tanie i celowe: dzięki niemu wariant bez powłoki również dostaje świeży pakiet interfejsu.
 
@@ -443,29 +445,33 @@ Aby uniknąć nieporozumienia co do dojrzałości procedury, poniżej wprost to,
 
 ### 2.6 Zmienne środowiska i przełączniki wiersza poleceń
 
-Rdzeń odczytuje dokładnie pięć zmiennych środowiska. Warstwy ustalania wartości: **wartość domyślna → zmienna środowiska → argument wywołania**; argument wygrywa ze zmienną, zmienna z wartością domyślną. Zmienna pusta lub nieustawiona pozostawia wartość dotychczasową.
+Rdzeń odczytuje dwadzieścia trzy zmienne środowiska, które wymienia funkcja `ZmienneSrodowiska` (`server/internal/konfiguracja/srodowisko.go`); pełną tabelę z odpowiednikami w wierszu poleceń i wartościami domyślnymi podaje [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) (rozdział 12.1). Warstwy ustalania wartości: **wartość domyślna → zmienna środowiska → argument wywołania**; argument wygrywa ze zmienną, zmienna z wartością domyślną. Zmienna pusta lub nieustawiona pozostawia wartość dotychczasową.
 
 | Zmienna | Odpowiednik w wierszu poleceń | Znaczenie |
 |---|---|---|
-| `DANACO_ROLA` | `--role` | rola procesu: `hub`, `agent`, `all` |
+| `DANACO_ROLE` | `--role` | rola procesu: `hub`, `agent`, `all` |
 | `DANACO_PORT` | `--port` | port nasłuchu rdzenia |
 | `DANACO_DATA_DIR` | `--dane` | katalog danych; puste = `%LOCALAPPDATA%\DanacoConsole` |
-| `DANACO_KATALOG_KLIENTA` | `--klient` | katalog pakietu interfejsu |
-| `DANACO_KATALOG_PROFILI` | `--profile` | katalog profili kanału głównego |
+| `DANACO_CLIENT_DIR` | `--klient` | katalog pakietu interfejsu |
+| `DANACO_PROFILES_DIR` | `--profile` | katalog profili kanału głównego |
+| `DANACO_ADDRESS`, `DANACO_ALL_INTERFACES` | `--adres`, `--wszystkie-interfejsy` | interfejs nasłuchu |
+| `DANACO_TLS_CERTIFICATE`, `DANACO_TLS_KEY` | `--tls-certyfikat`, `--tls-klucz` | para plików TLS |
+| `DANACO_ORIGINS`, `DANACO_LOGIN_REQUIRED` | `--pochodzenia`, `--wymog-logowania` | pochodzenia gniazda i wymóg logowania |
+| `DANACO_GATE_DISABLED`, `DANACO_HANDSHAKE_SECRET`, `DANACO_ENCRYPTION_KEY`, `DANACO_CONSOLE_ADDRESS` | brak | zniesienie bramki, sekret nawiązania gniazda, plik klucza szyfrowania magazynu poświadczeń, publiczny adres Konsoli |
+| `DANACO_SENDER_HOST`, `DANACO_SENDER_PORT`, `DANACO_SENDER_USER`, `DANACO_SENDER_SECRET`, `DANACO_SENDER_ADDRESS`, `DANACO_SENDER_NAME`, `DANACO_SENDER_STARTTLS` | brak | konto nadawcze platformy (listy systemowe) |
+| `DANACO_MAIL_PLAINTEXT` | brak | globalna zgoda na jawny tekst (bez STARTTLS) dla IMAP i SMTP skrzynek Operatorów; domyślnie wyłączona, szczegóły i ostrzeżenie w `docs/INSTALACJA-I-KONFIGURACJA.md` |
 
-Powłoka odczytuje trzy zmienne:
+Powłoka odczytuje cztery zmienne:
 
 | Zmienna | Znaczenie |
 |---|---|
-| `DANACO_PORT` | port, pod którym powłoka szuka i stawia rdzeń |
-| `DANACO_RDZEN` | jawna ścieżka pliku wykonywalnego rdzenia |
-| `DANACO_ADRES_INTERFEJSU` | jawny adres, spod którego okno pobiera interfejs |
+| `DANACO_PORT` | port, pod którym powłoka szuka rdzenia |
+| `DANACO_CORE_HOST`, `DANACO_CORE_SCHEME` | serwer wdrożenia i schemat łącza (`http`/`https`) |
+| `DANACO_HANDSHAKE_SECRET` | sekret nawiązania gniazda |
 
 Klient przyjmuje wartości w chwili budowania (przedrostek `VITE_`): `VITE_ADRES_RDZENIA`, `VITE_PROJEKT`, `VITE_TYTUL_OKNA`, `VITE_MODUL`, `VITE_KANAL_MODELU` oraz `VITE_KATALOGI_ROBOCZE` (lista rozdzielona średnikiem). Zmienne te należą do katalogu `client`, nie do pliku `.env` rdzenia.
 
 Wzorzec `apps/console/.env.example` zawiera wyłącznie zmienne rzeczywiście odczytywane przez kod. Nie ma w nim ani ścieżki programu `claude`, ani kluczy dostawców API — te ostatnie z założenia nie żyją w środowisku, lecz w rejestrze kanałów i w katalogu kont.
-
-Osobno stoi jedna zmienna, która nie należy ani do rdzenia, ani do powłoki, ani do klienta, lecz do **procedury wydania**: `DANACO_BEZ_POWLOKI`. Ustawiona na `1` przed wywołaniem skryptu wydania pomija budowanie powłoki natywnej i daje wariant „rdzeń + klient” (rozdział [2.5](#25-wydanie-produktu-do-cdanacoconsole_app)). Nie ma ona żadnego wpływu na działanie już zbudowanego produktu.
 
 Pełny, rozstrzygający wykaz zmiennych środowiska wraz z ich zastosowaniem w scenariuszach wdrożeniowych zawiera dokument [INSTALACJA-I-KONFIGURACJA.md](INSTALACJA-I-KONFIGURACJA.md) (rozdział 12).
 
@@ -578,7 +584,7 @@ Cztery kafle prowadzące do zbudowania rzeczy, która potem pracuje w środowisk
 
 **Powrót do sesji.** Wiersz sesji ma przycisk „Wróć do sesji”, wykonujący dwie komendy kontraktu po kolei: **powiązanie połączenia z sesją**, a następnie **przeniesienie ogniska** na okno, które w tej sesji było ogniskowane. Powiązanie odtwarza okna sesji i kieruje ich strumienie na bieżące połączenie; od tej chwili koperty wychodzące niosą identyfikator sesji powiązanej. Odmowa przeniesienia ogniska **nie cofa powiązania** — sesja jest już związana, więc przerwanie powrotu byłoby stratą. Po udanym powrocie widok przechodzi do środowiska wskazanego przez odpis obecności, o ile kod tego środowiska należy do wykazu znanego interfejsowi.
 
-Przycisk powrotu pojawia się **wyłącznie wtedy**, gdy połączenie ma tożsamość klienta nadaną w powitaniu. Bez niej wykaz pozostaje czysto informacyjny — przycisk, którego naciśnięcie nie miałoby skutku, byłby atrapą, a tych produkt nie dopuszcza.
+Przycisk powrotu pojawia się **wyłącznie wtedy**, gdy połączenie ma tożsamość klienta nadaną w powitaniu. Bez niej wykaz pozostaje czysto informacyjny — przycisk, którego naciśnięcie nie miałoby skutku, byłby wypełniaczem, a tych produkt nie dopuszcza.
 
 **Znaczenie tej strefy.** Rozłączenie klienta nie kończy sesji ani jej procesów — rdzeń pracuje dalej. Bez tej strefy Operator, który zamknął przeglądarkę albo stracił łączność, nie miałby żadnego sposobu dowiedzenia się, że praca trwa, ani drogi powrotu do niej. Strefa sesji w tle jest tą drogą i jedyną w produkcie.
 
@@ -711,14 +717,14 @@ Kontrakt **nie zawiera odczytu wykazu kolejek**. Wykaz kolejek na pulpicie buduj
 
 Ograniczenie to jest **właściwością kontraktu**, nie usterką interfejsu — pulpit nie ma czego odpytać.
 
-Osobno pozostaje w mocy ograniczenie opisane w rozdziale [9](#9-praca-z-modułami): **silnika wykonania kolejek nie ma**, więc pozycje kolejki nigdy nie powstają. Nawet komplet odczytów nie pokazałby zatem pracy kolejek, ponieważ takiej pracy się dziś nie prowadzi.
+Osobno pozostaje w mocy ograniczenie opisane w rozdziale [9](#9-praca-z-modułami): **wykonawcy kolejek nie ma**, więc pozycje kolejki nigdy nie powstają. Nawet komplet odczytów nie pokazałby zatem pracy kolejek, ponieważ takiej pracy się dziś nie prowadzi.
 
 #### 3.4.4 Zamiary zgłaszane z pulpitu
 
 Zamiary zgłaszane z pulpitu zachowują się różnie i jest to zachowanie zamierzone:
 
 - **wejście do sesji** wysyła realną komendę otwarcia sesji i przenosi do środowiska;
-- **działanie na kolejce** wysyła realną komendę działania kolejki — która jednak, po stronie rdzenia, wyłącznie przestawia kolumnę stanu kolejki; **silnika wykonania kolejek nie ma**, pozycje kolejki nigdy nie powstają;
+- **działanie na kolejce** wysyła realną komendę działania kolejki — która jednak, po stronie rdzenia, wyłącznie przestawia kolumnę stanu kolejki; **wykonawcy kolejek nie ma**, pozycje kolejki nigdy nie powstają;
 - **podniesienie priorytetu** zwraca komunikat mówiący wprost, że czynność nie ma dziś odpowiednika w kontrakcie — ani w `QueueAction`, ani wśród komend (rozbieżność zgłoszona do rozstrzygnięcia);
 - **przekazanie kontekstu** różni się od powyższego tym, że komenda **istnieje w kontrakcie** (`context.transfer`) — lecz pas kolejek pulpitu nie niesie kompletu `ContextBundle`, którego ta komenda wymaga. Pulpit zwraca więc komunikat, że przekazanie idzie z okna koordynatora, nie z pulpitu, i nie wysyła wywołania. Żadna z dwóch czynności nie jest udawana.
 
@@ -993,7 +999,7 @@ Adapter `echo` odsyła treść zapytania porcjami, zachowując pełną kolejnoś
 
 > **Skutek dla wiersza rejestru bez adaptera.** Wiersz rodzaju, dla którego nie ma ani wskazanego adaptera, ani adaptera wbudowanego o kluczu równym rodzajowi, zostaje w rejestrze **pominięty wraz z podaniem powodu** — pozostałe kanały pracują dalej. Rejestr nie gaśnie z powodu jednego wiersza nie do zbudowania.
 
-Kanał zdalny po SSH **nie istnieje**. Program `ssh` występuje w produkcie wyłącznie jako polecenie zestawiające most MCP, a nie jako kanał wykonawczy modelu.
+Kanał zdalny po SSH **nie istnieje**. Program `ssh` występuje w produkcie wyłącznie jako polecenie zestawiające serwer MCP, a nie jako kanał wykonawczy modelu.
 
 ### 6.2 Rejestr kanałów i brak interfejsu do ich zakładania
 
@@ -1059,7 +1065,7 @@ To zestawienie jest kluczowe dla zrozumienia, dlaczego część ustawień daje e
 | **tryb uprawnień okna** | wartość okna → przełącznik trybu uprawnień w wierszu wywołania |
 | **katalogi robocze okna** | lista okna → wielokrotny przełącznik dodania katalogu |
 | **katalog roboczy sesji** | ustawienia `katalog.roboczy.*` → katalog startowy procesu |
-| **mosty MCP z nadań okna** | punkty dostępu i nadania → wygenerowana konfiguracja MCP → przełącznik konfiguracji MCP |
+| **serwery MCP z nadań okna** | punkty dostępu i nadania → wygenerowana konfiguracja MCP → przełącznik konfiguracji MCP |
 | **konto rodzaju `cli`** | katalog konfiguracji konta → zmienna środowiska procesu modelu |
 
 **Parametry, które są ZAPISYWANE BEZ SKUTKU:**
@@ -1211,7 +1217,7 @@ Praktyczny wniosek dla Operatora: **całość pracy w bieżącej wersji odbywa s
 
 1. **nakładkę tożsamości** — profil roli i ekspertyza zapisane dla wskazanego modelu albo konta;
 2. **katalogi robocze okna** — zakres plików, w które model ma wgląd;
-3. **nadania dostępu okna** — maszyny osiągalne mostem MCP;
+3. **nadania dostępu okna** — maszyny osiągalne serwerem MCP;
 4. **tryb uprawnień okna** — swoboda modelu w dokonywaniu zmian.
 
 Moduł **Automations** nie występuje w żadnym wykazie nawigacji — zgodnie z koncepcją jego wejście miało prowadzić ze strony głównej. Kafel Automations na stronie głównej prowadzi dziś do środowiska WorkSpace i pozycji Workspace, więc **modułu Automations nie da się osiągnąć poprawnym wejściem**.
@@ -1220,7 +1226,7 @@ Moduł **Automations** nie występuje w żadnym wykazie nawigacji — zgodnie z 
 
 ---
 
-## 10. Obsługa narzędzi — mosty MCP, katalogi, nadania
+## 10. Obsługa narzędzi — serwery MCP, katalogi, nadania
 
 ### 10.1 Okno „Dostępy i katalog roboczy”
 
@@ -1242,7 +1248,7 @@ Punkt dostępu jest bytem platformy — opisuje maszynę albo katalog raz, dla w
 
 | Rodzaj | Nazwa w interfejsie | Stan |
 |---|---|---|
-| **most MCP** | „Maszyna (most MCP)” | DZIAŁA |
+| **serwer MCP** | „Maszyna (most MCP)” | DZIAŁA |
 | **katalog lokalny** | „Katalog lokalny” | **NIEZAPISYWALNY** — schemat wymaga wskazania urządzenia, a tabela urządzeń nie ma żadnej drogi zapisu |
 
 Karta punktu w wykazie zawiera: ikonę rodzaju, nazwę, plakietkę rodzaju, plakietkę stanu ostatniego sprawdzenia, oznaczenie „nadany temu oknu” (o ile nadanie istnieje), adres, chwilę ostatniego sprawdzenia, przycisk **Sprawdź**, przycisk usunięcia oraz formularz nadania.
@@ -1263,16 +1269,16 @@ Formularz nadania na karcie punktu zawiera:
 - **wybór korzeni** — katalogi, poza które nadanie nie wychodzi;
 - **przycisk „Nadaj oknu dostęp”**.
 
-**Jak nadanie dociera do modelu.** Rdzeń składa z nadań okna konfigurację serwerów MCP i przekazuje ją procesowi modelu przełącznikiem konfiguracji MCP. Wpis mostu ma postać połączenia w trybie standardowego wejścia i wyjścia, zestawianego programem `ssh` do skryptu uruchomieniowego mostu po stronie maszyny. Tryb nadania wchodzi argumentem pozycyjnym, a korzenie — zmienną środowiska rozdzieloną dwukropkiem.
+**Jak nadanie dociera do modelu.** Rdzeń składa z nadań okna konfigurację serwerów MCP i przekazuje ją procesowi modelu przełącznikiem konfiguracji MCP. Wpis serwera MCP ma postać połączenia w trybie standardowego wejścia i wyjścia, zestawianego programem `ssh` do skryptu uruchomieniowego serwera MCP po stronie maszyny. Tryb nadania wchodzi argumentem pozycyjnym, a korzenie — zmienną środowiska rozdzieloną dwukropkiem.
 
 Cechy istotne w eksploatacji:
 
 - **tryb bierze się z nadania, nie z ustawienia globalnego** — nadanie żyje per okno rozmowy;
-- **słownictwo trybu należy do konkretnego mostu** i pochodzi z wiersza w bazie, nie z kodu; tryb pusty uruchamia sam skrypt, co po stronie mostu oznacza wariant bezpieczniejszy, czyli odczyt;
+- **słownictwo trybu należy do konkretnego serwera MCP** i pochodzi z wiersza w bazie, nie z kodu; tryb pusty uruchamia sam skrypt, co po stronie serwera MCP oznacza wariant bezpieczniejszy, czyli odczyt;
 - **nadania i punkty wygaszone są pomijane**, tak samo jak punkty rodzaju innego niż maszyna;
 - **brak nadań nie jest błędem** — daje pustą, lecz poprawną konfigurację.
 
-Wymagania po stronie maszyny: dostępny program `ssh` po stronie rdzenia oraz skrypt uruchomieniowy mostu w ustalonej ścieżce po stronie maszyny. Wartości domyślne połączenia (nazwa konta, port) obowiązują, gdy adres punktu ich nie niesie.
+Wymagania po stronie maszyny: dostępny program `ssh` po stronie rdzenia oraz skrypt uruchomieniowy serwera MCP w ustalonej ścieżce po stronie maszyny. Wartości domyślne połączenia (nazwa konta, port) obowiązują, gdy adres punktu ich nie niesie.
 
 ### 10.4 Katalog roboczy modelu
 
@@ -1297,7 +1303,7 @@ Koncepcja produktu przewiduje sterowanie platformą przez model: komendy kontrak
 
 **Stan faktyczny: BRAK.** Generator wytwarza dziś trzydzieści dziewięć deklaracji narzędzi po obu stronach kontraktu. **Żaden plik poza wygenerowanym kontraktem ich nie odczytuje** — ani adapter kanału modelu, ani warstwa uruchamiania procesu, ani klient. Nie ma również ścieżki zwrotnej przyjmującej wywołanie narzędzia od modelu.
 
-Praktyczny wniosek: **model nie może dziś sterować platformą**. Nie założy okna, nie zmieni ustawienia, nie otworzy sesji i nie odczyta wykazu kanałów. Narzędzia, które model realnie ma do dyspozycji, pochodzą wyłącznie z programu `claude` oraz z mostów MCP nadanych oknu.
+Praktyczny wniosek: **model nie może dziś sterować platformą**. Nie założy okna, nie zmieni ustawienia, nie otworzy sesji i nie odczyta wykazu kanałów. Narzędzia, które model realnie ma do dyspozycji, pochodzą wyłącznie z programu `claude` oraz z serwerów MCP nadanych oknu.
 
 Powiązany brak: **panel czynności** (rejestr akcji sterowany danymi) istnieje po stronie rdzenia wraz z zaczynem katalogu i komendą odczytu, lecz interfejs nie wywołuje go ani razu i nie ma panelu czynności w oknie komunikacji.
 
@@ -1317,7 +1323,7 @@ Kolejność czynności:
 
 Katalog usuwa się przyciskiem przy jego pozycji. Każda operacja wysyła pełną listę po zmianie.
 
-Drugą drogą — działającą, lecz dotyczącą maszyn zdalnych, nie plików lokalnych — są **mosty MCP nadane oknu** (rozdział 10.3). Trzecia, katalog lokalny jako punkt dostępu, **nie jest dziś zapisywalna** (rozdział 10.2).
+Drugą drogą — działającą, lecz dotyczącą maszyn zdalnych, nie plików lokalnych — są **serwery MCP nadane oknu** (rozdział 10.3). Trzecia, katalog lokalny jako punkt dostępu, **nie jest dziś zapisywalna** (rozdział 10.2).
 
 ### 11.2 Gdzie powstają pliki modelu
 
@@ -1487,11 +1493,11 @@ Bez tego podglądu konfiguracja tożsamości byłaby ślepa: Operator zapisuje t
 
 ### 13.3 Okno dostępów
 
-Opisane w rozdziale [10](#10-obsługa-narzędzi--mosty-mcp-katalogi-nadania). Okno to jest równocześnie miejscem, w którym ustawia się katalog roboczy modelu.
+Opisane w rozdziale [10](#10-obsługa-narzędzi--serwery-mcp-katalogi-nadania). Okno to jest równocześnie miejscem, w którym ustawia się katalog roboczy modelu.
 
 ### 13.4 Pozycje listwy bez własnego ekranu
 
-Pozycje **Mobile** i **Always On Display** listwy ustawień nie mają widoków. Naciśnięcie zwraca dymek z wyjaśnieniem pozycji i informacją, że widok czeka na własny ekran. Jest to zachowanie zamierzone: reguła zera blokad zakazuje wyszarzania, a zakaz atrap zabrania otwierania pustego ekranu udającego funkcję.
+Pozycje **Mobile** i **Always On Display** listwy ustawień nie mają widoków. Naciśnięcie zwraca dymek z wyjaśnieniem pozycji i informacją, że widok czeka na własny ekran. Jest to zachowanie zamierzone: reguła zera blokad zakazuje wyszarzania, a zakaz treści zastępczej zabrania otwierania pustego ekranu udającego funkcję.
 
 Poza tymi dwiema pozycjami, koncepcja przewiduje w oknie ustawień sześć sekcji; zrealizowane są trzy (konfiguracja, dostępy, modele/konta/tożsamość).
 
@@ -1590,8 +1596,8 @@ Nakładka tożsamości jest **najskuteczniejszym narzędziem sterowania zachowan
 **Zasady praktyczne:**
 
 - **Tryb należy do nadania, nie do punktu.** Ta sama maszyna może być nadana jednemu oknu w trybie odczytu, a drugiemu w trybie zapisu.
-- **Korzenie są ograniczeniem zasięgu.** Most nie wyjdzie poza wskazane katalogi.
-- **Brak nadań nie jest błędem** — okno pracuje wtedy bez mostów.
+- **Korzenie są ograniczeniem zasięgu.** Serwer MCP nie wyjdzie poza wskazane katalogi.
+- **Brak nadań nie jest błędem** — okno pracuje wtedy bez serwerów MCP.
 - **Punkt rodzaju „Katalog lokalny” nie jest dziś zapisywalny.** Do udostępnienia katalogów lokalnych służą katalogi robocze okna (rozdział 11.1).
 
 ---
@@ -1637,7 +1643,7 @@ Prowenancja odpowiada na większość pytań diagnostycznych bez sięgania do dz
 | Czy prompt tożsamości dojechał? | prompt systemowy, tryb nakładki, nazwy warstw, skrót nakładki |
 | Czy model dostał wskazane katalogi? | katalogi udostępnione |
 | Gdzie model pracuje? | katalog roboczy |
-| Czy mosty MCP zostały przekazane? | wskazane konfiguracje MCP |
+| Czy serwery MCP zostały przekazane? | wskazane konfiguracje MCP |
 | Którego konta użyto? | kod konta, katalog konfiguracji konta |
 | Czy nastąpiła rotacja konta? | numer próby (druga i dalsze), powód próby |
 | Czy ustawienia okna dojechały? | pola modelu, modelu zapasowego, nakładu — **puste oznacza, że parametr nie dotarł** |
@@ -1694,7 +1700,7 @@ Rozłączenie klienta **nie kończy sesji ani jej procesów**. Sesja, którą Op
 
 **Czego powrót nie przywraca:** treści rozmowy prowadzonej w tej sesji wcześniej. Historia widoczna po powrocie zaczyna się od chwili powiązania. Powrót odzyskuje **dostęp do pracy**, nie jej **zapis**.
 
-**Kiedy przycisk powrotu się nie pojawi:** gdy połączenie nie ma tożsamości klienta nadanej w powitaniu. Wykaz pozostaje wtedy czysto informacyjny — pokazuje, że sesja trwa, lecz nie oferuje drogi do niej. Jest to zachowanie zamierzone: przycisk bez skutku byłby atrapą.
+**Kiedy przycisk powrotu się nie pojawi:** gdy połączenie nie ma tożsamości klienta nadanej w powitaniu. Wykaz pozostaje wtedy czysto informacyjny — pokazuje, że sesja trwa, lecz nie oferuje drogi do niej. Jest to zachowanie zamierzone: przycisk bez skutku byłby wypełniaczem.
 
 **Gdy odmowa przyjdzie w połowie:** odmowa przeniesienia ogniska **nie cofa powiązania**. Sesja pozostaje wtedy powiązana i pracuje, a nieustawione ognisko oznacza wyłącznie, że karta czynna nie została przełączona. Powtórne naciśnięcie przycisku jest bezpieczne.
 
@@ -1755,7 +1761,7 @@ Zestawienie służy szybkiej orientacji przed rozpoczęciem pracy. Kolumna „St
 |---|---|---|
 | Uruchamianie | powłoka Tauri stawia rdzeń w tle i otwiera okno | DZIAŁA CZĘŚCIOWO (drzewo deweloperskie) |
 | Uruchamianie | rdzeń samodzielnie, z migracjami bazy | DZIAŁA |
-| Uruchamianie | skrypt wydania składający rdzeń, klienta i powłokę w `C:\DanacoConsole_App` | DZIAŁA (`wydanie.sh` + `pakowanie.sh`; wariant bez powłoki przez `DANACO_BEZ_POWLOKI=1`) |
+| Uruchamianie | skrypt wydania składający rdzeń, klienta i powłokę w `C:\DanacoConsole_App` | DZIAŁA (`wydanie.sh` + `pakowanie.sh`; wariant bez powłoki powstaje samoczynnie przy braku `cargo` albo `tauri-cli`) |
 | Uruchamianie | budowanie pakietu klienta wywoływane przez powłokę | DZIAŁA (`beforeBuildCommand` i `beforeDevCommand` w konfiguracji powłoki) |
 | Uruchamianie | instalator NSIS | BRAK — cel `nsis` jest zadeklarowany w konfiguracji powłoki, lecz wydanie wywołuje `cargo tauri build --no-bundle` i instalator nie powstaje; zgodnie z rozdz. 1.3 pkt 1, [README.md](README.md) rozdz. 17.3 i [LICENSE.md](LICENSE.md) rozdz. 10.3 |
 | Uruchamianie | instalacja, aktualizacja przyrostowa, deinstalacja, podpis plików wykonywalnych | BRAK |
@@ -1791,7 +1797,7 @@ Zestawienie służy szybkiej orientacji przed rozpoczęciem pracy. Kolumna „St
 | Konfiguracja | katalog kategorii i pól z rdzenia, zapis poziom + oś | DZIAŁA |
 | Konfiguracja | wpływ zapisanych kluczy na wykonanie | DZIAŁA CZĘŚCIOWO (patrz 6.4) |
 | Konfiguracja | punkty izolacji | NIEZINTEGROWANE (brak egzekutorów, brak UI) |
-| Dostępy | punkty rodzaju most MCP, nadania per okno | DZIAŁA |
+| Dostępy | punkty rodzaju serwer MCP, nadania per okno | DZIAŁA |
 | Dostępy | punkty rodzaju katalog lokalny | BRAK (niezapisywalne) |
 | Pliki | katalogi robocze okna | DZIAŁA |
 | Pliki | treści obszerne jako pliki, artefakty | BRAK |
@@ -1800,7 +1806,7 @@ Zestawienie służy szybkiej orientacji przed rozpoczęciem pracy. Kolumna „St
 | Dane | przypisanie sesji do środowiska | DZIAŁA CZĘŚCIOWO — sesja trafia zawsze do pierwszego środowiska, niezależnie od wyboru Operatora |
 | Orkiestracja | pętla koordynator–wykonawca w rdzeniu | DZIAŁA |
 | Orkiestracja | telemetria postępu w interfejsie | DZIAŁA CZĘŚCIOWO — odbiorca istnieje na pulpicie Mission Control (wykaz procesów w tle); w oknie komunikacji odbiorcy brak |
-| Orkiestracja | silnik kolejek | ATRAPA (pozycje kolejki nigdy nie powstają) |
+| Orkiestracja | wykonawca kolejek | ATRAPA (pozycje kolejki nigdy nie powstają) |
 | Orkiestracja | Mission Control — dane z rdzenia | DZIAŁA CZĘŚCIOWO — odczyty wykazu sesji, okien i kanałów oraz cztery subskrypcje zdarzeń; uczciwe stany pusty / oczekiwanie / błąd |
 | Orkiestracja | Mission Control — wykaz kolejek i procesów | DZIAŁA CZĘŚCIOWO — kontrakt nie ma odczytu wykazu kolejek ani bieżących procesów; wykazy budują się wyłącznie ze zdarzeń |
 | Narzędzia | narzędzia platformy dla modelu (39 deklaracji) | NIEZINTEGROWANE (zero konsumentów) |

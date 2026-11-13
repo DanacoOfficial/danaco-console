@@ -51,13 +51,13 @@ func TestSkutekZakresuNarzedziaOdmawiaWywolania(t *testing.T) {
 		t.Fatal("zakres nie doszedł do bazy")
 	}
 
-	// Straż jest tą samą, którą pyta rdzeń przed skierowaniem komendy ręki modelu do obsługiwacza.
-	straz := NowyPortZakresowNarzedzi(zmontowany.dane.ZakresyNarzedzi, zmontowany.dane.Asystent)
-	if err := straz.SprawdzWywolanie(zycie, shared.CommandSessionList, ""); err == nil {
+	// Mechanizm guard jest tym samym, którego pyta rdzeń przed skierowaniem komendy ręki modelu do obsługiwacza.
+	guard := NowyPortZakresowNarzedzi(zmontowany.dane.ZakresyNarzedzi, zmontowany.dane.Asystent)
+	if err := guard.SprawdzWywolanie(zycie, shared.CommandSessionList, ""); err == nil {
 		t.Fatal("straż przepuściła wywołanie pozycji wyłączonej — zakres jest napisem, nie regułą")
 	}
 	// Pozycja bez wiersza zakresu przechodzi: stanem wyjściowym jest pełny dostęp bez granicy.
-	if err := straz.SprawdzWywolanie(zycie, shared.CommandAgentList, ""); err != nil {
+	if err := guard.SprawdzWywolanie(zycie, shared.CommandAgentList, ""); err != nil {
 		t.Fatalf("straż odmówiła pozycji, dla której Operator niczego nie zapisał: %v", err)
 	}
 }
@@ -75,13 +75,13 @@ func TestSkutekLimituWywolanNarzedzia(t *testing.T) {
 	wykonajUdana(t, zmontowany, zycie, shared.CommandToolsScopeSet,
 		shared.ToolsScopeSetRequest{ProfileId: profil, ToolName: nazwa, CallLimit: &dwa}, nil)
 
-	straz := NowyPortZakresowNarzedzi(zmontowany.dane.ZakresyNarzedzi, zmontowany.dane.Asystent)
+	guard := NowyPortZakresowNarzedzi(zmontowany.dane.ZakresyNarzedzi, zmontowany.dane.Asystent)
 	for numer := 1; numer <= 2; numer++ {
-		if err := straz.SprawdzWywolanie(zycie, shared.CommandSessionList, ""); err != nil {
+		if err := guard.SprawdzWywolanie(zycie, shared.CommandSessionList, ""); err != nil {
 			t.Fatalf("wywołanie %d z dwóch dozwolonych dostało odmowę: %v", numer, err)
 		}
 	}
-	if err := straz.SprawdzWywolanie(zycie, shared.CommandSessionList, ""); err == nil {
+	if err := guard.SprawdzWywolanie(zycie, shared.CommandSessionList, ""); err == nil {
 		t.Fatal("trzecie wywołanie przy granicy dwóch przeszło — limit jest liczbą bez skutku")
 	}
 

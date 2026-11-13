@@ -12,7 +12,7 @@ import {
   McpTransport,
 } from '../../../shared/contract.ts';
 import type { Extension, ExtensionToolEntry } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
 import { oglos } from './ogloszenie.ts';
@@ -185,7 +185,7 @@ async function wykonaj(otoczenie: Otoczenie, kod: string, panel: string): Promis
   if (kod === 'zuzycie') return zuzycieKonektorow(otoczenie, panel);
   if (kod === 'narzedzia') return wykazNarzedzi(otoczenie, panel);
   if (kod === 'wywolaj') return wywolajNarzedzie(otoczenie, panel);
-  if (kod === 'proba') return probaWPiaskownicy(otoczenie, panel);
+  if (kod === 'proba') return probaWSandbox(otoczenie, panel);
   if (kod === 'przeklad') return zapiszPrzeklad(otoczenie, panel);
   if (kod === 'zestaw-wnies') return wniesZestaw(otoczenie, panel);
   if (kod === 'opis-wnies') return wniesZOpisu(otoczenie, panel);
@@ -410,7 +410,7 @@ async function wywolajNarzedzie(otoczenie: Otoczenie, panel: string): Promise<vo
   wynik.wynik.ok ? 'informacja' : 'ostrzezenie');
 }
 
-async function probaWPiaskownicy(otoczenie: Otoczenie, panel: string): Promise<void> {
+async function probaWSandbox(otoczenie: Otoczenie, panel: string): Promise<void> {
   const wartosci = await wskazKonektor(otoczenie, panel, 'Próba w piaskownicy',
     'Przeprowadź próbę', [
       { klucz: 'wejscie', etykieta: 'Wejście w zapisie JSON', wartosc: '{}', obszerne: true },
@@ -995,7 +995,7 @@ async function zapiszWejscie(otoczenie: Otoczenie, panel: string): Promise<void>
     },
     { klucz: 'adres', etykieta: 'Adres', podpowiedz: 'Wymagany dla kierunku od nas' },
     { klucz: 'zdarzenia', etykieta: 'Rodzaje zdarzeń', podpowiedz: 'Rozdzielone spacją' },
-    { klucz: 'sejf', etykieta: 'Odwołanie do sejfu z podpisem' },
+    { klucz: 'magazynPoswiadczen', etykieta: 'Odwołanie do sejfu z podpisem' },
   ]);
   if (wartosci === null) return;
   const zdarzenia = (wartosci.zdarzenia ?? '').split(/\s+/).filter((rodzaj) => rodzaj !== '');
@@ -1005,7 +1005,7 @@ async function zapiszWejscie(otoczenie: Otoczenie, panel: string): Promise<void>
       ?? ExtensionWebhookDirection.Inbound) as ExtensionWebhookDirection,
     ...(wartosci.adres === '' ? {} : { url: wartosci.adres }),
     ...(zdarzenia.length === 0 ? {} : { eventTypes: zdarzenia }),
-    ...(wartosci.sejf === '' ? {} : { secretRef: wartosci.sejf }),
+    ...(wartosci.magazynPoswiadczen === '' ? {} : { secretRef: wartosci.magazynPoswiadczen }),
     enabled: true,
   });
   if (!wynik.udany) {

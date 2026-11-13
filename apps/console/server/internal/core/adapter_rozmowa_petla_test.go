@@ -92,7 +92,7 @@ func noweStanowiskoTuryKoordynatora(t *testing.T, bladZamkniecia bool) *stanowis
 		t.Fatalf("okno wykonawcze nie powstało: %v", err)
 	}
 
-	// Obieg rusza atrapą uruchomienia: mierzone jest zamknięcie tury koordynatora.
+	// Obieg rusza podstawionym uruchomieniem (mock): mierzone jest zamknięcie tury koordynatora.
 	petla := session.NowaPetla(nadzorca, session.UruchomienieFunkcja(
 		func(session.Obieg) error { return nil }), session.UstawieniaPetli{})
 
@@ -133,11 +133,11 @@ func (s *stanowiskoTuryKoordynatora) turaKoordynatora(t *testing.T) shared.Messa
 		Role: shared.MessageRoleAssistant, Status: shared.MessageStatusStreaming,
 		CreatedAt: time.Now().UnixMilli(),
 	}
-	s.dziennik.Dopisz(pytanie)
-	s.dziennik.Dopisz(odpowiedz)
+	s.dziennik.Dopisz(context.Background(), pytanie)
+	s.dziennik.Dopisz(context.Background(), odpowiedz)
 	s.rozmowa.prowadzTure(context.Background(), s.koordynator, pytanie, odpowiedz, "zad-zamkniecie", nil)
 
-	wiadomosci, _ := s.dziennik.Wykaz(s.koordynator.Id, nil, nil)
+	wiadomosci, _ := s.dziennik.Wykaz(context.Background(), s.koordynator.Id, nil, nil)
 	for _, w := range wiadomosci {
 		if w.Id == odpowiedz.Id {
 			return w

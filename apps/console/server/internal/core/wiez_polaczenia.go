@@ -162,7 +162,7 @@ type RozpoznanieWaznosciSesji interface {
 const czasSprawdzeniaWaznosci = 2 * time.Second
 
 /*
-PolaczenieZwiazane odpowiada na jedno pytanie straży transportu: czy gniazdo
+PolaczenieZwiazane odpowiada na jedno pytanie mechanizmu guard transportu: czy gniazdo
 przeszło przez bramkę i czy jego sesja nadal nadaje. Sama więź na to nie
 odpowiada: wpis w mapie powstaje przy powitaniu i przeżyłby unieważnienie sesji
 zrobione gdzie indziej — `auth.reset`, `auth.password.reset` i `device.revoke`

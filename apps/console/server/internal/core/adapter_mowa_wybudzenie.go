@@ -97,7 +97,7 @@ func (a *adapterMowy) NastawaWybudzania(ctx context.Context,
 	nastawa := a.odczytajNastaweWybudzania(ctx, z.Scope, z.ScopeId)
 	gotowosc, err := a.Gotowosc(ctx, shared.SpeechAvailabilityGetRequest{})
 	if err != nil {
-		// Niepowodzenie sprawdzenia silnika nie dowodzi niewykonalności — oddaje powód, nie rozstrzygnięcie.
+		// Niepowodzenie sprawdzenia usługi mowy nie dowodzi niewykonalności — oddaje powód, nie rozstrzygnięcie.
 		powod := "nie udało się sprawdzić silnika mowy: " + err.Error()
 		return shared.SpeechWakeGetResponse{Config: nastawa, Available: false, Reason: &powod}, nil
 	}
@@ -349,5 +349,5 @@ func (e *emiter) wykrycieFrazyWybudzajacej(ctx context.Context, n nasluchMowy, f
 	})
 }
 
-// _ trzyma import pakietu `mowa`: nastawy tego pliku opisują silnik transkrypcji odcinka.
+// _ trzyma import pakietu `mowa`: nastawy tego pliku opisują usługę transkrypcji odcinka.
 var _ = mowa.FormatyNagran

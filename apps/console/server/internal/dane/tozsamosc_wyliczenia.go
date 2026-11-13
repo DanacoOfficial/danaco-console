@@ -9,7 +9,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// warstwyTozsamosci zestawia trzy warstwy nakładki tożsamości modelu w
+// warstwyTozsamosci zestawia trzy warstwy overlay tożsamości modelu w
 // kolejności według krytyczności: konstytucja, profil, kompetencja.
 var warstwyTozsamosci = map[string]shared.IdentityLayer{
 	shared.IdentityLayerConstitution: shared.IdentityLayerConstitution,

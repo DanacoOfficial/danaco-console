@@ -45,13 +45,13 @@ const (
 	granicaPrzetworzeniaMediow = 30 * time.Minute
 )
 
-// adapterNarzedziMediow wypełnia port NarzedziaMedia i trzyma uruchamiacz
+// adapterNarzedziMediow wypełnia port NarzedziaMedia i trzyma launcher
 // procesów, repozytorium zasobów, magazyn treści oraz reguły izolacji
 // rodziny narzędzi mediów.
 type adapterNarzedziMediow struct {
-	// uruchamiacz jest jedyną drogą startu procesu; bez niego rodzina nie
+	// launcher jest jedyną drogą startu procesu; bez niego rodzina nie
 	// ruszy ani ffprobe, ani ffmpeg.
-	uruchamiacz session.Uruchamiacz
+	launcher session.Launcher
 	// repozytorium daje odczyt zasobu wskazanego assetId i zapis wiersza
 	// zasobu wynikowego.
 	repozytorium dane.RepozytoriumDesignu
@@ -64,17 +64,17 @@ type adapterNarzedziMediow struct {
 	katalog      *KatalogRoboczy
 }
 
-// nowyAdapterNarzedziMediow wiąże rodzinę z uruchamiaczem procesów,
+// nowyAdapterNarzedziMediow wiąże rodzinę z mechanizmem launcher procesów,
 // repozytorium zasobów i katalogiem danych rdzenia. Pusty katalog danych
 // spada na domyślny, żeby konstruktor nigdy nie oddał adaptera bez magazynu.
-func nowyAdapterNarzedziMediow(uruchamiacz session.Uruchamiacz,
+func nowyAdapterNarzedziMediow(launcher session.Launcher,
 	repozytorium dane.RepozytoriumDesignu, katalogDanych string) *adapterNarzedziMediow {
 
 	if strings.TrimSpace(katalogDanych) == "" {
 		katalogDanych = konfiguracja.KatalogDanychDomyslny()
 	}
 	return &adapterNarzedziMediow{
-		uruchamiacz:  uruchamiacz,
+		launcher:     launcher,
 		repozytorium: repozytorium,
 		magazyn:      magazynZasobowDesignu(katalogDanych),
 	}
@@ -173,7 +173,7 @@ func (a *adapterNarzedziMediow) wolajMediow(ctx context.Context,
 	granica time.Duration) (zewnetrzne.Wynik, error) {
 
 	okno, zasady, obszar := a.zasiegNarzedziMediow(ctx)
-	return zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	return zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzie, argumenty, "", granica)
 }
 

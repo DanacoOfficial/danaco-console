@@ -252,7 +252,12 @@ func trescIndeksu(repo *git.Repository, sciezka string) string {
 // Plik usunięty daje treść pustą, nie błąd: usunięcie jest właśnie tą zmianą,
 // którą różnica ma pokazać.
 func trescRobocza(korzen, sciezka string) string {
-	bajty, err := os.ReadFile(filepath.Join(korzen, filepath.FromSlash(sciezka)))
+	// Wpis śledzony jako dowiązanie nie może wyciągnąć treści spoza katalogu roboczego.
+	pelna, err := wObszarze(korzen, sciezka)
+	if err != nil {
+		return ""
+	}
+	bajty, err := os.ReadFile(pelna)
 	if err != nil {
 		return ""
 	}

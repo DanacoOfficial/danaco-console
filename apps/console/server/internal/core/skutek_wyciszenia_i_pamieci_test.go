@@ -200,10 +200,10 @@ func TestWylaczeniePamieciOdmawiaNazywajacBrak(t *testing.T) {
 	}
 }
 
-// TestWyciszenieNakladkiZostawiaWierszIWstrzymujeSygnal wykazuje, że wyciszenie
+// TestWyciszenieOverlayZostawiaWierszIWstrzymujeSygnal wykazuje, że wyciszenie
 // jest bytem rdzenia, a nie stanem jednego okna: ma wiersz, wraca odczytem
 // i naprawdę wstrzymuje sygnał klasy zdarzeń.
-func TestWyciszenieNakladkiZostawiaWierszIWstrzymujeSygnal(t *testing.T) {
+func TestWyciszenieOverlayZostawiaWierszIWstrzymujeSygnal(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 	baza := bazaSprawdzianu(t, katalog)
 

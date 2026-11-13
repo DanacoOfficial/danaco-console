@@ -1,7 +1,7 @@
 // Narzędzia stojące przy sesji i zamknięcie sesji: dwie pozycje menu wiersza
 // sesji w Centrum dowodzenia.
 import { Command } from '../../../shared/contract.ts';
-import type { Kanal, Wynik } from '../protokol/kanal.ts';
+import type { Kanal, Wynik } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { zapytajWOknieModalnym } from './pytanie-modalne.ts';

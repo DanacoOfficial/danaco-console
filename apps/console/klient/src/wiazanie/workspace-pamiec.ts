@@ -13,7 +13,8 @@ import {
   type WorkspaceMemoryEntry,
   type WorkspaceSearchHit,
 } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import { utworzGuardOdswiezen } from '../model/ostatnie-wywolanie.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { data } from './okno-modulu.ts';
@@ -58,14 +59,18 @@ export function zwiazPamiec(
   }
   cialo?.appendChild(gniazdo);
 
+  const guard = utworzGuardOdswiezen();
   const odswiez = async (): Promise<void> => {
     const projekt = idProjektu();
     if (projekt === '') return;
     const pytanie = (szukaj?.value ?? '').trim();
+    // Odpowiedź na wcześniejsze zapytanie nie nadpisuje odpowiedzi na późniejsze.
+    const aktualne = guard.zacznij();
     const wpisy = await pobierzWpisy(kanal, projekt, pytanie);
+    if (!aktualne()) return;
     wpiszMiarePanelu(panel, odmien(wpisy.length, ['wpis', 'wpisy', 'wpisów']));
     if (wpisy.length === 0 && pytanie !== '') {
-      await pokazTrafienia(kanal, projekt, pytanie, gniazdo, wzorWpisu);
+      await pokazTrafienia(kanal, projekt, pytanie, gniazdo, wzorWpisu, aktualne);
       return;
     }
     wypelnijWpisy(gniazdo, wzorWpisu, wzorPropozycji, wpisy, kanal, projekt, odswiez, przy);
@@ -207,12 +212,14 @@ async function pokazTrafienia(
   pytanie: string,
   gniazdo: HTMLElement,
   wzor: HTMLElement | null,
+  aktualne: () => boolean,
 ): Promise<void> {
   const wynik = await wywolaj(kanal, Command.WorkspaceSearchProject, {
     projectId: idProjektu,
     query: pytanie,
     limit: 30,
   });
+  if (!aktualne()) return;
   const trafienia = przyjmij('Szukanie w projekcie', wynik)?.hits ?? [];
   gniazdo.replaceChildren();
   if (trafienia.length === 0) {

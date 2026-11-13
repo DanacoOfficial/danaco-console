@@ -5,14 +5,14 @@ import (
 	"testing"
 )
 
-// Sprawdzian mierzy, że pomiar odsłuchu mówi prawdę i nazywa oba brakujące silniki, gdy
+// Sprawdzian mierzy, że pomiar odsłuchu mówi prawdę i nazywa oba brakujące programy, gdy
 // żadnego syntezatora nie ma.
 func TestPomiarOdsluchuNazywaObaBrakiGdyZadnegoSyntezatoraNieMa(t *testing.T) {
 	pomijPrzyTorzeProgramow(t)
 	// Piper i espeak wskazane w nieistniejące ścieżki, a PATH pusty, by gołe nazwy też nic
 	// nie trafiły.
 	t.Setenv("DANACO_PIPER", "/nie/ma/takiego/pipera")
-	t.Setenv("DANACO_PIPER_GLOSY", "/nie/ma/takiego/katalogu/glosow")
+	t.Setenv("DANACO_PIPER_VOICES", "/nie/ma/takiego/katalogu/glosow")
 	t.Setenv("DANACO_ESPEAK", "/nie/ma/takiego/espeaka")
 	t.Setenv("PATH", t.TempDir())
 
@@ -22,7 +22,7 @@ func TestPomiarOdsluchuNazywaObaBrakiGdyZadnegoSyntezatoraNieMa(t *testing.T) {
 		t.Fatal("odsłuch zmierzony jako gotowy przy odciętych obu syntezatorach — " +
 			"pomiar rozjechał się z wykonaniem, które odmówiłoby")
 	}
-	// Odmowa nazywa oba silniki: naprawa pipera i espeaka różni się, więc jeden wskazałby
+	// Odmowa nazywa oba programy: naprawa pipera i espeaka różni się, więc jeden wskazałby
 	// złą naprawę.
 	if !strings.Contains(powod, "iper") {
 		t.Errorf("powód niedostępności odsłuchu nie wymienia pipera: %q", powod)

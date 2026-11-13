@@ -16,30 +16,30 @@ const dziennikSkutekTresc = "Akapit pierwszy bez zmian.\n" +
 	"Akapit drugi do poprawy.\n" +
 	"Akapit trzeci bez zmian."
 
-// dziennikSkutekUprzaz składa rdzeń, dokument i połączenie pomiarowe do bazy,
+// dziennikSkutekTestRunner składa rdzeń, dokument i połączenie pomiarowe do bazy,
 // wspólne dla sprawdzianów tego pliku.
-type dziennikSkutekUprzaz struct {
-	*blokadaUprzazSprawdzianu
+type dziennikSkutekTestRunner struct {
+	*blokadaTestRunnerSprawdzianu
 }
 
 // dziennikSkutekZmontuj zakłada dokument o znanej treści `dziennikSkutekTresc`
 // i zapisuje jego pierwszą wersję.
-func dziennikSkutekZmontuj(t *testing.T) *dziennikSkutekUprzaz {
+func dziennikSkutekZmontuj(t *testing.T) *dziennikSkutekTestRunner {
 	t.Helper()
 
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 	var zapis shared.StudioDocumentSaveResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioDocumentSave,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioDocumentSave,
 		shared.StudioDocumentSaveRequest{
-			DocumentId: uprzaz.dokument, Content: dziennikSkutekTresc,
+			DocumentId: testRunner.dokument, Content: dziennikSkutekTresc,
 			CreateVersion: blokadaWskaznikPrawdy(),
 		}, &zapis)
-	return &dziennikSkutekUprzaz{blokadaUprzazSprawdzianu: uprzaz}
+	return &dziennikSkutekTestRunner{blokadaTestRunnerSprawdzianu: testRunner}
 }
 
 // dziennikSkutekZmienTekst wykonuje zmianę treści ręką wykonawcy o wskazanym
 // kodzie i oddaje kod czynności odłożonej w dzienniku.
-func (u *dziennikSkutekUprzaz) dziennikSkutekZmienTekst(t *testing.T,
+func (u *dziennikSkutekTestRunner) dziennikSkutekZmienTekst(t *testing.T,
 	od, do int, tekst, agent string) {
 	t.Helper()
 
@@ -57,7 +57,7 @@ func (u *dziennikSkutekUprzaz) dziennikSkutekZmienTekst(t *testing.T,
 
 // dziennikSkutekWpisy czyta wpisy dziennika wprost z bazy, od najstarszego,
 // niezależnie od odpowiedzi rdzenia.
-func (u *dziennikSkutekUprzaz) dziennikSkutekWpisy(t *testing.T) []dziennikSkutekWpis {
+func (u *dziennikSkutekTestRunner) dziennikSkutekWpisy(t *testing.T) []dziennikSkutekWpis {
 	t.Helper()
 
 	wiersze, err := u.baza.Query(
@@ -102,22 +102,22 @@ type dziennikSkutekWpis struct {
 // cofnięcie czynności ze ŚRODKA dziennika zdejmuje wyłącznie to, co zrobiła ta
 // jedna czynność, a praca późniejsza zostaje.
 func TestDziennikSkutekCofniecieZeSrodkaZostawiaPozniejsza(t *testing.T) {
-	uprzaz := dziennikSkutekZmontuj(t)
+	testRunner := dziennikSkutekZmontuj(t)
 
 	// Trzy czynności na trzech akapitach, od końca do początku.
 	trzeci := strings.Index(dziennikSkutekTresc, "Akapit trzeci bez zmian.")
-	uprzaz.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
+	testRunner.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
 		"Akapit trzeci PO ZMIANIE.", "agent-pierwszy")
 
 	drugi := strings.Index(dziennikSkutekTresc, "Akapit drugi do poprawy.")
-	uprzaz.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi do poprawy."),
+	testRunner.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi do poprawy."),
 		"Akapit drugi POPRAWIONY.", "agent-pierwszy")
 
 	pierwszy := strings.Index(dziennikSkutekTresc, "Akapit pierwszy bez zmian.")
-	uprzaz.dziennikSkutekZmienTekst(t, pierwszy, pierwszy+len("Akapit pierwszy bez zmian."),
+	testRunner.dziennikSkutekZmienTekst(t, pierwszy, pierwszy+len("Akapit pierwszy bez zmian."),
 		"Akapit pierwszy PO ZMIANIE.", "agent-pierwszy")
 
-	wpisy := uprzaz.dziennikSkutekWpisy(t)
+	wpisy := testRunner.dziennikSkutekWpisy(t)
 	if len(wpisy) < 3 {
 		t.Fatalf("dziennik nie odłożył wpisu dla każdej czynności: stoi %d, miało 3", len(wpisy))
 	}
@@ -126,9 +126,9 @@ func TestDziennikSkutekCofniecieZeSrodkaZostawiaPozniejsza(t *testing.T) {
 	srodkowa := wpisy[1].Kod
 
 	var cofniecie shared.StudioJournalRevertResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioJournalRevert,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioJournalRevert,
 		shared.StudioJournalRevertRequest{
-			DocumentId: uprzaz.dokument, ActionIds: []string{srodkowa},
+			DocumentId: testRunner.dokument, ActionIds: []string{srodkowa},
 		}, &cofniecie)
 	if len(cofniecie.Reverted) != 1 || cofniecie.Reverted[0] != srodkowa {
 		t.Fatalf("cofnięto co innego niż wskazano: %+v", cofniecie.Reverted)
@@ -148,7 +148,7 @@ func TestDziennikSkutekCofniecieZeSrodkaZostawiaPozniejsza(t *testing.T) {
 	}
 
 	// Stan wpisu w bazie: cofnięty, nie usunięty — dziennik nic nie kasuje.
-	stanWpisu := uprzaz.dziennikSkutekStanWpisu(t, srodkowa)
+	stanWpisu := testRunner.dziennikSkutekStanWpisu(t, srodkowa)
 	if stanWpisu != string(shared.StudioActionStateReverted) {
 		t.Errorf("wpis dziennika nie stoi w stanie „reverted” po cofnięciu: %q", stanWpisu)
 	}
@@ -156,7 +156,7 @@ func TestDziennikSkutekCofniecieZeSrodkaZostawiaPozniejsza(t *testing.T) {
 
 // dziennikSkutekStanWpisu czyta stan wpisu dziennika z bazy, wskazanego kodem
 // czynności, wprost, niezależnie od odpowiedzi rdzenia.
-func (u *dziennikSkutekUprzaz) dziennikSkutekStanWpisu(t *testing.T, kod string) string {
+func (u *dziennikSkutekTestRunner) dziennikSkutekStanWpisu(t *testing.T, kod string) string {
 	t.Helper()
 
 	var stan string
@@ -173,25 +173,25 @@ func (u *dziennikSkutekUprzaz) dziennikSkutekStanWpisu(t *testing.T, kod string)
 // na której stoi późniejsza, ODMAWIA i nazywa zależność — a nie zostawia
 // dokumentu w stanie niespójnym.
 func TestDziennikSkutekZaleznoscOdmawiaZamiastPsuc(t *testing.T) {
-	uprzaz := dziennikSkutekZmontuj(t)
+	testRunner := dziennikSkutekZmontuj(t)
 
 	// Dwie czynności na tym samym fragmencie: druga stoi na pierwszej.
 	drugi := strings.Index(dziennikSkutekTresc, "Akapit drugi do poprawy.")
 	koniec := drugi + len("Akapit drugi do poprawy.")
-	uprzaz.dziennikSkutekZmienTekst(t, drugi, koniec, "Akapit drugi krok pierwszy.", "agent-pierwszy")
-	uprzaz.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi krok pierwszy."),
+	testRunner.dziennikSkutekZmienTekst(t, drugi, koniec, "Akapit drugi krok pierwszy.", "agent-pierwszy")
+	testRunner.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi krok pierwszy."),
 		"Akapit drugi krok drugi.", "agent-pierwszy")
 
-	wpisy := uprzaz.dziennikSkutekWpisy(t)
+	wpisy := testRunner.dziennikSkutekWpisy(t)
 	if len(wpisy) < 2 {
 		t.Fatalf("dziennik nie odłożył dwóch czynności: stoi %d", len(wpisy))
 	}
 	podstawa := wpisy[0].Kod
 
-	trescPrzed := uprzaz.blokadaTrescZBazy(t)
-	odmowa := wykonajOdmowna(t, uprzaz.zmontowany, uprzaz.zycie,
+	trescPrzed := testRunner.blokadaTrescZBazy(t)
+	odmowa := wykonajOdmowna(t, testRunner.zmontowany, testRunner.zycie,
 		shared.CommandStudioJournalRevert, shared.StudioJournalRevertRequest{
-			DocumentId: uprzaz.dokument, ActionIds: []string{podstawa},
+			DocumentId: testRunner.dokument, ActionIds: []string{podstawa},
 		})
 	if !strings.Contains(odmowa.Message, wpisy[1].Kod) {
 		t.Errorf("odmowa nie NAZYWA czynności, która stoi na cofanej: %q", odmowa.Message)
@@ -201,19 +201,19 @@ func TestDziennikSkutekZaleznoscOdmawiaZamiastPsuc(t *testing.T) {
 	}
 
 	// Pomiar niezależny: dokument nietknięty i wpis dalej czynny.
-	if po := uprzaz.blokadaTrescZBazy(t); po != trescPrzed {
+	if po := testRunner.blokadaTrescZBazy(t); po != trescPrzed {
 		t.Errorf("odmowa wróciła, a treść się zmieniła:\nprzed %q\npo    %q", trescPrzed, po)
 	}
-	if stan := uprzaz.dziennikSkutekStanWpisu(t, podstawa); stan != string(shared.StudioActionStateActive) {
+	if stan := testRunner.dziennikSkutekStanWpisu(t, podstawa); stan != string(shared.StudioActionStateActive) {
 		t.Errorf("wpis przeszedł w stan %q mimo odmowy", stan)
 	}
 
 	// Cofnięcie OBU razem przechodzi: zależność cofana razem z podstawą
 	// przeszkodą nie jest.
 	var razem shared.StudioJournalRevertResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioJournalRevert,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioJournalRevert,
 		shared.StudioJournalRevertRequest{
-			DocumentId: uprzaz.dokument, ActionIds: []string{podstawa, wpisy[1].Kod},
+			DocumentId: testRunner.dokument, ActionIds: []string{podstawa, wpisy[1].Kod},
 		}, &razem)
 	if len(razem.Reverted) != 2 {
 		t.Errorf("cofnięcie obu czynności razem nie doszło do skutku: %+v", razem.Reverted)
@@ -225,28 +225,28 @@ func TestDziennikSkutekZaleznoscOdmawiaZamiastPsuc(t *testing.T) {
 // TestZmianyModeluLicznikNieLiczyOperatora mierzy licznik przy przełączniku:
 // ma mówić, ile zmian WYKONAWCY stoi w dokumencie, a nie ile zmian jest w ogóle.
 func TestZmianyModeluLicznikNieLiczyOperatora(t *testing.T) {
-	uprzaz := dziennikSkutekZmontuj(t)
+	testRunner := dziennikSkutekZmontuj(t)
 
 	// Dwie zmiany wykonawcy i jedna Operatora, każda na innym akapicie.
 	trzeci := strings.Index(dziennikSkutekTresc, "Akapit trzeci bez zmian.")
-	uprzaz.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
+	testRunner.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
 		"Akapit trzeci od modelu.", "agent-pierwszy")
 	drugi := strings.Index(dziennikSkutekTresc, "Akapit drugi do poprawy.")
-	uprzaz.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi do poprawy."),
+	testRunner.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi do poprawy."),
 		"Akapit drugi od modelu.", "agent-drugi")
 
 	pierwszy := strings.Index(dziennikSkutekTresc, "Akapit pierwszy bez zmian.")
 	var zmianaOperatora shared.StudioTextEditResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioTextEdit,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioTextEdit,
 		shared.StudioTextEditRequest{
-			DocumentId: uprzaz.dokument, RangeStart: pierwszy,
+			DocumentId: testRunner.dokument, RangeStart: pierwszy,
 			RangeEnd: pierwszy + len("Akapit pierwszy bez zmian."),
 			Text:     "Akapit pierwszy od Operatora.",
 		}, &zmianaOperatora)
 
 	var zestawienie shared.StudioModelChangesListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioModelChangesList,
-		shared.StudioModelChangesListRequest{DocumentId: uprzaz.dokument}, &zestawienie)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioModelChangesList,
+		shared.StudioModelChangesListRequest{DocumentId: testRunner.dokument}, &zestawienie)
 
 	if zestawienie.Summary.Total != 2 {
 		t.Errorf("licznik zmian modelu mówi %d, a wykonawcy wnieśli 2 zmiany "+
@@ -255,11 +255,11 @@ func TestZmianyModeluLicznikNieLiczyOperatora(t *testing.T) {
 
 	// Pomiar niezależny: tyle samo w bazie.
 	var wBazie int
-	err := uprzaz.baza.QueryRow(
+	err := testRunner.baza.QueryRow(
 		`SELECT COUNT(*) FROM zmiana_sledzona_studio z
 		 JOIN dokument_studio d ON d.id = z.dokument_id
 		 WHERE d.identyfikator_zewnetrzny = ? AND z.autor = 'model'`,
-		uprzaz.dokument).Scan(&wBazie)
+		testRunner.dokument).Scan(&wBazie)
 	if err != nil {
 		t.Fatalf("nie można policzyć zmian modelu w bazie: %v", err)
 	}
@@ -270,8 +270,8 @@ func TestZmianyModeluLicznikNieLiczyOperatora(t *testing.T) {
 	// Filtr per wykonawca: dwóch agentów nie może wyglądać jak jeden.
 	agent := "agent-drugi"
 	var jedenAgent shared.StudioModelChangesListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioModelChangesList,
-		shared.StudioModelChangesListRequest{DocumentId: uprzaz.dokument, AgentId: &agent},
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioModelChangesList,
+		shared.StudioModelChangesListRequest{DocumentId: testRunner.dokument, AgentId: &agent},
 		&jedenAgent)
 	if jedenAgent.Summary.Total != 1 {
 		t.Errorf("filtr po wykonawcy %q oddał %d zmian, a ten wykonawca wniósł 1 — "+
@@ -283,31 +283,31 @@ func TestZmianyModeluLicznikNieLiczyOperatora(t *testing.T) {
 // wszystkiego, co zrobił model, zachowuje zmiany Operatora naniesione w tym
 // czasie, zamiast przywracać wersję sprzed nich.
 func TestZmianyModeluCofniecieWszystkiegoZachowujeOperatora(t *testing.T) {
-	uprzaz := dziennikSkutekZmontuj(t)
+	testRunner := dziennikSkutekZmontuj(t)
 
 	// Śledzenie włączone, żeby zmiany Operatora też odkładały się wierszem.
 	var sledzenie shared.StudioTrackingSetResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioTrackingSet,
-		shared.StudioTrackingSetRequest{DocumentId: uprzaz.dokument, Enabled: true}, &sledzenie)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioTrackingSet,
+		shared.StudioTrackingSetRequest{DocumentId: testRunner.dokument, Enabled: true}, &sledzenie)
 
 	trzeci := strings.Index(dziennikSkutekTresc, "Akapit trzeci bez zmian.")
-	uprzaz.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
+	testRunner.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
 		"Akapit trzeci od modelu.", "agent-pierwszy")
 
 	// Zmiana Operatora naniesiona PO pracy modelu — ta ma zostać.
 	pierwszy := strings.Index(dziennikSkutekTresc, "Akapit pierwszy bez zmian.")
 	var zmianaOperatora shared.StudioTextEditResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioTextEdit,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioTextEdit,
 		shared.StudioTextEditRequest{
-			DocumentId: uprzaz.dokument, RangeStart: pierwszy,
+			DocumentId: testRunner.dokument, RangeStart: pierwszy,
 			RangeEnd: pierwszy + len("Akapit pierwszy bez zmian."),
 			Text:     "Akapit pierwszy OPERATORA.",
 		}, &zmianaOperatora)
 
 	wszystko := true
 	var cofniecie shared.StudioModelChangesRevertResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioModelChangesRevert,
-		shared.StudioModelChangesRevertRequest{DocumentId: uprzaz.dokument, All: &wszystko},
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioModelChangesRevert,
+		shared.StudioModelChangesRevertRequest{DocumentId: testRunner.dokument, All: &wszystko},
 		&cofniecie)
 
 	if cofniecie.RevertedCount == 0 {
@@ -319,7 +319,7 @@ func TestZmianyModeluCofniecieWszystkiegoZachowujeOperatora(t *testing.T) {
 
 	// Pomiar niezależny — i to jest sedno: praca Operatora ZOSTAJE, praca modelu
 	// znika.
-	po := uprzaz.blokadaTrescZBazy(t)
+	po := testRunner.blokadaTrescZBazy(t)
 	if !strings.Contains(po, "Akapit pierwszy OPERATORA.") {
 		t.Errorf("cofnięcie zmian modelu SKASOWAŁO pracę Operatora — zrobiono je "+
 			"przywróceniem wersji sprzed; treść: %q", po)
@@ -330,10 +330,10 @@ func TestZmianyModeluCofniecieWszystkiegoZachowujeOperatora(t *testing.T) {
 
 	// Kopia zapasowa przed czynnością nieodwracalną — cofnięcie wszystkiego nią jest.
 	var kopie int
-	err := uprzaz.baza.QueryRow(
+	err := testRunner.baza.QueryRow(
 		`SELECT COUNT(*) FROM kopia_zapasowa_studio k
 		 JOIN dokument_studio d ON d.id = k.dokument_id
-		 WHERE d.identyfikator_zewnetrzny = ?`, uprzaz.dokument).Scan(&kopie)
+		 WHERE d.identyfikator_zewnetrzny = ?`, testRunner.dokument).Scan(&kopie)
 	if err != nil {
 		t.Fatalf("nie można policzyć kopii zapasowych: %v", err)
 	}
@@ -346,18 +346,18 @@ func TestZmianyModeluCofniecieWszystkiegoZachowujeOperatora(t *testing.T) {
 // TestZmianyModeluCofniecieWybranychNieRuszaReszty mierzy cofnięcie WYBRANYCH:
 // Operator odhacza część zmian i cofa TYLKO je.
 func TestZmianyModeluCofniecieWybranychNieRuszaReszty(t *testing.T) {
-	uprzaz := dziennikSkutekZmontuj(t)
+	testRunner := dziennikSkutekZmontuj(t)
 
 	trzeci := strings.Index(dziennikSkutekTresc, "Akapit trzeci bez zmian.")
-	uprzaz.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
+	testRunner.dziennikSkutekZmienTekst(t, trzeci, trzeci+len("Akapit trzeci bez zmian."),
 		"Akapit trzeci od modelu.", "agent-pierwszy")
 	drugi := strings.Index(dziennikSkutekTresc, "Akapit drugi do poprawy.")
-	uprzaz.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi do poprawy."),
+	testRunner.dziennikSkutekZmienTekst(t, drugi, drugi+len("Akapit drugi do poprawy."),
 		"Akapit drugi od modelu.", "agent-pierwszy")
 
 	var zestawienie shared.StudioModelChangesListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioModelChangesList,
-		shared.StudioModelChangesListRequest{DocumentId: uprzaz.dokument}, &zestawienie)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioModelChangesList,
+		shared.StudioModelChangesListRequest{DocumentId: testRunner.dokument}, &zestawienie)
 	if len(zestawienie.Summary.Changes) < 2 {
 		t.Fatalf("wykaz zmian modelu niesie %d pozycji, miał 2",
 			len(zestawienie.Summary.Changes))
@@ -375,15 +375,15 @@ func TestZmianyModeluCofniecieWybranychNieRuszaReszty(t *testing.T) {
 	}
 
 	var cofniecie shared.StudioModelChangesRevertResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioModelChangesRevert,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioModelChangesRevert,
 		shared.StudioModelChangesRevertRequest{
-			DocumentId: uprzaz.dokument, ChangeIds: []string{wybrana},
+			DocumentId: testRunner.dokument, ChangeIds: []string{wybrana},
 		}, &cofniecie)
 	if cofniecie.RevertedCount != 1 {
 		t.Errorf("cofnięto %d zmian, a odhaczona była jedna", cofniecie.RevertedCount)
 	}
 
-	po := uprzaz.blokadaTrescZBazy(t)
+	po := testRunner.blokadaTrescZBazy(t)
 	if strings.Contains(po, "Akapit trzeci od modelu.") {
 		t.Errorf("zmiana odhaczona nie została cofnięta; treść: %q", po)
 	}
@@ -398,15 +398,15 @@ func TestZmianyModeluCofniecieWybranychNieRuszaReszty(t *testing.T) {
 // czynność wykonawcy odkłada ślad podpisany jako wykonawca nawet wtedy, gdy
 // żądanie nie niosło pola `author`.
 func TestZmianyModeluAutorZapisanyNaKazdejDrodze(t *testing.T) {
-	uprzaz := dziennikSkutekZmontuj(t)
+	testRunner := dziennikSkutekZmontuj(t)
 
 	drugi := strings.Index(dziennikSkutekTresc, "Akapit drugi do poprawy.")
 	koniec := drugi + len("Akapit drugi do poprawy.")
 
 	// Żądanie bez pola `author` i bez kodu agenta — sam fakt gniazda narzędzi.
-	odpowiedz := uprzaz.blokadaWykonajJakoModel(t, shared.CommandStudioTextEdit,
+	odpowiedz := testRunner.blokadaWykonajJakoModel(t, shared.CommandStudioTextEdit,
 		shared.StudioTextEditRequest{
-			DocumentId: uprzaz.dokument, RangeStart: drugi, RangeEnd: koniec,
+			DocumentId: testRunner.dokument, RangeStart: drugi, RangeEnd: koniec,
 			Text: "Akapit drugi zmieniony bez podpisu.",
 		})
 	if odpowiedz.Error != nil {
@@ -415,11 +415,11 @@ func TestZmianyModeluAutorZapisanyNaKazdejDrodze(t *testing.T) {
 
 	// Pomiar niezależny: w bazie ślad autora `model`, nie `uzytkownik`.
 	var autorZmiany sql.NullString
-	err := uprzaz.baza.QueryRow(
+	err := testRunner.baza.QueryRow(
 		`SELECT z.autor FROM zmiana_sledzona_studio z
 		 JOIN dokument_studio d ON d.id = z.dokument_id
 		 WHERE d.identyfikator_zewnetrzny = ?
-		 ORDER BY z.id DESC LIMIT 1`, uprzaz.dokument).Scan(&autorZmiany)
+		 ORDER BY z.id DESC LIMIT 1`, testRunner.dokument).Scan(&autorZmiany)
 	if err != nil {
 		t.Fatalf("nie można odczytać autora zmiany śledzonej: %v", err)
 	}
@@ -430,11 +430,11 @@ func TestZmianyModeluAutorZapisanyNaKazdejDrodze(t *testing.T) {
 	}
 
 	var autorCzynnosci sql.NullString
-	err = uprzaz.baza.QueryRow(
+	err = testRunner.baza.QueryRow(
 		`SELECT c.autor_rodzaj FROM czynnosc_dokumentu_studio c
 		 JOIN dokument_studio d ON d.id = c.dokument_id
 		 WHERE d.identyfikator_zewnetrzny = ?
-		 ORDER BY c.kolejnosc DESC LIMIT 1`, uprzaz.dokument).Scan(&autorCzynnosci)
+		 ORDER BY c.kolejnosc DESC LIMIT 1`, testRunner.dokument).Scan(&autorCzynnosci)
 	if err != nil {
 		t.Fatalf("nie można odczytać autora czynności dziennika: %v", err)
 	}

@@ -27,7 +27,7 @@ func (a *adapterRozmowy) ZKonfiguracjaSesji(k CzytelnikKonfiguracjiSesji) *adapt
 
 // uzupelnijKonfiguracje odczytuje konfigurację obowiązującą okna i przekłada jej
 // obszary na pola zapytania. Osobno od uzupelnijSrodowisko, bo tamto wpina byty
-// okna (katalog, mosty, wykonanie), a to — jednolity model konfiguracji sesji.
+// okna (katalog, serwery MCP, wykonanie), a to — jednolity model konfiguracji sesji.
 func (a *adapterRozmowy) uzupelnijKonfiguracje(ctx context.Context, okno session.Okno,
 	zapytanie *models.Zapytanie) {
 

@@ -16,14 +16,14 @@ import (
 
 const (
 	// podkatalogBiblioteki oddziela magazyn modulu od reszty katalogu danych
-	// rdzenia, w ktorym leza takze baza i sejf poswiadczen.
+	// rdzenia, w ktorym leza takze baza i magazyn poswiadczen.
 	podkatalogBiblioteki = "biblioteka"
 	// podkatalogTresciBiblioteki mieści same bajty treści. Osobny poziom, bo
 	// moduł może kiedyś potrzebować w swoim katalogu czegoś jeszcze (miniatury,
 	// wyciągi tekstu) i nie ma mieszać tego z blobami.
 	podkatalogTresciBiblioteki = "tresc"
 	// prawaKataloguTresci i prawaPlikuTresci: treść biblioteki należy do
-	// użytkownika, który uruchomił rdzeń — tak samo jak sejf poświadczeń.
+	// użytkownika, który uruchomił rdzeń — tak samo jak magazyn poświadczeń.
 	prawaKataloguTresci = 0o700
 	prawaPlikuTresci    = 0o600
 )
@@ -41,7 +41,7 @@ type magazynTresciBiblioteki struct {
 
 // nowyMagazynTresciBiblioteki składa magazyn nad katalogiem danych rdzenia.
 // Katalog nie musi jeszcze istnieć — powstanie przy pierwszym zapisie, tak jak
-// przy sejfie poświadczeń.
+// przy magazynie poświadczeń.
 func nowyMagazynTresciBiblioteki(katalogDanych string) *magazynTresciBiblioteki {
 	return &magazynTresciBiblioteki{
 		katalog: filepath.Join(katalogDanych, podkatalogBiblioteki, podkatalogTresciBiblioteki),
@@ -94,6 +94,11 @@ func (m *magazynTresciBiblioteki) Zapisz(bajty []byte, sumaKontrolna string) (st
 func (m *magazynTresciBiblioteki) ZapiszZePliku(sciezka string) (string, int64, string, error) {
 	if m == nil || m.katalog == "" {
 		return "", 0, "", fmt.Errorf("magazyn treści biblioteki nie ma wskazanego katalogu")
+	}
+	// Typ pliku sprawdza się przed otwarciem: otwarcie kolejki FIFO wstrzymuje wołającego, aż ktoś do niej zapisze.
+	if stan, err := os.Stat(sciezka); err == nil && !stan.IsDir() && !stan.Mode().IsRegular() {
+		return "", 0, "", fmt.Errorf("%w: %s nie jest zwykłym plikiem (urządzenie albo kolejka)",
+			ErrZrodloTresciNieczytelne, sciezka)
 	}
 	zrodlo, err := os.Open(sciezka)
 	if err != nil {

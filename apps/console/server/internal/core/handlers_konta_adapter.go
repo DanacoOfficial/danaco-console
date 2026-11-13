@@ -16,28 +16,28 @@ import (
 var _ Konta = (*adapterKont)(nil)
 
 // adapterKont wypełnia port Konta, opierając się na tabeli konto
-// repozytorium oraz na sejfie poświadczeń.
+// repozytorium oraz na magazynie poświadczeń.
 type adapterKont struct {
-	repozytorium dane.RepozytoriumKont
-	sejf         SejfPoswiadczen
+	repozytorium       dane.RepozytoriumKont
+	magazynPoswiadczen MagazynPoswiadczen
 }
 
-// nowyAdapterKont wiąże port z rejestrem kont i wpina domyślny sejf
+// nowyAdapterKont wiąże port z rejestrem kont i wpina domyślny magazyn
 // poświadczeń oparty na katalogu danych, żeby konstruktor nigdy nie oddał
-// adaptera bez sejfu.
+// adaptera bez magazynu poświadczeń.
 func nowyAdapterKont(repozytorium dane.RepozytoriumKont) *adapterKont {
 	adapter := &adapterKont{repozytorium: repozytorium}
-	return adapter.ZSejfem(dane.NowySejfPlikowy(konfiguracja.KatalogDanychDomyslny()))
+	return adapter.ZMagazynemPoswiadczen(dane.NowyMagazynPoswiadczenPlikowy(konfiguracja.KatalogDanychDomyslny()))
 }
 
-// ZSejfem wpina magazyn sekretów do adaptera, zastępując sejf domyślny
+// ZMagazynemPoswiadczen wpina magazyn sekretów do adaptera, zastępując magazyn domyślny
 // ustanowiony przy budowie konstruktora.
-func (a *adapterKont) ZSejfem(sejf SejfPoswiadczen) *adapterKont {
-	a.sejf = sejf
+func (a *adapterKont) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterKont {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 
-// Dodaj zakłada konto, zapisuje odwołanie do poświadczenia w sejfie i — na
+// Dodaj zakłada konto, zapisuje odwołanie do poświadczenia w magazynie poświadczeń i — na
 // żądanie — czyni konto domyślnym swojego rodzaju.
 func (a *adapterKont) Dodaj(ctx context.Context, z shared.AccountAddRequest) (shared.AccountAddResponse, error) {
 	if a == nil || a.repozytorium == nil {
@@ -49,7 +49,7 @@ func (a *adapterKont) Dodaj(ctx context.Context, z shared.AccountAddRequest) (sh
 		AdresBazowy: z.BaseUrl, KatalogKonfiguracji: z.ConfigDir,
 		Stan: dane.StanKontaAktywne, Aktywne: z.Enabled == nil || *z.Enabled,
 	}
-	odwolanie, err := odwolaniePoswiadczenia(ctx, a.sejf, z.Name, z.Credential)
+	odwolanie, err := odwolaniePoswiadczenia(ctx, a.magazynPoswiadczen, z.Name, z.Credential)
 	if err != nil {
 		return shared.AccountAddResponse{}, err
 	}
@@ -132,7 +132,7 @@ func (a *adapterKont) Usun(ctx context.Context, z shared.AccountRemoveRequest) (
 		}
 		return shared.AccountRemoveResponse{}, err
 	}
-	usunPoswiadczenie(ctx, a.sejf, konto.Nazwa)
+	usunPoswiadczenie(ctx, a.magazynPoswiadczen, konto.Nazwa)
 	return shared.AccountRemoveResponse{Removed: true, DetachedChannelIds: numeryTekstem(odlaczone)}, nil
 }
 
@@ -177,7 +177,7 @@ func (a *adapterKont) konto(ctx context.Context, identyfikator string) (dane.Kon
 // zapiszPoswiadczenie utrwala w repozytorium odwołanie do nowego sekretu
 // konta, gdy żądanie zmiany je niosło.
 func (a *adapterKont) zapiszPoswiadczenie(ctx context.Context, konto dane.Konto, poswiadczenie *string) error {
-	odwolanie, err := odwolaniePoswiadczenia(ctx, a.sejf, konto.Nazwa, poswiadczenie)
+	odwolanie, err := odwolaniePoswiadczenia(ctx, a.magazynPoswiadczen, konto.Nazwa, poswiadczenie)
 	if err != nil || odwolanie == nil {
 		return err
 	}

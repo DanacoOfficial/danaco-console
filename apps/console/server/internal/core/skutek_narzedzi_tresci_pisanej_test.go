@@ -70,8 +70,8 @@ func TestSkladPdfOddajeDokumentDoOdczytania(t *testing.T) {
 	if !strings.HasPrefix(string(bajty), "%PDF") {
 		t.Fatalf("wynik nie jest dokumentem PDF — pierwsze bajty: %q", pierwszeBajty(bajty))
 	}
-	// Nazwa silnika stoi w metadanych dokumentu (pole `Creator`) — dowód, że
-	// złożył go silnik składu.
+	// Nazwa programu stoi w metadanych dokumentu (pole `Creator`) — dowód, że
+	// złożył go program składu.
 	if !strings.Contains(strings.ToLower(string(bajty)), narzedzieTypst.Program) {
 		t.Fatal("dokument nie niesie w metadanych nazwy silnika składu — " +
 			"PDF powstał inną drogą niż typst")

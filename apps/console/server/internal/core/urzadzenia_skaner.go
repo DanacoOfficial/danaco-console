@@ -385,9 +385,21 @@ func skryptSkanuWia(katalog, urzadzenie string, rozdzielczosc, intencja, stron i
 
 // napisPowerShell zamyka wartość w napisie dosłownym PowerShella. Apostrof
 // podwaja się — to jedyne znakowanie, jakie napis dosłowny zna, i dlatego
-// wartość Operatora nie może z niego wyjść w polecenie.
+// wartość Operatora nie może z niego wyjść w polecenie. Apostrofem jest dla
+// PowerShella także każdy z typograficznych (‘ ’ ‚ ‛): bez podwojenia ich
+// nazwa pliku z cudzysłowem drukarskim zamykałaby napis i wchodziła w polecenie.
 func napisPowerShell(wartosc string) string {
-	return "'" + strings.ReplaceAll(wartosc, "'", "''") + "'"
+	var napis strings.Builder
+	napis.WriteByte('\'')
+	for _, znak := range wartosc {
+		napis.WriteRune(znak)
+		switch znak {
+		case '\'', '\u2018', '\u2019', '\u201A', '\u201B':
+			napis.WriteRune(znak)
+		}
+	}
+	napis.WriteByte('\'')
+	return napis.String()
 }
 
 // odmowaWia przekłada rozpoznanie skryptu na zdanie dla Operatora wraz z drogą
@@ -466,14 +478,14 @@ func bladWarstwyWia(err error) error {
 func (a *adapterStudia) wolajUrzadzenie(ctx context.Context, n zewnetrzne.Narzedzie,
 	argumenty []string, granica time.Duration) ([]byte, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 			"moduł Studio: serwer nie ma uruchamiacza procesów, więc warstwa urządzeń ("+
 				n.Nazwa+") nie ma czym wystartować; naprawa: podpiąć warstwę kanału "+
 				"przy składaniu serwera"))
 	}
 	okno, zasady, obszar := a.zasiegStudia(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar, n,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar, n,
 		argumenty, "", granica)
 	if err != nil {
 		// Brak programu wychodzi stąd surowy — tylko gałąź drogi wołającej zna

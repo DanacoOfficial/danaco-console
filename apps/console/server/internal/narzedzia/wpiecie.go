@@ -24,17 +24,17 @@ const (
 	// Przełącznik zostaje dla uruchomienia ręcznego; wpis MCP podaje poświadczenie zmienną.
 	PrzelacznikPoswiadczenia = "poswiadczenie"
 	// Wiersz poleceń procesu czyta każdy program użytkownika, środowisko — właściciel procesu.
-	ZmiennaPoswiadczenia = "DANACO_POSWIADCZENIE_NARZEDZI"
+	ZmiennaPoswiadczenia = "DANACO_TOOLS_CREDENTIAL"
 	// NazwaBinarium jest nazwą binarium serwera narzędzi, bez rozszerzenia
 	// właściwego systemowi operacyjnemu.
 	NazwaBinarium = "danaco-narzedzia"
 
 	// zrodloBinarium nazywa pakiet Go, z którego binarium serwera narzędzi
-	// powstaje. Ścieżka liczona od katalogu `budowa/` — korzenia modułu.
+	// powstaje. Ścieżka liczona od katalogu `apps/console/` — korzenia modułu.
 	zrodloBinarium = "server/cmd/danaco-narzedzia"
 	// skryptPakietu nazywa skrypt składający pakiet serwera: buduje rdzeń
 	// i serwer narzędzi, po czym stawia oba w JEDNYM katalogu, bo tam ich
-	// szuka `sciezkaProgramu`. Ścieżka liczona od katalogu `budowa/`.
+	// szuka `sciezkaProgramu`. Ścieżka liczona od katalogu `apps/console/`.
 	skryptPakietu = "scripts/pakiet-serwera.sh"
 )
 
@@ -56,8 +56,14 @@ func Wpis(idOkna string) (polecenie string, argumenty []string,
 	if err != nil {
 		return "", nil, nil, err.Error(), false
 	}
+	argumenty = []string{"--" + PrzelacznikOkna, idOkna}
+	// Serwer narzędzi to osobny proces i nie zna flagi -port rdzenia; adres
+	// rzeczywistego nasłuchu dostaje wprost, a bez nasłuchu zostaje domyślny.
+	if adres := transport.AdresGniazdaRdzenia(); adres != "" {
+		argumenty = append(argumenty, "--"+PrzelacznikRdzenia, adres)
+	}
 	return sciezka,
-		[]string{"--" + PrzelacznikOkna, idOkna},
+		argumenty,
 		map[string]string{ZmiennaPoswiadczenia: poswiadczenie},
 		"", true
 }

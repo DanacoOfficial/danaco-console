@@ -1,4 +1,4 @@
-// Moduł Automations obsługuje definicję automatyki (Workflow Builder) i jej wykaz; harmonogram, układ zależności, kolejka i przebiegi mają własne pliki adaptera. Kroki wykonuje jeden silnik kolejek nad adapterem kolejek.
+// Moduł Automations obsługuje definicję automatyki (Workflow Builder) i jej wykaz; harmonogram, układ zależności, kolejka i przebiegi mają własne pliki adaptera. Kroki wykonuje jeden wykonawca kolejek nad adapterem kolejek.
 package core
 
 import (
@@ -20,12 +20,12 @@ const (
 )
 
 type adapterAutomatyk struct {
-	repozytorium dane.RepozytoriumAutomatyk
-	kolejki      *adapterKolejek
-	obserwatorzy *pamiecObserwatorowPrzebiegow
-	uklad        dane.RepozytoriumUkladuOrkiestracji
-	sejf         SejfPoswiadczenAutomatyki
-	okna         dane.RepozytoriumOkien
+	repozytorium       dane.RepozytoriumAutomatyk
+	kolejki            *adapterKolejek
+	obserwatorzy       *pamiecObserwatorowPrzebiegow
+	uklad              dane.RepozytoriumUkladuOrkiestracji
+	magazynPoswiadczen MagazynPoswiadczenAutomatyki
+	okna               dane.RepozytoriumOkien
 
 	// konta daje adres, na który idzie list o zakończonym przebiegu.
 	konta dane.RepozytoriumKontaWlasciciela
@@ -67,9 +67,9 @@ func (a *adapterAutomatyk) ZKolejkami(kolejki *adapterKolejek) *adapterAutomatyk
 	return a
 }
 
-// Jedna instancja sejfu pod jednym zamkiem: dwa sejfy nad tym samym plikiem ścigałyby się o zapis.
-func (a *adapterAutomatyk) ZSejfem(sejf SejfPoswiadczenAutomatyki) *adapterAutomatyk {
-	a.sejf = sejf
+// Jedna instancja magazynu poświadczeń pod jednym zamkiem: dwa magazyny poświadczeń nad tym samym plikiem ścigałyby się o zapis.
+func (a *adapterAutomatyk) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczenAutomatyki) *adapterAutomatyk {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 

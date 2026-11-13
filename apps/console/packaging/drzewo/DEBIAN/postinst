@@ -2,7 +2,7 @@
 # Skrypt poinstalacyjny pakietu serwera Danaco Console.
 #
 # Robi cztery rzeczy i ani jednej więcej: zakłada konto usługi, zakłada klucz
-# sejfu poświadczeń, wprowadza jednostkę systemd do obiegu i nazywa Operatorowi
+# szyfrowania magazynu poświadczeń, wprowadza jednostkę systemd do obiegu i nazywa Operatorowi
 # tę część arsenału, której apt nie niesie. Arsenału NIE stawia sam —
 # instalacja pakietów w trakcie postinst weszłaby na blokadę dpkg trzymaną
 # przez apt, który ten skrypt właśnie uruchomił. Od stawiania arsenału jest
@@ -12,7 +12,7 @@ set -e
 KONTO=danaco-console
 KATALOG_DANYCH=/var/lib/danaco-console
 # Ta sama ścieżka co DANACO_ENCRYPTION_KEY w jednostce systemd.
-KLUCZ_SEJFU=/etc/danaco-console/sejf.klucz
+KLUCZ_SZYFROWANIA=/etc/danaco-console/sejf.klucz
 ARSENAL=/opt/danaco-console/scripts/arsenal-serwera.sh
 
 case "$1" in
@@ -52,28 +52,34 @@ configure)
 		chmod 0640 /etc/danaco-console/srodowisko
 	fi
 
-	# ── Klucz sejfu poświadczeń ──────────────────────────────────────────
+	# ── Klucz szyfrowania magazynu poświadczeń ──────────────────────────────────────────
 	# Rdzeń przyjmuje 32 bajty albo 64 znaki szesnastkowe pod prawami 0400
 	# (rozstrzygnięcie 26). Istniejący plik zostaje — nowy klucz odciąłby
-	# sejf już zapieczętowany poprzednim.
-	if [ ! -f "$KLUCZ_SEJFU" ]; then
-		mkdir -p "$(dirname "$KLUCZ_SEJFU")"
+	# magazyn poświadczeń już zapieczętowany poprzednim.
+	if [ ! -f "$KLUCZ_SZYFROWANIA" ]; then
+		mkdir -p "$(dirname "$KLUCZ_SZYFROWANIA")"
+		# Klucz powstaje w pliku częściowym i wchodzi na miejsce dopiero skończony: przerwanie
+		# w połowie zapisu zostawiłoby ucięty klucz, a ponowna instalacja uznałaby go za istniejący.
 		(
 			umask 077
-			od -An -N32 -tx1 /dev/urandom | tr -d ' \n' >"$KLUCZ_SEJFU"
-			echo >>"$KLUCZ_SEJFU"
+			rm -f "$KLUCZ_SZYFROWANIA.czesciowy"
+			od -An -N32 -tx1 /dev/urandom | tr -d ' \n' >"$KLUCZ_SZYFROWANIA.czesciowy"
+			echo >>"$KLUCZ_SZYFROWANIA.czesciowy"
+			mv -f "$KLUCZ_SZYFROWANIA.czesciowy" "$KLUCZ_SZYFROWANIA"
 		)
 	fi
-	chown "$KONTO:$KONTO" "$KLUCZ_SEJFU"
-	chmod 0400 "$KLUCZ_SEJFU"
+	chown "$KONTO:$KONTO" "$KLUCZ_SZYFROWANIA"
+	chmod 0400 "$KLUCZ_SZYFROWANIA"
 
 	# ── Jednostka systemd ────────────────────────────────────────────────
 	if [ -d /run/systemd/system ]; then
 		systemctl daemon-reload >/dev/null 2>&1 || true
 		systemctl enable danaco-console.service >/dev/null 2>&1 || true
-		if [ -n "$2" ]; then
-			# Aktualizacja pakietu — usługa wraca w nowej postaci.
-			systemctl try-restart danaco-console.service >/dev/null 2>&1 || true
+		if [ -n "${2:-}" ]; then
+			# Aktualizacja pakietu — usługa wraca w nowej postaci. Prerm zatrzymał ją przed
+			# rozpakowaniem, a try-restart nie uruchamia jednostki zatrzymanej, więc po
+			# aktualizacji rdzeń zostawałby wyłączony; restart podnosi go w każdym stanie.
+			systemctl restart danaco-console.service >/dev/null 2>&1 || true
 		else
 			systemctl start danaco-console.service >/dev/null 2>&1 || true
 		fi
@@ -86,7 +92,7 @@ configure)
 	echo "Danaco Console — serwer postawiony."
 	echo "  usługa:    systemctl status danaco-console   (127.0.0.1:17870, na świat przez Caddy)"
 	echo "  dane:      $KATALOG_DANYCH"
-	echo "  sejf:      $KLUCZ_SEJFU (klucz sejfu poświadczeń, 0400)"
+	echo "  sejf:      $KLUCZ_SZYFROWANIA (klucz sejfu poświadczeń, 0400)"
 	echo "  nastawy:   /etc/danaco-console/srodowisko (TLS, konto nadawcze, sekret nawiązania)"
 	echo "  dokumenty: /usr/share/doc/danaco-console"
 	echo ""

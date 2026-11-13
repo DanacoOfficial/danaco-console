@@ -24,10 +24,10 @@ const (
 		"Uwagi redakcyjne do Umowa numer 17/2026 bez znaczenia prawnego."
 )
 
-// blokadaUprzazSprawdzianu trzyma zmontowany rdzeń, kontekst cyklu życia
+// blokadaTestRunnerSprawdzianu trzyma zmontowany rdzeń, kontekst cyklu życia
 // sprawdzianu, niezależne połączenie pomiarowe z bazą danych oraz
 // identyfikator dokumentu, na którym prowadzone są sprawdziany blokad.
-type blokadaUprzazSprawdzianu struct {
+type blokadaTestRunnerSprawdzianu struct {
 	zmontowany *Zmontowany
 	zycie      context.Context
 	baza       *sql.DB
@@ -36,7 +36,7 @@ type blokadaUprzazSprawdzianu struct {
 
 // blokadaZmontuj składa rdzeń nad świeżą bazą, zakłada dokument i wpisuje mu
 // treść — tą samą drogą, którą robi to okno pracy z dokumentem.
-func blokadaZmontuj(t *testing.T) *blokadaUprzazSprawdzianu {
+func blokadaZmontuj(t *testing.T) *blokadaTestRunnerSprawdzianu {
 	t.Helper()
 
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
@@ -46,22 +46,22 @@ func blokadaZmontuj(t *testing.T) *blokadaUprzazSprawdzianu {
 	}
 	t.Cleanup(func() { _ = baza.Close() })
 
-	uprzaz := &blokadaUprzazSprawdzianu{zmontowany: zmontowany, zycie: zycie, baza: baza}
+	testRunner := &blokadaTestRunnerSprawdzianu{zmontowany: zmontowany, zycie: zycie, baza: baza}
 
 	var otwarcie shared.StudioDocumentOpenResponse
 	wykonajUdana(t, zmontowany, zycie, shared.CommandStudioDocumentOpen,
 		shared.StudioDocumentOpenRequest{WindowId: blokadaOknoSprawdzianu}, &otwarcie)
-	uprzaz.dokument = otwarcie.Document.Id
+	testRunner.dokument = otwarcie.Document.Id
 
 	var zapis shared.StudioDocumentSaveResponse
 	wykonajUdana(t, zmontowany, zycie, shared.CommandStudioDocumentSave,
 		shared.StudioDocumentSaveRequest{
-			DocumentId:    uprzaz.dokument,
+			DocumentId:    testRunner.dokument,
 			Content:       blokadaTrescSprawdzianu,
 			CreateVersion: blokadaWskaznikPrawdy(),
 		}, &zapis)
 
-	return uprzaz
+	return testRunner
 }
 
 // blokadaWskaznikPrawdy oddaje wskaźnik na prawdę — pola kontraktu są
@@ -73,7 +73,7 @@ func blokadaWskaznikPrawdy() *bool {
 
 // blokadaZalozBlokade zakłada blokadę na wskazanym fragmencie ręką Operatora
 // i oddaje jej identyfikator.
-func (u *blokadaUprzazSprawdzianu) blokadaZalozBlokade(t *testing.T, od, do int,
+func (u *blokadaTestRunnerSprawdzianu) blokadaZalozBlokade(t *testing.T, od, do int,
 	nazwa, powod string) string {
 	t.Helper()
 
@@ -92,7 +92,7 @@ func (u *blokadaUprzazSprawdzianu) blokadaZalozBlokade(t *testing.T, od, do int,
 // blokadaWykonajJakoModel wywołuje komendę z tożsamością gniazda serwera
 // narzędzi modelu. Pola `author` NIE dokłada z zamysłem: mierzy się drogę, której
 // model nie może o sobie zataić.
-func (u *blokadaUprzazSprawdzianu) blokadaWykonajJakoModel(t *testing.T,
+func (u *blokadaTestRunnerSprawdzianu) blokadaWykonajJakoModel(t *testing.T,
 	komenda shared.MessageType, ladunek any) protocol.Koperta {
 	t.Helper()
 
@@ -115,7 +115,7 @@ func (u *blokadaUprzazSprawdzianu) blokadaWykonajJakoModel(t *testing.T,
 
 // blokadaTrescZBazy czyta treść dokumentu WPROST z bazy — pomiar niezależny od
 // tego, co powiedziała odpowiedź.
-func (u *blokadaUprzazSprawdzianu) blokadaTrescZBazy(t *testing.T) string {
+func (u *blokadaTestRunnerSprawdzianu) blokadaTrescZBazy(t *testing.T) string {
 	t.Helper()
 
 	var tresc sql.NullString
@@ -130,7 +130,7 @@ func (u *blokadaUprzazSprawdzianu) blokadaTrescZBazy(t *testing.T) string {
 
 // blokadaIleBlokadWBazie liczy wiersze blokad fragmentu, jakie mają wskazany
 // dokument w bazie danych, niezależnie od tego, co o nich mówi odpowiedź rdzenia.
-func (u *blokadaUprzazSprawdzianu) blokadaIleBlokadWBazie(t *testing.T) int {
+func (u *blokadaTestRunnerSprawdzianu) blokadaIleBlokadWBazie(t *testing.T) int {
 	t.Helper()
 
 	var liczba int
@@ -147,19 +147,19 @@ func (u *blokadaUprzazSprawdzianu) blokadaIleBlokadWBazie(t *testing.T) int {
 // modelu godząca w zablokowany fragment wraca błędem, który mówi, KTÓRY
 // fragment i JAKA blokada ją zatrzymała — a treść dokumentu zostaje nietknięta.
 func TestBlokadaOdmawiaModelowiINazywaFragment(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	// Blokada obejmuje drugi wiersz — podstawę prawną, która ma zostać dosłownie.
 	poczatek := strings.Index(blokadaTrescSprawdzianu, "Podstawa prawna")
 	koniec := poczatek + len("Podstawa prawna: Umowa numer 17/2026.")
-	uprzaz.blokadaZalozBlokade(t, poczatek, koniec,
+	testRunner.blokadaZalozBlokade(t, poczatek, koniec,
 		"podstawa prawna", "podstawa prawna — nie zmieniać")
 
-	trescPrzed := uprzaz.blokadaTrescZBazy(t)
+	trescPrzed := testRunner.blokadaTrescZBazy(t)
 
-	odpowiedz := uprzaz.blokadaWykonajJakoModel(t, shared.CommandStudioTextEdit,
+	odpowiedz := testRunner.blokadaWykonajJakoModel(t, shared.CommandStudioTextEdit,
 		shared.StudioTextEditRequest{
-			DocumentId: uprzaz.dokument,
+			DocumentId: testRunner.dokument,
 			RangeStart: poczatek, RangeEnd: koniec,
 			Text: "Podstawa prawna: brak.",
 		})
@@ -181,7 +181,7 @@ func TestBlokadaOdmawiaModelowiINazywaFragment(t *testing.T) {
 	}
 
 	// Pomiar niezależny: treść w bazie musi być ta sama.
-	if po := uprzaz.blokadaTrescZBazy(t); po != trescPrzed {
+	if po := testRunner.blokadaTrescZBazy(t); po != trescPrzed {
 		t.Errorf("odmowa wróciła, a treść w bazie się zmieniła:\nprzed: %q\npo:    %q",
 			trescPrzed, po)
 	}
@@ -192,19 +192,19 @@ func TestBlokadaOdmawiaModelowiINazywaFragment(t *testing.T) {
 // i oddaje bilans. Odmowa całości byłaby nieproporcjonalna, przemilczenie
 // pominięcia — zakazane.
 func TestBlokadaZamianaWCalymDokumencieOddajeBilans(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	poczatek := strings.Index(blokadaTrescSprawdzianu, "Podstawa prawna")
 	koniec := poczatek + len("Podstawa prawna: Umowa numer 17/2026.")
-	uprzaz.blokadaZalozBlokade(t, poczatek, koniec,
+	testRunner.blokadaZalozBlokade(t, poczatek, koniec,
 		"podstawa prawna", "podstawa prawna — nie zmieniać")
 
 	// Zamiana bez wskazania zakresu trafia w trzy miejsca, z których jedno jest zablokowane.
 	nowaTresc := strings.ReplaceAll(blokadaTrescSprawdzianu,
 		"Umowa numer 17/2026", "Umowa numer 18/2026")
-	odpowiedz := uprzaz.blokadaWykonajJakoModel(t, shared.CommandStudioDocumentSave,
+	odpowiedz := testRunner.blokadaWykonajJakoModel(t, shared.CommandStudioDocumentSave,
 		shared.StudioDocumentSaveRequest{
-			DocumentId: uprzaz.dokument,
+			DocumentId: testRunner.dokument,
 			Content:    nowaTresc,
 		})
 
@@ -234,7 +234,7 @@ func TestBlokadaZamianaWCalymDokumencieOddajeBilans(t *testing.T) {
 	}
 
 	// Pomiar niezależny: fragment zablokowany dosłownie ten sam, reszta zmieniona.
-	po := uprzaz.blokadaTrescZBazy(t)
+	po := testRunner.blokadaTrescZBazy(t)
 	if !strings.Contains(po, "Podstawa prawna: Umowa numer 17/2026.") {
 		t.Errorf("zablokowany fragment został zmieniony wbrew blokadzie; treść: %q", po)
 	}
@@ -265,23 +265,23 @@ func blokadaBilansZOdpowiedzi(t *testing.T, odpowiedz protocol.Koperta) shared.S
 // modelowi, a nie przeciw właścicielowi dokumentu. Blokada działająca także na
 // Operatora jest osobnym, jawnym ustawieniem — nie zachowaniem domyślnym.
 func TestBlokadaNieZatrzymujeOperatora(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	poczatek := strings.Index(blokadaTrescSprawdzianu, "Podstawa prawna")
 	koniec := poczatek + len("Podstawa prawna: Umowa numer 17/2026.")
-	uprzaz.blokadaZalozBlokade(t, poczatek, koniec, "podstawa prawna", "nie zmieniać")
+	testRunner.blokadaZalozBlokade(t, poczatek, koniec, "podstawa prawna", "nie zmieniać")
 
 	// Ta sama czynność ręką Operatora — bez tożsamości gniazda narzędzi.
 	nowaTresc := strings.Replace(blokadaTrescSprawdzianu,
 		"Podstawa prawna: Umowa numer 17/2026.",
 		"Podstawa prawna: Umowa numer 19/2026.", 1)
 	var zapis shared.StudioDocumentSaveResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioDocumentSave,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioDocumentSave,
 		shared.StudioDocumentSaveRequest{
-			DocumentId: uprzaz.dokument, Content: nowaTresc,
+			DocumentId: testRunner.dokument, Content: nowaTresc,
 		}, &zapis)
 
-	po := uprzaz.blokadaTrescZBazy(t)
+	po := testRunner.blokadaTrescZBazy(t)
 	if !strings.Contains(po, "Umowa numer 19/2026") {
 		t.Errorf("blokada zatrzymała OPERATORA — właściciel dokumentu nie zmienił "+
 			"własnego fragmentu; treść: %q", po)
@@ -292,29 +292,29 @@ func TestBlokadaNieZatrzymujeOperatora(t *testing.T) {
 // zasady: zasięg `everyone` jest tym OSOBNYM, JAWNYM ustawieniem i wtedy
 // blokada wiąże także Operatora.
 func TestBlokadaZasieguEveryoneWiazeTakzeOperatora(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	poczatek := strings.Index(blokadaTrescSprawdzianu, "Podstawa prawna")
 	koniec := poczatek + len("Podstawa prawna: Umowa numer 17/2026.")
 	zasieg := shared.StudioLockScope(shared.StudioLockScopeEveryone)
 	powod := "cytat urzędowy"
 	var zalozenie shared.StudioLockAddResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioLockAdd,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioLockAdd,
 		shared.StudioLockAddRequest{
-			DocumentId: uprzaz.dokument, RangeStart: poczatek, RangeEnd: koniec,
+			DocumentId: testRunner.dokument, RangeStart: poczatek, RangeEnd: koniec,
 			Name: "cytat", Reason: &powod, Scope: &zasieg,
 		}, &zalozenie)
 
-	trescPrzed := uprzaz.blokadaTrescZBazy(t)
-	odmowa := wykonajOdmowna(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioTextEdit,
+	trescPrzed := testRunner.blokadaTrescZBazy(t)
+	odmowa := wykonajOdmowna(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioTextEdit,
 		shared.StudioTextEditRequest{
-			DocumentId: uprzaz.dokument, RangeStart: poczatek, RangeEnd: koniec,
+			DocumentId: testRunner.dokument, RangeStart: poczatek, RangeEnd: koniec,
 			Text: "Podstawa prawna: brak.",
 		})
 	if !strings.Contains(odmowa.Message, "cytat") {
 		t.Errorf("odmowa nie nazywa blokady zasięgu everyone: %q", odmowa.Message)
 	}
-	if po := uprzaz.blokadaTrescZBazy(t); po != trescPrzed {
+	if po := testRunner.blokadaTrescZBazy(t); po != trescPrzed {
 		t.Errorf("blokada zasięgu everyone nie zatrzymała Operatora; treść: %q", po)
 	}
 }
@@ -323,42 +323,42 @@ func TestBlokadaZasieguEveryoneWiazeTakzeOperatora(t *testing.T) {
 // wcześniejszej wersji NIE GUBI blokad. Blokada wisi przy dokumencie, nie przy
 // wersji — ale sprawdzić trzeba świat, nie zamysł.
 func TestBlokadaPrzechodziPrzezPrzywrocenieWersji(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	poczatek := strings.Index(blokadaTrescSprawdzianu, "Podstawa prawna")
 	koniec := poczatek + len("Podstawa prawna: Umowa numer 17/2026.")
-	kodBlokady := uprzaz.blokadaZalozBlokade(t, poczatek, koniec,
+	kodBlokady := testRunner.blokadaZalozBlokade(t, poczatek, koniec,
 		"podstawa prawna", "nie zmieniać")
 
 	// Wersja późniejsza daje stan, do którego przywrócenie ma sens.
 	var drugiZapis shared.StudioDocumentSaveResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioDocumentSave,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioDocumentSave,
 		shared.StudioDocumentSaveRequest{
-			DocumentId:    uprzaz.dokument,
+			DocumentId:    testRunner.dokument,
 			Content:       blokadaTrescSprawdzianu + "\nAneks pierwszy.",
 			CreateVersion: blokadaWskaznikPrawdy(),
 		}, &drugiZapis)
 
 	var historia shared.StudioVersionSeriesListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioVersionSeriesList,
-		shared.StudioVersionSeriesListRequest{DocumentId: uprzaz.dokument}, &historia)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioVersionSeriesList,
+		shared.StudioVersionSeriesListRequest{DocumentId: testRunner.dokument}, &historia)
 	if historia.InitialVersionId == nil || *historia.InitialVersionId == "" {
 		t.Fatal("wykaz szeregów nie wskazuje wersji założycielskiej — nie ma do czego wrócić")
 	}
 
 	var przywrocenie shared.StudioRepositoryRestoreResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioRepositoryRestore,
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioRepositoryRestore,
 		shared.StudioRepositoryRestoreRequest{
-			DocumentId: uprzaz.dokument, VersionId: *historia.InitialVersionId,
+			DocumentId: testRunner.dokument, VersionId: *historia.InitialVersionId,
 		}, &przywrocenie)
 
 	// Pomiar niezależny: wiersz blokady stoi dalej.
-	if ile := uprzaz.blokadaIleBlokadWBazie(t); ile != 1 {
+	if ile := testRunner.blokadaIleBlokadWBazie(t); ile != 1 {
 		t.Fatalf("przywrócenie wersji zgubiło blokady: w bazie stoi %d, miała stać 1", ile)
 	}
 	var wykaz shared.StudioLockListResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioLockList,
-		shared.StudioLockListRequest{DocumentId: uprzaz.dokument}, &wykaz)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioLockList,
+		shared.StudioLockListRequest{DocumentId: testRunner.dokument}, &wykaz)
 	znaleziona := false
 	for _, blokada := range wykaz.Locks {
 		if blokada.Id == kodBlokady {
@@ -371,9 +371,9 @@ func TestBlokadaPrzechodziPrzezPrzywrocenieWersji(t *testing.T) {
 	}
 
 	// Blokada, która przetrwała jako wiersz, ale przestała pilnować, jest gorsza niż zgubiona.
-	odpowiedz := uprzaz.blokadaWykonajJakoModel(t, shared.CommandStudioTextEdit,
+	odpowiedz := testRunner.blokadaWykonajJakoModel(t, shared.CommandStudioTextEdit,
 		shared.StudioTextEditRequest{
-			DocumentId: uprzaz.dokument, RangeStart: poczatek, RangeEnd: koniec,
+			DocumentId: testRunner.dokument, RangeStart: poczatek, RangeEnd: koniec,
 			Text: "Podstawa prawna: brak.",
 		})
 	if odpowiedz.Error == nil {
@@ -384,17 +384,17 @@ func TestBlokadaPrzechodziPrzezPrzywrocenieWersji(t *testing.T) {
 // TestBlokadaZdejmujeWylacznieOperator mierzy, że model blokady nie zdejmie —
 // ani wprost, ani obejściem przez podpisanie się Operatorem.
 func TestBlokadaZdejmujeWylacznieOperator(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
 	poczatek := strings.Index(blokadaTrescSprawdzianu, "Podstawa prawna")
 	koniec := poczatek + len("Podstawa prawna: Umowa numer 17/2026.")
-	kodBlokady := uprzaz.blokadaZalozBlokade(t, poczatek, koniec, "podstawa prawna", "nie zmieniać")
+	kodBlokady := testRunner.blokadaZalozBlokade(t, poczatek, koniec, "podstawa prawna", "nie zmieniać")
 
 	// Podpis „Operator" w żądaniu jest twierdzeniem modelu o sobie, nie faktem.
 	operator := shared.StudioAuthor(shared.StudioAuthorUzytkownik)
-	odpowiedz := uprzaz.blokadaWykonajJakoModel(t, shared.CommandStudioLockRemove,
+	odpowiedz := testRunner.blokadaWykonajJakoModel(t, shared.CommandStudioLockRemove,
 		shared.StudioLockRemoveRequest{
-			DocumentId: uprzaz.dokument, LockId: kodBlokady, Author: &operator,
+			DocumentId: testRunner.dokument, LockId: kodBlokady, Author: &operator,
 		})
 	if odpowiedz.Error == nil {
 		t.Fatalf("model zdjął blokadę, podpisując się Operatorem; ładunek: %s",
@@ -403,18 +403,18 @@ func TestBlokadaZdejmujeWylacznieOperator(t *testing.T) {
 	if !strings.Contains(odpowiedz.Error.Message, "WYŁĄCZNIE Operator") {
 		t.Errorf("odmowa nie nazywa zasady, która ją wywołała: %q", odpowiedz.Error.Message)
 	}
-	if ile := uprzaz.blokadaIleBlokadWBazie(t); ile != 1 {
+	if ile := testRunner.blokadaIleBlokadWBazie(t); ile != 1 {
 		t.Errorf("blokada zniknęła z bazy mimo odmowy: stoi %d wierszy", ile)
 	}
 
 	// Operator zdejmuje własną blokadę bez przeszkód — zakaz obejmuje wyłącznie model.
 	var zdjecie shared.StudioLockRemoveResponse
-	wykonajUdana(t, uprzaz.zmontowany, uprzaz.zycie, shared.CommandStudioLockRemove,
-		shared.StudioLockRemoveRequest{DocumentId: uprzaz.dokument, LockId: kodBlokady}, &zdjecie)
+	wykonajUdana(t, testRunner.zmontowany, testRunner.zycie, shared.CommandStudioLockRemove,
+		shared.StudioLockRemoveRequest{DocumentId: testRunner.dokument, LockId: kodBlokady}, &zdjecie)
 	if !zdjecie.Removed {
 		t.Error("Operator nie zdjął własnej blokady")
 	}
-	if ile := uprzaz.blokadaIleBlokadWBazie(t); ile != 0 {
+	if ile := testRunner.blokadaIleBlokadWBazie(t); ile != 0 {
 		t.Errorf("blokada zdjęta odpowiedzią została w bazie: stoi %d wierszy", ile)
 	}
 }
@@ -423,17 +423,17 @@ func TestBlokadaZdejmujeWylacznieOperator(t *testing.T) {
 // unieruchamia fragmentów dokumentu, bo blokada jest narzędziem Operatora
 // PRZECIW wykonawcom, nie odwrotnie.
 func TestBlokadaZakladaWylacznieOperator(t *testing.T) {
-	uprzaz := blokadaZmontuj(t)
+	testRunner := blokadaZmontuj(t)
 
-	odpowiedz := uprzaz.blokadaWykonajJakoModel(t, shared.CommandStudioLockAdd,
+	odpowiedz := testRunner.blokadaWykonajJakoModel(t, shared.CommandStudioLockAdd,
 		shared.StudioLockAddRequest{
-			DocumentId: uprzaz.dokument, RangeStart: 0, RangeEnd: 10, Name: "moja blokada",
+			DocumentId: testRunner.dokument, RangeStart: 0, RangeEnd: 10, Name: "moja blokada",
 		})
 	if odpowiedz.Error == nil {
 		t.Fatalf("model założył blokadę fragmentu; ładunek: %s",
 			poczatekLadunku(odpowiedz.Payload))
 	}
-	if ile := uprzaz.blokadaIleBlokadWBazie(t); ile != 0 {
+	if ile := testRunner.blokadaIleBlokadWBazie(t); ile != 0 {
 		t.Errorf("blokada modelu weszła do bazy mimo odmowy: stoi %d wierszy", ile)
 	}
 }

@@ -27,7 +27,7 @@ const (
 	granicaSondyProgramu = 60 * time.Second
 
 	// Zapytanie sondy modelCall jest krótkie z zamysłu: Operator płaci za każdy przebieg.
-	trescSondySilnika = "ping"
+	trescSondyModelu = "ping"
 )
 
 func (a *adapterKondycji) zmierz(ctx context.Context, sonda dane.SondaKondycji) dane.WynikSondyKondycji {
@@ -205,7 +205,7 @@ func (a *adapterKondycji) zmierzWnetrze(ctx context.Context, sonda dane.SondaKon
 func (a *adapterKondycji) zmierzProgram(ctx context.Context, sonda dane.SondaKondycji,
 	wynik *dane.WynikSondyKondycji) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		ustawStanSondy(wynik, shared.HealthProbeStatusUnknown,
 			"serwer nie ma uruchamiacza procesów — sonda programowa nie ma czym wystartować; "+
 				"naprawa: podpiąć warstwę kanału (injection) przy składaniu serwera")
@@ -222,7 +222,7 @@ func (a *adapterKondycji) zmierzProgram(ctx context.Context, sonda dane.SondaKon
 		Nazwa: czesci[0], Program: czesci[0], Pakiet: czesci[0],
 	}
 	okno, zasady, obszar := a.zasiegKondycji(ctx)
-	_, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	_, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzie, czesci[1:], strings.TrimSpace(obszar.KatalogRoboczy), granicaSondyProgramu)
 	if err != nil {
 		ustawStanSondy(wynik, shared.HealthProbeStatusDown,
@@ -247,7 +247,7 @@ func (a *adapterKondycji) zmierzKanal(ctx context.Context, sonda dane.SondaKondy
 			"kanału „"+kod+"” nie ma w rejestrze kanałów serwera")
 		return
 	}
-	tresc := trescSondySilnika
+	tresc := trescSondyModelu
 	if sonda.TrescWysylana != nil && strings.TrimSpace(*sonda.TrescWysylana) != "" {
 		tresc = *sonda.TrescWysylana
 	}

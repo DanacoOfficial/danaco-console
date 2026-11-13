@@ -1,5 +1,5 @@
 // Plik obsługuje podagentów MultitaskingAI: trwałość panelu Subagent Network i panelu
-// zadań w tle. Uzasadnienie kształtu repozytorium i granicy wobec silnika kolejek niesie
+// zadań w tle. Uzasadnienie kształtu repozytorium i granicy wobec wykonawcy kolejek niesie
 // rozdział orkiestracja_podagenci.go dokumentacji architektury.
 package dane
 

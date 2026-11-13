@@ -1,8 +1,8 @@
 Package: danaco-console
-Version: 1.0.0
+Version: 2.0.0
 Architecture: @ARCHITEKTURA@
 Installed-Size: @ROZMIAR_KB@
-Maintainer: Danaco Group <dnaharnowicz@danaco-group.pl>
+Maintainer: Danaco Group <support@danaco-group.pl>
 Section: web
 Priority: optional
 Homepage: https://danaco-group.pl

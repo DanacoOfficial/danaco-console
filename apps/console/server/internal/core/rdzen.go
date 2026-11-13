@@ -26,13 +26,17 @@ type Rdzen struct {
 	dziennik *log.Logger
 	// niepowodzenia przyjmuje odmowy wykonania komend, żeby stały się widoczne w module Diagnostics.
 	niepowodzenia ObserwatorNiepowodzen
-	// straz rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
-	straz StrazZakresowNarzedzi
+	// guard rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
+	guard GuardZakresowNarzedzi
 	// wiez trzyma przypisania połączenie -> sesja bramki i nigdy nie jest zerowa po założeniu.
 	wiez *wiezBramki
 	// konta rozpoznaje, do którego konta należy sesja bramki wołającego. Zerowe
 	// znaczy rdzeń bez trwałości uwierzytelnienia — praca idzie wtedy bez podziału.
 	konta RozpoznanieKontaSesji
+	// przynaleznosc mówi, czyja jest sesja i czyje okno; bez niej rdzeń nie odcina cudzych identyfikatorów.
+	przynaleznosc PrzynaleznoscBytow
+	// sciezki pilnuje izolacji plików okna wobec ścieżek z żądań modelu; bez niej ścieżki nie są sprawdzane.
+	sciezki GuardSciezekModelu
 }
 
 // RozpoznanieKontaSesji oddaje konto, któremu wydano sesję bramki o podanym
@@ -54,9 +58,9 @@ func (r *Rdzen) ZObserwatoremNiepowodzen(o ObserwatorNiepowodzen) *Rdzen {
 	return r
 }
 
-// ZeStrazaZakresow wpina straż zakresów narzędzi, która rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
-func (r *Rdzen) ZeStrazaZakresow(s StrazZakresowNarzedzi) *Rdzen {
-	r.straz = s
+// ZeGuardZakresow wpina mechanizm guard zakresów narzędzi, który rozstrzyga, czy wywołanie ręki modelu mieści się w zakresie zapisanym dla profilu asystenta.
+func (r *Rdzen) ZeGuardZakresow(s GuardZakresowNarzedzi) *Rdzen {
+	r.guard = s
 	return r
 }
 
@@ -78,7 +82,7 @@ func (r *Rdzen) WykonajZadanie(ctx context.Context, z protocol.Request) protocol
 	ctx, blad := r.zKontemWolajacego(ctx)
 	if blad != nil {
 		r.odnotujNiepowodzenie(ctx, z, blad)
-		return protocol.KopertaOdpowiedzi(z.Koperta(), protocol.Odpowiedz{Blad: blad})
+		return protocol.KopertaBledu(z.Koperta(), *blad)
 	}
 	if !z.Znana {
 		return r.odmowaNieznanej(ctx, z)
@@ -87,9 +91,21 @@ func (r *Rdzen) WykonajZadanie(ctx context.Context, z protocol.Request) protocol
 	if !jest {
 		return r.odmowaNieznanej(ctx, protocol.ZbudujZadanie(z.Koperta(), r.komendy))
 	}
+	// Sesja i okno żyją w rejestrze obok bazy, więc granicę konta na nich pilnuje rdzeń, nie zapytanie.
+	if r.cudzyByt(ctx, z.Zasieg.Sesja, z.Zasieg.Okno) {
+		blad := protocol.NowyBlad(shared.ErrorCodeNotFound,
+			"w tym koncie nie ma wskazanej sesji ani okna")
+		r.odnotujNiepowodzenie(ctx, z, &blad)
+		return protocol.KopertaBledu(z.Koperta(), blad)
+	}
 	if blad := r.odmowaZakresu(ctx, z); blad != nil {
 		r.odnotujNiepowodzenie(ctx, z, blad)
-		return protocol.KopertaOdpowiedzi(z.Koperta(), protocol.Odpowiedz{Blad: blad})
+		return protocol.KopertaBledu(z.Koperta(), *blad)
+	}
+	// Ścieżka z żądania modelu nie wychodzi poza obszar okna z włączoną izolacją plików.
+	if blad := r.odmowaSciezki(ctx, z); blad != nil {
+		r.odnotujNiepowodzenie(ctx, z, blad)
+		return protocol.KopertaBledu(z.Koperta(), *blad)
 	}
 	odpowiedz := r.wykonajOdpornie(ctx, obsluga, z)
 	// Odmowa staje się faktem po wykonaniu, nie zamiast niego, niezależnie od wyniku zapisu.
@@ -180,16 +196,16 @@ func dziennikZKontekstu(ctx context.Context) *log.Logger {
 	return dziennik
 }
 
-// odmowaZakresu pyta straż o każdą rękę poza pracą własną rdzenia i rozpoznanym Operatorem: model, klawiaturę i gniazdo bez tożsamości. Zakres profilu asystenta nie obejmuje Operatora, a gniazdo nierozpoznane nie ma jak dowieść, że nim jest.
+// odmowaZakresu pyta mechanizm guard o każdą rękę poza pracą własną rdzenia i rozpoznanym Operatorem: model, klawiaturę i gniazdo bez tożsamości. Zakres profilu asystenta nie obejmuje Operatora, a gniazdo nierozpoznane nie ma jak dowieść, że nim jest.
 func (r *Rdzen) odmowaZakresu(ctx context.Context, z protocol.Request) *protocol.Blad {
-	if r == nil || r.straz == nil {
+	if r == nil || r.guard == nil {
 		return nil
 	}
 	rodzaj, _ := sprawca(ctx)
 	if rodzaj != nil && (*rodzaj == shared.ActorKindCore || *rodzaj == shared.ActorKindOperator) {
 		return nil
 	}
-	if err := r.straz.SprawdzWywolanie(ctx, z.Komenda, z.Zasieg.Sesja); err != nil {
+	if err := r.guard.SprawdzWywolanie(ctx, z.Komenda, z.Zasieg.Sesja); err != nil {
 		blad := protocol.BladZeZrodla(shared.ErrorCodePermissionDenied, err)
 		return &blad
 	}
@@ -214,6 +230,15 @@ inaczej dalej na koncie najstarszym. Powód idzie do dziennika, bo odpowiedź
 niesie sam kod.
 */
 func (r *Rdzen) zKontemWolajacego(ctx context.Context) (context.Context, *protocol.Blad) {
+	ctx, blad := r.zKontemSesjiBramki(ctx)
+	if blad != nil {
+		return ctx, blad
+	}
+	return r.zKontemOknaNarzedzi(ctx), nil
+}
+
+// zKontemSesjiBramki wskazuje konto po sesji bramki związanej z gniazdem.
+func (r *Rdzen) zKontemSesjiBramki(ctx context.Context) (context.Context, *protocol.Blad) {
 	if r.wiez == nil || r.konta == nil {
 		return ctx, nil
 	}

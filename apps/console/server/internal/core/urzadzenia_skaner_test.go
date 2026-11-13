@@ -13,9 +13,9 @@ import (
 	"danacoconsole/shared"
 )
 
-type uruchamiaczNieruszany struct{ t *testing.T }
+type launcherNieruszany struct{ t *testing.T }
 
-func (u uruchamiaczNieruszany) UruchomProces(context.Context, session.Okno,
+func (u launcherNieruszany) UruchomProces(context.Context, session.Okno,
 	session.Polecenie) (session.UchwytProcesu, error) {
 	u.t.Fatal("mimo braku programu warstwy uruchomiono proces — odmowa miała " +
 		"zapaść przed startem")
@@ -46,7 +46,7 @@ func TestWykazSkanerowNazywaBrakProgramuSaneIDrogeObejscia(t *testing.T) {
 			runtime.GOOS)
 	}
 	odetnijProgramyWarstw(t)
-	a := &adapterStudia{uruchamiacz: uruchamiaczNieruszany{t: t}}
+	a := &adapterStudia{launcher: launcherNieruszany{t: t}}
 
 	urzadzenia, err := a.wykazSkanerow(context.Background())
 	if err == nil {
@@ -75,7 +75,7 @@ func TestSkanowanieNazywaBrakProgramuSaneIDrogeObejscia(t *testing.T) {
 	odetnijProgramyWarstw(t)
 	// Katalog skanów powstaje przed rozstrzygnięciem drogi; TMPDIR wskazuje katalog sprawdzianu bez śladu.
 	t.Setenv("TMPDIR", t.TempDir())
-	a := &adapterStudia{uruchamiacz: uruchamiaczNieruszany{t: t}}
+	a := &adapterStudia{launcher: launcherNieruszany{t: t}}
 
 	sciezki, err := a.skanujUrzadzenie(context.Background(), zamowienieSkanu{})
 	if err == nil {
@@ -97,7 +97,7 @@ func TestSkanowanieNazywaBrakProgramuSaneIDrogeObejscia(t *testing.T) {
 // TestOdmowaBrakuProgramuJestTaSamaNaObuDrogachSkanera mierzy parytet mechanizmu, bo gałęzi Windows nie da się wziąć na Linuksie. Obie odmowy składa tak, jak gałęzie wykazSkanerow, i wymaga jednego kodu oraz tej samej drogi obejścia.
 func TestOdmowaBrakuProgramuJestTaSamaNaObuDrogachSkanera(t *testing.T) {
 	odetnijProgramyWarstw(t)
-	a := &adapterStudia{uruchamiacz: uruchamiaczNieruszany{t: t}}
+	a := &adapterStudia{launcher: launcherNieruszany{t: t}}
 	ctx := context.Background()
 
 	_, bladSane := a.wolajUrzadzenie(ctx, narzedzieSkanera, []string{"-L"},

@@ -74,7 +74,7 @@ func (a *adapterAplikacji) ZmierzWydajnosc(ctx context.Context,
 	if err != nil {
 		return shared.AppsPerformanceAuditResponse{}, err
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.AppsPerformanceAuditResponse{}, protocol.JakoError(
 			protocol.NowyBlad(shared.ErrorCodeChannelUnavailable,
 				"moduł Apps: serwer nie ma uruchamiacza procesów — audyt wydajności nie ma czym "+
@@ -108,7 +108,7 @@ func (a *adapterAplikacji) ZmierzWydajnosc(ctx context.Context,
 	granicaArsenalu := granica + granicaZapasuWydajnosci
 	poczatek := time.Now()
 	oknoProcesu, zasady, obszar := a.zasiegAplikacji(okno)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, oknoProcesu, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, oknoProcesu, zasady, obszar,
 		narzedzieLighthouse, argumenty, obszar.KatalogRoboczy, granicaArsenalu)
 	trwanie := time.Since(poczatek)
 	// Odpowiedź programu jest czytana przed rozpatrzeniem jego odmowy zakończenia.

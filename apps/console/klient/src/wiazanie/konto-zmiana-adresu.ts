@@ -1,7 +1,7 @@
 // Wiązanie zmiany adresu konta: zamówienie, potwierdzenie kodem i wycofanie.
 import { AuthMethodKind, Command } from '../../../shared/contract.ts';
 import type { AuthMethod } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { urzadzenieTrwale } from './wejscie-katalog.ts';
@@ -32,7 +32,7 @@ async function zamowZmiane(kanal: Kanal): Promise<void> {
   const haslo = document.querySelector<HTMLInputElement>('[data-adres-haslo]');
   if (adres === null || haslo === null) return;
   const wynik = await wywolaj(kanal, Command.AuthEmailChangeStart, {
-    newEmail: adres.value,
+    newEmail: adres.value.trim(),
     currentPassword: haslo.value,
   });
   if (!wynik.udany) {
@@ -113,7 +113,7 @@ function nanieMetody(metody: readonly AuthMethod[]): void {
 async function potwierdzZmiane(kanal: Kanal): Promise<void> {
   const kod = document.querySelector<HTMLInputElement>('[data-adres-kod]');
   if (kod === null) return;
-  const wynik = await wywolaj(kanal, Command.AuthEmailChangeConfirm, { code: kod.value });
+  const wynik = await wywolaj(kanal, Command.AuthEmailChangeConfirm, { code: kod.value.trim() });
   if (!wynik.udany) {
     oglos(NAGLOWEK, wynik.blad?.message ?? 'Rdzeń odmówił potwierdzenia zmiany adresu.', 'ostrzezenie');
     return;

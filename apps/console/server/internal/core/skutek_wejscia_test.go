@@ -18,7 +18,7 @@ import (
 // ── droga bez poczty ─────────────────────────────────────────────────────────
 
 // Sprawdziany poniżej trzymają konta założone bez konta nadawczego przed 09.10.2026;
-// nowej rejestracji bez poczty nie ma (rejestracja_bez_poczty_test.go).
+// nowej rejestracji bez poczty nie ma (registration_without_mail_test.go).
 
 // TestBezPocztyBramkeOtwieraSamoHaslo pilnuje, że konto założone bez listu
 // naprawdę wpuszcza: dowodem jest token sesji i wiersz w `sesja_bramki`, nie
@@ -49,7 +49,7 @@ func TestBezPocztyBramkeOtwieraSamoHaslo(t *testing.T) {
 		`SELECT COUNT(*) FROM konto_wlasciciela WHERE potwierdzone = 0`); ile != 1 {
 		t.Errorf("po wejściu hasłem kont niepotwierdzonych: %d, oczekiwane 1", ile)
 	}
-	if _, jest := znacznikWSejfie(t, u); !jest {
+	if _, jest := znacznikWMagazyniePoswiadczen(t, u); !jest {
 		t.Error("wejście hasłem zdjęło znacznik bramki bez poczty — następne wejście" +
 			" odbije się o brak potwierdzenia")
 	}
@@ -96,7 +96,7 @@ func TestBezPocztyPotwierdzenieAdresuCzekaNaDrogeZListu(t *testing.T) {
 		`SELECT COUNT(*) FROM konto_wlasciciela WHERE potwierdzone = 0`); ile != 1 {
 		t.Errorf("po ustawieniu nadajnika kont niepotwierdzonych: %d, oczekiwane 1", ile)
 	}
-	if _, jest := znacznikWSejfie(t, u); !jest {
+	if _, jest := znacznikWMagazyniePoswiadczen(t, u); !jest {
 		t.Error("znacznik zniknął po ustawieniu nadajnika, a adres pozostał niepotwierdzony —" +
 			" bramka zamknie się przed potwierdzeniem, którego nie da się zdobyć")
 	}
@@ -140,7 +140,7 @@ func TestBezPocztyPotwierdzenieAdresuCzekaNaDrogeZListu(t *testing.T) {
 		`SELECT COUNT(*) FROM konto_wlasciciela WHERE potwierdzone = 1`); ile != 1 {
 		t.Errorf("po drodze z listu kont potwierdzonych: %d, oczekiwane 1", ile)
 	}
-	if _, jest := znacznikWSejfie(t, u); jest {
+	if _, jest := znacznikWMagazyniePoswiadczen(t, u); jest {
 		t.Error("znacznik bramki bez poczty stoi po potwierdzeniu adresu —" +
 			" bramkę trzyma odtąd wiersz konta, nie znacznik")
 	}
@@ -153,7 +153,7 @@ func TestZnacznikBezPocztyStoiTylkoTamGdzieListuNieBylo(t *testing.T) {
 	u := zmontujDrogeWejscia(t, pocztaDziala)
 
 	droga := zarejestrujWlasciciela(t, u)
-	if adres, jest := znacznikWSejfie(t, u); jest {
+	if adres, jest := znacznikWMagazyniePoswiadczen(t, u); jest {
 		t.Fatalf("rejestracja z wysłanym listem postawiła znacznik bramki bez poczty (adres %q) —"+
 			" bramka przestałaby czekać na potwierdzenie, które właśnie poszło listem", adres)
 	}
@@ -169,7 +169,7 @@ func TestZnacznikBezPocztyStoiTylkoTamGdzieListuNieBylo(t *testing.T) {
 		`SELECT COUNT(*) FROM konto_wlasciciela WHERE potwierdzone = 1`); ile != 1 {
 		t.Errorf("po potwierdzeniu kont potwierdzonych: %d, oczekiwane 1", ile)
 	}
-	if adres, jest := znacznikWSejfie(t, u); jest {
+	if adres, jest := znacznikWMagazyniePoswiadczen(t, u); jest {
 		t.Errorf("po potwierdzeniu adresu w sejfie leży znacznik bramki bez poczty (adres %q) —"+
 			" bramkę trzyma odtąd sam wiersz konta i drugiej pamięci o niej nie ma", adres)
 	}
@@ -217,7 +217,7 @@ func TestRejestracjaNieZakladaSesjiIOddajePendingVerification(t *testing.T) {
 }
 
 // TestRejestracjaOdmawiaTylkoPrzyKolizji (reguła poz. 22: dowolna liczba kont z rejestracji) zastąpił
-// 09.10.2026 TestRejestracjaZamknietaGdyPlatformaMaKonto w rejestracja_bez_poczty_test.go.
+// 09.10.2026 TestRejestracjaZamknietaGdyPlatformaMaKonto w registration_without_mail_test.go.
 
 // ── potwierdzenie adresu ─────────────────────────────────────────────────────
 

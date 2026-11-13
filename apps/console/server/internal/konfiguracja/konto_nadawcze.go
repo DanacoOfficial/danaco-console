@@ -12,7 +12,7 @@ package konfiguracja
 // odzyskanie listem. Rozstrzygnięcie Właściciela z 29 sierpnia 2026: konto
 // nadawcze ma jechać z pakietem, nie być czynnością wdrożeniową.
 //
-// Zmienne `DANACO_NADAWCA_*` i nastawy `mailer.*` te wartości nadpisują —
+// Zmienne `DANACO_SENDER_*` i nastawy `mailer.*` te wartości nadpisują —
 // instalacja u klienta z własną skrzynką nie musi ruszać kodu.
 const (
 	// NadawcaHostDomyslny to serwer wysyłkowy platformy.
@@ -30,7 +30,7 @@ const (
 /*
 NadawcaSekretWbudowany niesie hasło skrzynki nadawczej wpisane przy składaniu
 pakietu. Puste znaczy pakiet złożony bez hasła — rdzeń bierze je wtedy ze
-zmiennej `DANACO_NADAWCA_SEKRET`, a bez niej wchodzi w drogę bez poczty.
+zmiennej `DANACO_SENDER_SECRET`, a bez niej wchodzi w drogę bez poczty.
 
 Hasła nie ma w źródle i nie może w nim być: wartość wchodzi przy składaniu
 przełącznikiem konsolidatora (`-ldflags -X`), tą samą drogą, którą instalator

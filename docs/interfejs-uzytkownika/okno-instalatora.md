@@ -197,7 +197,7 @@ standardu redakcyjnego zbioru.
 |---|---|
 | NSIS | Nullsoft Scriptable Install System — skryptowalny system budowy instalatorów Windows, jeden z dwóch formatów wytwarzanych przez Tauri (rozdz. 7.1) |
 | WiX / MSI | zestaw narzędzi budujących pakiety w formacie Windows Installer (`.msi`) — format deklaratywny, obsługiwany natywnie przez system Windows |
-| Bootstrapper | program rozruchowy uruchamiany przed właściwym pakietem MSI; w narzędziu WiX tę rolę pełni komponent Burn — pozwala pokazać własne okno o dowolnym wyglądzie, zanim silnik MSI zainstaluje pakiet po cichu w tle (rozdz. 7.1) |
+| Bootstrapper | program rozruchowy uruchamiany przed właściwym pakietem MSI; w narzędziu WiX tę rolę pełni komponent Burn — pozwala pokazać własne okno o dowolnym wyglądzie, zanim usługa MSI zainstaluje pakiet po cichu w tle (rozdz. 7.1) |
 | DMG | obraz dysku macOS (`.dmg`), zwyczajowy nośnik dystrybucji aplikacji tym systemem, otwierany gestem „przeciągnij do Aplikacji” (rozdz. 7.2) |
 | `.pkg` | format instalatora macOS pozwalający na wybór miejsca instalacji i składników, lecz z wyglądem wyznaczonym przez systemowy Instalator (rozdz. 7.2) |
 | DEB | format pakietu binarnego dystrybucji Linux pochodnych Debiana (w tym Ubuntu), instalowany menedżerem pakietów systemu (rozdz. 7.3) |
@@ -206,7 +206,7 @@ standardu redakcyjnego zbioru.
 | Notaryzacja | dodatkowy krok po podpisaniu pakietu macOS, w którym producent systemu potwierdza brak złośliwej zawartości — bez niego Gatekeeper blokuje uruchomienie (rozdz. 7.4) |
 | SmartScreen | mechanizm ostrzegawczy Windows uruchamiany przy pliku wykonywalnym bez zaufanego podpisu (rozdz. 7.4) |
 | Gatekeeper | mechanizm ostrzegawczy macOS uruchamiany przy aplikacji bez podpisu i notaryzacji (rozdz. 7.4) |
-| WebView2 | komponent systemowy Windows osadzający silnik przeglądarki w aplikacji natywnej; wymagany przez powłokę Tauri, doinstalowywany automatycznie, gdy go brak (rozdz. 4.6, 5) |
+| WebView2 | komponent systemowy Windows osadzający mechanizm renderowania przeglądarki w aplikacji natywnej; wymagany przez powłokę Tauri, doinstalowywany automatycznie, gdy go brak (rozdz. 4.6, 5) |
 | Aktualizacja różnicowa | mechanizm pobierający wyłącznie zmianę między wersjami pakietu zamiast całego pakietu na nowo (rozdz. 7.6) |
 | Instalacja dla użytkownika / dla wszystkich użytkowników | dwa warianty zasięgu instalacji: katalog profilu Operatora bez podniesienia uprawnień, albo katalog wspólny wymagający uprawnień administratora (rozdz. 7.5) |
 | Podpis pakietu (certyfikat wydawcy) | poświadczenie kryptograficzne tożsamości wydawcy dołączone do pliku pakietu, sprawdzane przez system operacyjny przed uruchomieniem (rozdz. 1.2, 7.4) |
@@ -587,7 +587,7 @@ składnika nie zaznacza ani nie wymusza drugiego, ale skutek jednego zależy od 
 | Składnik zależny | Zależność | Skutek braku zależności |
 |---|---|---|
 | Powłoka natywna Tauri | wymaga komponentu systemowego WebView2 (Windows) | krok 5 doinstalowuje WebView2 automatycznie, gdy go brak (rozdz. 4.6, 6) — nie jest to blokada instalacji, tylko krok dodatkowy |
-| Silnik modeli lokalnych | wymaga osobno pobranych wag modeli, poza zakresem pakietu instalacyjnego | składnik instaluje wyłącznie silnik uruchomieniowy; bez pobrania wag z poziomu ustawień po instalacji funkcja pozostaje bezprzedmiotowa |
+| Silnik modeli lokalnych | wymaga osobno pobranych wag modeli, poza zakresem pakietu instalacyjnego | składnik instaluje wyłącznie program uruchomieniowy; bez pobrania wag z poziomu ustawień po instalacji funkcja pozostaje bezprzedmiotowa |
 | Integracja z powłoką systemu | wymaga uprawnień administratora do wpisów obejmujących całą maszynę | przy instalacji w wariancie „dla użytkownika” (rozdz. 7.5) zakres integracji może być ograniczony do profilu Operatora — **[DO DECYZJI OPERATORA]**, czy krok 3 komunikuje to ograniczenie przy zaznaczeniu składnika w wariancie bez uprawnień administratora |
 
 Żadna z trzech zależności nie jest zależnością blokującą w rozumieniu zasady zero blokad (rozdz. 6)
@@ -659,7 +659,7 @@ takie jak tętno kropki godła (rozdz. 3.2) czy przejście paska postępu w czas
 poza zasięgiem.
 
 **WiX/MSI** to format deklaratywny, obsługiwany przez usługę Windows Installer. Zestaw stron
-kreatora daje się zmieniać, lecz w ramach silnika dialogów MSI, który jest sztywny i ubogi.
+kreatora daje się zmieniać, lecz w ramach mechanizmu dialogów MSI, który jest sztywny i ubogi.
 Rozbudowany, „markowy” instalator MSI zwykle buduje się jako oddzielny program rozruchowy
 (ang. bootstrapper — w świecie WiX służy do tego Burn), który pokazuje własne okno o dowolnym
 wyglądzie, a właściwy pakiet MSI instaluje po cichu w tle. To jest droga techniczna zgodna z
@@ -748,7 +748,7 @@ dokumentacji przed decyzją wdrożeniową.
 | Jednego, identycznego okna instalatora na trzech systemach | wymaga trzech osobnych ścieżek budowania i trzech osobnych testów (rozdz. 7.1–7.3) |
 | Pełnej swobody typograficznej wewnątrz stron NSIS albo dialogów MSI | tam wygląd wyznaczają kontrolki systemowe (rozdz. 7.1) |
 | Instalacji „bez żadnego okna systemowego”, gdy program pisze poza profilem użytkownika | podniesienie uprawnień zawsze pokaże okno systemu (rozdz. 7.5) |
-| Postępu instalacji odmierzanego w procentach dokładnie (rozdz. 4.6) | silniki pakietów raportują postęp zgrubnie — pasek postępu jest informacją o toku pracy, nie pomiarem |
+| Postępu instalacji odmierzanego w procentach dokładnie (rozdz. 4.6) | programy instalacyjne raportują postęp zgrubnie — pasek postępu jest informacją o toku pracy, nie pomiarem |
 
 ### 7.8 Zalecenie
 

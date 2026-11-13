@@ -1,6 +1,7 @@
 package konfiguracja
 
 import (
+	"danacoconsole/server/internal/envvars"
 	"os"
 	"path/filepath"
 )
@@ -13,7 +14,7 @@ const nazwaKatalogu = "DanacoConsole"
 // Poza Windows sięga po katalog konfiguracyjny użytkownika, aby start nigdy nie zależał
 // od obecności jednej zmiennej środowiska.
 func KatalogDanychDomyslny() string {
-	if lokalny := os.Getenv("LOCALAPPDATA"); lokalny != "" {
+	if lokalny := envvars.Getenv("LOCALAPPDATA"); lokalny != "" {
 		return filepath.Join(lokalny, nazwaKatalogu)
 	}
 	if bazowy, err := os.UserConfigDir(); err == nil {
@@ -23,7 +24,7 @@ func KatalogDanychDomyslny() string {
 }
 
 // prawaKatalogu odcinają grupę i pozostałych. W katalogu danych leży plik bazy
-// z rozmowami i skrótami sesji bramki oraz sejf poświadczeń, więc prawo wejścia
+// z rozmowami i skrótami sesji bramki oraz magazyn poświadczeń, więc prawo wejścia
 // ma wyłącznie właściciel procesu rdzenia.
 const prawaKatalogu = 0o700
 

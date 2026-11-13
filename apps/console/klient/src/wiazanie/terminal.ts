@@ -11,11 +11,12 @@ import {
 } from '../../../shared/contract.ts';
 import type { Odsubskrybuj } from '../polaczenie/magistrala-zdarzen.ts';
 import { zglosUchwyt } from '../polaczenie/rozdzielacz-zdarzen.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import { zwiazKatalogModulu } from './katalog-modulu.ts';
 import { zwiazCzynnosciTerminala } from './terminal-czynnosci.ts';
+import { zwiazWyposazenieTerminala } from './terminal-wyposazenie.ts';
 import { zapewnijOknoModulu } from './okno-modulu.ts';
 
 interface WiazanieTerminala {
@@ -90,6 +91,10 @@ export function zwiazTerminal(
       void zamknijKarte(kanal, korzen, idOkna, zamkniecie.dataset.kartaZamknij ?? '');
     }
   }, przy);
+
+  /* Szyna hostów, kluczy, tuneli i obserwacji stawia się z wykazów rdzenia;
+     bez tego wywołania w szynie zostawały pozycje wzorcowe z prototypu. */
+  void zwiazWyposazenieTerminala(kanal, korzen, przy);
 
   const pole = korzen.querySelector<HTMLInputElement>('[data-polecenie]');
   pole?.addEventListener('keydown', (zdarzenie) => {
@@ -217,6 +222,9 @@ async function wypelnijSciage(kanal: Kanal, korzen: Element): Promise<void> {
   const wynik = await wywolaj(kanal, Command.TerminalScriptList, {});
   if (!wynik.udany) return;
   const skrypty = (wynik.wynik as { scripts?: TerminalScript[] } | undefined)?.scripts ?? [];
+  // Wykaz odświeża się po każdym zapisie i usunięciu skryptu: pozycje sprzed
+  // odświeżenia schodzą, inaczej ściąga rosłaby o cały wykaz za każdym razem.
+  for (const stara of gniazdo.querySelectorAll('[data-sciaga]')) stara.remove();
   for (const etykieta of gniazdo.querySelectorAll('.sta-menu-etyk')) {
     etykieta.textContent = `Ściąga poleceń (${skrypty.length})`;
   }

@@ -66,24 +66,24 @@ func obrazZMagazynu(t *testing.T, zmontowany *Zmontowany, zycie context.Context,
 	return obraz
 }
 
-// TestZlozenieKladzieNakladkeWWskazanymMiejscu wykazuje skutek złożenia
-// pikselem: poza nakładką zostaje barwa podstawy, a pod nakładką pojawia się
-// barwa nakładki.
-func TestZlozenieKladzieNakladkeWWskazanymMiejscu(t *testing.T) {
+// TestZlozenieKladzieOverlayWWskazanymMiejscu wykazuje skutek złożenia
+// pikselem: poza warstwą overlay zostaje barwa podstawy, a pod warstwą overlay pojawia się
+// barwa warstwy overlay.
+func TestZlozenieKladzieOverlayWWskazanymMiejscu(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 
 	bialy := color.NRGBA{R: 255, G: 255, B: 255, A: 255}
 	czerwony := color.NRGBA{R: 255, G: 0, B: 0, A: 255}
 
 	podstawa := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 40, 40, bialy), "podstawa")
-	nakladka := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 10, 10, czerwony), "nakładka")
+	overlay := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 10, 10, czerwony), "nakładka")
 
 	var wynik shared.ImageComposeResponse
 	wykonajUdana(t, zmontowany, zycie, shared.CommandImageCompose,
 		shared.ImageComposeRequest{
 			WindowId:       wskaznik("okno-sprawdzianu"),
 			BaseAssetId:    podstawa,
-			OverlayAssetId: nakladka,
+			OverlayAssetId: overlay,
 			X:              wskaznik(5),
 			Y:              wskaznik(5),
 		}, &wynik)
@@ -94,13 +94,13 @@ func TestZlozenieKladzieNakladkeWWskazanymMiejscu(t *testing.T) {
 			obraz.Bounds().Dx(), obraz.Bounds().Dy())
 	}
 
-	// Piksel pod nakładką ma być czerwony.
+	// Piksel pod warstwą overlay ma być czerwony.
 	r, g, b, _ := obraz.At(8, 8).RGBA()
 	if r>>8 < 200 || g>>8 > 60 || b>>8 > 60 {
 		t.Fatalf("piksel pod nakładką ma barwę (%d,%d,%d) — nakładka nie legła",
 			r>>8, g>>8, b>>8)
 	}
-	// Piksel poza nakładką ma zostać biały.
+	// Piksel poza warstwą overlay ma zostać biały.
 	r, g, b, _ = obraz.At(30, 30).RGBA()
 	if r>>8 < 200 || g>>8 < 200 || b>>8 < 200 {
 		t.Fatalf("piksel poza nakładką ma barwę (%d,%d,%d) — nakładka rozlała się "+
@@ -108,23 +108,23 @@ func TestZlozenieKladzieNakladkeWWskazanymMiejscu(t *testing.T) {
 	}
 }
 
-// TestKrycieNakladkiDajeBarwePosrednia wykazuje, że krycie jest liczone, a nie
+// TestKrycieOverlayDajeBarwePosrednia wykazuje, że krycie jest liczone, a nie
 // przemilczane: przy połowie krycia czerwień na bieli daje róż, a nie czerwień.
-func TestKrycieNakladkiDajeBarwePosrednia(t *testing.T) {
+func TestKrycieOverlayDajeBarwePosrednia(t *testing.T) {
 	zmontowany, zycie, katalog := zmontujDoPomiaruSkutku(t)
 
 	bialy := color.NRGBA{R: 255, G: 255, B: 255, A: 255}
 	czerwony := color.NRGBA{R: 255, G: 0, B: 0, A: 255}
 
 	podstawa := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 20, 20, bialy), "podstawa")
-	nakladka := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 20, 20, czerwony), "nakładka")
+	overlay := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 20, 20, czerwony), "nakładka")
 
 	var wynik shared.ImageComposeResponse
 	wykonajUdana(t, zmontowany, zycie, shared.CommandImageCompose,
 		shared.ImageComposeRequest{
 			WindowId:       wskaznik("okno-sprawdzianu"),
 			BaseAssetId:    podstawa,
-			OverlayAssetId: nakladka,
+			OverlayAssetId: overlay,
 			Opacity:        wskaznik(50),
 		}, &wynik)
 
@@ -147,14 +147,14 @@ func TestMieszanieMnozeniemPrzyciemniaObraz(t *testing.T) {
 	czarny := color.NRGBA{R: 0, G: 0, B: 0, A: 255}
 
 	podstawa := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 16, 16, czerwony), "podstawa")
-	nakladka := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 16, 16, czarny), "nakładka")
+	overlay := wniesObraz(t, zmontowany, zycie, obrazJednolity(t, 16, 16, czarny), "nakładka")
 
 	var wynik shared.ImageComposeResponse
 	wykonajUdana(t, zmontowany, zycie, shared.CommandImageCompose,
 		shared.ImageComposeRequest{
 			WindowId:       wskaznik("okno-sprawdzianu"),
 			BaseAssetId:    podstawa,
-			OverlayAssetId: nakladka,
+			OverlayAssetId: overlay,
 			BlendMode:      wskaznik(shared.ImageBlendMode(shared.ImageBlendModeMultiply)),
 		}, &wynik)
 
@@ -301,7 +301,7 @@ func TestRozkladNaWarstwyDajeOsobneZasobyZPrzezroczystoscia(t *testing.T) {
 	for numer, zasob := range wynik.Assets {
 		warstwa := obrazZMagazynu(t, zmontowany, zycie, katalog, zasob.Id)
 		// Warstwa ma być WYCINKIEM, a nie całym kadrem: rozkład, który oddaje
-		// obraz źródłowy, jest atrapą.
+		// obraz źródłowy, jest treścią zastępczą.
 		if warstwa.Bounds().Dx() >= 120 && warstwa.Bounds().Dy() >= 60 {
 			t.Fatalf("warstwa %d ma wymiary całego materiału (%dx%d) — to nie jest rozkład",
 				numer, warstwa.Bounds().Dx(), warstwa.Bounds().Dy())

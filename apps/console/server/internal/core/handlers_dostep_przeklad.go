@@ -11,7 +11,7 @@ import (
 
 // punktKontraktu przekłada wiersz katalogu na strukturę AccessPoint.
 //
-// pole credentialRef niesie ODWOŁANIE do wpisu w sejfie — nazwę wpisu
+// pole credentialRef niesie ODWOŁANIE do wpisu w magazynie poświadczeń — nazwę wpisu
 // albo ścieżkę profilu. Treści poświadczenia nie ma ani w kolumnie, ani tutaj.
 func punktKontraktu(p dane.PunktDostepu) shared.AccessPoint {
 	punkt := shared.AccessPoint{
@@ -20,8 +20,8 @@ func punktKontraktu(p dane.PunktDostepu) shared.AccessPoint {
 		Description:   tekstOpcjonalny(p.Opis),
 		Kind:          p.Rodzaj,
 		Host:          tekstOpcjonalny(p.Host),
-		Endpoint:      tekstOpcjonalny(p.AdresMostu()),
-		BridgeName:    tekstOpcjonalny(p.NazwaMostu),
+		Endpoint:      tekstOpcjonalny(p.AdresSerweraMcp()),
+		BridgeName:    tekstOpcjonalny(p.NazwaSerweraMcp),
 		Roots:         korzenieKontraktu(p.Korzenie),
 		DefaultMode:   p.TrybDomyslny,
 		CredentialRef: p.PoswiadczenieOdwolanie,

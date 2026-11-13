@@ -24,7 +24,7 @@ const najdluzszyWierszLogu = 64 * 1024
 func (a *adapterDevelopera) uruchomBudowanie(ctx context.Context, okno session.Okno,
 	polecenie session.Polecenie, zadanie string, argumenty []string) (*przebiegBudowania, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return nil, bladWykonaniaDevelopera("serwer nie ma uruchamiacza procesów")
 	}
 	przebieg := &przebiegBudowania{
@@ -44,7 +44,7 @@ func (a *adapterDevelopera) uruchomBudowanie(ctx context.Context, okno session.O
 			"w oknie " + okno.Id + " trwa już budowanie — przerwij je, zanim uruchomisz następne")
 	}
 
-	uchwyt, err := a.uruchamiacz.UruchomProces(ctx, okno, polecenie)
+	uchwyt, err := a.launcher.UruchomProces(ctx, okno, polecenie)
 	if err != nil {
 		a.rejestr.Zwolnij(przebieg)
 		return nil, bladWykonaniaDevelopera(
@@ -118,7 +118,9 @@ func (a *adapterDevelopera) pilnujBudowania(przebieg *przebiegBudowania, gotowe 
 	a.rejestr.Zwolnij(przebieg)
 
 	if a.repozytorium != nil {
-		_ = a.repozytorium.ZakonczPrzebieg(context.Background(), przebieg.kod, stan,
+		// Domknięcie idzie na koncie zamawiającego: wiersz przebiegu leży za granicą konta,
+		// a kontekst bez konta sięgałby wyłącznie wierszy konta najstarszego.
+		_ = a.repozytorium.ZakonczPrzebieg(przebieg.kontekst, przebieg.kod, stan,
 			wskaznikDuzej(kodWyjscia), przebieg.Ogon())
 		a.odlozPomiarPrzebiegu(przebieg)
 	}

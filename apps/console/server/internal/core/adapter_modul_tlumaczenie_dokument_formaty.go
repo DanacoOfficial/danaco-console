@@ -49,7 +49,7 @@ func formatDokumentuZeSciezki(sciezka string) (shared.TranslationDocumentFormat,
 func segmentyZDokumentu(sciezka string,
 	format shared.TranslationDocumentFormat) ([]dane.SegmentDokumentu, int64, error) {
 
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return nil, 0, bladPlikuTlumaczenia(sciezka, err)
 	}
@@ -189,7 +189,7 @@ func akapityZArchiwum(bajty []byte, wpis, wezel string) ([]string, error) {
 			return nil, bladTlumaczenia(err)
 		}
 		defer strumien.Close()
-		tresc, err := io.ReadAll(strumien)
+		tresc, err := czytajZLimitem(strumien)
 		if err != nil {
 			return nil, bladTlumaczenia(err)
 		}
@@ -216,7 +216,7 @@ func akapityZeSlajdow(bajty []byte) ([]string, error) {
 		if err != nil {
 			return nil, bladTlumaczenia(err)
 		}
-		tresc, err := io.ReadAll(strumien)
+		tresc, err := czytajZLimitem(strumien)
 		strumien.Close()
 		if err != nil {
 			return nil, bladTlumaczenia(err)
@@ -289,7 +289,7 @@ func akapityZPdf(bajty []byte) ([]string, int64, error) {
 	}
 	akapity := make([]string, 0, stron)
 	err = api.ExtractContent(bytes.NewReader(bajty), nil, func(strumien io.Reader, _ int) error {
-		tresc, err := io.ReadAll(strumien)
+		tresc, err := czytajZLimitem(strumien)
 		if err != nil {
 			return err
 		}

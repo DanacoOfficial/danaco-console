@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
-/// Adres kanału pobrań (`prowadzenie/kanal-wydan.md`), ta sama wartość co
+/// Adres kanału pobrań (`docs/management/kanal-wydan.md`), ta sama wartość co
 /// `ADRES_KANALU` w `desktop/src-tauri/src/aktualizacja/pobranie.rs`. Stoi
 /// w kodzie, nie w wykazie: wykaz czyta się spod tego adresu, więc nie może
 /// go nieść.
@@ -28,8 +28,19 @@ const PLIK_WYKAZU: &str = "wydania.json";
 
 /// Zapora czasu żądań poprzedzających pobranie: sprawdzenia kanału i odczytu
 /// wykazu. Bez niej okno czeka tyle, ile trwa zwłoka serwera niedostępnego.
-/// Samo pobranie pliku wydania zapory nie ma — trwa tyle, ile trwa łącze.
+/// Samo pobranie pliku wydania ma osobną, hojną zaporę (`LIMIT_POBIERANIA`).
 const ZAPORA_CZASU: Duration = Duration::from_secs(10);
+
+/// Górny czas całego pobrania pliku wydania — dość na wolne łącze, a po jego
+/// upływie krok 5 kończy się odmową zamiast wisieć bez końca na zerwanym łączu,
+/// które nie zgłasza błędu. Ta sama wartość co w powłoce
+/// (`desktop/src-tauri/src/aktualizacja/pobranie.rs`).
+const LIMIT_POBIERANIA: Duration = Duration::from_secs(30 * 60);
+
+/// Górny pułap wielkości pliku wydania (512 MiB), jak w powłoce: odpowiedź
+/// bez końca z serwera zepsutego albo podstawionego nie zapełni dysku
+/// Operatora.
+const PULAP_BAJTOW: u64 = 512 * 1024 * 1024;
 
 /// Górna granica wykazu czytanego z kanału. Wykaz wydań ma kilkanaście kilobajtów;
 /// odpowiedź większa nie jest wykazem i nie ma powodu jej wczytywać.
@@ -52,17 +63,53 @@ const NAZWA_WSKAZANIA_KATALOGU_DANYCH: &str = "powloka-katalog-danych.txt";
 /// gdzie o nie zapytać: żaden z sześciu kroków nie przewiduje takiego pola.
 /// Hasła nie ma w repozytorium — wchodzi zmienną środowiska w chwili budowy,
 /// tak samo jak adres serwera wdrożenia w powłoce.
-const UZYTKOWNIK_KANALU: Option<&str> = option_env!("DANACO_KANAL_UZYTKOWNIK");
-const HASLO_KANALU: Option<&str> = option_env!("DANACO_KANAL_HASLO");
+const UZYTKOWNIK_KANALU: Option<&str> = option_env!("DANACO_RELEASE_CHANNEL_USER");
+const HASLO_KANALU: Option<&str> = option_env!("DANACO_RELEASE_CHANNEL_PASSWORD");
 
 /// Składa nagłówek uwierzytelnienia podstawowego, gdy poświadczenia wpisano
 /// przy składaniu. Bez nich żądanie idzie tak jak dotąd — i wraca odmową 401
 /// nazwaną wprost, zamiast cichego niepowodzenia.
-fn naglowek_poswiadczen() -> Option<String> {
+fn naglowek_poswiadczen(adres: &str) -> Option<String> {
+    // Poświadczenia kanału wychodzą wyłącznie do hosta kanału: pozycja z wykazu
+    // (przychodzącego z sieci) nie może ich wyprowadzić pod obcy adres.
+    if !ten_sam_host_co_kanal(adres) {
+        return None;
+    }
     let uzytkownik = UZYTKOWNIK_KANALU?;
     let haslo = HASLO_KANALU?;
     let para = format!("{uzytkownik}:{haslo}");
     Some(format!("Basic {}", base64_podstawowy(para.as_bytes())))
+}
+
+/// Host z adresu `https://host[:port]/...` (małymi literami), bez danych logowania.
+fn host_adresu(adres: &str) -> Option<String> {
+    let reszta = adres.strip_prefix("https://")?;
+    let urzad = reszta.split(['/', '?', '#']).next()?;
+    // „user@host" daje inny host niż widać na początku — bierzemy część po ostatnim '@'.
+    let host_port = urzad.rsplit('@').next()?;
+    let host = host_port.split(':').next()?;
+    if host.is_empty() {
+        None
+    } else {
+        Some(host.to_ascii_lowercase())
+    }
+}
+
+fn ten_sam_host_co_kanal(adres: &str) -> bool {
+    match (host_adresu(adres), host_adresu(ADRES_KANALU)) {
+        (Some(a), Some(k)) => a == k,
+        _ => false,
+    }
+}
+
+/// Nazwa pliku z wykazu ma być samą nazwą: bez separatorów, „..", dysku ani znaków
+/// sterujących — inaczej `join` mógłby wyjść z katalogu roboczego.
+fn nazwa_pliku_poprawna(nazwa: &str) -> bool {
+    !nazwa.is_empty()
+        && nazwa != "."
+        && nazwa != ".."
+        && !nazwa.contains(['/', '\\', ':', '\0'])
+        && !nazwa.chars().any(char::is_control)
 }
 
 /// Zapis base64 bez zależności zewnętrznej: kanał wymaga jednego nagłówka,
@@ -188,7 +235,7 @@ fn wykaz_wkompilowany() -> Result<Wykaz, Odmowa> {
 fn wykaz_z_kanalu() -> Result<Wykaz, Odmowa> {
     let adres = format!("{}/{PLIK_WYKAZU}", ADRES_KANALU.trim_end_matches('/'));
     let zadanie = klient(Some(ZAPORA_CZASU)).get(&adres);
-    let zadanie = match naglowek_poswiadczen() {
+    let zadanie = match naglowek_poswiadczen(&adres) {
         Some(naglowek) => zadanie.header("Authorization", &naglowek),
         None => zadanie,
     };
@@ -279,6 +326,16 @@ fn dobierz_pozycje(wykaz: &Wykaz, architektura_kroku3: &str) -> Result<PozycjaWy
             ),
         ));
     }
+    if !nazwa_pliku_poprawna(&pozycja.nazwa_pliku) {
+        return Err(Odmowa::nowa(
+            "nazwa-pliku-niedozwolona",
+            format!(
+                "Pozycja wykazu niesie niedozwoloną nazwę pliku {:?} — to ma być sama nazwa, \
+                 bez ścieżki.",
+                pozycja.nazwa_pliku
+            ),
+        ));
+    }
     Ok(pozycja)
 }
 
@@ -290,7 +347,7 @@ pub fn sprawdz_wstepnie(architektura: &str) -> Result<(), Odmowa> {
     let pozycja = dobierz_pozycje(&wykaz_biezacy()?, architektura)?;
 
     let zadanie = klient(Some(ZAPORA_CZASU)).get(&pozycja.plik);
-    let zadanie = match naglowek_poswiadczen() {
+    let zadanie = match naglowek_poswiadczen(&pozycja.plik) {
         Some(naglowek) => zadanie.header("Authorization", &naglowek),
         None => zadanie,
     };
@@ -358,6 +415,21 @@ pub async fn pobierz_skladniki(
     })
 }
 
+/// Kasuje plik roboczy przy każdym wyjściu z pobrania, które nie doszło do końca
+/// (błąd odczytu, zapisu, niezgodna suma) — niepełny plik nie zostaje na dysku.
+struct GuardPlikuRoboczego<'a> {
+    sciezka: &'a Path,
+    zachowaj: bool,
+}
+
+impl Drop for GuardPlikuRoboczego<'_> {
+    fn drop(&mut self) {
+        if !self.zachowaj {
+            let _ = std::fs::remove_file(self.sciezka);
+        }
+    }
+}
+
 fn wykonaj_pobranie(
     aplikacja: &AppHandle,
     architektura: &str,
@@ -376,8 +448,8 @@ fn wykonaj_pobranie(
     })?;
     let plik_roboczy: PathBuf = katalog_roboczy.join(&pozycja.nazwa_pliku);
 
-    let zadanie = klient(None).get(&pozycja.plik);
-    let zadanie = match naglowek_poswiadczen() {
+    let zadanie = klient(Some(LIMIT_POBIERANIA)).get(&pozycja.plik);
+    let zadanie = match naglowek_poswiadczen(&pozycja.plik) {
         Some(naglowek) => zadanie.header("Authorization", &naglowek),
         None => zadanie,
     };
@@ -393,6 +465,12 @@ fn wykonaj_pobranie(
         return Err(odmowa_serwera(&pozycja.plik, status, &odpowiedz));
     }
 
+    // Guard deklarowany przed uchwytem pliku, więc przy wyjściu uchwyt zamyka się pierwszy,
+    // a dopiero potem plik niepełny jest kasowany (E-29).
+    let mut guard = GuardPlikuRoboczego {
+        sciezka: &plik_roboczy,
+        zachowaj: false,
+    };
     let mut plik = std::fs::File::create(&plik_roboczy).map_err(|blad| {
         Odmowa::nowa(
             "brak-prawa-zapisu",
@@ -417,6 +495,16 @@ fn wykonaj_pobranie(
         if n == 0 {
             break;
         }
+        if odebrano + n as u64 > PULAP_BAJTOW {
+            return Err(Odmowa::nowa(
+                "plik-ponad-pulap",
+                format!(
+                    "Plik wydania przekroczył pułap {} MiB i pobieranie zostało przerwane. \
+                     Nic nie zostało założone.",
+                    PULAP_BAJTOW / 1024 / 1024
+                ),
+            ));
+        }
         haszujacy.update(&bufor[..n]);
         std::io::Write::write_all(&mut plik, &bufor[..n]).map_err(|blad| {
             Odmowa::nowa(
@@ -435,7 +523,8 @@ fn wykonaj_pobranie(
     }
 
     let suma_policzona = format!("{:x}", haszujacy.finalize());
-    if suma_policzona != pozycja.suma {
+    // Suma szesnastkowa nie zależy od wielkości liter w wykazie.
+    if !suma_policzona.eq_ignore_ascii_case(&pozycja.suma) {
         let _ = std::fs::remove_file(&plik_roboczy);
         return Err(Odmowa::nowa(
             "suma-niezgodna",
@@ -447,6 +536,7 @@ fn wykonaj_pobranie(
         ));
     }
 
+    guard.zachowaj = true;
     Ok(WynikPobrania {
         plik_instalki: plik_roboczy.display().to_string(),
         nazwa_pliku: pozycja.nazwa_pliku,
@@ -639,4 +729,31 @@ pub fn uruchom_program(sciezka_programu: String) -> Result<(), Odmowa> {
                 format!("Nie udało się uruchomić {sciezka_programu}: {blad}."),
             )
         })
+}
+
+#[cfg(test)]
+mod testy_walidacji {
+    use super::*;
+
+    #[test]
+    fn nazwa_pliku_bez_separatorow_i_kropek() {
+        assert!(nazwa_pliku_poprawna("Danaco-1.2.3-x64.exe"));
+        for zla in ["", ".", "..", "../a.exe", "a/b.exe", "a\\b.exe", "C:\\x.exe", "C:x.exe", "a\0b"] {
+            assert!(!nazwa_pliku_poprawna(zla), "{zla:?}");
+        }
+    }
+
+    #[test]
+    fn poswiadczenia_tylko_dla_hosta_kanalu() {
+        assert_eq!(host_adresu("https://Obcy.example:8443/x"), Some("obcy.example".into()));
+        assert_eq!(
+            host_adresu("https://pobierz.danaco-group.pl@obcy.example/x"),
+            Some("obcy.example".into())
+        );
+        assert!(ten_sam_host_co_kanal("https://pobierz.danaco-group.pl/pliki/a.exe"));
+        assert!(!ten_sam_host_co_kanal("https://obcy.example/pliki/a.exe"));
+        assert!(!ten_sam_host_co_kanal("https://pobierz.danaco-group.pl@obcy.example/a"));
+        assert!(!ten_sam_host_co_kanal("http://pobierz.danaco-group.pl/a"));
+        assert!(naglowek_poswiadczen("https://obcy.example/a").is_none());
+    }
 }

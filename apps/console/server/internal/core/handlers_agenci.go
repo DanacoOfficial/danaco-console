@@ -23,7 +23,7 @@ type Agenci interface {
 	// Pobierz oddaje jednego eksperta, służąc rozgłoszeniu zmiany po komendach bez wyniku
 	// eksperta.
 	Pobierz(ctx context.Context, idEksperta string) (shared.Agent, error)
-	// WarstwyEksperta dokłada tożsamość własną eksperta — warstwy promptu i wtyczki.
+	// WarstwyEksperta dokłada tożsamość własną eksperta — warstwy promptu i rozszerzenia plugin.
 	WarstwyEksperta
 }
 

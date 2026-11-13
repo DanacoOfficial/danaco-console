@@ -27,7 +27,7 @@ const domyslnaLiczbaTrafien = 10
 const granicaTrafien = 100
 
 type adapterWiedzy struct {
-	uruchamiacz   session.Uruchamiacz
+	launcher      session.Launcher
 	katalogDanych string
 	rozstrzygacz  *konfig.Rozstrzygacz
 	katalog       *KatalogRoboczy
@@ -37,9 +37,9 @@ type adapterWiedzy struct {
 	teraz         func() int64
 }
 
-func nowyAdapterWiedzy(uruchamiacz session.Uruchamiacz, katalogDanych string) *adapterWiedzy {
+func nowyAdapterWiedzy(launcher session.Launcher, katalogDanych string) *adapterWiedzy {
 	return &adapterWiedzy{
-		uruchamiacz:   uruchamiacz,
+		launcher:      launcher,
 		katalogDanych: katalogDanych,
 		teraz:         func() int64 { return time.Now().UTC().UnixMilli() },
 	}
@@ -77,10 +77,10 @@ func (a *adapterWiedzy) Wskaznik(ctx context.Context,
 		return shared.KnowledgeIndexResponse{}, err
 	}
 	ustawienia := a.ustawienia(ctx)
-	silnik := a.silnik(ustawienia)
+	usluga := a.usluga(ustawienia)
 	okno, zasady, obszar := a.zasiegPlatformy(ctx)
 
-	if err := silnik.Gotowy(ctx, okno, zasady, obszar, wiedza.LimitBudowania); err != nil {
+	if err := usluga.Gotowy(ctx, okno, zasady, obszar, wiedza.LimitBudowania); err != nil {
 		return shared.KnowledgeIndexResponse{}, bladWiedzy(err)
 	}
 	if z.Rebuild != nil && *z.Rebuild {
@@ -95,7 +95,7 @@ func (a *adapterWiedzy) Wskaznik(ctx context.Context,
 		if err != nil {
 			return shared.KnowledgeIndexResponse{}, err
 		}
-		ile, err := a.wniesDokumenty(ctx, silnik, okno, zasady, obszar, ustawienia, dokumenty)
+		ile, err := a.wniesDokumenty(ctx, usluga, okno, zasady, obszar, ustawienia, dokumenty)
 		if err != nil {
 			return shared.KnowledgeIndexResponse{}, bladWiedzy(err)
 		}
@@ -110,7 +110,7 @@ func (a *adapterWiedzy) Wskaznik(ctx context.Context,
 	return shared.KnowledgeIndexResponse{Indexed: wniesione, Total: wszystkie, Model: &model}, nil
 }
 
-func (a *adapterWiedzy) wniesDokumenty(ctx context.Context, silnik *wiedza.Silnik,
+func (a *adapterWiedzy) wniesDokumenty(ctx context.Context, usluga *wiedza.Usluga,
 	okno session.Okno, zasady session.Zasady, obszar session.Obszar,
 	ustawienia wiedza.Ustawienia, dokumenty []dokumentWiedzy) (int, error) {
 
@@ -124,7 +124,7 @@ func (a *adapterWiedzy) wniesDokumenty(ctx context.Context, silnik *wiedza.Silni
 		for i, fragment := range fragmenty {
 			teksty[i] = fragment.Tresc
 		}
-		wektory, err := silnik.Osadz(ctx, okno, zasady, obszar, teksty, wiedza.LimitBudowania)
+		wektory, err := usluga.Osadz(ctx, okno, zasady, obszar, teksty, wiedza.LimitBudowania)
 		if err != nil {
 			return wniesione, err
 		}
@@ -170,10 +170,10 @@ func (a *adapterWiedzy) Szukaj(ctx context.Context,
 	}
 
 	ustawienia := a.ustawienia(ctx)
-	silnik := a.silnik(ustawienia)
+	usluga := a.usluga(ustawienia)
 	okno, zasady, obszar := a.zasiegPlatformy(ctx)
 
-	wektory, err := silnik.Osadz(ctx, okno, zasady, obszar,
+	wektory, err := usluga.Osadz(ctx, okno, zasady, obszar,
 		[]string{pytanie}, wiedza.LimitZapytania)
 	if err != nil {
 		return shared.KnowledgeSearchResponse{}, bladWiedzy(err)
@@ -212,7 +212,7 @@ func (a *adapterWiedzy) zPrzesiewem(ctx context.Context, okno session.Okno,
 	for i, kandydat := range kandydaci {
 		teksty[i] = kandydat.Pozycja.Tresc
 	}
-	oceny, err := wiedza.NowySilnikPrzesiewu(a.uruchamiacz, a.katalogDanych).
+	oceny, err := wiedza.NowaUslugaPrzesiewu(a.launcher, a.katalogDanych).
 		ZUstawieniami(ustawienia).
 		Przesiej(ctx, okno, zasady, obszar, pytanie, teksty, wiedza.LimitPrzesiewu)
 	if err != nil {
@@ -298,10 +298,10 @@ func (a *adapterWiedzy) ustawienia(ctx context.Context) wiedza.Ustawienia {
 	return komplet
 }
 
-// silnik składa silnik osadzeń na nastawach danego wywołania, tworzony na
-// nowo za każdym razem, bo `ZUstawieniami` mutuje jego stan wewnętrzny.
-func (a *adapterWiedzy) silnik(ustawienia wiedza.Ustawienia) *wiedza.Silnik {
-	return wiedza.NowySilnik(a.uruchamiacz, a.katalogDanych).ZUstawieniami(ustawienia)
+// usluga składa usługę osadzeń na nastawach danego wywołania, tworzony na
+// nowo za każdym razem, bo `ZUstawieniami` mutuje jej stan wewnętrzny.
+func (a *adapterWiedzy) usluga(ustawienia wiedza.Ustawienia) *wiedza.Usluga {
+	return wiedza.NowaUsluga(a.launcher, a.katalogDanych).ZUstawieniami(ustawienia)
 }
 
 func (a *adapterWiedzy) zasiegPlatformy(ctx context.Context) (session.Okno, session.Zasady, session.Obszar) {
@@ -320,12 +320,12 @@ func (a *adapterWiedzy) zasiegPlatformy(ctx context.Context) (session.Okno, sess
 	return okno, zasady, obszar
 }
 
-// bladWiedzy znakuje odmowę pakietu kodem kontraktu: brak silnika daje
+// bladWiedzy znakuje odmowę pakietu kodem kontraktu: brak usługi daje
 // `channel_unavailable`, naruszenie izolacji `permission_denied`, a każda
 // inna odmowa najostrzejszy kod `internal_error`.
 func bladWiedzy(err error) error {
-	var brakSilnika *wiedza.BrakSilnika
-	if errors.As(err, &brakSilnika) {
+	var brakUslugi *wiedza.BrakUslugi
+	if errors.As(err, &brakUslugi) {
 		return odmowaWiedzy(shared.ErrorCodeChannelUnavailable, err.Error())
 	}
 	if errors.Is(err, session.ErrIzolacja) {

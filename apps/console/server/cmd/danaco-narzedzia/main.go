@@ -12,6 +12,7 @@ import (
 	"syscall"
 
 	"danacoconsole/server/cmd/danaco-narzedzia/stdio"
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/injection"
 	"danacoconsole/server/internal/narzedzia"
 )
@@ -30,7 +31,7 @@ func main() {
 	// Poświadczenie wydaje rdzeń we wpisie MCP i podaje zmienną środowiska;
 	// przełącznik zostaje dla uruchomienia ręcznego i ma przed nią pierwszeństwo.
 	poswiadczenie := flag.String(narzedzia.PrzelacznikPoswiadczenia,
-		os.Getenv(narzedzia.ZmiennaPoswiadczenia),
+		envvars.Getenv(narzedzia.ZmiennaPoswiadczenia),
 		"poświadczenie serwera narzędzi wydane przez rdzeń przy uruchomieniu")
 	// Zasięg jest rolą okna, nie prośbą modelu; przełącznik czyta się raz, przy uruchomieniu.
 	zasieg := flag.String(narzedzia.PrzelacznikZasiegu, string(narzedzia.ZasiegOkna),

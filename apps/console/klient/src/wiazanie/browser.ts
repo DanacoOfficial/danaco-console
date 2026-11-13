@@ -10,7 +10,7 @@ import {
 } from '../../../shared/contract.ts';
 import type { Odsubskrybuj } from '../polaczenie/magistrala-zdarzen.ts';
 import { zglosUchwyt } from '../polaczenie/rozdzielacz-zdarzen.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { odmowa } from './browser-wspolne.ts';
 import { dolozCzynnosciNotatki, zwiazNotatkiPrzegladania } from './browser-notatki.ts';

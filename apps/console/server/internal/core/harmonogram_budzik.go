@@ -18,7 +18,7 @@ const interwalBudzika = time.Minute
 
 // budzikHarmonogramu odpala automatyki o wyliczonej godzinie. Stoi na tym samym
 // adapterze Automations, którym jedzie moduł — nie zna drugiego repozytorium ani
-// drugiego silnika kolejek.
+// drugiego wykonawcy kolejek.
 type budzikHarmonogramu struct {
 	automatyki *adapterAutomatyk
 	konta      dane.RepozytoriumKontaWlasciciela
@@ -50,13 +50,13 @@ func (b *budzikHarmonogramu) Uruchom(zycie context.Context) {
 func (b *budzikHarmonogramu) petla(zycie context.Context) {
 	zegar := time.NewTicker(interwalBudzika)
 	defer zegar.Stop()
-	b.wyzwolNalezne(zycie, time.Now().UTC())
+	bezPaniki("budzik harmonogramu", func() { b.wyzwolNalezne(zycie, time.Now().UTC()) })
 	for {
 		select {
 		case <-zycie.Done():
 			return
 		case teraz := <-zegar.C:
-			b.wyzwolNalezne(zycie, teraz.UTC())
+			bezPaniki("budzik harmonogramu", func() { b.wyzwolNalezne(zycie, teraz.UTC()) })
 		}
 	}
 }

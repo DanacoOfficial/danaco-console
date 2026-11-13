@@ -1148,7 +1148,7 @@ Zgodnie z zasadą nadrzędną „Zero blokerów” (przywołaną wprost w System
 | Faza budowy / faza produkcyjna | Dwa stany wdrożenia różniące się domyślną wartością ustawienia „wymóg logowania” (wyłączony w fazie budowy, włączony w fazie produkcyjnej); ustawienie pozostaje konfigurowalne przez Operatora w każdej fazie, także w produkcyjnej — kod obsługi wspólny dla obu faz | 1.1 |
 | Magistrala kontekstu | Mechanizm przekazywania artefaktu między modułami — kolumna boczna z referencjami do odłożonych artefaktów; opis rozstrzygający w `interfejs-uzytkownika/przeplyw-okien.md`, rozdz. 6a | 3.2 |
 | Centrum powiadomień | Jedyny mechanizm powiadamiania platformy — kolumna boczna z rejestrem zdarzeń, wywoływana plakietką powiadomień w pasku kontekstu; karta komponentu w `interfejs-uzytkownika/katalog-komponentow.md`, rozdz. 11.6 | 3.2 |
-| Paleta poleceń | Jedyna klawiaturowa nakładka platformy, wywoływana skrótem `Ctrl/Cmd + K`; karta komponentu w `interfejs-uzytkownika/katalog-komponentow.md`, rozdz. 15.8 | 3.2 |
+| Paleta poleceń | Jedyna klawiaturowa warstwa modalna platformy, wywoływana skrótem `Ctrl/Cmd + K`; karta komponentu w `interfejs-uzytkownika/katalog-komponentow.md`, rozdz. 15.8 | 3.2 |
 | Centrum dowodzenia | Strona główna platformy — przedpokój przed strefą roboczą, trzy strefy: wybór środowiska, komponenty własne, ustawienia | 2 |
 | Pasek górny | Poziomy pas na szczycie powłoki środowiska, wspólny wzorzec dla wszystkich czterech środowisk, niosący markę, wyszukiwanie, szybką konfigurację sesji i dostęp do funkcji globalnych | 3.2, 4.3 |
 | Karta sesji | Poziomy element paska kart reprezentujący jedną, samodzielną przestrzeń roboczą (moduł — środowiska modułowe; proces orkiestracji — MultitaskingAI) | 3.3, 4.3 |
@@ -1273,4 +1273,4 @@ Pełna galeria z podglądem SVG (47 ikon): `ikony/indeks.html`.
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

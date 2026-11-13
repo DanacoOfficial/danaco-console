@@ -16,7 +16,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -195,7 +194,7 @@ func (a *adapterAplikacji) SprawdzPakiet(ctx context.Context,
 }
 
 // PodpiszPakiet obsługuje `apps.package.sign`: liczy sumę kontrolną archiwum,
-// podpisuje ją kluczem wydawcy Ed25519 z sejfu poświadczeń i od razu weryfikuje
+// podpisuje ją kluczem wydawcy Ed25519 z magazynu poświadczeń i od razu weryfikuje
 // podpis kluczem publicznym, zanim odda wynik.
 func (a *adapterAplikacji) PodpiszPakiet(ctx context.Context,
 	z shared.AppsPackageSignRequest) (shared.AppsPackageSignResponse, error) {
@@ -214,7 +213,7 @@ func (a *adapterAplikacji) PodpiszPakiet(ctx context.Context,
 		return shared.AppsPackageSignResponse{}, bladWskazaniaAplikacji(
 			"apps.package.sign wymaga odwołania do klucza wydawcy")
 	}
-	if a.sejf == nil {
+	if a.magazynPoswiadczen == nil {
 		return shared.AppsPackageSignResponse{}, bladBrakuMagazynuApp("podpisanie pakietu")
 	}
 
@@ -481,7 +480,7 @@ func (a *adapterAplikacji) artefaktPakowaniaApp(ctx context.Context, okno string
 }
 
 // wpisyArtefaktuApp rozpakowuje archiwum artefaktu do par ścieżka→treść.
-// Silnik wdrożenia składa artefakt zawsze jako archiwum `zip`, więc pakowanie
+// Program wdrożenia składa artefakt zawsze jako archiwum `zip`, więc pakowanie
 // czyta tę postać wprost, bez zgadywania formatu.
 func (a *adapterAplikacji) wpisyArtefaktuApp(artefakt dane.ArtefaktApp) (map[string][]byte, error) {
 	bajty, err := os.ReadFile(sciezkaWMagazynieApp(a.katalogDanych, artefakt.Sciezka))
@@ -502,7 +501,7 @@ func (a *adapterAplikacji) wpisyArtefaktuApp(artefakt dane.ArtefaktApp) (map[str
 			return nil, fmt.Errorf("moduł Apps: nieczytelny wpis %s artefaktu %s: %w",
 				plik.Name, artefakt.Kod, err)
 		}
-		tresc, err := io.ReadAll(strumien)
+		tresc, err := czytajZLimitem(strumien)
 		_ = strumien.Close()
 		if err != nil {
 			return nil, fmt.Errorf("moduł Apps: przerwany odczyt wpisu %s artefaktu %s: %w",
@@ -730,11 +729,11 @@ func pakietKontraktuApp(wiersz dane.PakietApp) (shared.AppPackage, error) {
 }
 
 // kluczWydawcyApp wydaje klucz prywatny spod klucza jawnego. Odwołanie użyte po
-// raz pierwszy zakłada klucz wydawcy nowy; sejf trzyma jego ziarno w postaci
+// raz pierwszy zakłada klucz wydawcy nowy; magazyn poświadczeń trzyma jego ziarno w postaci
 // base64, bo przechowuje wyłącznie napisy.
 func (a *adapterAplikacji) kluczWydawcyApp(ctx context.Context, odwolanie string) (ed25519.PrivateKey, error) {
-	const bytWSejfie = "apps.package.signingKey:"
-	if zapisane, jest := a.sejf.Odczytaj(ctx, bytWSejfie+odwolanie); jest && zapisane != "" {
+	const bytWMagazyniePoswiadczen = "apps.package.signingKey:"
+	if zapisane, jest := a.magazynPoswiadczen.Odczytaj(ctx, bytWMagazyniePoswiadczen+odwolanie); jest && zapisane != "" {
 		ziarno, err := base64.StdEncoding.DecodeString(zapisane)
 		if err != nil {
 			return nil, fmt.Errorf("moduł Apps: klucz wydawcy %q w sejfie jest nieczytelny: %w",
@@ -752,7 +751,7 @@ func (a *adapterAplikacji) kluczWydawcyApp(ctx context.Context, odwolanie string
 		return nil, fmt.Errorf("moduł Apps: nie można wytworzyć klucza wydawcy %q: %w", odwolanie, err)
 	}
 	_ = publiczny
-	if _, err := a.sejf.Zapisz(ctx, bytWSejfie+odwolanie,
+	if _, err := a.magazynPoswiadczen.Zapisz(ctx, bytWMagazyniePoswiadczen+odwolanie,
 		base64.StdEncoding.EncodeToString(prywatny.Seed())); err != nil {
 		return nil, fmt.Errorf("moduł Apps: nie można odłożyć klucza wydawcy %q w sejfie: %w",
 			odwolanie, err)

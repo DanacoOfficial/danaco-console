@@ -142,7 +142,7 @@ Moduł stosuje regułę stopniowego ujawniania funkcjonalności: jeżeli funkcja
 | Warstwa | Zastosowanie w module Design |
 |---|---|
 | 1 | Chat Window, Execution Loop Window, kanwa Design Board, pasek kontekstu ze znacznikami projektu, środowiska, modelu i wykonawcy, wskaźnik stanu generowania |
-| 2 | Assets Panel, Prompt Builder, Preview Window, wybór silnika generującego, tryb generowania, tryb narzędzia kanwy, poziom powiększenia — wywoływane znacznikiem kontekstowym lub przyciskiem, zwijane samoczynnie po użyciu |
+| 2 | Assets Panel, Prompt Builder, Preview Window, wybór modelu generującego, tryb generowania, tryb narzędzia kanwy, poziom powiększenia — wywoływane znacznikiem kontekstowym lub przyciskiem, zwijane samoczynnie po użyciu |
 | 3 | Tokens & System Panel, operacje logiczne na ścieżkach, wyrównanie i rozmieszczenie, warianty eksportu, tryb wsadowy, zestaw akcji zasobu — menu kebab (⋮), menu hamburger (☰), menu kontekstowe kanwy, panele popover |
 | 4 | ControlNet i mapy sterujące, rozdzielenie generacji na warstwy, symulacja wad wzroku, inspektor glifów, eksport kodu widoku, konfiguracja endpointów obliczeniowych — polecenie języka naturalnego w Chat Window, skrót klawiszowy, wyszukiwarka funkcji, tryb administracyjny |
 
@@ -343,7 +343,7 @@ Każda ukryta funkcja modułu osiągalna jest jednym kliknięciem, jednym skrót
 | Pola strukturalne promptu | Temat, styl, kompozycja, oświetlenie, paleta barw, proporcje kadru, wykluczenia | 1 | Widoczne po otwarciu panelu |
 | Przycisk „⚡ Generuj" | Uruchomienie generowania na podstawie skompletowanego promptu | 1 | Widoczny po otwarciu panelu |
 | Tryb generowania | Text-to-image, image-to-image, inpainting, outpainting, ikony, makieta z opisu | 2 | Znacznik `Tryb ▼` |
-| Wybór silnika generującego | Przełącznik modelu generującego grafikę i endpointu obliczeniowego | 2 | Znacznik kontekstowy modelu |
+| Wybór modelu generującego | Przełącznik modelu generującego grafikę i endpointu obliczeniowego | 2 | Znacznik kontekstowy modelu |
 | Suwaki parametrów generowania | Kreatywność wobec promptu, ziarno losowości, liczba wariantów, siła wpływu referencji | 2 | Znacznik `Parametry ▼` |
 | Obraz referencyjny | Wgranie obrazu jako punktu odniesienia generowania | 2 | Ikona załącznika referencji |
 | Biblioteka stylów | Presety stylistyczne do zastosowania i dalszej modyfikacji | 3 | Lista rozwijana pola stylu |
@@ -503,7 +503,7 @@ Każda pozycja opisana jest przez nazwę, działanie i zależności (biblioteki 
 | C5 | Tekst na ścieżce i obrys tekstu | Układa tekst wzdłuż krzywej, zamienia w kontury | `golang/freetype` / `go-text/typesetting`; SVG `textPath` |
 | C6 | Optymalizacja SVG | Czyści i minimalizuje kod SVG bez utraty jakości | Reguły czyszczenia (metadane, scalanie ścieżek); wyjście SVG |
 | C7 | Symbole i instancje | Definicja wielokrotnego elementu z propagacją zmian | SVG `<symbol>` / `<use>`; rejestr symboli w projekcie |
-| C8 | Siatka i przyciąganie precyzyjne | Rozmieszczanie do siatki, prowadnic, punktów, pikseli | Silnik przyciągania w kliencie; jednostki px/rem |
+| C8 | Siatka i przyciąganie precyzyjne | Rozmieszczanie do siatki, prowadnic, punktów, pikseli | Mechanizm przyciągania w kliencie; jednostki px/rem |
 | C9 | Eksport wektorowy | Wydaje czysty SVG, PDF wektorowy i EPS | `go-pdf/fpdf` (wektor→PDF); serializacja SVG |
 
 ### 4.4. Grupa D — Projektowanie UI i makiety
@@ -512,7 +512,7 @@ Każda pozycja opisana jest przez nazwę, działanie i zależności (biblioteki 
 |---|---|---|---|
 | D1 | Ramki i obszary robocze | Wydzielone ekrany o zdefiniowanych rozmiarach urządzeń | Presety rozmiarów urządzeń; model sceny Design Board |
 | D2 | Komponenty i warianty | Element wielokrotny z wariantami stanu (hover, active, disabled) | Rejestr komponentów oraz zestaw właściwości wariantu |
-| D3 | Auto-layout | Automatyczne rozmieszczanie z odstępami i dopasowaniem do treści | Silnik flex/stack w kliencie; parametry gap, padding, wyrównanie |
+| D3 | Auto-layout | Automatyczne rozmieszczanie z odstępami i dopasowaniem do treści | Mechanizm układu flex/stack w kliencie; parametry gap, padding, wyrównanie |
 | D4 | Więzy responsywne | Zachowanie elementów przy zmianie rozmiaru ramki | Reguły kotwiczenia i rozciągania; przeliczanie układu |
 | D5 | Prototypowanie i przejścia | Łączy ekrany interakcjami i animacjami przejść | Graf połączeń ekranów; podgląd klikalny w Preview Window |
 | D6 | Wireframe niskiej wierności | Szybkie makiety szkicowe z biblioteką prostych elementów | Biblioteka elementów szkicowych Design Board |
@@ -529,7 +529,7 @@ Każda pozycja opisana jest przez nazwę, działanie i zależności (biblioteki 
 | E2 | Tokeny typografii | Skala rozmiarów, krój, interlinia, grubość, tracking | Tokeny typograficzne W3C; podgląd skali |
 | E3 | Tokeny odstępów i promieni | Skala spacing, radius, rozmiary, cienie, z-index | Tokeny wymiarowe W3C; jednostki px/rem |
 | E4 | Motyw jasny i ciemny | Warianty tokenów dla trybów i marek | Zestawy nadpisań tokenów; przełącznik trybu w podglądzie |
-| E5 | Eksport tokenów do kodu | Wydaje tokeny jako CSS vars, SCSS, Tailwind, JS, iOS, Android | Silnik transformacji tokenów; wyjścia `.css`, `.scss`, `tailwind.config`, `.json`, `.xml` |
+| E5 | Eksport tokenów do kodu | Wydaje tokeny jako CSS vars, SCSS, Tailwind, JS, iOS, Android | Mechanizm transformacji tokenów; wyjścia `.css`, `.scss`, `tailwind.config`, `.json`, `.xml` |
 | E6 | Import tokenów | Wczytuje istniejące tokeny do modułu | Parser JSON W3C i `tailwind.config`; mapowanie na model tokenów |
 | E7 | Powiązanie tokenów z komponentami | Komponenty UI (D2) czerpią wartości z tokenów, zmiana propaguje | Referencje tokenów we właściwościach komponentu; reaktywna aktualizacja |
 | E8 | Dokumentacja systemu | Generuje przewodnik: kolory, typografia, komponenty | Render HTML przewodnika; wydanie do Library i Studio |
@@ -706,7 +706,7 @@ Operator personalizuje moduł z okna konfiguracji (architektura/model-konfigurac
 
 | # | Punkt sterowania | Co personalizuje | Zakres konfiguracji (5.x) | Wartość domyślna |
 |---|---|---|---|---|
-| K1 | Domyślny silnik generujący | Model text-to-image używany bez ręcznego wyboru | 5.4 Zachowanie modeli | pierwszy skonfigurowany kanał |
+| K1 | Domyślny model generujący | Model text-to-image używany bez ręcznego wyboru | 5.4 Zachowanie modeli | pierwszy skonfigurowany kanał |
 | K2 | Endpointy GPU zadań neuronowych | Adresy własnych endpointów dla upscalingu, usuwania tła, segmentacji i map sterujących | 5.4, 5.7 Rozszerzenia | brak (funkcje AI przez kanał API) |
 | K3 | Klucze API modeli i bibliotek zewnętrznych | Jawne klucze dostępu do modeli obrazowych i bibliotek zasobów (I4) | 5.4, 5.8 Integracje | brak (wprowadzane przez Operatora) |
 | K4 | Domyślne formaty i jakość eksportu | Preset formatu (PNG, WEBP, AVIF), poziom kompresji, zestaw skal @1/2/3x | 5.1 Aplikacja | PNG, jakość 90, @1x |
@@ -818,7 +818,7 @@ Powiązania nie są aktywne domyślnie. Przekazanie zasobu do innego modułu odb
 | Klucze jawne | Klucze modeli i integracji (K3) wprowadzane wprost przez Operatora, widoczne w oknie konfiguracji |
 | Pełna konfigurowalność | Siedemnaście punktów sterowania (rozdz. 7) z warstwowością i objaśnieniami `[?]` |
 | Jawność zależności | Powiązania z Studio, Apps, Library i Automations (K7–K10) jako świadome ustawienia, nie ukryte reguły |
-| Konfigurowalność modeli | Wybór silnika i endpointu (K1, K2) zgodny ze strategią modeli platformy |
+| Konfigurowalność modeli | Wybór modelu i endpointu (K1, K2) zgodny ze strategią modeli platformy |
 | Audytowalność | Prowenancja zasobu (J7) — model, prompt, seed, łańcuch edycji — zgodna z blokiem prowenancji klienta |
 
 ---
@@ -827,4 +827,4 @@ Powiązania nie są aktywne domyślnie. Przekazanie zasobu do innego modułu odb
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

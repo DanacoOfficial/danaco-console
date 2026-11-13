@@ -1,4 +1,4 @@
-// Wyciszenia nakładki Always On Display i sygnały klas zdarzeń wyzwalających; wyciszenie sięga wszystkich powłok konta.
+// Wyciszenia warstwy overlay Always On Display i sygnały klas zdarzeń wyzwalających; wyciszenie sięga wszystkich powłok konta.
 package dane
 
 import (
@@ -11,8 +11,8 @@ import (
 	"danacoconsole/shared"
 )
 
-// WyciszenieNakladki to wiersz tabeli `wyciszenie_nakladki` wraz z chwilą końca i rodzajem oraz zakresem zniesienia.
-type WyciszenieNakladki struct {
+// WyciszenieOverlay to wiersz tabeli `wyciszenie_nakladki` wraz z chwilą końca i rodzajem oraz zakresem zniesienia.
+type WyciszenieOverlay struct {
 	ID            int64
 	Identyfikator string
 	Rodzaj        shared.AodMuteKind
@@ -26,8 +26,8 @@ type WyciszenieNakladki struct {
 	Utworzono string
 }
 
-// SygnalNakladki to wiersz tabeli `sygnal_nakladki` niosący klasę zdarzenia wyzwalającego nakładkę Operatora.
-type SygnalNakladki struct {
+// SygnalOverlay to wiersz tabeli `sygnal_nakladki` niosący klasę zdarzenia wyzwalającego warstwę overlay Operatora.
+type SygnalOverlay struct {
 	ID              int64
 	Identyfikator   string
 	KlasaZdarzen    shared.AodEventClass
@@ -38,56 +38,56 @@ type SygnalNakladki struct {
 	ZdarzyloSie     string
 }
 
-// RepozytoriumWyciszenNakladki jest kontraktem wyciszeń i sygnałów nakładki: zapis, odczyt i zniesienie.
-type RepozytoriumWyciszenNakladki interface {
-	ZapiszWyciszenieNakladki(ctx context.Context,
-		wyciszenie WyciszenieNakladki) (WyciszenieNakladki, bool, error)
-	ZniesWyciszenieNakladki(ctx context.Context, identyfikator string) (bool, error)
-	WyciszenieNakladkiPoBycie(ctx context.Context,
-		wzor WyciszenieNakladki) (WyciszenieNakladki, bool, error)
-	WyciszeniaNakladki(ctx context.Context, teraz string) ([]WyciszenieNakladki, error)
+// RepozytoriumWyciszenOverlay jest kontraktem wyciszeń i sygnałów warstwy overlay: zapis, odczyt i zniesienie.
+type RepozytoriumWyciszenOverlay interface {
+	ZapiszWyciszenieOverlay(ctx context.Context,
+		wyciszenie WyciszenieOverlay) (WyciszenieOverlay, bool, error)
+	ZniesWyciszenieOverlay(ctx context.Context, identyfikator string) (bool, error)
+	WyciszenieOverlayPoBycie(ctx context.Context,
+		wzor WyciszenieOverlay) (WyciszenieOverlay, bool, error)
+	WyciszeniaOverlay(ctx context.Context, teraz string) ([]WyciszenieOverlay, error)
 
-	ZapiszSygnalNakladki(ctx context.Context, sygnal SygnalNakladki) (SygnalNakladki, error)
-	SygnalyNakladki(ctx context.Context, wzor SygnalNakladki, granica int) ([]SygnalNakladki, error)
+	ZapiszSygnalOverlay(ctx context.Context, sygnal SygnalOverlay) (SygnalOverlay, error)
+	SygnalyOverlay(ctx context.Context, wzor SygnalOverlay, granica int) ([]SygnalOverlay, error)
 }
 
 const (
 	kolumnyWyciszenia = `id, identyfikator_zewnetrzny, rodzaj, zakres, klucz_zakresu,
 	                     nazwa_zakresu, klasa_zdarzen, urzadzenie_id, konczy_sie, utworzono`
 
-	zapiszWyciszenieNakladki = `INSERT INTO wyciszenie_nakladki
+	zapiszWyciszenieOverlay = `INSERT INTO wyciszenie_nakladki
 	                            (identyfikator_zewnetrzny, rodzaj, zakres, klucz_zakresu,
 	                             nazwa_zakresu, klasa_zdarzen, urzadzenie_id, konczy_sie, konto_id)
 	                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ` + WskazanieKonta + `)`
 
-	pobierzWyciszenieNakladki = `SELECT ` + kolumnyWyciszenia +
+	pobierzWyciszenieOverlay = `SELECT ` + kolumnyWyciszenia +
 		` FROM wyciszenie_nakladki WHERE identyfikator_zewnetrzny = ? AND ` + WarunekKonta
 
 	pobierzWyciszeniePoBycie = `SELECT ` + kolumnyWyciszenia +
 		` FROM wyciszenie_nakladki
 		  WHERE rodzaj = ? AND zakres = ? AND klucz_zakresu = ? AND klasa_zdarzen = ? AND ` + WarunekKonta
 
-	zniesWyciszenieNakladki = `DELETE FROM wyciszenie_nakladki WHERE identyfikator_zewnetrzny = ? AND ` + WarunekKonta
+	zniesWyciszenieOverlay = `DELETE FROM wyciszenie_nakladki WHERE identyfikator_zewnetrzny = ? AND ` + WarunekKonta
 
 	// Wyciszenie czasowe po chwili końca przestaje być stanem platformy — znika przy pierwszym odczycie.
 	usunWyciszeniaPrzeterminowane = `DELETE FROM wyciszenie_nakladki
 	                                 WHERE konczy_sie <> '' AND konczy_sie <= ? AND ` + WarunekKonta
 
-	listaWyciszenNakladki = `SELECT ` + kolumnyWyciszenia +
+	listaWyciszenOverlay = `SELECT ` + kolumnyWyciszenia +
 		` FROM wyciszenie_nakladki WHERE ` + WarunekKonta + ` ORDER BY utworzono ASC, id ASC`
 
 	kolumnySygnalu = `id, identyfikator_zewnetrzny, klasa_zdarzen, tresc, modul_kod,
 	                  sesja_kod, liczba_wystapien, zdarzylo_sie`
 
-	zapiszSygnalNakladki = `INSERT INTO sygnal_nakladki
+	zapiszSygnalOverlay = `INSERT INTO sygnal_nakladki
 	                        (identyfikator_zewnetrzny, klasa_zdarzen, tresc, modul_kod,
 	                         sesja_kod, liczba_wystapien, konto_id)
 	                        VALUES (?, ?, ?, ?, ?, ?, ` + WskazanieKonta + `)`
 
-	pobierzSygnalNakladki = `SELECT ` + kolumnySygnalu +
+	pobierzSygnalOverlay = `SELECT ` + kolumnySygnalu +
 		` FROM sygnal_nakladki WHERE identyfikator_zewnetrzny = ? AND ` + WarunekKonta
 
-	listaSygnalowNakladki = `SELECT ` + kolumnySygnalu +
+	listaSygnalowOverlay = `SELECT ` + kolumnySygnalu +
 		` FROM sygnal_nakladki
 		  WHERE (? = '' OR klasa_zdarzen = ?)
 		    AND (? = '' OR modul_kod = ?)
@@ -97,66 +97,66 @@ const (
 		  LIMIT ?`
 )
 
-type repozytoriumWyciszenNakladki struct {
+type repozytoriumWyciszenOverlay struct {
 	zapytania *zapytania
 }
 
-func noweRepozytoriumWyciszenNakladki(z *zapytania) *repozytoriumWyciszenNakladki {
-	return &repozytoriumWyciszenNakladki{zapytania: z}
+func noweRepozytoriumWyciszenOverlay(z *zapytania) *repozytoriumWyciszenOverlay {
+	return &repozytoriumWyciszenOverlay{zapytania: z}
 }
 
-// ZapiszWyciszenieNakladki zakłada wyciszenie; drugie żądanie tego samego bytu oddaje wiersz zastany, wyjąwszy czas trwania, który drugie żądanie zastępuje.
-func (r *repozytoriumWyciszenNakladki) ZapiszWyciszenieNakladki(ctx context.Context,
-	wyciszenie WyciszenieNakladki) (WyciszenieNakladki, bool, error) {
+// ZapiszWyciszenieOverlay zakłada wyciszenie; drugie żądanie tego samego bytu oddaje wiersz zastany, wyjąwszy czas trwania, który drugie żądanie zastępuje.
+func (r *repozytoriumWyciszenOverlay) ZapiszWyciszenieOverlay(ctx context.Context,
+	wyciszenie WyciszenieOverlay) (WyciszenieOverlay, bool, error) {
 
 	if strings.TrimSpace(wyciszenie.Identyfikator) == "" {
-		return WyciszenieNakladki{}, false, fmt.Errorf("dane: wyciszenie nakładki bez identyfikatora")
+		return WyciszenieOverlay{}, false, fmt.Errorf("dane: wyciszenie nakładki bez identyfikatora")
 	}
-	zastane, jest, err := r.WyciszenieNakladkiPoBycie(ctx, wyciszenie)
+	zastane, jest, err := r.WyciszenieOverlayPoBycie(ctx, wyciszenie)
 	if err != nil {
-		return WyciszenieNakladki{}, false, err
+		return WyciszenieOverlay{}, false, err
 	}
 	if jest {
 		if wyciszenie.Rodzaj != shared.AodMuteKindTimed || zastane.KonczySie == wyciszenie.KonczySie {
 			return zastane, false, nil
 		}
-		if _, err := r.ZniesWyciszenieNakladki(ctx, zastane.Identyfikator); err != nil {
-			return WyciszenieNakladki{}, false, err
+		if _, err := r.ZniesWyciszenieOverlay(ctx, zastane.Identyfikator); err != nil {
+			return WyciszenieOverlay{}, false, err
 		}
 	}
-	polecenie, err := r.zapytania.przygotuj(ctx, zapiszWyciszenieNakladki)
+	polecenie, err := r.zapytania.przygotuj(ctx, zapiszWyciszenieOverlay)
 	if err != nil {
-		return WyciszenieNakladki{}, false, err
+		return WyciszenieOverlay{}, false, err
 	}
 	_, err = polecenie.ExecContext(ctx, wyciszenie.Identyfikator, string(wyciszenie.Rodzaj),
 		string(wyciszenie.Zakres), wyciszenie.KluczZakresu, wyciszenie.NazwaZakresu,
 		string(wyciszenie.KlasaZdarzen), wyciszenie.Urzadzenie, wyciszenie.KonczySie, KontoOperatora(ctx))
 	if err != nil {
-		return WyciszenieNakladki{}, false,
+		return WyciszenieOverlay{}, false,
 			fmt.Errorf("dane: nie można zapisać wyciszenia nakładki %q: %w",
 				wyciszenie.Identyfikator, err)
 	}
-	polecenie, err = r.zapytania.przygotuj(ctx, pobierzWyciszenieNakladki)
+	polecenie, err = r.zapytania.przygotuj(ctx, pobierzWyciszenieOverlay)
 	if err != nil {
-		return WyciszenieNakladki{}, false, err
+		return WyciszenieOverlay{}, false, err
 	}
-	zapisane, err := odczytajWyciszenieNakladki(
+	zapisane, err := odczytajWyciszenieOverlay(
 		polecenie.QueryRowContext(ctx, wyciszenie.Identyfikator, KontoOperatora(ctx)))
 	if err != nil {
-		return WyciszenieNakladki{}, false,
+		return WyciszenieOverlay{}, false,
 			fmt.Errorf("dane: nieczytelne wyciszenie nakładki %q: %w", wyciszenie.Identyfikator, err)
 	}
 	return zapisane, true, nil
 }
 
-// ZniesWyciszenieNakladki usuwa z bazy danych wiersz wyciszenia nakładki po jego identyfikatorze trwałym.
-func (r *repozytoriumWyciszenNakladki) ZniesWyciszenieNakladki(ctx context.Context,
+// ZniesWyciszenieOverlay usuwa z bazy danych wiersz wyciszenia warstwy overlay po jego identyfikatorze trwałym.
+func (r *repozytoriumWyciszenOverlay) ZniesWyciszenieOverlay(ctx context.Context,
 	identyfikator string) (bool, error) {
 
 	if strings.TrimSpace(identyfikator) == "" {
 		return false, fmt.Errorf("dane: zniesienie wyciszenia nakładki bez identyfikatora")
 	}
-	polecenie, err := r.zapytania.przygotuj(ctx, zniesWyciszenieNakladki)
+	polecenie, err := r.zapytania.przygotuj(ctx, zniesWyciszenieOverlay)
 	if err != nil {
 		return false, err
 	}
@@ -173,30 +173,30 @@ func (r *repozytoriumWyciszenNakladki) ZniesWyciszenieNakladki(ctx context.Conte
 	return zmienione > 0, nil
 }
 
-// WyciszenieNakladkiPoBycie odnajduje wyciszenie złożone z rodzaju i zakresu bytu, bez jego identyfikatora.
-func (r *repozytoriumWyciszenNakladki) WyciszenieNakladkiPoBycie(ctx context.Context,
-	wzor WyciszenieNakladki) (WyciszenieNakladki, bool, error) {
+// WyciszenieOverlayPoBycie odnajduje wyciszenie złożone z rodzaju i zakresu bytu, bez jego identyfikatora.
+func (r *repozytoriumWyciszenOverlay) WyciszenieOverlayPoBycie(ctx context.Context,
+	wzor WyciszenieOverlay) (WyciszenieOverlay, bool, error) {
 
 	polecenie, err := r.zapytania.przygotuj(ctx, pobierzWyciszeniePoBycie)
 	if err != nil {
-		return WyciszenieNakladki{}, false, err
+		return WyciszenieOverlay{}, false, err
 	}
-	wyciszenie, err := odczytajWyciszenieNakladki(polecenie.QueryRowContext(ctx,
+	wyciszenie, err := odczytajWyciszenieOverlay(polecenie.QueryRowContext(ctx,
 		string(wzor.Rodzaj), string(wzor.Zakres), wzor.KluczZakresu, string(wzor.KlasaZdarzen),
 		KontoOperatora(ctx)))
 	if errors.Is(err, sql.ErrNoRows) {
-		return WyciszenieNakladki{}, false, nil
+		return WyciszenieOverlay{}, false, nil
 	}
 	if err != nil {
-		return WyciszenieNakladki{}, false,
+		return WyciszenieOverlay{}, false,
 			fmt.Errorf("dane: nieczytelne wyciszenie nakładki: %w", err)
 	}
 	return wyciszenie, true, nil
 }
 
-// WyciszeniaNakladki zwraca wyciszenia czynne o wskazanej chwili, usuwając po drodze wpisy przeterminowane.
-func (r *repozytoriumWyciszenNakladki) WyciszeniaNakladki(ctx context.Context,
-	teraz string) ([]WyciszenieNakladki, error) {
+// WyciszeniaOverlay zwraca wyciszenia czynne o wskazanej chwili, usuwając po drodze wpisy przeterminowane.
+func (r *repozytoriumWyciszenOverlay) WyciszeniaOverlay(ctx context.Context,
+	teraz string) ([]WyciszenieOverlay, error) {
 
 	if teraz != "" {
 		polecenie, err := r.zapytania.przygotuj(ctx, usunWyciszeniaPrzeterminowane)
@@ -207,7 +207,7 @@ func (r *repozytoriumWyciszenNakladki) WyciszeniaNakladki(ctx context.Context,
 			return nil, fmt.Errorf("dane: nie można zdjąć przeterminowanych wyciszeń nakładki: %w", err)
 		}
 	}
-	polecenie, err := r.zapytania.przygotuj(ctx, listaWyciszenNakladki)
+	polecenie, err := r.zapytania.przygotuj(ctx, listaWyciszenOverlay)
 	if err != nil {
 		return nil, err
 	}
@@ -217,9 +217,9 @@ func (r *repozytoriumWyciszenNakladki) WyciszeniaNakladki(ctx context.Context,
 	}
 	defer wiersze.Close()
 
-	wykaz := []WyciszenieNakladki{}
+	wykaz := []WyciszenieOverlay{}
 	for wiersze.Next() {
-		wyciszenie, err := odczytajWyciszenieNakladki(wiersze)
+		wyciszenie, err := odczytajWyciszenieOverlay(wiersze)
 		if err != nil {
 			return nil, fmt.Errorf("dane: nieczytelny wiersz wyciszeń nakładki: %w", err)
 		}
@@ -231,44 +231,44 @@ func (r *repozytoriumWyciszenNakladki) WyciszeniaNakladki(ctx context.Context,
 	return wykaz, nil
 }
 
-// ZapiszSygnalNakladki odkłada sygnał klasy zdarzeń wyzwalających nakładkę wraz z chwilą jego wystąpienia.
-func (r *repozytoriumWyciszenNakladki) ZapiszSygnalNakladki(ctx context.Context,
-	sygnal SygnalNakladki) (SygnalNakladki, error) {
+// ZapiszSygnalOverlay odkłada sygnał klasy zdarzeń wyzwalających warstwę overlay wraz z chwilą jego wystąpienia.
+func (r *repozytoriumWyciszenOverlay) ZapiszSygnalOverlay(ctx context.Context,
+	sygnal SygnalOverlay) (SygnalOverlay, error) {
 
 	if strings.TrimSpace(sygnal.Identyfikator) == "" {
-		return SygnalNakladki{}, fmt.Errorf("dane: sygnał nakładki bez identyfikatora")
+		return SygnalOverlay{}, fmt.Errorf("dane: sygnał nakładki bez identyfikatora")
 	}
 	wystapienia := sygnal.LiczbaWystapien
 	if wystapienia < 1 {
 		wystapienia = 1
 	}
-	polecenie, err := r.zapytania.przygotuj(ctx, zapiszSygnalNakladki)
+	polecenie, err := r.zapytania.przygotuj(ctx, zapiszSygnalOverlay)
 	if err != nil {
-		return SygnalNakladki{}, err
+		return SygnalOverlay{}, err
 	}
 	_, err = polecenie.ExecContext(ctx, sygnal.Identyfikator, string(sygnal.KlasaZdarzen),
 		sygnal.Tresc, sygnal.ModulKod, sygnal.SesjaKod, wystapienia, KontoOperatora(ctx))
 	if err != nil {
-		return SygnalNakladki{}, fmt.Errorf("dane: nie można zapisać sygnału nakładki %q: %w",
+		return SygnalOverlay{}, fmt.Errorf("dane: nie można zapisać sygnału nakładki %q: %w",
 			sygnal.Identyfikator, err)
 	}
-	polecenie, err = r.zapytania.przygotuj(ctx, pobierzSygnalNakladki)
+	polecenie, err = r.zapytania.przygotuj(ctx, pobierzSygnalOverlay)
 	if err != nil {
-		return SygnalNakladki{}, err
+		return SygnalOverlay{}, err
 	}
-	zapisany, err := odczytajSygnalNakladki(polecenie.QueryRowContext(ctx, sygnal.Identyfikator, KontoOperatora(ctx)))
+	zapisany, err := odczytajSygnalOverlay(polecenie.QueryRowContext(ctx, sygnal.Identyfikator, KontoOperatora(ctx)))
 	if err != nil {
-		return SygnalNakladki{}, fmt.Errorf("dane: nieczytelny sygnał nakładki %q: %w",
+		return SygnalOverlay{}, fmt.Errorf("dane: nieczytelny sygnał nakładki %q: %w",
 			sygnal.Identyfikator, err)
 	}
 	return zapisany, nil
 }
 
-// SygnalyNakladki zwraca sygnały zawężone niepustymi polami wzoru wyszukiwania klasy zdarzeń nakładki.
-func (r *repozytoriumWyciszenNakladki) SygnalyNakladki(ctx context.Context,
-	wzor SygnalNakladki, granica int) ([]SygnalNakladki, error) {
+// SygnalyOverlay zwraca sygnały zawężone niepustymi polami wzoru wyszukiwania klasy zdarzeń warstwy overlay.
+func (r *repozytoriumWyciszenOverlay) SygnalyOverlay(ctx context.Context,
+	wzor SygnalOverlay, granica int) ([]SygnalOverlay, error) {
 
-	polecenie, err := r.zapytania.przygotuj(ctx, listaSygnalowNakladki)
+	polecenie, err := r.zapytania.przygotuj(ctx, listaSygnalowOverlay)
 	if err != nil {
 		return nil, err
 	}
@@ -280,9 +280,9 @@ func (r *repozytoriumWyciszenNakladki) SygnalyNakladki(ctx context.Context,
 	}
 	defer wiersze.Close()
 
-	wykaz := []SygnalNakladki{}
+	wykaz := []SygnalOverlay{}
 	for wiersze.Next() {
-		sygnal, err := odczytajSygnalNakladki(wiersze)
+		sygnal, err := odczytajSygnalOverlay(wiersze)
 		if err != nil {
 			return nil, fmt.Errorf("dane: nieczytelny wiersz sygnałów nakładki: %w", err)
 		}
@@ -294,15 +294,15 @@ func (r *repozytoriumWyciszenNakladki) SygnalyNakladki(ctx context.Context,
 	return wykaz, nil
 }
 
-// odczytajWyciszenieNakladki składa strukturę wyciszenia wprost z jednego wiersza wyniku zapytania SQL.
-func odczytajWyciszenieNakladki(wiersz skaner) (WyciszenieNakladki, error) {
-	var wyciszenie WyciszenieNakladki
+// odczytajWyciszenieOverlay składa strukturę wyciszenia wprost z jednego wiersza wyniku zapytania SQL.
+func odczytajWyciszenieOverlay(wiersz skaner) (WyciszenieOverlay, error) {
+	var wyciszenie WyciszenieOverlay
 	var rodzaj, zakres, klasa string
 	err := wiersz.Scan(&wyciszenie.ID, &wyciszenie.Identyfikator, &rodzaj, &zakres,
 		&wyciszenie.KluczZakresu, &wyciszenie.NazwaZakresu, &klasa, &wyciszenie.Urzadzenie,
 		&wyciszenie.KonczySie, &wyciszenie.Utworzono)
 	if err != nil {
-		return WyciszenieNakladki{}, err
+		return WyciszenieOverlay{}, err
 	}
 	wyciszenie.Rodzaj = shared.AodMuteKind(rodzaj)
 	wyciszenie.Zakres = shared.AodMuteScope(zakres)
@@ -310,14 +310,14 @@ func odczytajWyciszenieNakladki(wiersz skaner) (WyciszenieNakladki, error) {
 	return wyciszenie, nil
 }
 
-// odczytajSygnalNakladki składa strukturę sygnału nakładki wprost z jednego wiersza wyniku zapytania do bazy.
-func odczytajSygnalNakladki(wiersz skaner) (SygnalNakladki, error) {
-	var sygnal SygnalNakladki
+// odczytajSygnalOverlay składa strukturę sygnału warstwy overlay wprost z jednego wiersza wyniku zapytania do bazy.
+func odczytajSygnalOverlay(wiersz skaner) (SygnalOverlay, error) {
+	var sygnal SygnalOverlay
 	var klasa string
 	err := wiersz.Scan(&sygnal.ID, &sygnal.Identyfikator, &klasa, &sygnal.Tresc,
 		&sygnal.ModulKod, &sygnal.SesjaKod, &sygnal.LiczbaWystapien, &sygnal.ZdarzyloSie)
 	if err != nil {
-		return SygnalNakladki{}, err
+		return SygnalOverlay{}, err
 	}
 	sygnal.KlasaZdarzen = shared.AodEventClass(klasa)
 	return sygnal, nil

@@ -1,0 +1,5 @@
+# Konfiguracja gitleaks repozytorium: reguły domyślne; wyjątki dla fałszywych trafień są w .gitleaksignore.
+title = "danaco-console"
+
+[extend]
+useDefault = true

@@ -37,7 +37,7 @@ Dokument jest jednym rejestrem wszystkich komponentów interfejsu wielokrotnego 
 8. [Karty komponentów — Pola formularzy](#8-karty-komponentów--pola-formularzy)
 9. [Karty komponentów — Nawigacja](#9-karty-komponentów--nawigacja)
 10. [Karty komponentów — Dane i treść](#10-karty-komponentów--dane-i-treść)
-11. [Karty komponentów — Informacja zwrotna i nakładki](#11-karty-komponentów--informacja-zwrotna-i-nakładki)
+11. [Karty komponentów — Informacja zwrotna i warstwy overlay](#11-karty-komponentów--informacja-zwrotna-i-warstwy-overlay)
 12. [Karty komponentów — Tożsamość](#12-karty-komponentów--tożsamość)
 13. [Elementy pomocnicze](#13-elementy-pomocnicze)
 14. [Karty komponentów — Okna komunikacji operacyjnej](#14-karty-komponentów--okna-komunikacji-operacyjnej)
@@ -235,7 +235,7 @@ Podział na dziewięć kategorii porządkuje katalog wg funkcji komponentu w int
 | C2 | Boczna nawigacja / Panel orkiestracji | `.dn-karta--pozycja` w kolumnie | Nawigacja | Duża, pełna wysokość okna, stała szerokość | 1 | Wzorzec złożony |
 | C3 | Karta sesji | `.dn-karta--pozycja` w rzędzie kart | Nawigacja | Mała, w rzędzie kart sesji pod paskiem górnym | 1 | Wzorzec złożony |
 | C4 | Zakładka | `.dn-zakladki` / `.dn-zakladka` | Nawigacja | Mała, w poziomym rzędzie | 1 | Zdefiniowany |
-| C5 | Menu kontekstowe | `.dn-karta` + `.dn-karta--pozycja` (pływające) | Nawigacja | Mała do średniej, pływająca nakładka przy wyzwalaczu | 3 | Wzorzec złożony |
+| C5 | Menu kontekstowe | `.dn-karta` + `.dn-karta--pozycja` (pływające) | Nawigacja | Mała do średniej, pływająca warstwa overlay przy wyzwalaczu | 3 | Wzorzec złożony |
 | D1 | Karta | `.dn-karta` | Dane i treść | Zmienna: od małej pozycji listy po dużą kartę środowiska | 1 | Zdefiniowany |
 | D2 | Panel | złożenie `.dn-karta` / `.dn-tabela` / `.dn-pole` w regionie | Dane i treść | Średnia do dużej, region wewnątrz okna operacyjnego | 1 | Wzorzec złożony |
 | D3 | Plansza | obszar główny okna, bez stałych wymiarów | Dane i treść | Duża, cały obszar główny okna | 1 | Wzorzec złożony |
@@ -243,12 +243,12 @@ Podział na dziewięć kategorii porządkuje katalog wg funkcji komponentu w int
 | D5 | Pigułka i plakietka statusu | `.dn-plakietka` / `.dn-kropka` | Dane i treść | Znikoma, pigułka w linii tekstu | 1 | Zdefiniowany |
 | D6 | Blok kodu | `.dn-kod` | Dane i treść | Średnia, blok pełnej szerokości kontenera | 1 | Zdefiniowany |
 | D7 | Pusty stan | `.dn-pusty-stan` | Dane i treść | Średnia, wypełnia pusty panel lub okno | 1 | Zdefiniowany |
-| E1 | Modal | `.dn-nakladka` + `.dn-modal` | Nakładka | Duża, do 560 px szerokości, nakładka pełnoekranowa | 3 | Zdefiniowany |
-| E2 | Powiadomienie (Toast) | `.dn-toast` | Nakładka | Mała, 260–440 px szerokości, stos przy prawej krawędzi obszaru roboczego | 1 | Zdefiniowany |
-| E3 | Komunikat blokowy (Alert) | `.dn-alert` | Nakładka (osadzona) | Mała do średniej, osadzony w układzie, pełna szerokość rodzica | 1 | Zdefiniowany |
-| E4 | Dymek kontekstowy (Tooltip) | `.dn-tooltip` | Nakładka | Znikoma, dymek nad wyzwalaczem | 2 | Zdefiniowany |
-| E5 | Wskaźnik ładowania (Loader/Spinner) | `.dn-spinner` | Nakładka (osadzona) | Znikoma, 16×16 px | 1 | Zdefiniowany |
-| E6 | Centrum powiadomień | `.dn-panel-wysuwany` + `.dn-karta--pozycja` + `.dn-plakietka--stan` | Nakładka (kolumna boczna) | Duża, kolumna boczna 320–420 px, pełna wysokość obszaru roboczego | 3 | Wzorzec złożony |
+| E1 | Modal | `.dn-nakladka` + `.dn-modal` | Warstwa overlay | Duża, do 560 px szerokości, warstwa modalna pełnoekranowa | 3 | Zdefiniowany |
+| E2 | Powiadomienie (Toast) | `.dn-toast` | Warstwa overlay | Mała, 260–440 px szerokości, stos przy prawej krawędzi obszaru roboczego | 1 | Zdefiniowany |
+| E3 | Komunikat blokowy (Alert) | `.dn-alert` | Warstwa overlay (osadzona) | Mała do średniej, osadzony w układzie, pełna szerokość rodzica | 1 | Zdefiniowany |
+| E4 | Dymek kontekstowy (Tooltip) | `.dn-tooltip` | Warstwa overlay | Znikoma, dymek nad wyzwalaczem | 2 | Zdefiniowany |
+| E5 | Wskaźnik ładowania (Loader/Spinner) | `.dn-spinner` | Warstwa overlay (osadzona) | Znikoma, 16×16 px | 1 | Zdefiniowany |
+| E6 | Centrum powiadomień | `.dn-panel-wysuwany` + `.dn-karta--pozycja` + `.dn-plakietka--stan` | Warstwa overlay (kolumna boczna) | Duża, kolumna boczna 320–420 px, pełna wysokość obszaru roboczego | 3 | Wzorzec złożony |
 | F1 | Awatar | `.dn-awatar` | Tożsamość | Znikoma do małej, koło/kwadrat 28–48 px | 1 | Zdefiniowany |
 | F2 | Avatar Always On Display | `.dn-awatar` pływający + powierzchnia interakcji | Tożsamość | Mała w spoczynku, rozszerza się po aktywacji | 1 | Wzorzec złożony |
 | G1 | Ikona systemowa | `.dn-ikona` | Pomocniczy | Znikoma, 14–24 px | 1 | Zdefiniowany |
@@ -259,10 +259,10 @@ Podział na dziewięć kategorii porządkuje katalog wg funkcji komponentu w int
 | I2 | Menu progresywne | `.dn-btn--duch` + `.dn-karta--pozycja` | Ujawnianie | Znikoma w spoczynku (`Agent ▼`) | 2 | Wzorzec złożony |
 | I3 | Menu kebab | `.dn-btn-ikona` (ikona `wiecej`) + `.dn-karta` | Ujawnianie | Znikoma, kwadrat 36×36 px | 3 | Wzorzec złożony |
 | I4 | Menu hamburger | `.dn-btn-ikona` (ikona `menu`) + `.dn-karta` | Ujawnianie | Znikoma, kwadrat 36×36 px | 3 | Wzorzec złożony |
-| I5 | Panel popover | `.dn-karta` pływająca zakotwiczona przy wyzwalaczu | Ujawnianie | Mała do średniej, nakładka lekka | 3 | Wzorzec złożony |
+| I5 | Panel popover | `.dn-karta` pływająca zakotwiczona przy wyzwalaczu | Ujawnianie | Mała do średniej, warstwa overlay lekka | 3 | Wzorzec złożony |
 | I6 | Panel wysuwany | region `.dn-panel` jako rozszerzenie boczne | Ujawnianie | Średnia do dużej, kolumna boczna otwierana z prawej strony obszaru roboczego | 3 | Wzorzec złożony |
 | I7 | Znacznik kontekstowy | `.dn-plakietka--interaktywna` | Ujawnianie | Znikoma, pigułka w linii tekstu | 2 | Zdefiniowany |
-| I8 | Paleta poleceń | `.dn-paleta` (`.dn-input` + `.dn-karta--pozycja`) | Ujawnianie | Średnia, nakładka wyśrodkowana, wywoływana skrótem `Ctrl/Cmd + K` | 4 | Wzorzec złożony |
+| I8 | Paleta poleceń | `.dn-paleta` (`.dn-input` + `.dn-karta--pozycja`) | Ujawnianie | Średnia, warstwa overlay wyśrodkowana, wywoływana skrótem `Ctrl/Cmd + K` | 4 | Wzorzec złożony |
 | I9 | Pasek kontekstu ze znacznikami | rząd `.dn-plakietka--interaktywna` | Ujawnianie | Znikoma, jeden wiersz znaczników nad treścią kolumny | 1 | Wzorzec złożony |
 
 Dwadzieścia dwa z trzydziestu ośmiu komponentów mają odrębną klasę CSS gotową do użycia bez dalszej kompozycji („Zdefiniowany”). Szesnaście jest wzorcem złożonym — nazwanym i opisanym na poziomie produktowym w źródłach, lecz zbudowanym ze składników warstwy 3 (rozdz. 3) — dla nich karta komponentu w rozdziałach 9–15 podaje jawnie, z jakich komponentów zdefiniowanych się składa.
@@ -698,7 +698,7 @@ Rozróżnienie nazewnicze ważne dla dewelopera: stan wizualny „odziedziczony�
 
 **Przeznaczenie.** Stały, pionowy element interfejsu środowiska, wskazujący dostępne moduły (w TalkIn, WorkSpace, CodeStudio) lub sześć sekcji sterowania zespołem (w MultitaskingAI: Zespoły, Role, Kolejki, Orkiestracja, Harmonogram i automatyki, Monitor procesu). Widoczny niezależnie od tego, który moduł jest aktualnie otwarty w bieżącej karcie sesji — środowisko jest profilem widoczności modułów w tej nawigacji, nie pojemnikiem, do którego moduł należy wyłącznie.
 
-**Forma i waga.** Duża — pełna wysokość okna, szerokość stała (węższa niż obszar roboczy), zawsze widoczna, nigdy nakładka. Lista pozycji zbudowana z `.dn-karta--pozycja`: każda pozycja to wiersz z odstępem `--dn-od-2`/`--dn-od-3`, rozdzielony od kolejnej cienką kreską dolną, nie osobną obwódką.
+**Forma i waga.** Duża — pełna wysokość okna, szerokość stała (węższa niż obszar roboczy), zawsze widoczna, nigdy warstwa overlay. Lista pozycji zbudowana z `.dn-karta--pozycja`: każda pozycja to wiersz z odstępem `--dn-od-2`/`--dn-od-3`, rozdzielony od kolejnej cienką kreską dolną, nie osobną obwódką.
 
 **Warianty.**
 
@@ -839,7 +839,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 
 **Przeznaczenie.** Udostępnia krótką listę akcji lub ustawień powiązanych z konkretnym elementem (wiersz, karta, okno operacyjne), bez opuszczania bieżącego widoku. Występuje w platformie w dwóch odmiennych zastosowaniach o wspólnej formie: menu akcji pozycji (wyzwalane ikoną `wiecej`) oraz uproszczone menu kontekstowe okna operacyjnego, udostępniające szybką zmianę konfiguracji bieżącej sesji bez otwierania pełnego okna konfiguracji.
 
-**Forma i waga.** Mała do średniej — pływająca nakładka zakotwiczona przy wyzwalaczu (nie na środku ekranu jak Modal), szerokość dopasowana do treści najdłuższej pozycji, wysokość wg liczby pozycji. Zbudowana z tych samych elementów co Karta (rozdz. 10.1): tło `--dn-panel`, cień `--dn-cien-3` (nie `--dn-cien-lg` właściwy Modalowi — waga wizualna mniejsza), promień narożnika `--dn-r-md`.
+**Forma i waga.** Mała do średniej — pływająca warstwa overlay zakotwiczona przy wyzwalaczu (nie na środku ekranu jak Modal), szerokość dopasowana do treści najdłuższej pozycji, wysokość wg liczby pozycji. Zbudowana z tych samych elementów co Karta (rozdz. 10.1): tło `--dn-panel`, cień `--dn-cien-3` (nie `--dn-cien-lg` właściwy Modalowi — waga wizualna mniejsza), promień narożnika `--dn-r-md`.
 
 **Warianty.**
 
@@ -859,7 +859,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 | Ładowanie | Pozycje menu zależne od danych pobieranych asynchronicznie mogą wyświetlać Wskaźnik ładowania zamiast listy do czasu jej wypełnienia |
 | Błąd | Nie dotyczy samego menu — błąd wykonania akcji wybranej z menu komunikowany Powiadomieniem po zamknięciu menu |
 
-**Zachowanie po interakcji.** Kliknięcie wyzwalacza otwiera menu przy nim zakotwiczone. Kliknięcie poza obszarem menu, klawisz Escape lub wybór pozycji zamyka je. Wybór pozycji wyzwala powiązaną akcję i zamyka menu. Menu nigdy nie przesuwa ani nie przeładowuje reszty widoku — jest nakładką lekką, tymczasową.
+**Zachowanie po interakcji.** Kliknięcie wyzwalacza otwiera menu przy nim zakotwiczone. Kliknięcie poza obszarem menu, klawisz Escape lub wybór pozycji zamyka je. Wybór pozycji wyzwala powiązaną akcję i zamyka menu. Menu nigdy nie przesuwa ani nie przeładowuje reszty widoku — jest lekką, tymczasową warstwą overlay.
 
 **Gdzie używany.** Ikona `wiecej` na wierszach Tabeli i na Kartach pozycji w całej platformie (menu akcji); okno operacyjne aplikacji — szybka zmiana konfiguracji sesji (Model konfiguracji, rozdz. 3.1) jako skrót do tego samego modelu konfiguracji, co pełne okno konfiguracji otwierane ze strony głównej.
 
@@ -1142,7 +1142,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 
 ---
 
-## 11. Karty komponentów — Informacja zwrotna i nakładki
+## 11. Karty komponentów — Informacja zwrotna i warstwy overlay
 
 ### 11.1. Modal
 
@@ -1150,14 +1150,14 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 |---|---|
 | **Nazwa** | Modal (okno modalne) |
 | **Klasa bazowa** | `.dn-nakladka` (tło) + `.dn-modal` (okno) |
-| **Kategoria** | E — Informacja zwrotna i nakładki |
+| **Kategoria** | E — Informacja zwrotna i warstwy overlay |
 | **Status** | Zdefiniowany |
 | **Warstwa widoczności** | 3 |
 | **Sposób wywołania** | Akcja wywołująca — kliknięcie kafla, przycisku akcji o dużej wadze lub pozycji menu |
 
-**Przeznaczenie.** Przerywa bieżący widok nakładką wymagającą uwagi lub decyzji użytkownika przed powrotem do pracy — konfiguracja uruchamiana z okna operacyjnego, potwierdzenie akcji o dużej wadze, kreator tworzenia komponentu własnego.
+**Przeznaczenie.** Przerywa bieżący widok warstwą modalną wymagającą uwagi lub decyzji użytkownika przed powrotem do pracy — konfiguracja uruchamiana z okna operacyjnego, potwierdzenie akcji o dużej wadze, kreator tworzenia komponentu własnego.
 
-**Forma i waga.** Duża — nakładka pełnoekranowa (`.dn-nakladka`, tło półprzezroczyste `rgba` przyciemniające resztę widoku) z wyśrodkowanym oknem o maksymalnej szerokości 560 px i maksymalnej wysokości 92% wysokości ekranu, promień narożnika 14 px (`--dn-r-lg`), cień `--dn-cien-lg` — największy cień w systemie, zarezerwowany dla elementu o najwyższej wadze wizualnej spośród nakładek.
+**Forma i waga.** Duża — warstwa modalna pełnoekranowa (`.dn-nakladka`, tło półprzezroczyste `rgba` przyciemniające resztę widoku) z wyśrodkowanym oknem o maksymalnej szerokości 560 px i maksymalnej wysokości 92% wysokości ekranu, promień narożnika 14 px (`--dn-r-lg`), cień `--dn-cien-lg` — największy cień w systemie, zarezerwowany dla elementu o najwyższej wadze wizualnej spośród warstw overlay.
 
 **Warianty.** Brak nazwanych wariantów CSS — jedna forma okna; różnicowana wyłącznie treścią (formularz konfiguracji, potwierdzenie, kreator wielokrokowy zbudowany z Zakładek lub kroków pionowych).
 
@@ -1182,7 +1182,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 | Ładowanie | Treść modala zastąpiona Wskaźnikiem ładowania na czas przygotowania danych (np. podgląd przed potwierdzeniem) |
 | Błąd | Komunikat blokowy wariantu `--blad` (rozdz. 11.3) osadzony w treści modala, nad stopką z akcjami |
 
-**Zachowanie po interakcji.** Otwiera się w reakcji na akcję wywołującą (kliknięcie kafla, przycisku „Usuń”, wejście w kreator). Zamyka się przez kontrolkę zamknięcia w nagłówku, klawisz Escape, kliknięcie w nakładkę poza oknem lub przez akcję w stopce (np. „Anuluj”/„Zapisz”). Nakładka blokuje interakcję z resztą widoku wyłącznie na czas otwarcia — nie jest to blokada trwała, użytkownik zawsze ma dostępną drogę zamknięcia.
+**Zachowanie po interakcji.** Otwiera się w reakcji na akcję wywołującą (kliknięcie kafla, przycisku „Usuń”, wejście w kreator). Zamyka się przez kontrolkę zamknięcia w nagłówku, klawisz Escape, kliknięcie w warstwę modalną poza oknem lub przez akcję w stopce (np. „Anuluj”/„Zapisz”). Warstwa modalna blokuje interakcję z resztą widoku wyłącznie na czas otwarcia — nie jest to blokada trwała, użytkownik zawsze ma dostępną drogę zamknięcia.
 
 **Gdzie używany.** Okno konfiguracji uruchamiane z okna operacyjnego; potwierdzenia akcji o dużej wadze; kreatory tworzenia komponentu własnego po kliknięciu kafla strefy 2 strony głównej (Automations, Agents, Workspace, Assistant).
 
@@ -1194,7 +1194,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 |---|---|
 | **Nazwa** | Powiadomienie (Toast) |
 | **Klasa bazowa** | `.dn-toast` (w kontenerze `.dn-toasty`) |
-| **Kategoria** | E — Informacja zwrotna i nakładki |
+| **Kategoria** | E — Informacja zwrotna i warstwy overlay |
 | **Status** | Zdefiniowany |
 | **Warstwa widoczności** | 1 |
 | **Sposób wywołania** | Zdarzenie systemowe — pojawia się samoczynnie po zakończeniu operacji, bez interakcji użytkownika |
@@ -1222,7 +1222,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 | Hover (nad kontrolką zamknięcia) | Kontrolka zamknięcia przechodzi z `--dn-na-marce-3` na pełną krycie `--dn-na-marce` |
 | Wyłączony / ładowanie / błąd formularza | Nie dotyczy — Powiadomienie samo w sobie nie ma tych stanów, jego wariant `--blad` komunikuje błąd innej operacji, nie własny |
 
-**Zachowanie po interakcji.** Pojawia się samoczynnie w reakcji na zdarzenie systemowe (zapis, zakończenie procesu). Znika samoczynnie po czasie ekspozycji lub natychmiast po kliknięciu kontrolki zamknięcia. Nie blokuje interakcji z resztą widoku — jest wyłącznie nakładką informacyjną, nigdy wymogiem reakcji.
+**Zachowanie po interakcji.** Pojawia się samoczynnie w reakcji na zdarzenie systemowe (zapis, zakończenie procesu). Znika samoczynnie po czasie ekspozycji lub natychmiast po kliknięciu kontrolki zamknięcia. Nie blokuje interakcji z resztą widoku — jest wyłącznie informacyjną warstwą overlay, nigdy wymogiem reakcji.
 
 **Gdzie używany.** Potwierdzenie zapisu profilu izolacji (System wizualny, rozdz. 12.3, krok 4 przykładowego przepływu); zakończenie procesu automatyki; komunikaty funkcji globalnej Mobile.
 
@@ -1234,7 +1234,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 |---|---|
 | **Nazwa** | Komunikat blokowy (Alert / inline banner) |
 | **Klasa bazowa** | `.dn-alert` |
-| **Kategoria** | E — Informacja zwrotna i nakładki (osadzona, nie pływająca) |
+| **Kategoria** | E — Informacja zwrotna i warstwy overlay (osadzona, nie pływająca) |
 | **Status** | Zdefiniowany |
 | **Warstwa widoczności** | 1 |
 | **Sposób wywołania** | Widoczny bez interakcji w układzie okna przez cały czas trwania sytuacji, którą opisuje |
@@ -1266,7 +1266,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 |---|---|
 | **Nazwa** | Dymek kontekstowy (Tooltip) |
 | **Klasa bazowa** | `.dn-tooltip` |
-| **Kategoria** | E — Informacja zwrotna i nakładki |
+| **Kategoria** | E — Informacja zwrotna i warstwy overlay |
 | **Status** | Zdefiniowany |
 | **Warstwa widoczności** | 2 |
 | **Sposób wywołania** | Najechanie kursorem lub fokus klawiaturowy na wyzwalaczu, w tym na znaczniku `[?]` |
@@ -1298,7 +1298,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 |---|---|
 | **Nazwa** | Wskaźnik ładowania (Loader / Spinner) |
 | **Klasa bazowa** | `.dn-spinner` |
-| **Kategoria** | E — Informacja zwrotna i nakładki (osadzony) |
+| **Kategoria** | E — Informacja zwrotna i warstwy overlay (osadzony) |
 | **Status** | Zdefiniowany |
 | **Warstwa widoczności** | 1 |
 | **Sposób wywołania** | Widoczny bez interakcji na czas trwania operacji, którą sygnalizuje |
@@ -1321,7 +1321,7 @@ Każda nowa karta sesji otrzymuje domyślnie odrębny układ okien, odrębną hi
 |---|---|
 | **Nazwa** | Centrum powiadomień |
 | **Wzorzec** | `.dn-panel-wysuwany` (Panel wysuwany, 15.6) + `.dn-karta--pozycja` (pozycje zdarzeń) + `.dn-plakietka--stan` (wyzwalacz z licznikiem) |
-| **Kategoria** | E — Informacja zwrotna i nakładki |
+| **Kategoria** | E — Informacja zwrotna i warstwy overlay |
 | **Status** | Wzorzec złożony |
 | **Warstwa widoczności** | 3 |
 | **Sposób wywołania** | Kliknięcie plakietki powiadomień z licznikiem w pasku kontekstu; zamknięcie kontrolką zamknięcia, klawiszem Escape albo kliknięciem poza kolumną |
@@ -1949,23 +1949,23 @@ Kategoria I obejmuje komponenty realizujące regułę warstw widoczności (rozdz
 | **Kategoria** | I — Ujawnianie funkcjonalności |
 | **Status** | Wzorzec złożony |
 | **Warstwa widoczności** | 4 |
-| **Sposób wywołania** | Skrót klawiszowy `Ctrl/Cmd + K`; zamknięcie klawiszem Escape lub kliknięciem poza obszarem nakładki |
+| **Sposób wywołania** | Skrót klawiszowy `Ctrl/Cmd + K`; zamknięcie klawiszem Escape lub kliknięciem poza obszarem warstwy overlay |
 
 **Przeznaczenie.** Udostępnia jednym krokiem każde miejsce i każdą funkcję platformy — okno operacyjne, moduł, środowisko, kartę sesji, ustawienie, akcję kontekstu bieżącego oraz operację ekspercką, tryb administracyjny i narzędzie diagnostyczne niskiego poziomu, które nie mają własnej reprezentacji graficznej w interfejsie. Jest realizacją zasady jednego kliknięcia (rozdz. 3a) dla warstwy 4: funkcja niewidoczna w interfejsie pozostaje osiągalna jednym skrótem klawiszowym i jednym wpisanym słowem. Paleta poleceń jest jedynym klawiaturowym punktem wejścia tego rodzaju w całej platformie — obowiązuje w każdym module, w każdym środowisku i w każdej funkcji globalnej pod tym samym skrótem `Ctrl/Cmd + K`. Użytkownik podstawowy nie widzi elementów warstwy 4 — paleta udostępnia wyłącznie funkcje objęte konfiguracją jego roli.
 
-**Forma i waga.** Średnia — nakładka wyśrodkowana w obszarze roboczym, szerokość 480–640 px, maksymalna wysokość 60% wysokości ekranu, tło `--dn-panel`, cień `--dn-cien-lg`, promień `--dn-r-lg`. W spoczynku nie zajmuje żadnego miejsca w układzie i nie ma widocznego wyzwalacza graficznego; jedyną dopuszczalną reprezentacją spoczynkową jest podpowiedź skrótu `Ctrl/Cmd + K` w pasku albo kolumnie stanu środowiska (warstwa 1), której kliknięcie otwiera paletę.
+**Forma i waga.** Średnia — warstwa overlay wyśrodkowana w obszarze roboczym, szerokość 480–640 px, maksymalna wysokość 60% wysokości ekranu, tło `--dn-panel`, cień `--dn-cien-lg`, promień `--dn-r-lg`. W spoczynku nie zajmuje żadnego miejsca w układzie i nie ma widocznego wyzwalacza graficznego; jedyną dopuszczalną reprezentacją spoczynkową jest podpowiedź skrótu `Ctrl/Cmd + K` w pasku albo kolumnie stanu środowiska (warstwa 1), której kliknięcie otwiera paletę.
 
 **Elementy składowe.**
 
 | Element | Rola | Forma |
 |---|---|---|
-| Pole zapytania | Przyjmuje frazę wyszukiwania; przyjmuje fokus od chwili otwarcia | `.dn-input` w nagłówku nakładki, pełna szerokość |
+| Pole zapytania | Przyjmuje frazę wyszukiwania; przyjmuje fokus od chwili otwarcia | `.dn-input` w nagłówku warstwy overlay, pełna szerokość |
 | Znacznik zakresu | Wskazuje zakres wyników obowiązujący dla wpisanej frazy | Znacznik kontekstowy (15.7) po lewej stronie pola zapytania |
 | Prefiks trybu | Zawęża zakres wyników jednym znakiem wiodącym: `>` polecenie, `@` symbol, `#` plik lub zasób, `:` wiersz, `/` moduł | Znak wiodący we frazie, odzwierciedlony w znaczniku zakresu |
 | Lista wyników | Prezentuje dopasowania w kolejności trafności; dopasowanie rozmyte | Lista `.dn-karta--pozycja`, przewijana niezależnie |
 | Wiersz wyniku | Nazwa funkcji lub elementu, jej umiejscowienie w platformie i przypisany jej skrót klawiszowy | Pozycja listy z trzema polami tekstowymi |
 | Sekcja ostatnio używanych | Lista funkcji użytych ostatnio, prezentowana przy pustym zapytaniu | Lista `.dn-karta--pozycja` w porządku od najnowszej |
-| Wiersz podpowiedzi klawiszy | Objaśnienie klawiszy nawigacji: strzałki, Enter, Escape | Wiersz tekstu pomocniczego zamykający nakładkę, poniżej listy wyników |
+| Wiersz podpowiedzi klawiszy | Objaśnienie klawiszy nawigacji: strzałki, Enter, Escape | Wiersz tekstu pomocniczego zamykający warstwę overlay, poniżej listy wyników |
 
 **Warianty.**
 
@@ -1988,9 +1988,9 @@ Kategoria I obejmuje komponenty realizujące regułę warstw widoczności (rozdz
 | Ładowanie | Wskaźnik ładowania (11.5) w miejscu listy wyników do czasu odebrania dopasowań |
 | Błąd | Komunikat blokowy (11.3) wariantu `--blad` w miejscu listy, z akcją ponowienia |
 
-**Zachowanie po interakcji.** Otwarcie skrótem `Ctrl/Cmd + K` ustawia fokus w polu zapytania. Wskazanie wyniku i jego zatwierdzenie zamyka nakładkę i wykonuje funkcję albo przenosi do wskazanego miejsca platformy. Nakładka nie przerywa procesów w toku i nie zmienia zawartości kolumn układu do chwili wykonania wybranej funkcji.
+**Zachowanie po interakcji.** Otwarcie skrótem `Ctrl/Cmd + K` ustawia fokus w polu zapytania. Wskazanie wyniku i jego zatwierdzenie zamyka warstwę overlay i wykonuje funkcję albo przenosi do wskazanego miejsca platformy. Warstwa overlay nie przerywa procesów w toku i nie zmienia zawartości kolumn układu do chwili wykonania wybranej funkcji.
 
-**Relacja do wyszukiwarki funkcji.** Wyszukiwarka funkcji nie jest odrębnym komponentem — jest wariantem zakresu wyników palety poleceń obejmującym warstwę 4: operacje eksperckie, tryb administracyjny i narzędzia diagnostyczne niskiego poziomu. Platforma ma jedną nakładkę klawiaturową i jeden skrót `Ctrl/Cmd + K`; nazwa „wyszukiwarka funkcji" oznacza w dokumentacji sposób dostępu do warstwy 4 realizowany przez tę nakładkę, nigdy drugą nakładkę o własnym skrócie i własnej formie. Nazwa komponentu w katalogu, w makietach i w tabelach elementów okna brzmi **Paleta poleceń**.
+**Relacja do wyszukiwarki funkcji.** Wyszukiwarka funkcji nie jest odrębnym komponentem — jest wariantem zakresu wyników palety poleceń obejmującym warstwę 4: operacje eksperckie, tryb administracyjny i narzędzia diagnostyczne niskiego poziomu. Platforma ma jedną klawiaturową warstwę overlay i jeden skrót `Ctrl/Cmd + K`; nazwa „wyszukiwarka funkcji" oznacza w dokumentacji sposób dostępu do warstwy 4 realizowany przez tę warstwę overlay, nigdy drugą warstwę overlay o własnym skrócie i własnej formie. Nazwa komponentu w katalogu, w makietach i w tabelach elementów okna brzmi **Paleta poleceń**.
 
 **Gdzie używany.** Dostępna w każdym module każdego środowiska i w każdej funkcji globalnej, niezależnie od otwartego okna operacyjnego i bieżącej karty sesji: powłoki środowisk TalkIn, WorkSpace, CodeStudio i MultitaskingAI, wszystkie okna operacyjne modułów, okno konfiguracji, okno Ustawień, funkcja globalna Mobile.
 
@@ -2124,7 +2124,7 @@ Zasada zero blokad, obowiązująca dla wszystkich kart komponentów w rozdziała
 | Sposób wywołania | Pole karty komponentu wskazujące, jaka interakcja ujawnia komponent — brak interakcji, kliknięcie wyzwalacza, skrót klawiszowy albo polecenie języka naturalnego |
 | Układ pionowy (podział lewa–prawa) | Kanoniczne rozmieszczenie okien platformy w kolumnach sąsiadujących poziomo; regulacji podlega wyłącznie szerokość kolumn |
 | Okno pomocnicze | Okno otwierane jako rozszerzenie boczne — kolejna kolumna po prawej stronie obszaru roboczego (Panel wysuwany, rozdz. 15.6) |
-| Paleta poleceń | Jedyna klawiaturowa nakładka platformy, wywoływana skrótem `Ctrl/Cmd + K` — zob. rozdz. 15.8 |
+| Paleta poleceń | Jedyna klawiaturowa warstwa overlay platformy, wywoływana skrótem `Ctrl/Cmd + K` — zob. rozdz. 15.8 |
 | Wyszukiwarka funkcji | Wariant zakresu wyników palety poleceń obejmujący warstwę 4; sposób dostępu do funkcji eksperckich, nie odrębny komponent — zob. rozdz. 15.8 |
 | Centrum powiadomień | Jedyny mechanizm powiadamiania platformy — kolumna boczna z rejestrem zdarzeń, zob. rozdz. 11.6 |
 | Magistrala kontekstu | Mechanizm przekazywania artefaktu między modułami — zob. `interfejs-uzytkownika/przeplyw-okien.md`, rozdz. 6a |
@@ -2249,4 +2249,4 @@ Referencja 1:1 z `components.css`, do użytku dewelopera przy implementacji.
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

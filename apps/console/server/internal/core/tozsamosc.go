@@ -1,4 +1,4 @@
-// Plik składa tożsamość modelu z danych katalogu, zamieniając ją zamiast dołączać do ustawień fabrycznych. Bierze kategorie z katalogu i treść z osi platformy, modelu i konta, układa warstwy silnika nakładki i oddaje prompt wraz z trybem.
+// Plik składa tożsamość modelu z danych katalogu, zamieniając ją zamiast dołączać do ustawień fabrycznych. Bierze kategorie z katalogu i treść z osi platformy, modelu i konta, układa warstwy mechanizmu składania promptu (injection) i oddaje prompt wraz z trybem.
 package core
 
 import (
@@ -18,7 +18,7 @@ type KatalogTozsamosci interface {
 	Dokumenty(ctx context.Context, os shared.ConfigAxis, bytOsi string) ([]shared.IdentityDocument, error)
 }
 
-// ZapytanieTozsamosci opisuje, DLA CZEGO liczona jest nakładka: dla jakiego
+// ZapytanieTozsamosci opisuje, DLA CZEGO liczona jest warstwa overlay: dla jakiego
 // modelu i jakiego konta. Puste wskazanie znaczy „ta oś nie obowiązuje”, nie
 // „brak wyniku” — zostaje wtedy sama oś platformy.
 type ZapytanieTozsamosci struct {
@@ -31,17 +31,17 @@ type ZapytanieTozsamosci struct {
 	TrybDomyslny shared.IdentityMode
 }
 
-// SkladaczTozsamosci buduje nakładkę obowiązującą z wierszy katalogu i treści. Ta sama konfiguracja daje bajtowo ten sam prompt, bo porządek jest w całości wyznaczony danymi, nigdy kolejnością odczytu z mapy.
+// SkladaczTozsamosci buduje obowiązującą warstwę overlay z wierszy katalogu i treści. Ta sama konfiguracja daje bajtowo ten sam prompt, bo porządek jest w całości wyznaczony danymi, nigdy kolejnością odczytu z mapy.
 type SkladaczTozsamosci struct {
 	katalog KatalogTozsamosci
 }
 
-// NowySkladaczTozsamosci wiąże składacz z katalogiem, tworząc obiekt gotowy do złożenia nakładki obowiązującej.
+// NowySkladaczTozsamosci wiąże składacz z katalogiem, tworząc obiekt gotowy do złożenia obowiązującej warstwy overlay.
 func NowySkladaczTozsamosci(katalog KatalogTozsamosci) *SkladaczTozsamosci {
 	return &SkladaczTozsamosci{katalog: katalog}
 }
 
-// Zloz zwraca nakładkę obowiązującą: tryb, warstwy w kolejności krytyczności, złożony prompt, jego odcisk oraz wykaz kategorii obowiązkowych bez treści. Brak katalogu, treści albo kategorii nie wstrzymuje niczego — wynikiem jest pusty prompt.
+// Zloz zwraca obowiązującą warstwę overlay: tryb, warstwy w kolejności krytyczności, złożony prompt, jego odcisk oraz wykaz kategorii obowiązkowych bez treści. Brak katalogu, treści albo kategorii nie wstrzymuje niczego — wynikiem jest pusty prompt.
 func (s *SkladaczTozsamosci) Zloz(ctx context.Context, z ZapytanieTozsamosci) (shared.IdentityEffectiveGetResponse, error) {
 	if s == nil || s.katalog == nil {
 		return pustaTozsamosc(z.TrybDomyslny), nil
@@ -54,7 +54,7 @@ func (s *SkladaczTozsamosci) Zloz(ctx context.Context, z ZapytanieTozsamosci) (s
 	if err != nil {
 		return shared.IdentityEffectiveGetResponse{}, err
 	}
-	return zlozNakladke(kategorie, tresci, z.TrybDomyslny), nil
+	return zlozOverlay(kategorie, tresci, z.TrybDomyslny), nil
 }
 
 // tresciOsi zbiera treści trzech osi w kolejności od najszerszej. Oś bez

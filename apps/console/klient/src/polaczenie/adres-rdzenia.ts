@@ -1,12 +1,12 @@
 // Adres rdzenia: ścieżka WebSocket i port nasłuchu.
 
-// Równa `SciezkaGniazdaDomyslna` z `transport/ustawienia.go` w rdzeniu.
+// Równa `SciezkaGniazdaDomyslna` z `transport/settings.go` w rdzeniu.
 const SCIEZKA_GNIAZDA = '/ws';
 
-// Równy `PortDomyslny` z `konfiguracja/ustawienia.go` w rdzeniu.
+// Równy `PortDomyslny` z `konfiguracja/settings.go` w rdzeniu.
 const PORT_RDZENIA_LOKALNEGO = 17870;
 
-// Równy `ParametrSekretu` z `transport/ustawienia.go` w rdzeniu.
+// Równy `ParametrSekretu` z `transport/settings.go` w rdzeniu.
 const PARAMETR_SEKRETU = 'sekret';
 
 export function adresRdzeniaLokalnego(port: number = PORT_RDZENIA_LOKALNEGO): string {
@@ -42,6 +42,26 @@ export function adresGniazdaRdzenia(adresHttp: string): string | null {
   }
 }
 
+const KLUCZ_WSKAZANIA_SESJI = 'danaco.wskazanie-rdzenia';
+
+function wskazanieZSesji(): string | null {
+  try {
+    const wartosc = globalThis.sessionStorage.getItem(KLUCZ_WSKAZANIA_SESJI);
+    return wartosc !== null && wartosc !== '' ? wartosc : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Zapamiętuje wskazanie przyjęte przez powłokę, by przeładowanie okna łączyło z nowym rdzeniem. */
+export function zapamietajWskazanieRdzenia(adresHttp: string): void {
+  try {
+    globalThis.sessionStorage.setItem(KLUCZ_WSKAZANIA_SESJI, adresHttp);
+  } catch {
+    /* brak magazynu sesji: zostaje zachowanie sprzed zmiany (restart powłoki) */
+  }
+}
+
 /**
  * Wskazanie rdzenia podane przez powłokę desktopową przed wczytaniem strony.
  * Strona z pakietu powłoki ma pochodzenie `tauri://localhost`, z którego nie da
@@ -49,8 +69,10 @@ export function adresGniazdaRdzenia(adresHttp: string): string | null {
  * Pustka znaczy: strona stoi poza powłoką albo powłoka wskazania nie ma.
  */
 export function adresGniazdaOdPowloki(): string | null {
-  const most = globalThis as { DanacoAdresRdzenia?: string };
-  const adres = most.DanacoAdresRdzenia ?? '';
+  const globalne = globalThis as { DanacoAdresRdzenia?: string };
+  // Wskazanie przyjęte w tej sesji okna bije skrypt wstępny, którego treść jest
+  // stała od utworzenia okna — inaczej `location.reload()` wracałby do starego rdzenia.
+  const adres = wskazanieZSesji() ?? globalne.DanacoAdresRdzenia ?? '';
   return adres === '' ? null : adresGniazdaRdzenia(adres);
 }
 
@@ -59,8 +81,8 @@ export function adresGniazdaOdPowloki(): string | null {
  * rdzenia. Pustka znaczy stronę poza powłoką albo rdzeń bez sekretu.
  */
 export function sekretNawiazaniaOdPowloki(): string | null {
-  const most = globalThis as { DanacoSekretNawiazania?: unknown };
-  const sekret = most.DanacoSekretNawiazania;
+  const globalne = globalThis as { DanacoSekretNawiazania?: unknown };
+  const sekret = globalne.DanacoSekretNawiazania;
   return typeof sekret === 'string' && sekret !== '' ? sekret : null;
 }
 

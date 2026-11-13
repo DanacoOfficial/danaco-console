@@ -76,7 +76,7 @@ WorkSpace pozwala **skonfigurować rozdzielenie kontekstu, instrukcji i pamięci
 |---|---|---|
 | Repozytorium centralne, wieloprojektowe | Library | Project Library jest odpowiednikiem ograniczonym do jednego projektu; magazyn wspólny należy do modułu Library |
 | Zaawansowana edycja i przekształcanie treści dokumentów (korekta, styl, streszczenia) | Studio | WorkSpace przechowuje i wersjonuje dokument; operacje redakcyjne AI to natywny mechanizm Studio |
-| Budowa i harmonogramowanie procesów automatycznych | Automations | WorkSpace *wiąże* projekt z gotową automatyką; silnik harmonogramów należy do Automations |
+| Budowa i harmonogramowanie procesów automatycznych | Automations | WorkSpace *wiąże* projekt z gotową automatyką; wykonawca harmonogramów należy do Automations |
 | Tworzenie i globalna konfiguracja agentów | Agents | WorkSpace *przypisuje* istniejących agentów; ich budowa i uprawnienia platformowe to moduł Agents |
 | Kod źródłowy, kontrola wersji repozytoriów, budowanie | Developer / Terminal | Wersjonowanie w WorkSpace dotyczy dokumentów i notatek, nie kodu |
 | Grafika, generowanie i edycja obrazów | Design | WorkSpace odbiera i przechowuje artefakty wizualne, nie generuje ich |
@@ -532,7 +532,7 @@ Zestawienie kluczowych elementów interfejsu modułu, element po elemencie, wg s
 | Pasek postępu projektu | Pasek wypełnienia poziomego | Wizualizacja procentowego ukończenia zadań projektu | Cienki pasek pełnej szerokości panelu | 0–100%, kolor złoty wypełnienia | Aktualizuje się automatycznie po zmianie statusu zadania | Project Dashboard | 1 | Widoczny bez interakcji |
 | Pole wgrywania plików | Strefa przeciągnij-i-upuść z obrysem przerywanym | Wgranie nowego pliku do Project Library | Duży obszar w pustym stanie eksploratora | pusty (zachęta), najechanie pliku (podświetlenie), wgrywanie (pasek postępu) | Upuszczenie pliku rozpoczyna wgrywanie i dodaje pozycję do listy | Project Library | 1 | Widoczne bez interakcji — obszar eksploratora przyjmuje upuszczone pliki |
 | Menu kontekstowe pliku (`⋯`) | Przycisk ikonowy `.dn-btn-ikona` 36×36 px | Dostęp do akcji na pojedynczym pliku (podgląd, wersje, tagi, usuń, wyślij do modułu) | Mała ikona | domyślny, hover, otwarte (rozwinięta lista) | Otwiera listę akcji kontekstowych | Project Library | 3 | Menu kebab (`⋮`) przy pozycji pliku |
-| Modal potwierdzenia | `.dn-modal` z nakładką `.dn-nakladka` | Dodatkowe sygnalizowanie wagi akcji nieodwracalnej (np. usunięcie projektu); ustawienie konfiguracyjne Operatora, nie bramka domyślna | Duży panel wyśrodkowany | otwarty / zamknięty | Domyślnie akcja wykonuje się od razu, z dostępnym „Cofnij" po wykonaniu; gdy Operator włączy to ustawienie, modal poprzedza wykonanie | Project Dashboard (usuń, zarchiwizuj) | 4 | Ustawienie konfiguracyjne Operatora w oknie konfiguracji — element niewidoczny dla użytkownika podstawowego |
+| Modal potwierdzenia | `.dn-modal` z warstwą modalną `.dn-nakladka` | Dodatkowe sygnalizowanie wagi akcji nieodwracalnej (np. usunięcie projektu); ustawienie konfiguracyjne Operatora, nie bramka domyślna | Duży panel wyśrodkowany | otwarty / zamknięty | Domyślnie akcja wykonuje się od razu, z dostępnym „Cofnij" po wykonaniu; gdy Operator włączy to ustawienie, modal poprzedza wykonanie | Project Dashboard (usuń, zarchiwizuj) | 4 | Ustawienie konfiguracyjne Operatora w oknie konfiguracji — element niewidoczny dla użytkownika podstawowego |
 | Pole wyszukiwania | `.dn-input` z ikoną lupy | Filtrowanie listy (plików, wpisów pamięci, agentów, zadań) | Pole tekstowe, pełna szerokość kolumny | pusty, wpisywanie, z wynikami, brak wyników | Filtruje listę na żywo podczas wpisywania | Context Memory, Project Library, Agent Manager, Project Dashboard | 2 | Ikona lupy w pasku okna; pole zwija się po wyczyszczeniu zapytania |
 | Paleta poleceń | `.dn-paleta`, wywołanie `Ctrl/Cmd + K` | Przejście do dowolnego okna, elementu lub akcji z klawiatury | Nakładka wyśrodkowana z polem i listą trafień | zamknięta, otwarta, wyniki rozmyte, brak wyników | Wybór pozycji wykonuje akcję lub otwiera element | Wszystkie okna modułu | 4 | Skrót klawiszowy `Ctrl/Cmd + K` — wyszukiwarka funkcji obejmująca również operacje eksperckie |
 | Wskaźnik zajętości (pamięć/pojemność) | Mały pasek lub pierścień procentowy | Orientacyjna informacja o wykorzystaniu limitu | Bardzo mały element, róg panelu | poniżej progu / blisko limitu (kolor ostrzegawczy) | Najechanie pokazuje wartość liczbową w dymku | Context Memory, Project Library | 1 | Widoczny bez interakcji — wskaźnik w rogu panelu; wartość liczbowa w dymku po najechaniu |
@@ -769,7 +769,7 @@ Konwencja pozycji: **nazwa** · co robi · zależności (biblioteki Go rdzenia /
 | B11 | Zadania cykliczne | Definiuje powtarzalność (dzienna, tygodniowa, reguła RRULE) | `arran4/golang-ical` (RRULE); scheduler Go |
 | B12 | Przypisanie wykonawcy (agent/użytkownik) | Wskazuje agenta z Agent Managera lub użytkownika jako odpowiedzialnego; zlecenie realizacji wprost z karty zadania | Powiązanie z Agent Manager; Chat Window jako kanał zlecenia, Execution Loop Window jako kanał nadzoru |
 | B13 | Śledzenie czasu | Rejestruje czas pracy nad zadaniem (ręcznie lub stoperem); raport sumaryczny | Encja `time_entry`; agregacja w Go |
-| B14 | Automatyzacje tablicy | Reguły „gdy status = X, wykonaj Y" (przenieś, przypisz, oznacz), lokalnie lub przez powiązanie z Automations | Silnik reguł Go; powiązanie z modułem Automations |
+| B14 | Automatyzacje tablicy | Reguły „gdy status = X, wykonaj Y" (przenieś, przypisz, oznacz), lokalnie lub przez powiązanie z Automations | Ewaluator reguł Go; powiązanie z modułem Automations |
 
 ### Grupa C — Notatki, wiki i baza wiedzy
 
@@ -898,7 +898,7 @@ Konwencja pozycji: **nazwa** · co robi · zależności (biblioteki Go rdzenia /
 | K2 | Dashboard metryk projektu | Kafle: zadania wg statusu, obłożenie wykonawców, tempo, zbliżające się terminy | Zapytania agregujące SQLite |
 | K3 | Wykres wypalania | Wizualizuje postęp iteracji w czasie | Szereg czasowy z logu zadań |
 | K4 | Raport obciążenia wykonawców | Rozkład zadań i czasu na agentów i użytkowników | Agregacja `time_entry` + przypisań |
-| K5 | Reguły automatyczne projektu | „Gdy zdarzenie X → akcja Y" lokalnie, bez modułu Automations | Silnik reguł Go; log wykonania |
+| K5 | Reguły automatyczne projektu | „Gdy zdarzenie X → akcja Y" lokalnie, bez modułu Automations | Ewaluator reguł Go; log wykonania |
 | K6 | Cykliczne migawki stanu | Zapisuje okresową migawkę projektu do audytu i porównań | `robfig/cron`; snapshot do Project Library |
 | K7 | Cele i wskaźniki | Śledzi mierzalne cele projektu z procentem realizacji | Encja `goal`; agregacja |
 | K8 | Objaśnienia kontekstowe `[?]` | Przy każdym ustawieniu dymek wyjaśniający działanie i wpływ na aplikację | Mechanizm `.dn-tooltip`; treść jako część definicji ustawienia |
@@ -932,4 +932,4 @@ Wszystko poniżej ustawia Operator z okna konfiguracji (strefa 3 strony główne
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

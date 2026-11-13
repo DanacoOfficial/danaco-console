@@ -66,8 +66,8 @@ function adresWydania(w, podstawa) {
 /**
  * Najnowsze wydanie wykazu — wyliczone, nie wzięte z pierwszej pozycji.
  *
- * Aplikacja (`client/src/aktualizacja/wykaz-wydan.ts`) kolejności nie ufa
- * i przechodzi cały wykaz porównując człony wersji liczbowo. Branie pozycji
+ * Aplikacja (po podłączeniu aktualizacji; `client/src/aktualizacja/wykaz-wydan.ts`
+ * jeszcze nie istnieje) kolejności nie ufa i przechodzi cały wykaz porównując człony wersji liczbowo. Branie pozycji
  * zerowej dałoby przy wykazie z `1.0.0` przed `1.10.0` inny wynik niż aplikacja.
  * Ta sama reguła musi stać po obu stronach; przepisana jest tutaj, bo witryna nie
  * ma łańcucha budowy i nie zaciąga TypeScriptu klienta.
@@ -259,8 +259,8 @@ function kartaPakietu(w, stan) {
  * w HTML-u od pierwszej klatki, a skrypt jedynie dokłada znacznik przy tym, który
  * pasuje do czytającego, i zdanie o tym, co rozpoznał. Z wyłączonym JavaScriptem
  * strona jest kompletna — tylko bez wyróżnienia. Rozpoznanie idzie tym samym
- * wzorcem, co `systemBiezacy()` w kliencie
- * (`client/src/aktualizacja/wykaz-wydan.ts`), żeby strona i baner nie mówiły
+ * wzorcem, co ma przyjąć klient po podłączeniu aktualizacji
+ * (`systemBiezacy()` — dziś jeszcze go nie ma), żeby strona i baner nie mówiły
  * dwóch różnych rzeczy o tej samej maszynie.
  */
 const SKRYPT_ROZPOZNANIA = `

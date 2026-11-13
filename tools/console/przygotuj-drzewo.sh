@@ -16,7 +16,12 @@ fi
 podpiete=0
 while IFS= read -r manifest; do
   katalog_pakietu=$(dirname "$manifest")
-  wzgledny=${katalog_pakietu#"$katalog_drzewa"/}
+  # Manifest w korzeniu drzewa: bez przedrostka odcięcie zostawiłoby ścieżkę bezwzględną.
+  if [ "$katalog_pakietu" = "$katalog_drzewa" ]; then
+    wzgledny=.
+  else
+    wzgledny=${katalog_pakietu#"$katalog_drzewa"/}
+  fi
   zrodlo="$katalog_glowny/$wzgledny/node_modules"
   cel="$katalog_pakietu/node_modules"
   if [ -d "$zrodlo" ] && [ ! -e "$cel" ]; then

@@ -44,7 +44,7 @@ type skladPortow struct {
 	nasluch         nasluchTransportu
 	dolozenia       *adapterNarzedziSesji
 	zakresyNarzedzi *adapterZakresowNarzedzi
-	strazEkspertow  StrazEksperta
+	guardEkspertow  GuardEksperta
 	nadajnik        nadajnik.Nastawy
 }
 
@@ -68,12 +68,12 @@ func nastawyNadajnika(k konfiguracja.Konfiguracja) nadajnik.Nastawy {
 // Zmontuj składa byty i wiąże je ze sobą; ta funkcja wyłącznie przekłada je na porty kontraktu.
 func zlozPorty(s skladPortow) Porty {
 	katalogDanych := s.montaz.Konfiguracja.KatalogDanych
-	// Jeden sejf poświadczeń nad katalogiem danych: druga instancja ścigałaby się o zapis.
-	sejf := dane.NowySejfPlikowy(katalogDanych)
+	// Jeden magazyn poświadczeń nad katalogiem danych: druga instancja ścigałaby się o zapis.
+	magazynPoswiadczen := dane.NowyMagazynPoswiadczenPlikowy(katalogDanych)
 	if s.montaz.Dziennik != nil {
-		s.montaz.Dziennik.Printf("sejf poświadczeń: %s", sejf.OpisKlucza())
+		s.montaz.Dziennik.Printf("sejf poświadczeń: %s", magazynPoswiadczen.OpisKlucza())
 	}
-	models.UstawSejfPoswiadczen(sejf)
+	models.UstawMagazynPoswiadczen(magazynPoswiadczen)
 	sesje := nowyAdapterSesji(s.nadzorca).ZTrwaloscia(s.trwalosc).
 		ZObecnoscia(s.obecnosc).ZZapewnieniem(s.utrwalacz).
 		ZProjektami(s.repozytoria.PrzestrzenRobocza).ZZestawem(s.repozytoria).
@@ -89,20 +89,20 @@ func zlozPorty(s skladPortow) Porty {
 
 	asystent := nowyAdapterAsystenta(s.repozytoria.Asystent).
 		ZKanalami(s.kanaly).ZSesjami(s.nadzorca).ZWyjsciem(s.szynaZdarzen, s.zycie).
-		ZMowa(s.mowa).ZMostami(s.rozmowa.mosty).ZDomknieciemZastanych()
+		ZMowa(s.mowa).ZSerweramiMcp(s.rozmowa.serweryMcp).ZDomknieciemZastanych()
 
-	nakladkaAod := nowyAdapterNakladkiAod(s.nadzorca, s.telemetria, s.obecnosc).
+	overlayAod := nowyAdapterOverlayAod(s.nadzorca, s.telemetria, s.obecnosc).
 		ZRozmowa(s.telemetria.OwinRozmowe(s.rozmowa)).
 		ZAsystentem(asystent).
 		ZPodpowiedziami(akcje).
 		ZKontekstem(przenoszenie).
 		ZUrzadzeniami(s.repozytoria.Urzadzenia).
-		ZWyciszeniami(s.repozytoria.WyciszeniaNakladki)
+		ZWyciszeniami(s.repozytoria.WyciszeniaOverlay)
 
 	okna := nowyAdapterOkien(s.nadzorca).ZTrwaloscia(s.trwalosc).ZPetla(s.petla).
 		ZPrzerwaniemTury(s.rozmowa.PrzerwijTure, s.rozmowa.CzyTuraWBiegu).
 		ZWieziami(s.repozytoria.Przekazania).ZKanalami(s.repozytoria.Kanaly).
-		ZModulami(s.repozytoria.Moduly).ZeStrazaEksperta(s.strazEkspertow).
+		ZModulami(s.repozytoria.Moduly).ZeGuardEksperta(s.guardEkspertow).
 		ZKontami(s.repozytoria.KontoWlasciciela)
 
 	warsztatPdf := nowyAdapterPdfStudia().
@@ -113,7 +113,7 @@ func zlozPorty(s skladPortow) Porty {
 	return Porty{
 		zdolnosciKlienta: zdolnosciKlientow,
 		Kondycja: nowyAdapterKondycji(s.repozytoria.Kondycja).
-			ZArsenalem(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy).
+			ZArsenalem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy).
 			ZKanalami(s.kanaly, s.repozytoria.Kanaly),
 		Alerty: nowyAdapterAlertow(s.repozytoria.Alerty).
 			ZeZrodlamiMiar(s.repozytoria.Prowenancja, s.repozytoria.Diagnostyka, s.rozstrzygacz).
@@ -130,7 +130,7 @@ func zlozPorty(s skladPortow) Porty {
 		Okna:         okna,
 		Rozmowa:      s.telemetria.OwinRozmowe(s.rozmowa),
 		Ustawienia:   s.ustawienia.ZProwenancja(s.rozmowa),
-		Kanaly:       nowyAdapterKanalow(s.repozytoria.Kanaly, s.kanaly).ZSejfem(sejf),
+		Kanaly:       nowyAdapterKanalow(s.repozytoria.Kanaly, s.kanaly).ZMagazynemPoswiadczen(magazynPoswiadczen),
 		Kolejki:      s.kolejki,
 		Przenoszenie: przenoszenie,
 		Nawigacja: nowyAdapterNawigacji(s.repozytoria, s.nadzorca, s.ustawienia, s.klienci,
@@ -141,10 +141,10 @@ func zlozPorty(s skladPortow) Porty {
 		Akcje:              akcje,
 		CentrumPowiadomien: centrumPowiadomien,
 		KatalogUstawien:    nowyAdapterKatalogUstawien(s.repozytoria.KatalogUstawien),
-		PunktyDostepu:      nowyAdapterPunktowDostepu(s.repozytoria.PunktyDostepu).ZSejfem(sejf),
+		PunktyDostepu:      nowyAdapterPunktowDostepu(s.repozytoria.PunktyDostepu).ZMagazynemPoswiadczen(magazynPoswiadczen),
 		NadaniaDostepu: nowyAdapterNadanDostepu(s.repozytoria.Nadania, s.repozytoria.Okna,
 			s.repozytoria.PunktyDostepu),
-		Konta:     nowyAdapterKont(s.repozytoria.Konta).ZSejfem(sejf),
+		Konta:     nowyAdapterKont(s.repozytoria.Konta).ZMagazynemPoswiadczen(magazynPoswiadczen),
 		Tozsamosc: s.tozsamosc,
 		Agenci: nowyAdapterAgentow(s.repozytoria.Agenci).
 			ZKanalami(s.kanaly).
@@ -155,7 +155,7 @@ func zlozPorty(s skladPortow) Porty {
 			ZInstrukcjami(s.repozytoria.Konfiguracja, s.rozstrzygacz).
 			ZKatalogiem(s.katalogRoboczy).
 			// `ZPamiecia` musi stać ostatnim ogniwem.
-			ZDokumentamiWorkspace(nowyAdapterNarzedziDokumentu(injection.UruchamiaczOkien()).
+			ZDokumentamiWorkspace(nowyAdapterNarzedziDokumentu(injection.LauncherOkien()).
 				ZKatalogiemDanych(katalogDanych).ZIzolacja(s.rozstrzygacz, s.katalogRoboczy).
 				ZZasobamiDesignu(s.repozytoria.Design).
 				ZBiblioteka(s.repozytoria.Biblioteka)).
@@ -175,26 +175,26 @@ func zlozPorty(s skladPortow) Porty {
 		Debata: nowyAdapterDebaty(s.zycie, s.repozytoria.Roundtable).
 			ZKanalami(s.kanaly, s.repozytoria.Kanaly).
 			ZKatalogiemDanych(katalogDanych).
-			ZArsenalem(injection.UruchamiaczOkien(), s.rozstrzygacz),
+			ZArsenalem(injection.LauncherOkien(), s.rozstrzygacz),
 		Automatyki: s.automatyki,
 		Biblioteka: nowyAdapterBiblioteki(s.repozytoria.Biblioteka).
 			ZKatalogiemDanych(katalogDanych).
-			ZNarzedziami(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy).
+			ZNarzedziami(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy).
 			ZKanalamiModelu(s.kanaly),
 		Studio: nowyAdapterStudia(s.repozytoria.Studio).
 			ZKanalami(s.kanaly, s.nadzorca.Rejestr()).
-			ZNarzedziami(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy).
+			ZNarzedziami(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy).
 			ZZasobami(s.repozytoria.Design, katalogDanych).
 			ZBiblioteka(s.repozytoria.Biblioteka),
 		Przegladarka: nowyAdapterPrzegladarki(s.repozytoria.Przegladanie).
 			ZMagazynem(katalogDanych).
-			ZSilnikiem(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy),
+			ZeSterownikiem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Design: nowyAdapterDesignu(s.repozytoria.Design).ZKanalami(s.kanaly, s.repozytoria.Kanaly).
-			ZKatalogiemDanych(katalogDanych).ZSejfem(sejf).
-			ZOdczytemPisma(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy),
+			ZKatalogiemDanych(katalogDanych).ZMagazynemPoswiadczen(magazynPoswiadczen).
+			ZOdczytemPisma(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Badania: nowyAdapterBadan(s.repozytoria.Badania).ZKanalami(s.kanaly, s.repozytoria.Kanaly).
 			ZKatalogiemDanych(katalogDanych).
-			ZDokumentami(nowyAdapterNarzedziDokumentu(injection.UruchamiaczOkien()).
+			ZDokumentami(nowyAdapterNarzedziDokumentu(injection.LauncherOkien()).
 				ZKatalogiemDanych(katalogDanych).ZIzolacja(s.rozstrzygacz, s.katalogRoboczy).
 				ZZasobamiDesignu(s.repozytoria.Design).
 				ZBiblioteka(s.repozytoria.Biblioteka)).
@@ -206,7 +206,7 @@ func zlozPorty(s skladPortow) Porty {
 				s.repozytoria.Automatyki),
 		Tlumaczenie: nowyAdapterTlumaczenia(s.repozytoria.Tlumaczenia).
 			ZKanalami(s.kanaly, s.repozytoria.Kanaly).
-			ZSynteza(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy, katalogDanych).
+			ZSynteza(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy, katalogDanych).
 			ZWytworami(s.repozytoria.Biblioteka, katalogDanych),
 		PrzekazanieOkna: nowyAdapterPrzekazaniaOkna(s.repozytoria.Przekazania).
 			ZKolejkami(s.kolejki).
@@ -215,14 +215,14 @@ func zlozPorty(s skladPortow) Porty {
 			ZKatalogiemAkcji(s.repozytoria.Akcje),
 		Izolacja: nowyAdapterIzolacji(s.repozytoria, s.rozstrzygacz).ZRozgloszeniem(s.szynaZdarzen),
 		Uwierzytelnianie: nowyAdapterUwierzytelnienia(s.repozytoria.Uwierzytelnienie).
-			ZSejfem(sejf).
+			ZMagazynemPoswiadczen(magazynPoswiadczen).
 			ZKontem(s.repozytoria.KontoWlasciciela).
 			ZZmianaAdresu(s.repozytoria.ZmianaAdresu).
 			ZNadajnikiem(s.nadajnik).
 			ZAdresemKonsoli(s.montaz.Konfiguracja.AdresKonsoli).
 			ZNastawamiPlatformy(s.ustawienia),
-		Urzadzenia:  nowyAdapterUrzadzen(s.repozytoria.Uwierzytelnienie),
-		NakladkaAod: nakladkaAod,
+		Urzadzenia: nowyAdapterUrzadzen(s.repozytoria.Uwierzytelnienie),
+		OverlayAod: overlayAod,
 		Rozszerzenia: nowyAdapterRozszerzen(s.repozytoria.Rozszerzenia()).
 			ZKatalogiemDostepu(s.repozytoria.PunktyDostepu, s.repozytoria.Agenci).
 			ZMagazynemRozszerzen(katalogDanych).
@@ -242,25 +242,26 @@ func zlozPorty(s skladPortow) Porty {
 			s.repozytoria.PunktyDostepu, s.rozstrzygacz),
 		ZakresyNarzedzi: s.zakresyNarzedzi,
 		Mowa:            s.mowa,
-		Wiedza: nowyAdapterWiedzy(injection.UruchamiaczOkien(), katalogDanych).
+		Wiedza: nowyAdapterWiedzy(injection.LauncherOkien(), katalogDanych).
 			ZIzolacja(s.rozstrzygacz, s.katalogRoboczy).
 			ZeSkladnica(skladnicaWiedzy(s.montaz)).
 			ZeZrodlami(s.repozytoria.Biblioteka, s.repozytoria.Historia),
 		NarzedziaObrazu: nowyAdapterNarzedziObrazu(s.repozytoria.Design, katalogDanych).
-			ZArsenalem(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy),
+			ZArsenalem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		NarzedziaObrazuModelu: nowyAdapterNarzedziObrazuModelu(
 			nowyAdapterNarzedziObrazu(s.repozytoria.Design, katalogDanych).
-				ZArsenalem(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy)),
-		NarzedziaMedia: nowyAdapterNarzedziMediow(injection.UruchamiaczOkien(),
+				ZArsenalem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy)),
+		NarzedziaMedia: nowyAdapterNarzedziMediow(injection.LauncherOkien(),
 			s.repozytoria.Design, katalogDanych).ZIzolacja(s.rozstrzygacz, s.katalogRoboczy),
-		Dokumenty: nowyAdapterNarzedziDokumentu(injection.UruchamiaczOkien()).
+		Dokumenty: nowyAdapterNarzedziDokumentu(injection.LauncherOkien()).
 			ZKatalogiemDanych(katalogDanych).ZIzolacja(s.rozstrzygacz, s.katalogRoboczy).
 			ZZasobamiDesignu(s.repozytoria.Design).
 			ZBiblioteka(s.repozytoria.Biblioteka),
 		NarzedziaArchiwum: nowyAdapterNarzedziArchiwum(s.repozytoria.Design, katalogDanych).
-			ZArsenalem(injection.UruchamiaczOkien(), s.rozstrzygacz, s.katalogRoboczy),
+			ZArsenalem(injection.LauncherOkien(), s.rozstrzygacz, s.katalogRoboczy),
 		Poczta: nowyAdapterPoczty(s.repozytoria.SkrzynkiOperatora()).
-			ZSejfem(sejf).ZKatalogiemDanych(katalogDanych).
+			ZMagazynemPoswiadczen(magazynPoswiadczen).ZKatalogiemDanych(katalogDanych).
+			ZJawnymTekstem(s.montaz.Konfiguracja.PocztaJawnyTekst).
 			ZZasobami(s.repozytoria.Design),
 		NarzedziaSesji: s.dolozenia,
 		Doradcy:        s.doradcy,

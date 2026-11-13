@@ -5,6 +5,7 @@
 use std::fs::{self, File};
 use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use sha2::{Digest, Sha256};
 
@@ -17,6 +18,10 @@ const ADRES_KANALU: &str = "https://pobierz.danaco-group.pl/";
 /// Górny pułap wielkości pliku wydania (512 MiB), zabezpieczenie przed
 /// zapełnieniem dysku odpowiedzią bez końca z serwera zepsutego albo podstawionego.
 const PULAP_BAJTOW: u64 = 512 * 1024 * 1024;
+
+/// Górny czas całego pobrania (połączenie i odbiór pliku) — dość na wolne łącze, a po
+/// jego upływie przebieg kończy się odmową zamiast wisieć.
+const LIMIT_POBIERANIA: Duration = Duration::from_secs(30 * 60);
 
 /// Wynik udanego pobrania: plik roboczy leży już na dysku i ma sumę zgodną z tą żądaną w wykazie wydań.
 pub struct Pobrany {
@@ -40,8 +45,13 @@ pub fn pobierz_i_sprawdz(
     let suma_zadana = sprawdz_zadanie(adres, suma_zadana)?;
 
     // Bez tej opcji ureq zwijałby odpowiedź 404 do błędu łączności zamiast statusu.
+    // Bez przekierowań: `starts_with(ADRES_KANALU)` sprawdza tylko adres początkowy,
+    // więc przekierowanie poza kanał omijałoby zaporę. Limit czasu zamyka zawieszone
+    // połączenie, które trzymałoby zaporę wyłączności do końca procesu.
     let klient: ureq::Agent = ureq::Agent::config_builder()
         .http_status_as_error(false)
+        .max_redirects(0)
+        .timeout_global(Some(LIMIT_POBIERANIA))
         .build()
         .into();
 
@@ -304,7 +314,7 @@ mod testy {
             ADRES_KANALU,
             adres_kanalu_z_wykazu(),
             "kanał wkompilowany w powłokę rozszedł się z `kanal.adres` \
-             w budowa/witryna/wydania.json — powłoka odmówi każdego wydania \
+             w apps/console/witryna/wydania.json — powłoka odmówi każdego wydania \
              wskazanego przez wykaz jako leżącego poza kanałem"
         );
     }

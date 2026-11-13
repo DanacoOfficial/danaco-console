@@ -37,7 +37,7 @@ func (a *adapterPunktowDostepu) Usun(ctx context.Context,
 		}
 		return shared.AccessPointRemoveResponse{}, err
 	}
-	usunPoswiadczenie(ctx, a.sejf, punkt.Kod)
+	usunPoswiadczenie(ctx, a.magazynPoswiadczen, punkt.Kod)
 	return shared.AccessPointRemoveResponse{Removed: true}, nil
 }
 

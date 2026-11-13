@@ -17,12 +17,12 @@ import (
 	"danacoconsole/shared"
 )
 
-// Sprawdziany warstwy nasłuchu idą przez prawdziwe gniazdo, nie przez atrapę biblioteki.
+// Sprawdziany warstwy nasłuchu idą przez prawdziwe gniazdo, nie przez mock biblioteki.
 
-// rdzenAtrapa jest realizacją interfejsu Rdzen po stronie sprawdzianu. Transport
-// nie zna rdzenia — zna wyłącznie ten interfejs — więc atrapa jest tu bytem
+// rdzenMock jest realizacją interfejsu Rdzen po stronie sprawdzianu. Transport
+// nie zna rdzenia — zna wyłącznie ten interfejs — więc mock jest tu bytem
 // pełnoprawnym, a nie namiastką.
-type rdzenAtrapa struct {
+type rdzenMock struct {
 	// obsluga rozstrzyga odpowiedź. Zerowa oddaje potwierdzenie bez treści.
 	obsluga func(ctx context.Context, z protocol.Request, u Ujscie) protocol.Koperta
 
@@ -31,7 +31,7 @@ type rdzenAtrapa struct {
 	odlaczone   []string
 }
 
-func (r *rdzenAtrapa) Obsluz(ctx context.Context, z protocol.Request, u Ujscie) protocol.Koperta {
+func (r *rdzenMock) Obsluz(ctx context.Context, z protocol.Request, u Ujscie) protocol.Koperta {
 	if r.obsluga != nil {
 		return r.obsluga(ctx, z, u)
 	}
@@ -46,7 +46,7 @@ var (
 	kontaPrzypisane    = make(chan struct{}, 8)
 )
 
-func (r *rdzenAtrapa) Przylaczono(u Ujscie) {
+func (r *rdzenMock) Przylaczono(u Ujscie) {
 	r.zamek.Lock()
 	r.przylaczone = append(r.przylaczone, u.Id())
 	r.zamek.Unlock()
@@ -58,13 +58,13 @@ func (r *rdzenAtrapa) Przylaczono(u Ujscie) {
 	}
 }
 
-func (r *rdzenAtrapa) Odlaczono(u Ujscie) {
+func (r *rdzenMock) Odlaczono(u Ujscie) {
 	r.zamek.Lock()
 	r.odlaczone = append(r.odlaczone, u.Id())
 	r.zamek.Unlock()
 }
 
-func (r *rdzenAtrapa) zdarzeniaPolaczen() (int, int) {
+func (r *rdzenMock) zdarzeniaPolaczen() (int, int) {
 	r.zamek.Lock()
 	defer r.zamek.Unlock()
 	return len(r.przylaczone), len(r.odlaczone)
@@ -95,7 +95,7 @@ func podnies(t *testing.T, rdzen Rdzen) (*Serwer, string) {
 }
 
 // polacz nawiązuje gniazdo klienta pod wskazanym adresem. Konto niepuste
-// przypisuje atrapa rdzenia w Przylaczono; puste zostawia konto domyślne serwera.
+// przypisuje mock rdzenia w Przylaczono; puste zostawia konto domyślne serwera.
 // Origin jest pochodzeniem powłoki bez portu, bo wzorce własne nie mają portu dowolnego.
 func polacz(t *testing.T, adres, konto string) *websocket.Conn {
 	t.Helper()
@@ -157,7 +157,7 @@ func odbierz(t *testing.T, gniazdo *websocket.Conn) protocol.Koperta {
 // prawdziwe gniazdo. Klient koreluje odpowiedź po identyfikatorze, więc rozjazd
 // tego pola zostawia okno w wiecznym ładowaniu, choć odpowiedź przyszła.
 func TestOdpowiedzWracaZTymSamymIdentyfikatorem(t *testing.T) {
-	_, adres := podnies(t, &rdzenAtrapa{})
+	_, adres := podnies(t, &rdzenMock{})
 	gniazdo := polacz(t, adres, "")
 
 	wyslij(t, gniazdo, protocol.Koperta{Type: shared.CommandSessionList, Id: "zadanie-pierwsze"})
@@ -180,7 +180,7 @@ func TestOdpowiedzWracaZTymSamymIdentyfikatorem(t *testing.T) {
 func TestStrumienIdzieJednymIdentyfikatoremIWKolejnosci(t *testing.T) {
 	const fragmentow = 5
 
-	rdzen := &rdzenAtrapa{
+	rdzen := &rdzenMock{
 		obsluga: func(_ context.Context, z protocol.Request, u Ujscie) protocol.Koperta {
 			for i := 1; i <= fragmentow; i++ {
 				koperta, err := protocol.KopertaFragmentu(z.Id, z.Zasieg.Sesja, i, i == fragmentow,
@@ -234,7 +234,7 @@ func TestStrumienIdzieJednymIdentyfikatoremIWKolejnosci(t *testing.T) {
 // jest jedyną drogą synchronizacji wielourządzeniowej, więc pomyłka w doborze
 // odbiorców oddaje treść jednego konta urządzeniom drugiego.
 func TestRozgloszenieNieWychodziPozaKonto(t *testing.T) {
-	serwer, adres := podnies(t, &rdzenAtrapa{})
+	serwer, adres := podnies(t, &rdzenMock{})
 
 	pierwszeKonta := polacz(t, adres, "konto-pierwsze")
 	drugieKonta := polacz(t, adres, "konto-pierwsze")
@@ -271,7 +271,7 @@ func TestRozgloszenieNieWychodziPozaKonto(t *testing.T) {
 // TestRozgloszenieBezKontaIdzieDoWszystkich sprawdza drugą stronę tej samej
 // reguły: puste konto znaczy wszystkie połączenia rdzenia.
 func TestRozgloszenieBezKontaIdzieDoWszystkich(t *testing.T) {
-	serwer, adres := podnies(t, &rdzenAtrapa{})
+	serwer, adres := podnies(t, &rdzenMock{})
 	polacz(t, adres, "konto-pierwsze")
 	polacz(t, adres, "konto-drugie")
 	poczekajNaPolaczenia(t, serwer, 2)
@@ -289,7 +289,7 @@ func TestRozgloszenieBezKontaIdzieDoWszystkich(t *testing.T) {
 // połączeń. Sierota nie wywraca niczego od razu — rośnie po cichu i zabiera
 // rozgłoszenia adresowane do konta, którego już nikt nie słucha.
 func TestRozlaczenieWykreslaPolaczenieZRejestru(t *testing.T) {
-	rdzen := &rdzenAtrapa{}
+	rdzen := &rdzenMock{}
 	serwer, adres := podnies(t, rdzen)
 
 	gniazdo := polacz(t, adres, "konto-pierwsze")
@@ -314,7 +314,7 @@ func TestRozlaczenieWTrakcieStrumieniaNieZostawiaSieroty(t *testing.T) {
 	ruszyl := make(chan struct{})
 	skonczyl := make(chan struct{})
 
-	rdzen := &rdzenAtrapa{
+	rdzen := &rdzenMock{
 		obsluga: func(_ context.Context, z protocol.Request, u Ujscie) protocol.Koperta {
 			close(ruszyl)
 			defer close(skonczyl)
@@ -349,7 +349,7 @@ func TestRozlaczenieWTrakcieStrumieniaNieZostawiaSieroty(t *testing.T) {
 // niepoprawny strukturalnie wraca odmową z kodem kontraktu, a gniazdo zostaje
 // otwarte. Sprawdzian dowodzi tego kolejną komendą po odmowie.
 func TestRamkaNieczytelnaNieZrywaPolaczenia(t *testing.T) {
-	_, adres := podnies(t, &rdzenAtrapa{})
+	_, adres := podnies(t, &rdzenMock{})
 	gniazdo := polacz(t, adres, "")
 
 	ctx, przerwij := context.WithTimeout(context.Background(), 5*time.Second)
@@ -376,7 +376,7 @@ func TestRamkaNieczytelnaNieZrywaPolaczenia(t *testing.T) {
 // TestZalamanieObslugiWracaKodemZamiastZabicProcesu sprawdza zachowanie fail-open:
 // usterka obsługiwacza kończy jedno wywołanie, a nie proces rdzenia.
 func TestZalamanieObslugiWracaKodemZamiastZabicProcesu(t *testing.T) {
-	rdzen := &rdzenAtrapa{
+	rdzen := &rdzenMock{
 		obsluga: func(_ context.Context, z protocol.Request, _ Ujscie) protocol.Koperta {
 			if z.Id == "zadanie-wywracajace" {
 				panic("obsługiwacz sprawdzianu")
@@ -429,7 +429,7 @@ func TestRdzenNiepodlaczonyOddajeOdmoweZamiastCiszy(t *testing.T) {
 	}
 
 	// Po podłączeniu rdzenia połączenie zaczyna być obsługiwane: rdzeń jest pobierany przy komunikacie.
-	serwer.PodlaczRdzen(&rdzenAtrapa{})
+	serwer.PodlaczRdzen(&rdzenMock{})
 	wyslij(t, gniazdo, protocol.Koperta{Type: shared.CommandSessionList, Id: "po-rdzeniu"})
 	dalsza := odbierz(t, gniazdo)
 	if dalsza.Status == nil || *dalsza.Status != shared.EnvelopeStatusOk {
@@ -441,7 +441,7 @@ func TestRdzenNiepodlaczonyOddajeOdmoweZamiastCiszy(t *testing.T) {
 // to kontrola dostępu — odcina stronę trzecią, która namówiła przeglądarkę
 // Operatora, żeby otworzyła gniazdo do jego rdzenia.
 func TestPochodzenieObceJestOdrzucane(t *testing.T) {
-	_, adres := podnies(t, &rdzenAtrapa{})
+	_, adres := podnies(t, &rdzenMock{})
 
 	ctx, przerwij := context.WithTimeout(context.Background(), 5*time.Second)
 	defer przerwij()
@@ -457,7 +457,7 @@ func TestPochodzenieObceJestOdrzucane(t *testing.T) {
 // TestPochodzeniePetliZwrotnejSzostejWersjiPrzechodzi pilnuje wzorca `[::1]` bez
 // portu, którego brak odcinałby powłokę podającą stronę z adresu szóstej wersji.
 func TestPochodzeniePetliZwrotnejSzostejWersjiPrzechodzi(t *testing.T) {
-	_, adres := podnies(t, &rdzenAtrapa{})
+	_, adres := podnies(t, &rdzenMock{})
 
 	ctx, przerwij := context.WithTimeout(context.Background(), 5*time.Second)
 	defer przerwij()
@@ -473,7 +473,7 @@ func TestPochodzeniePetliZwrotnejSzostejWersjiPrzechodzi(t *testing.T) {
 // TestZajetyPortZatrzymujeStartOdmowa sprawdza jedyny błąd, który Uruchom
 // zwraca — i to, że zwraca go zamiast wstać po cichu na innym porcie.
 func TestZajetyPortZatrzymujeStartOdmowa(t *testing.T) {
-	pierwszy, _ := podnies(t, &rdzenAtrapa{})
+	pierwszy, _ := podnies(t, &rdzenMock{})
 
 	_, zapisPortu, err := net.SplitHostPort(pierwszy.Adres())
 	if err != nil {

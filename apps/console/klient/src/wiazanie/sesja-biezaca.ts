@@ -5,7 +5,7 @@
  * bez sesji zostawia ją pustą, aż pierwsza wiadomość ją założy.
  */
 import { Command, type Session, type Window } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { sesjaKlienta } from '../protokol/sesja.ts';
 import { tozsamoscKlienta } from '../protokol/tozsamosc-klienta.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';

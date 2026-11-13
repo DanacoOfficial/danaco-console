@@ -33,7 +33,7 @@ type adapterDebaty struct {
 	zycie context.Context
 
 	katalogArtefaktow string
-	uruchamiacz       session.Uruchamiacz
+	launcher          session.Launcher
 	rozstrzygacz      *konfig.Rozstrzygacz
 
 	mu       sync.Mutex
@@ -62,10 +62,10 @@ func (a *adapterDebaty) ZKanalami(kanaly *models.Rejestr,
 	return a
 }
 
-func (a *adapterDebaty) ZArsenalem(uruchamiacz session.Uruchamiacz,
+func (a *adapterDebaty) ZArsenalem(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz) *adapterDebaty {
 
-	a.uruchamiacz, a.rozstrzygacz = uruchamiacz, rozstrzygacz
+	a.launcher, a.rozstrzygacz = launcher, rozstrzygacz
 	return a
 }
 

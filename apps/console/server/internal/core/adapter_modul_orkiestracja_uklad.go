@@ -246,7 +246,7 @@ func (a *adapterAutomatyk) UstawKompensacje(ctx context.Context,
 
 // ── orchestration.multitasking.link ──────────────────────────────────────────
 
-// SpnijZMultitaskingiem spina silnik kolejek Automations z silnikiem kolejek
+// SpnijZMultitaskingiem spina wykonawcę kolejek Automations z wykonawcą kolejek
 // środowiska MultitaskingAI. Stan wyjściowy: rozłączone.
 func (a *adapterAutomatyk) SpnijZMultitaskingiem(ctx context.Context,
 	z shared.OrchestrationMultitaskingLinkRequest) (shared.OrchestrationMultitaskingLinkResponse, error) {

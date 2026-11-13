@@ -5,6 +5,9 @@ powłoka desktopowa na Tauri 2. Wydawana jako instalator dla Windows i Linux.
 
 ## Budowa repozytorium
 
+Monorepo w układzie `apps/<produkt>/<aplikacja>`, `services/<produkt>/<usługa>`,
+`tools/<produkt>`, `deploy/`, `docs/`.
+
 | Katalog | Zawartość |
 | --- | --- |
 | `apps/console/server` | Rdzeń w Go — logika, magazyn SQLite, migracje schematu |
@@ -14,8 +17,12 @@ powłoka desktopowa na Tauri 2. Wydawana jako instalator dla Windows i Linux.
 | `apps/console/shared` | Kontrakt komunikacji i wytworzone z niego wiązania |
 | `apps/console/witryna` | Witryna produktu |
 | `apps/console/design` | Warstwa projektowa: marka, okna, zasoby |
+| `apps/console/packaging`, `apps/console/scripts` | Pakiet serwera `.deb` i skrypty składania instalek |
+| `services/console/desktop-mcp-server` | Serwer MCP pulpitu uruchamiany na danaco-kvm-gra2 przez SSH |
+| `tools/console` | Drabina weryfikacji, validatory dyscypliny, skrypty wdrożenia i terenów |
+| `deploy` | Przepis wydania dla `danaco-managed-deploy --project` |
 | `docs` | Dokumentacja: architektura, moduły, instalacja, licencja |
-| `tools/console` | Drabina weryfikacji i walidatory dyscypliny |
+| `docs/management` | Prowadzenie budowy: rejestr decyzji, plany, rejestr terenów |
 
 ## Kontrakt jako źródło prawdy
 

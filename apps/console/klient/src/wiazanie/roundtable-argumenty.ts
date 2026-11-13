@@ -1,7 +1,7 @@
 // Argumenty i wytwory debaty w oknie Roundtable: oznaczenie argumentu
 // kluczowego, wydanie grafu, macierz decyzyjna, katalog błędów i nagranie mowy.
 import { Command, RoundtableArgumentFormat } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import {

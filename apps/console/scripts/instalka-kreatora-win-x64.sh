@@ -5,20 +5,21 @@
 # instalki pośredniej; powłokę programu kreator ściąga sam z kanału wydań.
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-KREATOR="$KORZEN/budowa/instalator/src-tauri"
-INTERFEJS="$KORZEN/budowa/instalator/interfejs"
-DOSTAWA="$KORZEN/design/zasoby"
-WYKAZ="$KORZEN/budowa/witryna/wydania.json"
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+KREATOR="$KORZEN/apps/console/instalator/src-tauri"
+INTERFEJS="$KORZEN/apps/console/instalator/interfejs"
+DOSTAWA="$KORZEN/apps/console/design/zasoby"
+WYKAZ="$KORZEN/apps/console/witryna/wydania.json"
 # Cel msvc, nie gnu: cel gnu wiąże WebView2Loader.dll importem statycznym, a plik
 # pobrany sam jeden nie ma tej biblioteki obok siebie i nie rusza. Cel msvc
 # wiąże WebView2LoaderStatic.lib, a statyczny CRT zdejmuje zależność od
 # VCRUNTIME — w imporcie zostają wyłącznie biblioteki systemu Windows.
 CEL="x86_64-pc-windows-msvc"
-WERSJA="2.0.0"
+WERSJA="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$KORZEN/apps/console/instalator/src-tauri/tauri.conf.json" | head -1)"
+[ -n "$WERSJA" ] || { echo "ODMOWA: brak wersji w tauri.conf.json" >&2; exit 1; }
 # Katalog wydania wolno wskazać z zewnątrz, tak samo jak w pakiecie serwera:
 # złożenie próbne nie ma odkładać pliku między wydania.
-WYDANIE="${DANACO_KATALOG_WYDANIA:-$KORZEN/budowa/wydania/$WERSJA-$(date +%Y-%m-%d)}"
+WYDANIE="${DANACO_RELEASE_DIR:-$KORZEN/apps/console/wydania/$WERSJA-$(date +%Y-%m-%d)}"
 NAZWA_WYDANIA="Danaco Console — Instalator_${WERSJA}_x64-setup.exe"
 
 zglos() { printf '\n=== %s ===\n' "$1"; }
@@ -55,7 +56,7 @@ zglos "Sprawdzenie narzędzi"
 # nagłówków i bibliotek Windows, a cc-rs szuka llvm-lib bez przyrostka wersji —
 # na tej maszynie dowiązania stoją w ~/.local/bin.
 export PATH="$HOME/.local/bin:$PATH"
-for narzedzie in cargo rustup cargo-xwin llvm-lib objdump python3; do
+for narzedzie in cargo rustup cargo-xwin llvm-lib objdump python3 file strings; do
   command -v "$narzedzie" >/dev/null \
     || padnij "brak narzędzia: $narzedzie (cargo install cargo-xwin; llvm-lib to dowiązanie do llvm-lib-<wersja> w ~/.local/bin)"
   printf '  jest: %s\n' "$narzedzie"
@@ -66,7 +67,7 @@ printf '  jest: cel %s\n' "$CEL"
 
 zglos "Sprawdzenie artefaktów wejściowych"
 # Okno kreatora jest wydawane z katalogu `interfejs/`, a warstwę projektową
-# wkłada tam skrypt budowania kreatora, kopiując `design/zasoby/`. Brak dostawy
+# wkłada tam skrypt budowania kreatora, kopiując `apps/console/design/zasoby/`. Brak dostawy
 # wywróciłby budowę paniką build.rs, więc sprawdzenie stoi tutaj.
 for artefakt in "$INTERFEJS/index.html" "$INTERFEJS/integracja.js" "$DOSTAWA"; do
   [ -e "$artefakt" ] || padnij "brak artefaktu wejściowego: $artefakt"
@@ -103,23 +104,23 @@ zglos "Sprawdzenie poświadczeń kanału i żądania podpisu"
 # (`instalator/src-tauri/src/pobranie.rs`). Idą do cargo jawnie albo są jawnie
 # zdejmowane ze środowiska: połowa poświadczenia daje nagłówek uwierzytelnienia
 # złożony z pustego napisu, a odmowa 401 wygląda wtedy na usterkę kanału.
-if [ -n "${DANACO_KANAL_UZYTKOWNIK:-}" ] && [ -n "${DANACO_KANAL_HASLO:-}" ]; then
-  POSWIADCZENIA=(DANACO_KANAL_UZYTKOWNIK="$DANACO_KANAL_UZYTKOWNIK" DANACO_KANAL_HASLO="$DANACO_KANAL_HASLO")
+if [ -n "${DANACO_RELEASE_CHANNEL_USER:-}" ] && [ -n "${DANACO_RELEASE_CHANNEL_PASSWORD:-}" ]; then
+  POSWIADCZENIA=(DANACO_RELEASE_CHANNEL_USER="$DANACO_RELEASE_CHANNEL_USER" DANACO_RELEASE_CHANNEL_PASSWORD="$DANACO_RELEASE_CHANNEL_PASSWORD")
   OPIS_POSWIADCZEN="wpisane w instalator"
-elif [ -n "${DANACO_KANAL_UZYTKOWNIK:-}${DANACO_KANAL_HASLO:-}" ]; then
+elif [ -n "${DANACO_RELEASE_CHANNEL_USER:-}${DANACO_RELEASE_CHANNEL_PASSWORD:-}" ]; then
   padnij "podano jedną połowę poświadczeń kanału — nagłówek uwierzytelnienia składa się z nazwy i hasła naraz"
 else
-  POSWIADCZENIA=(-u DANACO_KANAL_UZYTKOWNIK -u DANACO_KANAL_HASLO)
+  POSWIADCZENIA=(-u DANACO_RELEASE_CHANNEL_USER -u DANACO_RELEASE_CHANNEL_PASSWORD)
   OPIS_POSWIADCZEN="BRAK — kreator sięgnie wyłącznie po pozycje spod otwartej ścieżki kanału"
 fi
 printf '  poświadczenia kanału: %s\n' "$OPIS_POSWIADCZEN"
 # Żądanie podpisu sprawdzane jest tutaj, przed kilkuminutową budową, a nie
 # dopiero przy odkładaniu wyniku.
-case "${DANACO_PODPIS:-pomijany}" in
+case "${DANACO_SIGNING:-pomijany}" in
   wymagany | pomijany) ;;
-  *) padnij "DANACO_PODPIS ma wartość ${DANACO_PODPIS}, a przyjmowane są wyłącznie: wymagany, pomijany" ;;
+  *) padnij "DANACO_SIGNING ma wartość ${DANACO_SIGNING}, a przyjmowane są wyłącznie: wymagany, pomijany" ;;
 esac
-printf '  podpis Authenticode: %s\n' "${DANACO_PODPIS:-pomijany}"
+printf '  podpis Authenticode: %s\n' "${DANACO_SIGNING:-pomijany}"
 
 zglos "Budowa kreatora dla $CEL"
 # Cecha tauri/custom-protocol jest obowiązkowa: bez niej gotowy plik zachowuje
@@ -185,8 +186,8 @@ zglos "Odbiór — czego w środku być nie może"
 # uruchomieniu — więc sondą jest treść właściwa tamtym binariom: nazwa paczki
 # interfejsu z sumą treści, którą powłoka osadza z klient/dist, i wiersz
 # dziennika startu, który wypisuje wyłącznie rdzeń.
-SONDA_POWLOKI="$(find "$KORZEN/budowa/klient/dist/assets" -maxdepth 1 -name 'index-*.js' -printf '%f\n' 2>/dev/null | head -1)"
-[ -n "$SONDA_POWLOKI" ] || padnij "brak budowa/klient/dist/assets/index-*.js — bez sondy powłoki nie ma jak sprawdzić, czego kreator nie wiezie"
+SONDA_POWLOKI="$(find "$KORZEN/apps/console/klient/dist/assets" -maxdepth 1 -name 'index-*.js' -printf '%f\n' 2>/dev/null | head -1)"
+[ -n "$SONDA_POWLOKI" ] || padnij "brak apps/console/klient/dist/assets/index-*.js — bez sondy powłoki nie ma jak sprawdzić, czego kreator nie wiezie"
 [ "$(strings -a "$KREATOR_EXE" | grep -cF -- "$SONDA_POWLOKI" || true)" -eq 0 ] \
   || padnij "kreator niesie paczkę interfejsu powłoki ($SONDA_POWLOKI) — powłokę ma pobrać z kanału, nie wieźć ze sobą"
 printf '  nie ma w środku powłoki (sonda %s)\n' "$SONDA_POWLOKI"
@@ -202,10 +203,10 @@ zglos "Zapora: podpis Authenticode"
 PODPIS_BAJTOW="$(rozmiar_podpisu "$KREATOR_EXE")"
 if [ "$PODPIS_BAJTOW" -gt 0 ]; then
   OPIS_PODPISU="katalog Security $PODPIS_BAJTOW bajtów"
-elif [ "${DANACO_PODPIS:-pomijany}" = "wymagany" ]; then
-  padnij "katalog Security jest pusty, a DANACO_PODPIS=wymagany — wyniku nie odkładam do wydania"
+elif [ "${DANACO_SIGNING:-pomijany}" = "wymagany" ]; then
+  padnij "katalog Security jest pusty, a DANACO_SIGNING=wymagany — wyniku nie odkładam do wydania"
 else
-  OPIS_PODPISU="BRAK — katalog Security pusty; wydanie wychodzi bez podpisu (DANACO_PODPIS=pomijany, rozstrzygnięcie 27)"
+  OPIS_PODPISU="BRAK — katalog Security pusty; wydanie wychodzi bez podpisu (DANACO_SIGNING=pomijany, rozstrzygnięcie 27)"
 fi
 printf '  %s\n' "$OPIS_PODPISU"
 

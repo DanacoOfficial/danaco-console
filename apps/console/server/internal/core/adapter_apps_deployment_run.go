@@ -1,0 +1,193 @@
+// Program wykonania przebiegu wdrożenia modułu Apps: przesuwa przebieg założony przez apps.deployment.run ze stanu pending przez running do succeeded albo failed i rozgłasza każde przejście zdarzeniem apps.build.changed.
+package core
+
+import (
+	"context"
+	"errors"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"danacoconsole/server/internal/dane"
+	"danacoconsole/shared"
+)
+
+// przedrostekArtefaktuApp znakuje identyfikatory artefaktów budowania modułu Apps, odróżniając je od innych bytów warstwy.
+const przedrostekArtefaktuApp = "art-"
+
+// errBrakMagazynuArtefaktuApp nazywa brak katalogu danych przy składaniu
+// artefaktu. Osobny błąd, a nie odmowa komendy: przebieg wdrożenia już się
+// zakończył i jego stanu ten brak nie zmienia.
+var errBrakMagazynuArtefaktuApp = errors.New(
+	"moduł Apps: serwer zmontowano bez katalogu danych, więc artefakt nie ma gdzie powstać")
+
+// uruchomWdrozenie oddaje przebieg wykonawcy wdrożenia. Bieg idzie osobną
+// gorutyną: przejście przez stany dzieje się po odesłaniu odpowiedzi komendy.
+func (a *adapterAplikacji) uruchomWdrozenie(zadanie context.Context, wdrozenie dane.WdrozenieApp) {
+	go func() {
+		defer odzyskajPanikeTla("wdrożenie aplikacji")
+		a.wykonajWdrozenie(zadanie, wdrozenie)
+	}()
+}
+
+// wykonajWdrozenie przesuwa przebieg z `pending` przez `running` do stanu końcowego i rozgłasza każde przejście. Kontekst jest własny, nie komendy — wdrożenie przeżywa rozłączenie klienta; z komendy zostaje konto zamawiającego, adresat zdarzeń.
+func (a *adapterAplikacji) wykonajWdrozenie(zadanie context.Context, wdrozenie dane.WdrozenieApp) {
+	ctx := zKontemZadania(context.Background(), zadanie)
+
+	wdrozenie.Stan = shared.AppDeployStatusRunning
+	wdrozenie = a.zapiszIRozglosWdrozenie(ctx, wdrozenie)
+	a.dopiszDziennikApp(ctx, wdrozenie.OknoKod, &wdrozenie.Kod, nil,
+		"przebieg "+wdrozenie.Kod+" ruszył na środowisko "+string(wdrozenie.Srodowisko)+
+			" strategią "+string(wdrozenie.Strategia))
+
+	stan, adres, powod := a.krokWdrozenia(ctx, wdrozenie)
+	wdrozenie.Stan = stan
+	if adres != nil && wdrozenie.Adres == nil {
+		wdrozenie.Adres = adres
+	}
+	if powod != "" {
+		odwolanie := powod
+		wdrozenie.LogOdwolanie = &odwolanie
+	}
+	zakonczono := time.Now().UTC().Format(formatZnacznikaBazy)
+	wdrozenie.Zakonczono = &zakonczono
+
+	// Artefakt powstaje wyłącznie po udanym wdrożeniu w przód; przebieg nieudany nie ma czego wydać.
+	if stan == shared.AppDeployStatusSucceeded && wdrozenie.CofnieteDoKodu == nil {
+		if opis, err := a.zlozArtefaktPrzebieguApp(ctx, wdrozenie); err != nil {
+			a.dopiszDziennikApp(ctx, wdrozenie.OknoKod, &wdrozenie.Kod, nil,
+				"artefaktu przebiegu nie udało się złożyć: "+err.Error())
+		} else {
+			a.dopiszDziennikApp(ctx, wdrozenie.OknoKod, &wdrozenie.Kod, nil, opis)
+		}
+	}
+
+	a.zapiszIRozglosWdrozenie(ctx, wdrozenie)
+	if powod != "" {
+		a.dopiszDziennikApp(ctx, wdrozenie.OknoKod, &wdrozenie.Kod, nil,
+			"przebieg "+wdrozenie.Kod+" zakończony stanem "+string(stan)+": "+powod)
+		return
+	}
+	a.dopiszDziennikApp(ctx, wdrozenie.OknoKod, &wdrozenie.Kod, nil,
+		"przebieg "+wdrozenie.Kod+" zakończony stanem "+string(stan))
+}
+
+// zlozArtefaktPrzebieguApp pakuje przestrzeń roboczą okna w archiwum i zapisuje je w magazynie treści rdzenia wraz z wierszem artefaktu. Brak magazynu nie przewraca przebiegu: dziennik mówi wtedy wprost, czego zabrakło.
+func (a *adapterAplikacji) zlozArtefaktPrzebieguApp(ctx context.Context,
+	wdrozenie dane.WdrozenieApp) (string, error) {
+
+	if a.magazyn == nil {
+		return "", errBrakMagazynuArtefaktuApp
+	}
+	pliki, err := a.repozytorium.PlikiWarsztatu(ctx, wdrozenie.OknoKod)
+	if err != nil {
+		return "", err
+	}
+	// Nazwa wpisu niesie warstwę: klucz naturalny to (okno, warstwa, ścieżka).
+	wpisy := map[string][]byte{}
+	nazwy := make([]string, 0, len(pliki))
+	for _, plik := range pliki {
+		nazwa := string(plik.Warstwa) + "/" + strings.TrimPrefix(plik.Sciezka, "/")
+		wpisy[nazwa] = []byte(plik.Tresc)
+		nazwy = append(nazwy, nazwa)
+	}
+	sort.Strings(nazwy)
+
+	archiwum, err := archiwumZipApp(nazwy, wpisy)
+	if err != nil {
+		return "", err
+	}
+	odwolanie, rozmiar, err := a.wniesDoMagazynuApp(archiwum)
+	if err != nil {
+		return "", err
+	}
+	suma := sumaTresciApp(archiwum)
+	kod := nowyIdentyfikator(przedrostekArtefaktuApp)
+	if _, err := a.repozytorium.ZalozArtefaktApp(ctx, dane.ArtefaktApp{
+		Kod: kod, Okno: wdrozenie.OknoKod, WdrozenieKod: &wdrozenie.Kod,
+		Rodzaj: shared.AppArtifactKindBundle, Sciezka: odwolanie,
+		Rozmiar: &rozmiar, SumaKontrolna: &suma,
+	}); err != nil {
+		return "", err
+	}
+	return "artefakt " + kod + " złożony z " + strconv.Itoa(len(nazwy)) + " plików warsztatu (" +
+		strconv.FormatInt(rozmiar, 10) + " bajtów, sha256 " + suma + ")", nil
+}
+
+// krokWdrozenia wykonuje właściwą pracę przebiegu i zwraca stan końcowy, adres
+// produktu (gdy jest prawdziwy) oraz powód niepowodzenia (gdy nastąpiło).
+func (a *adapterAplikacji) krokWdrozenia(ctx context.Context,
+	wdrozenie dane.WdrozenieApp) (shared.AppDeployStatus, *string, string) {
+
+	if wdrozenie.CofnieteDoKodu != nil {
+		return a.krokCofniecia(ctx, *wdrozenie.CofnieteDoKodu)
+	}
+	return a.krokWdrozeniaWPrzod(ctx, wdrozenie.OknoKod)
+}
+
+// krokWdrozeniaWPrzod sprawdza, czy przestrzeń robocza okna niesie coś do
+// wdrożenia. Pusta przestrzeń kończy przebieg realnym niepowodzeniem.
+func (a *adapterAplikacji) krokWdrozeniaWPrzod(ctx context.Context,
+	okno string) (shared.AppDeployStatus, *string, string) {
+
+	pliki, err := a.repozytorium.PlikiWarsztatu(ctx, okno)
+	if err != nil {
+		return shared.AppDeployStatusFailed, nil,
+			"nie można odczytać przestrzeni roboczej okna " + okno + ": " + err.Error()
+	}
+	if len(pliki) == 0 {
+		return shared.AppDeployStatusFailed, nil,
+			"przestrzeń robocza okna " + okno + " jest pusta — nie ma czego wdrożyć"
+	}
+	return shared.AppDeployStatusSucceeded, nil, ""
+}
+
+// krokCofniecia sprawdza, czy wdrożenie docelowe kiedykolwiek się powiodło —
+// tylko takie da się przywrócić. Adres produktu dziedziczy się z celu, bo jest
+// wartością prawdziwą (rdzeń niczego nie hostuje na nowo).
+func (a *adapterAplikacji) krokCofniecia(ctx context.Context,
+	kodCelu string) (shared.AppDeployStatus, *string, string) {
+
+	cel, err := a.repozytorium.Wdrozenie(ctx, kodCelu)
+	if err != nil {
+		return shared.AppDeployStatusFailed, nil,
+			"nie można odczytać wdrożenia docelowego cofnięcia " + kodCelu + ": " + err.Error()
+	}
+	// Powód rozróżnia dwa przypadki: przy trwającym trzeba poczekać, przy padłym wybrać inny cel.
+	if cel.Stan == shared.AppDeployStatusPending || cel.Stan == shared.AppDeployStatusRunning {
+		return shared.AppDeployStatusFailed, nil,
+			"wdrożenie docelowe cofnięcia " + kodCelu +
+				" jeszcze trwa (stan: " + string(cel.Stan) + ") — nie ma czego przywrócić"
+	}
+	if cel.Stan != shared.AppDeployStatusSucceeded {
+		return shared.AppDeployStatusFailed, nil,
+			"wdrożenie docelowe cofnięcia " + kodCelu +
+				" nigdy się nie powiodło (stan: " + string(cel.Stan) + ")"
+	}
+	return shared.AppDeployStatusSucceeded, cel.Adres, ""
+}
+
+// zapiszIRozglosWdrozenie utrwala przejście stanu i rozgłasza je. Nieudany
+// zapis nie gubi przejścia: przebieg rozgłasza się wtedy w kształcie z pamięci,
+// żeby okno zobaczyło stan mimo usterki dziennika.
+func (a *adapterAplikacji) zapiszIRozglosWdrozenie(ctx context.Context,
+	wdrozenie dane.WdrozenieApp) dane.WdrozenieApp {
+
+	zapisane, err := a.repozytorium.ZapiszWdrozenie(ctx, wdrozenie)
+	if err != nil {
+		a.rozglosWdrozenie(ctx, shared.ChangeKindUpdated, wdrozenie)
+		return wdrozenie
+	}
+	a.rozglosWdrozenie(ctx, shared.ChangeKindUpdated, zapisane)
+	return zapisane
+}
+
+// rozglosWdrozenie oddaje przebieg obsługiwaczowi, który rozsyła
+// `apps.build.changed`. Brak podpięcia nie zmienia pracy modułu.
+func (a *adapterAplikacji) rozglosWdrozenie(ctx context.Context, zmiana shared.ChangeKind, wdrozenie dane.WdrozenieApp) {
+	if a.przyrostWdrozenia == nil {
+		return
+	}
+	a.przyrostWdrozenia(ctx, zmiana, wdrozenieKontraktu(wdrozenie))
+}

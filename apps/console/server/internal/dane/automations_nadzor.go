@@ -1,5 +1,5 @@
 // Plik prowadzi reguły alarmowania, skarbiec referencji poświadczeń i dziennik audytu automatyki; skarbiec nie zna
-// wartości poświadczeń i nigdy jej nie pozna, bo baza trzyma wyłącznie nazwę, zasięg i odwołanie do sejfu plikowego.
+// wartości poświadczeń i nigdy jej nie pozna, bo baza trzyma wyłącznie nazwę, zasięg i odwołanie do plikowego magazynu poświadczeń.
 package dane
 
 import (
@@ -164,7 +164,7 @@ func (r *repozytoriumAutomatyk) RegulyAlarmowania(ctx context.Context,
 }
 
 // ZapiszPoswiadczenieAutomatyki zapisuje REFERENCJĘ poświadczenia. Wartość idzie
-// osobno, do sejfu — ta metoda jej nie widzi i widzieć nie może.
+// osobno, do magazynu poświadczeń — ta metoda jej nie widzi i widzieć nie może.
 func (r *repozytoriumAutomatyk) ZapiszPoswiadczenieAutomatyki(ctx context.Context,
 	poswiadczenie PoswiadczenieAutomatyki) error {
 
@@ -234,7 +234,7 @@ func (r *repozytoriumAutomatyk) PoswiadczenieAutomatykiPoOdwolaniu(ctx context.C
 }
 
 // UsunPoswiadczenieAutomatyki kasuje referencję i mówi, czy była. Wartość
-// z sejfu zdejmuje wołający — sejf leży poza bazą i poza transakcją.
+// z magazynu poświadczeń zdejmuje wołający — magazyn leży poza bazą i poza transakcją.
 func (r *repozytoriumAutomatyk) UsunPoswiadczenieAutomatyki(ctx context.Context,
 	odwolanie string) (bool, error) {
 

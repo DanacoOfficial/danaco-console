@@ -3,14 +3,14 @@
 budowa i kontrola typów nie widzą.
 
 Powód istnienia: wszystkie pięć wad zgłoszonych przez Właściciela — brak układu
-na telefonie, nakładające się prostokąty, elementy poza polem widzenia, utrata
+na telefonie, kolizje prostokątów, elementy poza polem widzenia, utrata
 sesji po powrocie z tła i martwe przyciski — stało w produkcie, gdy `go build`,
 `go vet`, `gofmt` i `tsc --noEmit` przechodziły czysto. Miara kodu ich nie
 dosięga; dosięga je pomiar zachowania okna.
 
 Sprawdzian idzie po wydaniu wystawionym pod adresem. Pakiet otwarty z pliku
 nie jest podstawą pomiaru: jeden dokument niesie wszystkie okna produktu i bez
-rdzenia żadne z nich nie schodzi, więc miara zgłasza nakładki między oknami,
+rdzenia żadne z nich nie schodzi, więc miara zgłasza kolizje prostokątów między oknami,
 których w działającym wydaniu nie ma obok siebie.
 """
 
@@ -45,7 +45,11 @@ def poswiadczenieSondy():
     dane = {"login": f"sonda-{znak}", "email": f"sonda-{znak}@danaco-group.pl",
             "haslo": haslo}
     PLIK_KONTA.parent.mkdir(parents=True, exist_ok=True)
-    PLIK_KONTA.write_text(json.dumps(dane, ensure_ascii=False, indent=1))
+    # Plik powstaje od razu z prawami 0600: write_text + chmod zostawiałoby chwilę,
+    # w której hasło czyta każdy użytkownik maszyny.
+    deskryptor = os.open(PLIK_KONTA, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(deskryptor, "w") as plik:
+        plik.write(json.dumps(dane, ensure_ascii=False, indent=1))
     PLIK_KONTA.chmod(0o600)
     return dane, True
 
@@ -93,7 +97,7 @@ def wejdzDoProduktu(pg, dane, nowe):
 
 
 # Miara układu liczona w oknie: elementy poza polem widzenia bez afordancji
-# przewijania, pary nakładających się prostokątów i przewijanie poziome strony.
+# przewijania, kolizje par prostokątów i przewijanie poziome strony.
 # Szerokości mierzone: telefon w pionie i w poziomie, tablet, progi w2 i w3
 # oraz szerokość stanowiska Właściciela. Wysokości dobrane pod proporcje
 # urządzeń, bo miara obszaru roboczego liczy się względem wysokości ekranu.
@@ -107,7 +111,7 @@ SZEROKOSCI = [
 ]
 
 # Miara układu liczona w oknie: elementy poza polem widzenia bez afordancji
-# przewijania, pary nakładających się prostokątów i przewijanie poziome strony.
+# przewijania, kolizje par prostokątów i przewijanie poziome strony.
 SONDA = r"""
 () => {
   const de = document.documentElement;
@@ -155,8 +159,8 @@ SONDA = r"""
     return c.position !== 'static' || c.zIndex !== 'auto';
   };
   const wRysunku = (e) => e.closest('svg') !== null;
-  const nakladki = [];
-  for (let i = 0; i < widoczne.length && nakladki.length < 30; i++) {
+  const kolizje = [];
+  for (let i = 0; i < widoczne.length && kolizje.length < 30; i++) {
     const a = widoczne[i];
     if (wRysunku(a.e)) continue;
     if (zZamiarem(a.e)) continue;
@@ -169,7 +173,7 @@ SONDA = r"""
       const nachodzi = !(p.right <= q.left + 1 || q.right <= p.left + 1 ||
                          p.bottom <= q.top + 1 || q.bottom <= p.top + 1);
       if (nachodzi) {
-        nakladki.push({
+        kolizje.push({
           a: (typeof a.e.className === 'string' ? a.e.className : a.e.tagName).slice(0, 30),
           b: (typeof b.e.className === 'string' ? b.e.className : b.e.tagName).slice(0, 30),
         });
@@ -186,8 +190,8 @@ SONDA = r"""
     przewijPoziomo: de.scrollWidth > vw + 2,
     poza: poza.slice(0, 20),
     liczbaPoza: poza.length,
-    nakladki: nakladki.slice(0, 10),
-    liczbaNakladek: nakladki.length,
+    kolizje: kolizje.slice(0, 10),
+    liczbaKolizji: kolizje.length,
     obszarRoboczyProcent: obszar === null ? null
       : Math.round(obszar.getBoundingClientRect().height / vh * 100),
     powloka: de.dataset.powloka ?? null,
@@ -200,9 +204,11 @@ SONDA = r"""
 
 def main():
     rozbior = argparse.ArgumentParser(description=__doc__)
-    rozbior.add_argument("--adres", default=os.environ.get("DANACO_ADRES_PROBY", ""),
+    rozbior.add_argument("--adres", default=os.environ.get("DANACO_TEST_ADDRESS", ""),
                          help="adres wydania; bez niego szczebel schodzi jako pominięty")
-    rozbior.add_argument("--uzytkownik", default="", help="poświadczenie bramy, postać login:hasło")
+    rozbior.add_argument("--uzytkownik", default=os.environ.get("DANACO_TEST_GATE", ""),
+                         help="poświadczenie bramy, postać login:hasło; bezpieczniej zmienną DANACO_TEST_GATE "
+                              "(argument widać w ps)")
     rozbior.add_argument("--zapis", default="", help="plik, do którego idzie pełny pomiar")
     opcje = rozbior.parse_args()
 
@@ -232,8 +238,8 @@ def main():
         if miara["liczbaPoza"]:
             usterki.append(f"{nazwa}: {miara['liczbaPoza']} elementów poza polem widzenia "
                            f"bez afordancji przewijania")
-        if miara["liczbaNakladek"]:
-            usterki.append(f"{nazwa}: {miara['liczbaNakladek']} par nakładających się prostokątów")
+        if miara["liczbaKolizji"]:
+            usterki.append(f"{nazwa}: {miara['liczbaKolizji']} par nakładających się prostokątów")
         if miara["obszarRoboczyProcent"] is None:
             usterki.append(f"{nazwa}: w oknie nie ma widocznego obszaru roboczego, "
                            f"więc progu {OBSZAR_ROBOCZY_MIN}% nie ma z czego policzyć")
@@ -249,7 +255,7 @@ def main():
         if bledy:
             usterki.append(f"{nazwa}: {len(bledy)} błędów strony")
     with sync_playwright() as p:
-        br = p.chromium.launch(args=["--no-sandbox"])
+        br = p.chromium.launch(args=["--no-sandbox"] if os.geteuid() == 0 else [])
         for nazwa, szer, wys in SZEROKOSCI:
             ctx = br.new_context(viewport={"width": szer, "height": wys}, locale="pl-PL",
                                  http_credentials=poswiadczenie)
@@ -273,7 +279,7 @@ def main():
         pathlib.Path(opcje.zapis).write_text(json.dumps(wyniki, ensure_ascii=False, indent=1))
 
     for nazwa, m in wyniki.items():
-        print(f"  {nazwa:<24} poza={m['liczbaPoza']:<4} nakładek={m['liczbaNakladek']:<3} "
+        print(f"  {nazwa:<24} poza={m['liczbaPoza']:<4} kolizji={m['liczbaKolizji']:<3} "
               f"poziomo={'tak' if m['przewijPoziomo'] else 'nie':<3} "
               f"obszar={m['obszarRoboczyProcent']}%")
     if usterki:

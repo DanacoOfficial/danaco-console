@@ -90,10 +90,10 @@ func (a *adapterTerminala) OtworzTunel(ctx context.Context,
 		return shared.TerminalTunnelOpenResponse{}, err
 	}
 	// Tunel otwiera połączenie z rdzenia, więc brama trybu uprawnień okna obowiązuje go jak polecenie.
-	if err := sprawdzUprawnienie(okno.TrybUprawnien, shared.ProcessInitiatorOperator); err != nil {
+	if err := sprawdzUprawnienie(okno.TrybUprawnien, inicjatorZKontekstu(ctx)); err != nil {
 		return shared.TerminalTunnelOpenResponse{}, err
 	}
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return shared.TerminalTunnelOpenResponse{}, bladWykonaniaTerminala(
 			"serwer nie ma uruchamiacza procesów, więc nie założy tunelu")
 	}
@@ -159,7 +159,7 @@ func (a *adapterTerminala) uruchomTunel(ctx context.Context, okno session.Okno, 
 	if err != nil {
 		return shared.TerminalTunnelStatusFailed, err.Error()
 	}
-	uchwyt, err := a.uruchamiacz.UruchomProces(ctx, okno, rozwinSrodowisko(dopuszczone))
+	uchwyt, err := a.launcher.UruchomProces(ctx, okno, rozwinSrodowisko(dopuszczone))
 	if err != nil {
 		return shared.TerminalTunnelStatusFailed, "nie można uruchomić programu ssh: " + err.Error()
 	}
@@ -209,8 +209,8 @@ func (a *adapterTerminala) dogladajTunel(tunel *tunelZywy, diagnostyka <-chan st
 		// Tunel zamknięty poleceniem Operatora nie jest tunelem, który zawiódł.
 		stan, tunel.powod = shared.TerminalTunnelStatusInactive, ""
 	}
-	_ = a.repozytorium.ZmienStanTunelu(dane.ZKontemOperatora(context.Background(), tunel.konto),
-		tunel.kod, stan, tunel.powod, true)
+	zalogujBladTrwalosci("stan tunelu "+tunel.kod, a.repozytorium.ZmienStanTunelu(
+		dane.ZKontemOperatora(context.Background(), tunel.konto), tunel.kod, stan, tunel.powod, true))
 }
 
 func czytajDiagnostykeTunelu(uchwyt session.UchwytProcesu) string {
@@ -307,11 +307,17 @@ func (a *adapterTerminala) celTunelu(ctx context.Context,
 			"tunel wymaga celu — podaj wpis książki hostów polem hostId albo adres polem remoteTarget")
 	}
 	if kodHosta == "" {
+		if err := celBezPrzelacznika("adres celu", cel); err != nil {
+			return "", "", "", 0, bladZadaniaTerminala(err.Error())
+		}
 		return cel, "", "", 0, nil
 	}
 	pomocnicza := &kartaTerminala{}
 	if err := a.celZWpisuKsiazki(ctx, pomocnicza, kodHosta); err != nil {
 		return "", "", "", 0, err
+	}
+	if err := celBezPrzelacznika("adres celu wpisu książki hostów", pomocnicza.celZdalny); err != nil {
+		return "", "", "", 0, bladZadaniaTerminala(err.Error())
 	}
 	return pomocnicza.celZdalny, pomocnicza.hostKod, pomocnicza.kluczSciezka, pomocnicza.portZdalny, nil
 }

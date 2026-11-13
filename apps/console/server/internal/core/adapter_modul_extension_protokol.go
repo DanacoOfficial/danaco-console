@@ -24,6 +24,8 @@ import (
 const (
 	czasPowitaniaMcp = 15 * time.Second
 	czasWywolaniaMcp = 60 * time.Second
+	// czasZamknieciaProcesuMcp to czas na samodzielne odejście serwera po zamknięciu jego wejścia.
+	czasZamknieciaProcesuMcp = 5 * time.Second
 	// granicaOdpowiedziMcp przycina odczyt odpowiedzi. Serwer, który odeśle
 	// gigabajt, nie ma prawa wywrócić rdzenia.
 	granicaOdpowiedziMcp = 8 << 20
@@ -135,6 +137,7 @@ func otworzRozmoweMcp(ctx context.Context, polaczenie polaczenieMcp) (*rozmowaMc
 		}
 		wyjscie, err := proces.StdoutPipe()
 		if err != nil {
+			_ = wejscie.Close()
 			return nil, fmt.Errorf("nie można otworzyć wyjścia procesu serwera: %w", err)
 		}
 		if err := proces.Start(); err != nil {
@@ -166,7 +169,21 @@ func (r *rozmowaMcp) Zamknij() {
 		_ = r.wejscie.Close()
 	}
 	if r.proces != nil {
-		_ = r.proces.Wait()
+		// Serwer, który ignoruje koniec wejścia, nie może wisieć bez końca
+		// (kontekst rozmowy bywa kontekstem żądania): po chwili jest ubijany.
+		gotowe := make(chan struct{})
+		go func() {
+			_ = r.proces.Wait()
+			close(gotowe)
+		}()
+		select {
+		case <-gotowe:
+		case <-time.After(czasZamknieciaProcesuMcp):
+			if r.proces.Process != nil {
+				_ = r.proces.Process.Kill()
+			}
+			<-gotowe
+		}
 	}
 }
 

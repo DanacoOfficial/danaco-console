@@ -54,7 +54,7 @@ func (r *Rejestr) Sesja(id string) (Sesja, error) {
 // SesjeKonta zwraca odpisy sesji jednego konta. Wykaz Operatora idzie tędy,
 // nie przez Sesje: rejestr trzyma sesje całej instalacji.
 func (r *Rejestr) SesjeKonta(kontoId int64) []Sesja {
-	wykaz := make([]Sesja, 0, len(r.sesje))
+	wykaz := []Sesja{}
 	for _, s := range r.Sesje() {
 		if s.KontoId == kontoId {
 			wykaz = append(wykaz, s)

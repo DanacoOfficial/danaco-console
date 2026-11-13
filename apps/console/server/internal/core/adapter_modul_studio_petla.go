@@ -1084,7 +1084,7 @@ func petlaDopuszczeni(kody []string) map[string]bool {
 
 // zarejestrujPetleWykonawczaStudia wpina pięć komend rodziny studio.plan.*.
 // Port Studia wchodzi rzutowaniem dwuwartościowym na typ adaptera modułu,
-// bo pętla stoi na dokumencie i na silniku modelu tego adaptera.
+// bo pętla stoi na dokumencie i na kanale modelu tego adaptera.
 func zarejestrujPetleWykonawczaStudia(r *Rejestr, m Studio, e *emiter) {
 	if r == nil || m == nil {
 		return

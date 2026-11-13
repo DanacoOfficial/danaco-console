@@ -70,7 +70,7 @@ type Kanaly interface {
 	StanPoswiadczenia(ctx context.Context, z shared.ChannelCredentialStatusRequest) (shared.ChannelCredentialStatusResponse, error)
 }
 
-// Kolejki obsługuje jeden silnik pętli koordynator–wykonawca, wspólny dla pętli
+// Kolejki obsługuje jeden wykonawca pętli koordynator–wykonawca, wspólny dla pętli
 // sesyjnej i MultitaskingAI. Bieg naprawczy nie ma limitu obiegów
 // — rdzeń nie dokłada własnego progu.
 type Kolejki interface {

@@ -9,7 +9,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// portDolozenPanikujacy udaje adapter, który wywraca się w torze tury. Atrapa jest jedyną drogą pomiaru: usterkę adaptera trzeba wywołać umyślnie, a osłona ma trzymać każdą usterkę toru tury, nie jedną konkretną.
+// portDolozenPanikujacy udaje adapter, który wywraca się w torze tury. Mock jest jedyną drogą pomiaru: usterkę adaptera trzeba wywołać umyślnie, a osłona ma trzymać każdą usterkę toru tury, nie jedną konkretną.
 type portDolozenPanikujacy struct{}
 
 func (portDolozenPanikujacy) DolozeniaNarzedzi(context.Context, string) ([]string, error) {

@@ -6,6 +6,10 @@ Documentation=file:///usr/share/doc/danaco-console/INSTALACJA-I-KONFIGURACJA.md
 # czeka na sieć zestawioną, żeby Caddy miał do czego przekierować od startu.
 Wants=network-online.target
 After=network-online.target
+# Nieudany start w pętli nie ma się kręcić bez końca — pięć prób w minucie
+# (klucze StartLimit* należą do [Unit]; w [Service] bywają ignorowane).
+StartLimitIntervalSec=60s
+StartLimitBurst=5
 
 [Service]
 Type=simple
@@ -22,17 +26,17 @@ ExecStart=/opt/danaco-console/danaco-console
 # jako console.danaco-group.pl:443 i tam kończy się TLS; port 17870 nie jest
 # otwierany na zaporze. Zmiana portu wymaga zmiany w Caddyfile.
 Environment=DANACO_PORT=17870
-Environment=DANACO_ADRES=127.0.0.1
+Environment=DANACO_ADDRESS=127.0.0.1
 # Na pętli zwrotnej rdzeń zdejmuje wymóg logowania sam z siebie, a Caddy
 # wystawiłby wtedy konsolę publicznie bez bramki — dlatego wymóg stoi jawnie.
 # Wartość logiczna Go (true|false); zdjęcie tego wiersza otwiera rdzeń światu.
 Environment=DANACO_LOGIN_REQUIRED=true
 # Katalog danych zakłada systemd (StateDirectory) na koncie usługi.
 Environment=DANACO_DATA_DIR=/var/lib/danaco-console
-Environment=DANACO_KATALOG_PROFILI=/var/lib/danaco-console/profile
+Environment=DANACO_PROFILES_DIR=/var/lib/danaco-console/profile
 # Pakiet interfejsu wskazany wprost, żeby nie zależał od katalogu roboczego.
-Environment=DANACO_KATALOG_KLIENTA=/opt/danaco-console/client/dist
-# Klucz sejfu poświadczeń poza katalogiem danych (rozstrzygnięcie 26): plik
+Environment=DANACO_CLIENT_DIR=/opt/danaco-console/client/dist
+# Klucz szyfrowania magazynu poświadczeń poza katalogiem danych (rozstrzygnięcie 26): plik
 # zakłada postinst — 64 znaki szesnastkowe, właściciel danaco-console, prawa 0400.
 Environment=DANACO_ENCRYPTION_KEY=/etc/danaco-console/sejf.klucz
 # Nastawy Operatora — plik nieobowiązkowy (wiodący minus), więc brak nie
@@ -47,9 +51,6 @@ LogsDirectory=danaco-console
 
 Restart=on-failure
 RestartSec=5s
-# Nieudany start w pętli nie ma się kręcić bez końca — pięć prób w minucie.
-StartLimitBurst=5
-StartLimitIntervalSec=60s
 TimeoutStopSec=30s
 KillMode=mixed
 

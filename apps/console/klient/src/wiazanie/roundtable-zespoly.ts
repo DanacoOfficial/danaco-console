@@ -1,7 +1,7 @@
 // Skład nazwany w oknie Roundtable: zapis i przywołanie zespołu, rubryka
 // oceny, ocena wystawiona uczestnikowi i ocena sędziowska.
 import { Command, RoundtableRatingKind } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import {

@@ -30,7 +30,7 @@ func podniesZSekretem(t *testing.T) string {
 	ustawienia.PoswiadczenieNarzedzi = poswiadczenieSprawdzianu
 
 	serwer := Nowy(ustawienia)
-	serwer.PodlaczRdzen(&rdzenAtrapa{})
+	serwer.PodlaczRdzen(&rdzenMock{})
 
 	zycie, zakoncz := context.WithCancel(context.Background())
 	t.Cleanup(zakoncz)

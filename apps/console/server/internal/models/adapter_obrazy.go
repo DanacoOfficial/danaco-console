@@ -29,7 +29,7 @@ func NowyKanalObrazow(d Definicja) (Kanal, error) {
 	if strings.TrimSpace(d.Parametr("base_url")) == "" {
 		return nil, fmt.Errorf("models: kanał %q (adapter %s) bez parametru base_url", d.Kod, AdapterObrazy)
 	}
-	return &kanalObrazow{def: d, klient: &http.Client{Timeout: limitCzasu(d)}}, nil
+	return &kanalObrazow{def: d, klient: klientKanalu(d)}, nil
 }
 
 // Kod zwraca kod kanału zapisany w wierszu rejestru, którym repozytorium
@@ -104,7 +104,7 @@ func (k *kanalObrazow) sprawdzPoswiadczenie(ctx context.Context) error {
 // treścią, oddzielona pustą linią.
 func poleceniePromptu(z Zapytanie) string {
 	czesci := make([]string, 0, 2)
-	if prompt := z.Nakladka.PromptSystemowy(); strings.TrimSpace(prompt) != "" {
+	if prompt := z.Overlay.PromptSystemowy(); strings.TrimSpace(prompt) != "" {
 		czesci = append(czesci, prompt)
 	}
 	if strings.TrimSpace(z.Tresc) != "" {

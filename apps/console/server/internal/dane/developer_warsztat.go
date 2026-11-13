@@ -32,13 +32,13 @@ type KolekcjaApi struct {
 }
 
 // PolaczenieDanych to wiersz tabeli `developer_polaczenie_danych`. Wiersz
-// opisuje, do czego się łączyć; hasło stoi w sejfie pod odwołaniem z pola
+// opisuje, do czego się łączyć; hasło stoi w magazynie poświadczeń pod odwołaniem z pola
 // `Poswiadczenie`.
 type PolaczenieDanych struct {
 	Kod           string
 	OknoKod       string
 	Nazwa         string
-	Silnik        shared.DataEngine
+	SystemBazy    shared.DataEngine
 	Host          *string
 	Port          *int64
 	Baza          string

@@ -19,7 +19,7 @@
 | **Przeznaczenie dokumentu** | Źródło wykonawcze dla Designera (co, gdzie, w jakiej formie) i Dewelopera (co zbudować) |
 | **Środowiska dostępności** | TalkIn, WorkSpace |
 | **Forma udostępnienia** | Okno modułowe w bocznej nawigacji środowisk; moduł nie tworzy komponentu własnego |
-| **Stos techniczny odniesienia** | Rdzeń serwera: Go (orkiestracja, procesy sesji). Silnik prezentacji: Chromium / WebView2 / WKWebView zależnie od platformy |
+| **Stos techniczny odniesienia** | Rdzeń serwera: Go (orkiestracja, procesy sesji). Mechanizm renderowania przeglądarki: Chromium / WebView2 / WKWebView zależnie od platformy |
 | **Data opracowania** | 2026-08-06 |
 | **Źródła** | Koncepcja platformy (rozdz. 2, 4, 9.4, 12, Załącznik A) · Specyfikacja modułów (rozdz. 4.4) · Specyfikacja okien operacyjnych (rozdz. 5, 6.4, 10) · System wizualny (rozdz. 6, 8, 10) · Model danych (rozdz. 8, 16, 17, Załącznik F.2) · Izolacja i zależności (rozdz. 1–6) |
 | **Zasada nadrzędna** | Pełna kompozycyjność i pełna konfigurowalność; zero blokad w interfejsie; klucze jawne; domyślne zachowanie modułu = wykonanie |
@@ -61,7 +61,7 @@ Moduł jest pełną, osadzoną przeglądarką klasy desktopowej ze współdzielo
 |---|---|
 | Głęboka, wielowątkowa synteza badawcza z wielu źródeł | Moduł **Research** (Browser zasila go źródłami i notatkami) |
 | Trwałe katalogowanie i tagowanie repozytorium materiałów | Moduł **Library** (Browser przekazuje artefakty) |
-| Silnik tłumaczenia jako usługa | Moduł **Translate** (Browser wywołuje go, nie implementuje) |
+| Dostawca tłumaczenia jako usługa | Moduł **Translate** (Browser wywołuje go, nie implementuje) |
 | Redakcja i obróbka dokumentów wyodrębnionych ze stron | Moduł **Studio** (Browser dostarcza wsad) |
 | Pełne środowisko programistyczne i repozytoria | Moduł **Developer** / **CodeStudio** (Browser udostępnia narzędzia inspekcyjne, nie środowisko programistyczne) |
 
@@ -135,7 +135,7 @@ Każda pozycja: nazwa, działanie oraz zależności (biblioteki, formaty, integr
 | **Zawieszanie kart** | Usypianie nieużywanych kart dla oszczędności pamięci, wznowienie kliknięciem | Zarządzanie procesami sesji rdzenia (Go), zdarzenia widoczności |
 | **Sesje i przywracanie** | Zapis pełnego zestawu otwartych kart jako nazwanej sesji; przywrócenie po restarcie serwera | Trwałość stanu (rdzeń Go), format zrzutu sesji `JSON` |
 | **Kontenery tożsamości** | Izolowane profile ciasteczek i magazynu per karta (dwa konta tego samego serwisu jednocześnie) | Chromium partitioned storage; `profil_izolacji`, `regula_izolacji_kontekstu` |
-| **Multi-wyszukiwarka i słowa-klucze** | Pasek adresu z konfigurowalnymi silnikami (`!g`, `!yt`) i wyszukiwaniem wewnątrz platformy | Konfiguracja silników; integracja z modułem Research |
+| **Multi-wyszukiwarka i słowa-klucze** | Pasek adresu z konfigurowalnymi wyszukiwarkami (`!g`, `!yt`) i wyszukiwaniem wewnątrz platformy | Konfiguracja wyszukiwarek; integracja z modułem Research |
 | **Gesty myszy i szybkie polecenia** | Nawigacja gestami oraz szybkie polecenia paska adresu wywoływane znakiem `/` | Warstwa skrótów klienta; paleta poleceń `.dn-paleta` (`Ctrl/Cmd + K`) |
 
 ### 2.2. Zakładki, historia i sesje
@@ -167,7 +167,7 @@ Każda pozycja: nazwa, działanie oraz zależności (biblioteki, formaty, integr
 | **Czytnik bez sieci** | Zapis oczyszczonych artykułów do czytania bez połączenia, biblioteka artykułów | Zapis oczyszczonego HTML jako `artefakt`; indeks Bleve |
 | **Odczyt na głos** | Czytanie treści strony syntezą mowy z podświetlaniem czytanego fragmentu | Web Speech API klienta lub kanał modelu mowy; sterowanie tempem i głosem |
 | **Tłumaczenie strony w miejscu** | Tłumaczenie widocznej treści z zachowaniem układu, na żądanie lub automatyczne per domena | Integracja z modułem **Translate**; wykrywanie języka (`pemistahl/lingua-go`) |
-| **Tryby dostępności** | Nakładki: kontrast, krój dla dyslektyków, powiększenie, maska czytania | Wstrzykiwane arkusze CSS klienta; profil w konfiguracji |
+| **Tryby dostępności** | Warstwy overlay: kontrast, krój dla dyslektyków, powiększenie, maska czytania | Wstrzykiwane arkusze CSS klienta; profil w konfiguracji |
 | **Wymuszony tryb ciemny** | Ciemny motyw dla stron bez własnego wsparcia | Filtr CSS i inwersja per domena; ustawienie w konfiguracji |
 
 ### 2.5. Ekstrakcja i strukturyzacja danych
@@ -176,7 +176,7 @@ Każda pozycja: nazwa, działanie oraz zależności (biblioteki, formaty, integr
 |---|---|---|
 | **Wyodrębnianie tabel** | Wykrycie tabel na stronie i eksport do CSV/XLSX/JSON/Markdown, z łączeniem tabel z wielu podstron | `PuerkitoBio/goquery`; `encoding/csv`, `qax-os/excelize` |
 | **Ekstrakcja danych strukturalnych** | Odczyt `JSON-LD`, `microdata`, `Open Graph`, RDFa ze strony | Parsery `JSON-LD`; goquery do `<meta>` i `<script type=ld+json>` |
-| **Zbieranie danych wskazaniem** | Wskazanie elementów na stronie i reguła zbierania z wielu podstron oraz paginacji | Silnik selektorów CSS/XPath; `gocolly/colly`; wynik `JSON`/`CSV` |
+| **Zbieranie danych wskazaniem** | Wskazanie elementów na stronie i reguła zbierania z wielu podstron oraz paginacji | Mechanizm selektorów CSS/XPath; `gocolly/colly`; wynik `JSON`/`CSV` |
 | **Zbieranie danych kontaktowych** | Wykrycie adresów e-mail, telefonów, adresów i profili społecznościowych na stronie lub domenie | Wyrażenia regularne z walidacją; eksport `vCard`/`CSV` |
 | **Ekstrakcja mediów** | Lista i pobranie obrazów, wideo oraz plików ze strony z filtrem rozmiaru i typu | CDP wykaz zasobów; menedżer pobrań (rozdz. 2.9) |
 | **Porównanie struktur danych** | Zestawienie wyodrębnionych danych z dwóch stron lub dwóch momentów w tabeli różnic | Diff strukturalny; `sergi/go-diff` |
@@ -188,7 +188,7 @@ Każda pozycja: nazwa, działanie oraz zależności (biblioteki, formaty, integr
 |---|---|---|
 | **Nagrywarka makr** | Rejestracja kliknięć, wpisów, przewinięć i nawigacji jako powtarzalnego makra | CDP event recording; zapis kroków jako `JSON` scenariusza |
 | **Odtwarzanie i harmonogram makr** | Uruchamianie makra ręcznie, cyklicznie (cron) lub po zdarzeniu | Harmonogram rdzenia (Go, cron); integracja z modułem **Automations** |
-| **Scenariusze warunkowe** | Kroki z warunkami, pętlami po liście, obsługą błędów i ponowieniami | Silnik przepływu; opis scenariusza w `JSON`/`YAML` |
+| **Scenariusze warunkowe** | Kroki z warunkami, pętlami po liście, obsługą błędów i ponowieniami | Wykonawca przepływu; opis scenariusza w `JSON`/`YAML` |
 | **Autowypełnianie formularzy** | Zapisane profile danych wstawiane do formularzy; masowe wypełnianie z listy `CSV` | Mapowanie pól; wsad `CSV`; klucze jawne w konfiguracji |
 | **Wykonawca operujący na stronie** | Wykonawca realizuje zadanie opisane słownie, działając na drzewie DOM | CDP sterowanie (`chromedp/chromedp`, `go-rod/rod`); pętla obserwacja→akcja z `kanal_modelu` |
 | **Testy i asercje strony** | Sprawdzenie, że strona zawiera lub nie zawiera elementu — nadzór poprawności | `go-rod/rod`, `playwright-community/playwright-go`; raport asercji |
@@ -211,7 +211,7 @@ Pętlą wykonawczą tych zadań steruje Koordynator, a jej przebieg prezentuje E
 
 | Funkcja | Co robi | Zależności |
 |---|---|---|
-| **Blokada reklam i mechanizmów śledzących** | Filtrowanie reklam, skryptów śledzących i banerów według list reguł | Silnik reguł `EasyList`/`ABP filter`; CDP `Network` interception; listy aktualizowalne |
+| **Blokada reklam i mechanizmów śledzących** | Filtrowanie reklam, skryptów śledzących i banerów według list reguł | Mechanizm reguł `EasyList`/`ABP filter`; CDP `Network` interception; listy aktualizowalne |
 | **Automatyczne odrzucanie ciasteczek** | Wybór najbardziej prywatnego ustawienia na banerach zgód | Reguły dopasowania banerów; polityka prywatności platformy |
 | **Tryb efemeryczny** | Sesja bez zapisu historii, ciasteczek i magazynu; czyszczenie przy zamknięciu | Chromium ephemeral partition; `profil_izolacji` |
 | **Izolacja sieciowa sesji** | Wydzielony, ograniczony dostęp sieciowy dla przeglądania materiałów wrażliwych | Proces sesji rdzenia (Go); panel macierzy izolacji |
@@ -262,7 +262,7 @@ Pętlą wykonawczą tych zadań steruje Koordynator, a jej przebieg prezentuje E
 |---|---|---|---|
 | **Browser → Research** | Zebrane źródła i notatki zasilają Sources Manager oraz Findings Panel | jednokierunkowe, konfigurowalne | `powiazanie_komponentu`; Sources Panel → Sources Manager |
 | **Browser → Library** | Zrzuty, archiwa i wycinki trafiają do trwałego repozytorium | jednokierunkowe, konfigurowalne | Notes Panel → Library Explorer; `artefakt`, `etykieta_artefaktu` |
-| **Browser ↔ Translate** | Tłumaczenie stron i wycinków przez silnik Translate | dwukierunkowe wywołania | Kanał Translate; wykrywanie języka |
+| **Browser ↔ Translate** | Tłumaczenie stron i wycinków przez moduł Translate | dwukierunkowe wywołania | Kanał Translate; wykrywanie języka |
 | **Browser → Studio** | Wyodrębnione tabele i teksty jako wsad do redakcji dokumentów | jednokierunkowe | Format `Markdown`/`CSV`/`XLSX`; artefakt |
 | **Browser → Automations** | Makra i scenariusze jako kroki większych automatyzacji z harmonogramem | jednokierunkowe | Scenariusz `JSON`/`YAML`; harmonogram rdzenia |
 | **Browser → Agents** | Udostępnienie zadań przeglądania agentom platformy | jednokierunkowe | Pętla wykonawcza; CDP sterowanie |
@@ -470,7 +470,7 @@ Każda ukryta funkcja modułu jest osiągalna jednym kliknięciem, jednym skrót
 - Wskaźnik obecności Wykonawcy na stronie.
 
 *Praca z treścią strony.*
-- Tryb czytnika — oczyszczenie strony z reklam i elementów pobocznych do czystego tekstu; wymuszony tryb ciemny i nakładki dostępności.
+- Tryb czytnika — oczyszczenie strony z reklam i elementów pobocznych do czystego tekstu; wymuszony tryb ciemny i warstwy overlay dostępności.
 - Zaznaczenie fragmentu strony jako przedmiotu polecenia, z paskiem pływającym: Wyjaśnij / Wyodrębnij / Notatka / Tłumacz / Zapytaj.
 - Podświetlanie i adnotowanie fragmentów strony bezpośrednio na podglądzie.
 - Zrzut ekranu w czterech trybach oraz archiwum strony, zapisywane jako źródło wizualne.
@@ -511,7 +511,7 @@ Każda ukryta funkcja modułu jest osiągalna jednym kliknięciem, jednym skrót
 | Wskaźnik obecności Wykonawcy | Mała plakietka `.dn-plakietka--info` | Sygnalizacja, że Wykonawca odbiera bieżący widok | Bardzo mała plakietka | 1 | Widoczna bez interakcji | nieaktywny · aktywny | Element informacyjny |
 | Pasek kontekstu okna | Znaczniki `[Ubuntu] [Karta sesji] [Czytnik ▼]` | Prezentacja i zmiana kontekstu przeglądania | Bardzo lekki pasek | 1 | Widoczny bez interakcji | domyślny · najechanie | Kliknięcie znacznika otwiera selektor |
 | Menu przestrzeni roboczych | Menu progresywne | Przełączenie zestawu kart, zakładek i historii | Zwinięty element w pasku kontekstu | 2 | Kliknięcie znacznika karty sesji | zwinięte · rozwinięte | Wybór przełącza przestrzeń i zwija menu |
-| Przełącznik trybu czytnika | Menu progresywne `Czytnik ▼` | Oczyszczenie strony, typografia, tryb ciemny, nakładki dostępności | Zwinięty element w pasku kontekstu | 2 | Kliknięcie znacznika | zwinięty · rozwinięty · włączony | Przełącza renderowanie na uproszczony widok tekstowy |
+| Przełącznik trybu czytnika | Menu progresywne `Czytnik ▼` | Oczyszczenie strony, typografia, tryb ciemny, warstwy overlay dostępności | Zwinięty element w pasku kontekstu | 2 | Kliknięcie znacznika | zwinięty · rozwinięty · włączony | Przełącza renderowanie na uproszczony widok tekstowy |
 | Ikona zakładki | Ikona gwiazdki | Dodanie strony do ulubionych sesji | Mała ikona | 2 | Menu kebab (⋮) paska adresu | nieaktywna · aktywna | Zapisuje adres na liście zakładek sesji |
 | Pasek pływający zaznaczenia | Kontekstowy pasek narzędzi | Operacje na zaznaczonym fragmencie strony | Mały pasek nad zaznaczeniem | 3 | Zaznaczenie fragmentu strony | ukryty · widoczny | Wysyła polecenie do Chat Window albo tworzy notatkę |
 | Menu `Operacje ▼` | Grupowanie logiczne akcji | Podział widoku, zrzut ekranu, archiwum strony, wyodrębnianie danych, tłumaczenie, nagranie makra | Zwinięty element zbiorczy w pasku kontekstu | 3 | Kliknięcie `Operacje ▼` | zwinięte · rozwinięte · ładowanie | Wybór wykonuje operację i zwija menu |
@@ -890,7 +890,7 @@ Każda ukryta funkcja modułu jest osiągalna jednym kliknięciem, jednym skrót
 |---|---|---|---|
 | Research | Zasilanie pracy badawczej zebranymi źródłami | Konfiguracyjne | Sources Panel → Sources Manager |
 | Library | Trwałe przechowanie odnotowanych materiałów | Konfiguracyjne | Capture & Monitor Panel → Library Explorer |
-| Translate | Tłumaczenie stron i wycinków | Konfiguracyjne | Browser Window → silnik Translate |
+| Translate | Tłumaczenie stron i wycinków | Konfiguracyjne | Browser Window → moduł Translate |
 | Studio | Wyodrębnione tabele i teksty jako wsad redakcyjny | Konfiguracyjne | Browser Window → Studio Editor |
 | Automations | Makra i scenariusze jako kroki większych automatyzacji | Konfiguracyjne | Automation Studio → Automations |
 | Agents | Udostępnienie zadań przeglądania agentom platformy | Konfiguracyjne | Execution Loop Window → Agents |
@@ -903,13 +903,13 @@ Zgodnie z Modelem konfiguracji (warstwy: aplikacja / proces / akcja / sesja) Ope
 
 | Zakres | Co Operator personalizuje | Warstwa i miejsce |
 |---|---|---|
-| **Silniki wyszukiwania** | Domyślna wyszukiwarka, skróty w pasku adresu, wyszukiwanie w platformie względem sieci | Aplikacja / sesja |
+| **Wyszukiwarki** | Domyślna wyszukiwarka, skróty w pasku adresu, wyszukiwanie w platformie względem sieci | Aplikacja / sesja |
 | **Karty i przestrzenie** | Zawieszanie kart (próg czasu i pamięci), drzewo kart, domyślna przestrzeń robocza | Aplikacja |
 | **Kanał modelu podglądu** | Model analizujący wspólny podgląd; odrębny model dla ekstrakcji i dla rozmowy | Zachowanie modeli (`kanal_modelu`) |
 | **Chat Window** | Szerokość lewej kolumny, zakres historii per karta sesji, zestaw akcji dymka | Aplikacja / sesja |
 | **Execution Loop Window** | Szerokość kolumny pętli, próg automatycznego otwarcia po podjęciu zlecenia, zakres prezentowanych komunikatów sterujących, polityka ponowień zadań, limity kroków Wykonawcy, kanał zgłaszania przerwań do Chat Window | Procesy / sesja |
 | **Tryb czytnika** | Typografia, szerokość kolumny tekstu, tło, włączanie per domena; synteza mowy (głos, tempo) | Aplikacja / akcja |
-| **Tłumaczenie** | Tłumaczenie per język i domena; wybór silnika Translate | Integracje |
+| **Tłumaczenie** | Tłumaczenie per język i domena; wybór dostawcy w Translate | Integracje |
 | **Prywatność i blokowanie** | Listy filtrów reklam i mechanizmów śledzących, poziom blokowania, polityka ciasteczek, per domena JavaScript i multimedia | Aplikacja / izolacja |
 | **Izolacja sesji** | Kontenery tożsamości, tryb efemeryczny, wydzielony dostęp sieciowy dla materiałów wrażliwych | Okno punktów izolacji (macierz, 7 poziomów) |
 | **Uprawnienia stron** | Domyślne i per domena: kamera, mikrofon, lokalizacja, powiadomienia, autoodtwarzanie | Aplikacja / akcja |
@@ -976,4 +976,4 @@ Użytkownik zleca w Chat Window wypełnienie formularza zgłoszeniowego z danych
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

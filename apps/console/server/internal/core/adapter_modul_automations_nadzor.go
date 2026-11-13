@@ -1,5 +1,5 @@
 // Pięć czynności rodziny schedule.* zapisują stan do bazy, bo muszą obowiązywać
-// po ponownym złożeniu rdzenia. Klucz podpisu webhooka leży w sejfie; kontrakt
+// po ponownym złożeniu rdzenia. Klucz podpisu webhooka leży w magazynie poświadczeń; kontrakt
 // oddaje wyłącznie referencję klucza, nigdy samą wartość.
 package core
 
@@ -244,7 +244,7 @@ func (a *adapterAutomatyk) kluczPodpisu(ctx context.Context, harmonogram dane.Ha
 	if !wymiana && harmonogram.OdwolaniePodpisu != nil && *harmonogram.OdwolaniePodpisu != "" {
 		return *harmonogram.OdwolaniePodpisu, nil
 	}
-	if a.sejf == nil {
+	if a.magazynPoswiadczen == nil {
 		return "", errBrakSkarbca
 	}
 	surowy := make([]byte, 32)
@@ -252,12 +252,12 @@ func (a *adapterAutomatyk) kluczPodpisu(ctx context.Context, harmonogram dane.Ha
 		return "", bladAutomatyki(err)
 	}
 	byt := nowyIdentyfikator(przedrostekPoswiadczenia + "podpis-")
-	odwolanie, err := a.sejf.Zapisz(ctx, byt, hex.EncodeToString(surowy))
+	odwolanie, err := a.magazynPoswiadczen.Zapisz(ctx, byt, hex.EncodeToString(surowy))
 	if err != nil {
 		return "", bladAutomatyki(err)
 	}
 	if err := a.repozytorium.UstawPodpisHarmonogramu(ctx, harmonogram.ID, odwolanie); err != nil {
-		_ = a.sejf.Usun(ctx, byt)
+		_ = a.magazynPoswiadczen.Usun(ctx, byt)
 		return "", bladAutomatyki(err)
 	}
 	return odwolanie, nil

@@ -127,7 +127,7 @@ func (a *adapterBiblioteki) trescPorownywalnaBiblioteki(ctx context.Context,
 
 // tekstDokumentu wyciąga warstwę tekstową dokumentu PDF programem pdftotext, jedyną dozwoloną drogą wołania programów zewnętrznych.
 func (a *adapterBiblioteki) tekstDokumentu(ctx context.Context, sciezka string) string {
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return ""
 	}
 	praca, przerwij := context.WithTimeout(ctx, granicaWydobyciaTekstu)
@@ -147,7 +147,7 @@ func (a *adapterBiblioteki) tekstDokumentu(ctx context.Context, sciezka string) 
 	}
 	// Wynik idzie na wyjście standardowe („-" jako plik docelowy), więc plik
 	// pośredni nie powstaje.
-	wynik, err := zewnetrzne.Wolaj(praca, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(praca, a.launcher, okno, zasady, obszar,
 		narzedzieTekstuBiblioteki, []string{"-layout", "-enc", "UTF-8", sciezka, "-"},
 		"", granicaWydobyciaTekstu)
 	if err != nil {

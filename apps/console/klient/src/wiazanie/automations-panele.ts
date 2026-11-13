@@ -15,7 +15,7 @@ import type {
   AutomationWorkflowVersion,
   QueueItem,
 } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { dolozCzynnosciPanelu, zapytajWSzufladzie } from './czynnosci-okna.ts';
 import { oglos } from './ogloszenie.ts';
@@ -781,7 +781,7 @@ async function ustawCzujke(otoczenie: Otoczenie, panel: string): Promise<void> {
   otoczenie.odswiez();
 }
 
-/* Wartość tajemnicy idzie do sejfu rdzenia i wraca odwołaniem; szuflada
+/* Wartość tajemnicy idzie do magazynu poświadczeń rdzenia i wraca odwołaniem; szuflada
    znika zaraz po wysłaniu, więc treść nie zostaje na widoku. */
 async function zapiszTajemnice(otoczenie: Otoczenie, panel: string): Promise<void> {
   const wartosci = await zapytajWSzufladzie(otoczenie.korzen, panel, {

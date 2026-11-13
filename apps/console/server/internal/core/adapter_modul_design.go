@@ -24,21 +24,21 @@ type adapterDesignu struct {
 	repozytoriumKanalow dane.RepozytoriumKanalow
 	magazyn             *magazynTresciBiblioteki
 	obecnosc            *rejestrObecnosciDesignu
-	sejf                SejfPoswiadczen
-	uruchamiacz         session.Uruchamiacz
+	magazynPoswiadczen  MagazynPoswiadczen
+	launcher            session.Launcher
 	rozstrzygacz        *konfig.Rozstrzygacz
 	katalogRoboczy      *KatalogRoboczy
 }
 
-func (a *adapterDesignu) ZOdczytemPisma(uruchamiacz session.Uruchamiacz,
+func (a *adapterDesignu) ZOdczytemPisma(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterDesignu {
 
-	a.uruchamiacz, a.rozstrzygacz, a.katalogRoboczy = uruchamiacz, rozstrzygacz, katalog
+	a.launcher, a.rozstrzygacz, a.katalogRoboczy = launcher, rozstrzygacz, katalog
 	return a
 }
 
-func (a *adapterDesignu) ZSejfem(sejf SejfPoswiadczen) *adapterDesignu {
-	a.sejf = sejf
+func (a *adapterDesignu) ZMagazynemPoswiadczen(magazynPoswiadczen MagazynPoswiadczen) *adapterDesignu {
+	a.magazynPoswiadczen = magazynPoswiadczen
 	return a
 }
 

@@ -442,7 +442,7 @@ func TestSkutekKonsoliDanych(t *testing.T) {
 		t.Fatalf("siatka wyników nie niesie wartości: %s", string(odczyt.Result.Rows))
 	}
 
-	// Brama „tylko do odczytu” ma zatrzymać zmianę PRZED silnikiem.
+	// Brama „tylko do odczytu” ma zatrzymać zmianę PRZED systemem bazy danych.
 	tak := true
 	if _, err := warsztat.adapter.UstawPolaczenieDanych(context.Background(),
 		shared.DeveloperDataConnectionSetRequest{
@@ -468,6 +468,76 @@ func TestSkutekKonsoliDanych(t *testing.T) {
 	}
 	if ile != 1 {
 		t.Fatalf("mimo odmowy w bazie Operatora zostało %d wierszy zamiast jednego", ile)
+	}
+}
+
+// TestPolaczenieTylkoDoOdczytuNieZapisujeObjeteOdczytem sprawdza, że nastawa „tylko do odczytu”
+// obowiązuje w systemie bazy, a nie tylko w rozpoznaniu pierwszego słowa polecenia: wyrażenie
+// tablicowe z kasowaniem i zapis przez PRAGMA zaczynają się od słów odczytu.
+func TestPolaczenieTylkoDoOdczytuNieZapisujeObjeteOdczytem(t *testing.T) {
+	warsztat := zlozWarsztatDevelopera(t)
+
+	sciezkaOperatora := filepath.Join(warsztat.repozytnik, "ksiegarnia.sqlite")
+	operator, err := sql.Open("sqlite", filepath.ToSlash(sciezkaOperatora))
+	if err != nil {
+		t.Fatalf("nie można założyć bazy Operatora: %v", err)
+	}
+	defer operator.Close()
+	if _, err := operator.Exec(`CREATE TABLE ksiazka (id INTEGER PRIMARY KEY, tytul TEXT NOT NULL);
+		INSERT INTO ksiazka (tytul) VALUES ('Pan Tadeusz'), ('Lalka')`); err != nil {
+		t.Fatalf("nie można założyć tabeli sprawdzianu: %v", err)
+	}
+
+	polaczenie, err := warsztat.adapter.UstawPolaczenieDanych(context.Background(),
+		shared.DeveloperDataConnectionSetRequest{
+			WindowId: warsztat.okno.Id,
+			Name:     "ksiegarnia",
+			Engine:   shared.DataEngineSqlite,
+			Database: "ksiegarnia.sqlite",
+			// Pominięte pole znaczy tylko do odczytu.
+		})
+	if err != nil {
+		t.Fatalf("opis połączenia odmówił: %v", err)
+	}
+
+	for _, polecenie := range []string{
+		`WITH wszystkie AS (SELECT id FROM ksiazka) DELETE FROM ksiazka WHERE id IN (SELECT id FROM wszystkie)`,
+		`PRAGMA user_version = 7`,
+	} {
+		if _, err := warsztat.adapter.WykonajZapytanieDanych(context.Background(),
+			shared.DeveloperDataQueryRunRequest{
+				ConnectionId: polaczenie.Connection.Id,
+				Sql:          polecenie,
+			}); err == nil {
+			t.Errorf("połączenie tylko do odczytu przepuściło zapis: %s", polecenie)
+		}
+	}
+
+	var ile, wersja int64
+	if err := operator.QueryRow(`SELECT COUNT(*) FROM ksiazka`).Scan(&ile); err != nil {
+		t.Fatalf("nie można zmierzyć bazy Operatora: %v", err)
+	}
+	if ile != 2 {
+		t.Errorf("mimo nastawy tylko do odczytu w bazie Operatora zostało %d wierszy zamiast dwóch", ile)
+	}
+	if err := operator.QueryRow(`PRAGMA user_version`).Scan(&wersja); err != nil {
+		t.Fatalf("nie można zmierzyć wersji bazy Operatora: %v", err)
+	}
+	if wersja != 0 {
+		t.Errorf("mimo nastawy tylko do odczytu wersja bazy Operatora zmieniła się na %d", wersja)
+	}
+
+	// Zwykły odczyt przez to samo połączenie ma dalej działać.
+	odczyt, err := warsztat.adapter.WykonajZapytanieDanych(context.Background(),
+		shared.DeveloperDataQueryRunRequest{
+			ConnectionId: polaczenie.Connection.Id,
+			Sql:          `WITH k AS (SELECT tytul FROM ksiazka) SELECT tytul FROM k ORDER BY tytul`,
+		})
+	if err != nil {
+		t.Fatalf("odczyt przez połączenie tylko do odczytu odmówił: %v", err)
+	}
+	if odczyt.Result.RowCount != 2 {
+		t.Errorf("odczyt oddał %d wierszy zamiast dwóch", odczyt.Result.RowCount)
 	}
 }
 
@@ -865,7 +935,7 @@ func TestSkutekSondyWarsztatu(t *testing.T) {
 // ── Kontenery ───────────────────────────────────────────────────────────────
 
 // TestSkutekWykazuKontenerow sprawdza rzecz, która w tym produkcie jest
-// rozstrzygnięciem, a nie drobiazgiem: brak silnika kontenerów na serwerze ma
+// rozstrzygnięciem, a nie drobiazgiem: brak środowiska kontenerów na serwerze ma
 // wrócić JAWNIE polem `engineAvailable`, a nie udawać, że kontenerów nie ma.
 func TestSkutekWykazuKontenerow(t *testing.T) {
 	warsztat := zlozWarsztatDevelopera(t)
@@ -883,7 +953,7 @@ func TestSkutekWykazuKontenerow(t *testing.T) {
 			len(odpowiedz.Containers))
 	}
 
-	// Czynność na kontenerze bez silnika ma odmówić zdaniem nazywającym
+	// Czynność na kontenerze bez środowiska kontenerów ma odmówić zdaniem nazywającym
 	// brak, nie milczeć.
 	if !odpowiedz.EngineAvailable {
 		_, err := warsztat.adapter.CzynnoscKontenera(context.Background(),
@@ -912,9 +982,9 @@ func TestSkutekFormatowania(t *testing.T) {
 	}
 
 	warsztat := zlozWarsztatDevelopera(t)
-	// Formater jest programem serwera: adapter dostaje ten sam uruchamiacz
+	// Formater jest programem serwera: adapter dostaje ten sam launcher
 	// procesów co budowanie i git.
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	// Plik jest celowo źle wcięty, żeby formatowanie miało co zmienić
 	// i pomiar miał co porównać.
@@ -1052,7 +1122,7 @@ func TestSkutekSesjiDebugowania(t *testing.T) {
 	}
 
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	warsztat.zapiszPlikRoboczy(t, "go.mod", "module sprawdzian\n\ngo 1.26\n")
 	sciezka := warsztat.zapiszPlikRoboczy(t, "main.go", `package main
@@ -1163,7 +1233,7 @@ func czekajNaZatrzymanieSesji(t *testing.T, adapter *adapterDevelopera,
 // programy właściwe językom plików, a nie po jeden program Go.
 func TestSkutekAnalizyStatycznejPozaGo(t *testing.T) {
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	python := warsztat.zapiszPlikRoboczy(t, "narzedzie.py",
 		"import os, sys\n\n\ndef f(x):\n    return x\n")
@@ -1213,7 +1283,7 @@ func TestSkutekAnalizyLiterowek(t *testing.T) {
 		t.Skipf("serwer nie ma programu %s", narzedzieTypos.Program)
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	plik := warsztat.zapiszPlikRoboczy(t, "opis.txt",
 		"the neccessary step\nteh second line\n")
@@ -1257,7 +1327,7 @@ func TestSkutekWyszukaniaPoSkladni(t *testing.T) {
 		t.Skipf("serwer nie ma programu %s", narzedzieAstGrep.Program)
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 	warsztat.zapiszPlikRoboczy(t, "widok.ts",
 		"console.log(\"jeden\");\nfunction f() {\n  console.log(\"dwa\");\n}\n")
 
@@ -1310,7 +1380,7 @@ func TestSkutekZamianyPoSkladni(t *testing.T) {
 		t.Skipf("serwer nie ma programu %s", narzedzieAstGrep.Program)
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 	sciezka := warsztat.zapiszPlikRoboczy(t, "widok.ts",
 		"console.log(\"jeden\");\n")
 
@@ -1384,7 +1454,7 @@ func TestOdmowaBrakuProgramuSkladni(t *testing.T) {
 	t.Cleanup(func() { narzedzieAstGrep = zastane })
 
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 	warsztat.zapiszPlikRoboczy(t, "widok.ts", "console.log(\"jeden\");\n")
 
 	odpowiedz, err := warsztat.adapter.SzukajWRepozytorium(context.Background(),
@@ -1417,7 +1487,7 @@ func TestOdmowaBrakuProgramuSkladni(t *testing.T) {
 // wrócić z `serverAvailable: false`, bo rdzeń nie ma dziś czym o niego zapytać.
 func TestNawigacjaPoTypeScripcieNieUdajeOdpowiedzi(t *testing.T) {
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 	sciezka := warsztat.zapiszPlikRoboczy(t, "widok.ts",
 		"export function alfa(): number {\n  return 1;\n}\n")
 
@@ -1445,7 +1515,7 @@ func TestNawigacjaPoTypeScripcieNieUdajeOdpowiedzi(t *testing.T) {
 // TypeScriptu odmawia zdaniem nazywającym brak wraz z drogą, która działa.
 func TestRefaktoryzacjaTypeScriptuNazywaBrak(t *testing.T) {
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 	sciezka := warsztat.zapiszPlikRoboczy(t, "widok.ts",
 		"export function alfa(): number {\n  return 1;\n}\n")
 
@@ -1485,7 +1555,7 @@ func TestSkutekSkanuPowtorzenGo(t *testing.T) {
 		t.Skipf("serwer nie ma programu %s", narzedzieDupl.Program)
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	// Fragment jest długi celowo: dla plików Go próg powtórzenia programu
 	// wynosi sto żetonów.
@@ -1548,7 +1618,7 @@ func TestSkutekSkanuPowtorzenTypeScriptu(t *testing.T) {
 		t.Skipf("serwer nie ma programu %s", narzedzieJscpd.Program)
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	powtorzony := `export function %s(x: number, y: number): number {
   const a = x + 1; const b = a * 2; const c = b - 3;
@@ -1586,7 +1656,7 @@ func TestSkutekSkanuSemgrepem(t *testing.T) {
 		t.Skipf("serwer nie ma programu %s", narzedzieSemgrep.Program)
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	warsztat.zapiszPlikRoboczy(t, "wolanie.py",
 		"import subprocess\n\n\ndef run(cmd):\n    subprocess.call(cmd, shell=True)\n")
@@ -1628,7 +1698,7 @@ func TestPrzebiegObciazeniowyOddajeRozkladCzasowIPrzepustowosc(t *testing.T) {
 		t.Skip("na tej maszynie nie ma programu autocannon — punktu nie ma czym obciążyć")
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	var doszlo atomic.Int64
 	serwer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -1689,7 +1759,7 @@ func TestPrzebiegObciazeniowyMilczacegoPunktuOdmawiaZamiastZer(t *testing.T) {
 		t.Skip("na tej maszynie nie ma programu autocannon — punktu nie ma czym obciążyć")
 	}
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 
 	// Adres po zamkniętym serwerze wskazuje maszynę własną i nie trafi
 	// w cudzą usługę.
@@ -1717,7 +1787,7 @@ func TestPrzebiegObciazeniowyMilczacegoPunktuOdmawiaZamiastZer(t *testing.T) {
 // program oraz pakiet, którego instalacja brak usuwa.
 func TestPrzebiegObciazeniowyBezProgramuOdmawiaNazywajacBrakIDrogeNaprawy(t *testing.T) {
 	warsztat := zlozWarsztatDevelopera(t)
-	warsztat.adapter.uruchamiacz = injection.UruchamiaczOkien()
+	warsztat.adapter.launcher = injection.LauncherOkien()
 	t.Setenv("PATH", t.TempDir())
 
 	_, err := warsztat.adapter.WykonajPrzebiegObciazeniowy(context.Background(),

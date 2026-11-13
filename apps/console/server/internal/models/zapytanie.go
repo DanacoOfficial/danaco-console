@@ -17,22 +17,22 @@ type Zasiegi struct {
 	Okno       string `json:"windowId"`
 }
 
-// Nakladka jest warstwową treścią systemową wywołania, uporządkowaną wg
+// Overlay jest warstwową treścią systemową wywołania, uporządkowaną wg
 // krytyczności: konstytucja → profil/rola → ekspertyza zadaniowa.
 // Każda warstwa pochodzi z konfiguracji; pakiet nie zna żadnej jej treści.
-type Nakladka struct {
+type Overlay struct {
 	Konstytucja string `json:"constitution,omitempty"`
 	ProfilRoli  string `json:"roleProfile,omitempty"`
 	Ekspertyza  string `json:"expertise,omitempty"`
-	// Tryb rozstrzyga, czy nakładka zastępuje prompt fabryczny, czy się dopisuje;
+	// Tryb rozstrzyga, czy warstwa overlay zastępuje prompt fabryczny, czy się dopisuje;
 	// pusty znaczy dopisanie.
 	Tryb string `json:"overlayMode,omitempty"`
 }
 
 // PromptSystemowy skleja warstwy w jeden prompt systemowy z zachowaniem
-// kolejności krytyczności. Brak warstwy nie jest błędem — nakładka pusta daje
+// kolejności krytyczności. Brak warstwy nie jest błędem — warstwa overlay pusta daje
 // pusty prompt i wywołanie idzie dalej.
-func (n Nakladka) PromptSystemowy() string {
+func (n Overlay) PromptSystemowy() string {
 	warstwy := make([]string, 0, 3)
 	for _, warstwa := range []string{n.Konstytucja, n.ProfilRoli, n.Ekspertyza} {
 		if strings.TrimSpace(warstwa) != "" {
@@ -42,9 +42,9 @@ func (n Nakladka) PromptSystemowy() string {
 	return strings.Join(warstwy, "\n\n")
 }
 
-// Skrot zwraca skrót diagnostyczny nakładki, złożony ze wszystkich jej warstw
+// Skrot zwraca skrót diagnostyczny warstwy overlay, złożony ze wszystkich jej warstw
 // treści systemowej, do celów dziennika.
-func (n Nakladka) Skrot() string {
+func (n Overlay) Skrot() string {
 	return SkrotTresci(n.Konstytucja, n.ProfilRoli, n.Ekspertyza)
 }
 
@@ -134,10 +134,10 @@ type Zapytanie struct {
 	// KatalogSesji jest katalogiem roboczym sesji; nie nadaje dostępu, wskazuje
 	// miejsce zapisu plików.
 	KatalogSesji string `json:"sessionDir,omitempty"`
-	// KonfiguracjaMCP niesie tekst konfiguracji mostów MCP okna albo ścieżkę do
+	// KonfiguracjaMCP niesie tekst konfiguracji serwerów MCP okna albo ścieżkę do
 	// pliku z nią.
 	KonfiguracjaMCP string `json:"mcpConfig,omitempty"`
-	// DodatkoweMCP niesie konfiguracje mostów MCP sesji, osobno od
+	// DodatkoweMCP niesie konfiguracje serwerów MCP sesji, osobno od
 	// KonfiguracjaMCP okna.
 	DodatkoweMCP []string `json:"sessionMcpConfigs,omitempty"`
 	// PlikUstawien niesie napis JSON pliku ustawień sesji złożony z reguł
@@ -152,7 +152,7 @@ type Zapytanie struct {
 	TrybUprawnien       shared.PermissionMode `json:"permissionMode,omitempty"`
 	RolaOkna            shared.WindowRole     `json:"windowRole,omitempty"`
 
-	Nakladka   Nakladka          `json:"overlay"`
+	Overlay    Overlay           `json:"overlay"`
 	Ustawienia map[string]string `json:"settings,omitempty"`
 }
 

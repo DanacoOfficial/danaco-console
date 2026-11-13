@@ -22,7 +22,7 @@ type SzablonPromptuDesignu struct {
 	Wykluczenia    *string
 	Ziarno         *int
 	Warianty       *int
-	Silnik         *string
+	Model          *string
 	Kreatywnosc    *float64
 	Zaktualizowano string
 }
@@ -110,7 +110,7 @@ func (r *repozytoriumDesignu) ZapiszSzablonPromptuDesignu(ctx context.Context,
 		tekstDoKolumny(szablon.Styl), tekstDoKolumny(szablon.Kompozycja),
 		tekstDoKolumny(szablon.Oswietlenie), tekstDoKolumny(szablon.Paleta),
 		tekstDoKolumny(szablon.Proporcje), tekstDoKolumny(szablon.Wykluczenia),
-		ziarno, warianty, tekstDoKolumny(szablon.Silnik), kreatywnosc,
+		ziarno, warianty, tekstDoKolumny(szablon.Model), kreatywnosc,
 		KontoOperatora(ctx), KontoOperatora(ctx))
 	if err != nil {
 		return SzablonPromptuDesignu{}, fmt.Errorf(
@@ -226,12 +226,12 @@ func (r *repozytoriumDesignu) ZasobyPromptuDesignu(ctx context.Context,
 
 func odczytajSzablonPromptuDesignu(wiersz skaner) (SzablonPromptuDesignu, error) {
 	var szablon SzablonPromptuDesignu
-	var styl, kompozycja, oswietlenie, paleta, proporcje, wykluczenia, silnik sql.NullString
+	var styl, kompozycja, oswietlenie, paleta, proporcje, wykluczenia, model sql.NullString
 	var ziarno, warianty sql.NullInt64
 	var kreatywnosc sql.NullFloat64
 	err := wiersz.Scan(&szablon.ID, &szablon.Kod, &szablon.Okno, &szablon.Nazwa, &szablon.Temat,
 		&styl, &kompozycja, &oswietlenie, &paleta, &proporcje, &wykluczenia, &ziarno,
-		&warianty, &silnik, &kreatywnosc, &szablon.Zaktualizowano)
+		&warianty, &model, &kreatywnosc, &szablon.Zaktualizowano)
 	if err != nil {
 		return SzablonPromptuDesignu{}, err
 	}
@@ -241,7 +241,7 @@ func odczytajSzablonPromptuDesignu(wiersz skaner) (SzablonPromptuDesignu, error)
 	szablon.Paleta = tekstZKolumny(paleta)
 	szablon.Proporcje = tekstZKolumny(proporcje)
 	szablon.Wykluczenia = tekstZKolumny(wykluczenia)
-	szablon.Silnik = tekstZKolumny(silnik)
+	szablon.Model = tekstZKolumny(model)
 	if ziarno.Valid {
 		wartosc := int(ziarno.Int64)
 		szablon.Ziarno = &wartosc

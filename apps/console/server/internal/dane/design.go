@@ -21,7 +21,7 @@ type PromptDesignu struct {
 	Wykluczenia *string
 	Ziarno      *int
 	Warianty    *int
-	Silnik      *string
+	Model       *string
 	Kreatywnosc *float64
 	// Prompt bez okna jest parametrem wywołania; prompt z oknem wchodzi do historii promptów okna.
 	Okno      string
@@ -215,7 +215,7 @@ func (r *repozytoriumDesignu) ZapiszPrompt(ctx context.Context,
 		tekstDoKolumny(prompt.Styl), tekstDoKolumny(prompt.Kompozycja),
 		tekstDoKolumny(prompt.Oswietlenie), tekstDoKolumny(prompt.Paleta),
 		tekstDoKolumny(prompt.Proporcje), tekstDoKolumny(prompt.Wykluczenia),
-		ziarno, warianty, tekstDoKolumny(prompt.Silnik), kreatywnosc,
+		ziarno, warianty, tekstDoKolumny(prompt.Model), kreatywnosc,
 		prompt.Okno, tekstDoKolumny(prompt.Kanal),
 		KontoOperatora(ctx), KontoOperatora(ctx))
 	if err != nil {
@@ -245,12 +245,12 @@ func (r *repozytoriumDesignu) Prompt(ctx context.Context, kod string) (PromptDes
 
 func odczytajPromptDesign(wiersz skaner) (PromptDesignu, error) {
 	var prompt PromptDesignu
-	var styl, kompozycja, oswietlenie, paleta, proporcje, wykluczenia, silnik sql.NullString
+	var styl, kompozycja, oswietlenie, paleta, proporcje, wykluczenia, model sql.NullString
 	var kanal sql.NullString
 	var ziarno, warianty sql.NullInt64
 	var kreatywnosc sql.NullFloat64
 	err := wiersz.Scan(&prompt.ID, &prompt.Kod, &prompt.Temat, &styl, &kompozycja,
-		&oswietlenie, &paleta, &proporcje, &wykluczenia, &ziarno, &warianty, &silnik,
+		&oswietlenie, &paleta, &proporcje, &wykluczenia, &ziarno, &warianty, &model,
 		&kreatywnosc, &prompt.Okno, &kanal, &prompt.Utworzono)
 	if err != nil {
 		return PromptDesignu{}, err
@@ -261,7 +261,7 @@ func odczytajPromptDesign(wiersz skaner) (PromptDesignu, error) {
 	prompt.Paleta = tekstZKolumny(paleta)
 	prompt.Proporcje = tekstZKolumny(proporcje)
 	prompt.Wykluczenia = tekstZKolumny(wykluczenia)
-	prompt.Silnik = tekstZKolumny(silnik)
+	prompt.Model = tekstZKolumny(model)
 	prompt.Kanal = tekstZKolumny(kanal)
 	if ziarno.Valid {
 		wartosc := int(ziarno.Int64)

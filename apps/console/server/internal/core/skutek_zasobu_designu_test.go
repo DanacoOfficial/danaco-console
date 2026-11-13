@@ -15,7 +15,7 @@ import (
 // zmiennaKluczaObrazow nazywa zmienną środowiska, z której kanał obrazowy
 // bierze klucz poświadczenia wymagany nawet wtedy, gdy odbiorcą jest serwer
 // podniesiony na czas sprawdzianu.
-const zmiennaKluczaObrazow = "DANACO_SPRAWDZIAN_KLUCZ_OBRAZOW"
+const zmiennaKluczaObrazow = "DANACO_TEST_IMAGE_KEY"
 
 // serwerObrazow podnosi w tym samym procesie punkt końcowy generowania
 // obrazów na czas trwania sprawdzianu i sam się zamyka po jego zakończeniu.

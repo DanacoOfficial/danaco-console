@@ -1,4 +1,4 @@
-// Plik wpina sześć komend rodziny auth.* — bramki Operatora; cała bramka stoi na jednym porcie, bo sześć komend dotyka dwóch tabel i jednego sejfu.
+// Plik wpina sześć komend rodziny auth.* — bramki Operatora; cała bramka stoi na jednym porcie, bo sześć komend dotyka dwóch tabel i jednego magazynu poświadczeń.
 package core
 
 import (
@@ -10,7 +10,7 @@ import (
 
 // Uwierzytelnianie jest portem rodziny `auth.*`. Mówi wyłącznie
 // typami kontraktu; wiersze tabel `metoda_uwierzytelnienia` i `sesja_bramki`
-// oraz wpisy sejfu poświadczeń leżą po drugiej stronie adaptera.
+// oraz wpisy magazynu poświadczeń leżą po drugiej stronie adaptera.
 type Uwierzytelnianie interface {
 	// ZalozBramke obsługuje `auth.register`.
 	ZalozBramke(ctx context.Context, z shared.AuthRegisterRequest) (shared.AuthRegisterResponse, error)

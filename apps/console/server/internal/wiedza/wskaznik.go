@@ -157,10 +157,7 @@ func (w *Wskaznik) wniesDokument(ctx context.Context, dokument Dokument,
 			Wektor:    Znormalizuj(wektory[i]),
 		}
 	}
-	if err := w.skladnica.UsunZrodlo(ctx, dokument.Zakres, dokument.ZrodloKod); err != nil {
-		return 0, err
-	}
-	return w.skladnica.Zapisz(ctx, pozycje, w.teraz())
+	return w.skladnica.Zastap(ctx, dokument.Zakres, dokument.ZrodloKod, pozycje, w.teraz())
 }
 
 // Szukaj oddaje `ile` fragmentów najbliższych pytaniu, od najbliższego.

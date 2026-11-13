@@ -360,7 +360,7 @@ func formatZasobuZeSciezki(sciezka string) (shared.LocalizationResourceFormat, b
 func wczytajKluczeZasobu(sciezka string,
 	format shared.LocalizationResourceFormat) ([]dane.KluczLokalizacji, error) {
 
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return nil, bladPlikuTlumaczenia(sciezka, err)
 	}

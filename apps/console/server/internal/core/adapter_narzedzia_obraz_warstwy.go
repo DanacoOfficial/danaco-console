@@ -1,4 +1,4 @@
-// Plik obsługuje `image.layers.split`: rozkłada obraz na obiekty, z których każdy wychodzi osobnym zasobem PNG z przezroczystością, a bez silnika segmentacji odmawia zamiast zwracać atrapę rozkładu.
+// Plik obsługuje `image.layers.split`: rozkłada obraz na obiekty, z których każdy wychodzi osobnym zasobem PNG z przezroczystością, a bez programu segmentacji odmawia zamiast zwracać zastępczą treść rozkładu.
 package core
 
 import (
@@ -59,7 +59,7 @@ func (a *adapterNarzedziObrazuModelu) RozlozNaWarstwy(ctx context.Context,
 	defer pracownia.sprzatnij()
 
 	argumenty := []string{"i", "-m", nazwaModelu, pracownia.wejscie, pracownia.wyjscie}
-	if err := a.wolajSilnik(ctx, narzedzieWycinaniaTla(), argumenty, granicaWycinaniaTla); err != nil {
+	if err := a.wolajProgram(ctx, narzedzieWycinaniaTla(), argumenty, granicaWycinaniaTla); err != nil {
 		return shared.ImageLayersSplitResponse{}, err
 	}
 

@@ -1,4 +1,4 @@
-// Plik obsługuje moduł Translate: `speech.synthesize` i `panel.export` na `*adapterTlumaczenia`. Typ i konstruktor deklaruje `adapter_modul_tlumaczenie.go`. Mowę syntezuje `espeak-ng` portem `session.Uruchamiacz`.
+// Plik obsługuje moduł Translate: `speech.synthesize` i `panel.export` na `*adapterTlumaczenia`. Typ i konstruktor deklaruje `adapter_modul_tlumaczenie.go`. Mowę syntezuje `espeak-ng` portem `session.Launcher`.
 package core
 
 import (

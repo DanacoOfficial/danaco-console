@@ -47,7 +47,7 @@ func (a *adapterNawigacji) ZTelemetriaProcesow(telemetria *telemetriaPostepu) *a
 func (a *adapterMonitora) StanProcesow(ctx context.Context,
 	z shared.MonitorStatusRequest) (shared.MonitorStatusResponse, error) {
 
-	odpisy, err := a.odpisyProcesow()
+	odpisy, err := a.odpisyProcesow(ctx)
 	if err != nil {
 		return shared.MonitorStatusResponse{}, err
 	}
@@ -72,7 +72,7 @@ func (a *adapterMonitora) StanProcesow(ctx context.Context,
 func (a *adapterMonitora) ObserwujProcesy(ctx context.Context,
 	z shared.MonitorSubscribeRequest) (shared.MonitorSubscribeResponse, error) {
 
-	odpisy, err := a.odpisyProcesow()
+	odpisy, err := a.odpisyProcesow(ctx)
 	if err != nil {
 		return shared.MonitorSubscribeResponse{}, err
 	}
@@ -102,7 +102,7 @@ func (a *adapterMonitora) ObserwujProcesy(ctx context.Context,
 // odpisyProcesow oddaje odpis rejestru procesów; rejestr niewpięty odmawia
 // głośno. Sesja bywa uzupełniana z okna przed sitem, bo telemetria bywa
 // uboższa od stanu rdzenia i sesję okna rozstrzyga rejestr obecności.
-func (a *adapterMonitora) odpisyProcesow() ([]procesPostepu, error) {
+func (a *adapterMonitora) odpisyProcesow(ctx context.Context) ([]procesPostepu, error) {
 	if a == nil || a.telemetria == nil {
 		return nil, protocol.JakoError(protocol.NowyBlad(shared.ErrorCodeInternalError,
 			"monitor procesów: rejestr telemetrii postępu niewpięty — stanu procesów nie ma skąd odczytać"))
@@ -116,7 +116,20 @@ func (a *adapterMonitora) odpisyProcesow() ([]procesPostepu, error) {
 			odpisy[i].IdSesji = a.obecnosc.sesjaOkna("", odpisy[i].IdOkna)
 		}
 	}
-	return odpisy, nil
+	return a.odpisyKonta(ctx, odpisy), nil
+}
+
+// odpisyKonta zostawia procesy sesji i okien konta żądania. Rejestr telemetrii jest jeden na proces rdzenia,
+// więc bez tego wykaz procesów, ich stan i sterowanie nimi sięgałyby pracy każdego konta.
+func (a *adapterMonitora) odpisyKonta(ctx context.Context, odpisy []procesPostepu) []procesPostepu {
+	przynaleznosc := a.przynaleznoscBytow()
+	wlasne := make([]procesPostepu, 0, len(odpisy))
+	for _, odpis := range odpisy {
+		if !bytCudzy(ctx, przynaleznosc, odpis.IdSesji, odpis.IdOkna) {
+			wlasne = append(wlasne, odpis)
+		}
+	}
+	return wlasne
 }
 
 // Odpisy oddaje odpis, a nie wskaźniki, rejestru procesów telemetrii

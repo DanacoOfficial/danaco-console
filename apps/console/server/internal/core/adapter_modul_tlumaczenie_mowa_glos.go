@@ -1,4 +1,4 @@
-// Plik obsługuje moduł Translate: dobór syntezatora i odnalezienie głosu dla panelu. Uruchomienie, plik wyjściowy i przekład odmów należą do adapter_modul_tlumaczenie_mowa_silnik.go.
+// Plik obsługuje moduł Translate: dobór syntezatora i odnalezienie głosu dla panelu. Uruchomienie, plik wyjściowy i przekład odmów należą do adapter_translation_speech_program.go.
 package core
 
 import (
@@ -8,10 +8,11 @@ import (
 	"strings"
 	"time"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/zewnetrzne"
 )
 
-// dobierzSyntezator rozstrzyga, którym silnikiem czytać: piper, gdy się da, espeak, gdy trzeba, odmowa dwuczłonowa, gdy nie da się żadnym. Piper ma dwa warunki: binarium stojące bez głosu dla języka panelu nie jest silnikiem gotowym do pracy.
+// dobierzSyntezator rozstrzyga, którym programem czytać: piper, gdy się da, espeak, gdy trzeba, odmowa dwuczłonowa, gdy nie da się żadnym. Piper ma dwa warunki: binarium stojące bez głosu dla języka panelu nie jest programem gotowym do pracy.
 func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 	piper := zewnetrzne.Narzedzie{
 		Nazwa:   "piper (synteza mowy)",
@@ -27,7 +28,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 	default:
 		glos, znaleziony := glosPipera(jezyk)
 		if znaleziony {
-			return wyborSyntezatora{silnik: silnikPiper, narzedzie: piper, glos: glos}, nil
+			return wyborSyntezatora{program: programPiper, narzedzie: piper, glos: glos}, nil
 		}
 		// Brak głosu przy stojącym binarium ma osobny powód i osobną naprawę.
 		powodPipera = "binarium " + piper.Program + " stoi, ale w katalogu głosów " + katalogGlosow() +
@@ -43,7 +44,7 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 		Nexus:   "espeak-ng",
 	}
 	if zewnetrzne.Stoi(espeak) {
-		return wyborSyntezatora{silnik: silnikEspeak, narzedzie: espeak, glos: jezyk}, nil
+		return wyborSyntezatora{program: programEspeak, narzedzie: espeak, glos: jezyk}, nil
 	}
 
 	// Odmowa wymienia obie przyczyny; sama druga wskazywałaby espeaka, choć głos pipera bywa bliższy.
@@ -57,11 +58,11 @@ func dobierzSyntezator(jezyk string) (wyborSyntezatora, error) {
 
 // programPipera wskazuje binarium pipera: ścieżka ze zmiennej środowiska, potem goła nazwa w PATH, na końcu miejsce typowe arsenału. Ścieżkę ze zmiennej bierze się wprost i bez sprawdzania na dysku — o wykonywalności rozstrzyga `Stoi`.
 func programPipera() string {
-	if wskazane := strings.TrimSpace(os.Getenv(zmiennaPipera)); wskazane != "" {
+	if wskazane := strings.TrimSpace(envvars.Getenv(zmiennaPipera)); wskazane != "" {
 		return wskazane
 	}
-	if zewnetrzne.Stoi(zewnetrzne.Narzedzie{Program: silnikPiper}) {
-		return silnikPiper
+	if zewnetrzne.Stoi(zewnetrzne.Narzedzie{Program: programPiper}) {
+		return programPiper
 	}
 	return piperArsenalu
 }
@@ -70,10 +71,10 @@ func programPipera() string {
 // zasada co wyżej, bez członu arsenału: espeak-ng instaluje się pakietem
 // systemowym i stoi w PATH albo nie ma go wcale.
 func programEspeaka() string {
-	if wskazane := strings.TrimSpace(os.Getenv(zmiennaEspeaka)); wskazane != "" {
+	if wskazane := strings.TrimSpace(envvars.Getenv(zmiennaEspeaka)); wskazane != "" {
 		return wskazane
 	}
-	return silnikEspeak
+	return programEspeak
 }
 
 // katalogGlosow wskazuje katalog z plikami `.onnx` — ze zmiennej środowiska albo katalog arsenału syntezy mowy.
@@ -81,7 +82,7 @@ func katalogGlosow() string {
 	if zewnetrzne.TorAktywny() {
 		return zewnetrzne.ModelNexusa("piper")
 	}
-	if wskazany := strings.TrimSpace(os.Getenv(zmiennaGlosowPiper)); wskazany != "" {
+	if wskazany := strings.TrimSpace(envvars.Getenv(zmiennaGlosowPiper)); wskazany != "" {
 		return wskazany
 	}
 	return glosyPiperaArsenalu

@@ -5,9 +5,9 @@ package narzedzia
 
 import (
 	"net"
-	"os"
 	"strconv"
 
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/server/internal/konfiguracja"
 	"danacoconsole/server/internal/transport"
 )
@@ -27,7 +27,7 @@ const (
 // domyślny, a o tym, czy rdzeń odpowiada, rozstrzyga dopiero pierwsze wywołanie.
 func AdresRdzenia() string {
 	port := konfiguracja.PortDomyslny
-	if kon, err := konfiguracja.Wczytaj(nil, os.Getenv); err == nil {
+	if kon, err := konfiguracja.Wczytaj(nil, envvars.Getenv); err == nil {
 		port = kon.Port
 	}
 	miejsce := net.JoinHostPort(hostPetliZwrotnej, strconv.Itoa(port))

@@ -1,5 +1,5 @@
-// Odpowiedzialność pliku: sprawdzenie, czy silnik mowy ma czym pracować,
-// i odczyt odpowiedzi, którą pomocnik na to pytanie daje; brak silnika nie
+// Odpowiedzialność pliku: sprawdzenie, czy usługa mowy ma czym pracować,
+// i odczyt odpowiedzi, którą pomocnik na to pytanie daje; brak usługi nie
 // jest awarią.
 package mowa
 
@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"danacoconsole/server/internal/session"
 )
@@ -29,8 +30,8 @@ type Dostepnosc struct {
 	Gotowy bool `json:"gotowy"`
 	// Python — wersja interpretera, który odpowiedział.
 	Python string `json:"python"`
-	// Silnik — nazwa i wersja biblioteki rozpoznawania; pusta, gdy jej nie ma.
-	Silnik string `json:"silnik"`
+	// Usluga — nazwa i wersja biblioteki rozpoznawania; pusta, gdy jej nie ma.
+	Usluga string `json:"silnik"`
 	// Model — rozmiar modelu zastanego na dysku; pusty, gdy go nie pobrano.
 	Model string `json:"model"`
 	// Powod — trójczęściowa odmowa; wypełniony wyłącznie przy Gotowy fałszywym.
@@ -40,7 +41,7 @@ type Dostepnosc struct {
 // Dostepnosc pyta pomocnika o gotowość i oddaje jego odpowiedź; odmowa
 // uruchomienia pomocnika jest zamieniana na odpowiedź `Gotowy` fałszywe
 // z powodem, a nie na błąd.
-func (s *Silnik) Dostepnosc(ctx context.Context, okno session.Okno,
+func (s *Usluga) Dostepnosc(ctx context.Context, okno session.Okno,
 	zasady session.Zasady, obszar session.Obszar) (Dostepnosc, error) {
 
 	pomocnik, err := OdnajdzPomocnika(s.ustawienia.Program)
@@ -48,7 +49,7 @@ func (s *Silnik) Dostepnosc(ctx context.Context, okno session.Okno,
 		return Dostepnosc{Powod: err.Error()}, nil
 	}
 
-	wynik, err := Uruchom(ctx, s.uruchamiacz, okno, zasady, obszar,
+	wynik, err := Uruchom(ctx, s.launcher, okno, zasady, obszar,
 		pomocnik, pomocnik.Argumenty(argumentyGotowosci(s.ustawienia.Model, s.ustawienia.KatalogModeli)...),
 		s.katalogPracy(obszar),
 		granicaSprawdzenia)
@@ -74,14 +75,14 @@ func argumentyGotowosci(model, katalogModeli string) []string {
 func odczytajDostepnosc(wynik Wynik) (Dostepnosc, error) {
 	tresc := strings.TrimSpace(string(wynik.Wyjscie))
 	if tresc == "" {
-		return Dostepnosc{}, &BrakSilnika{Powod: "pomocnik transkrypcji nie oddał odpowiedzi" +
+		return Dostepnosc{}, &BrakUslugi{Powod: "pomocnik transkrypcji nie oddał odpowiedzi" +
 			" o gotowości" + ogonDiagnostyki(wynik.Diagnostyka) +
 			"; naprawa: uruchomić pomocnika ręcznie z przełącznikiem " + przelacznikWersji}
 	}
 
 	var odpowiedz Dostepnosc
 	if err := json.Unmarshal([]byte(tresc), &odpowiedz); err != nil {
-		return Dostepnosc{}, &BrakSilnika{Powod: "odpowiedź pomocnika transkrypcji" +
+		return Dostepnosc{}, &BrakUslugi{Powod: "odpowiedź pomocnika transkrypcji" +
 			" jest nieczytelna (" + err.Error() + ")" + ogonDiagnostyki(wynik.Diagnostyka) +
 			"; naprawa: zgłosić usterkę pomocnika — serwer oczekuje odpowiedzi w JSON"}
 	}
@@ -107,5 +108,23 @@ func ogonDiagnostyki(diagnostyka string) string {
 	if tresc == "" {
 		return ""
 	}
-	return " — pomocnik powiedział: " + tresc
+	return " — pomocnik powiedział: " + koniecDiagnostyki(tresc)
+}
+
+// granicaDiagnostykiWOdmowie ucina diagnostykę dołączaną do odmowy: pasek
+// postępu pobierania wag albo ślad stosu Pythona potrafi liczyć setki
+// kilobajtów, a odmowa trafia do odpowiedzi i do dziennika transkrypcji.
+const granicaDiagnostykiWOdmowie = 2000
+
+// koniecDiagnostyki zostawia koniec tekstu, bo w śladzie stosu przyczyna stoi
+// w ostatnim wierszu; cięcie cofa się do początku znaku UTF-8.
+func koniecDiagnostyki(tresc string) string {
+	if len(tresc) <= granicaDiagnostykiWOdmowie {
+		return tresc
+	}
+	poczatek := len(tresc) - granicaDiagnostykiWOdmowie
+	for poczatek < len(tresc) && !utf8.RuneStart(tresc[poczatek]) {
+		poczatek++
+	}
+	return "…" + strings.TrimSpace(tresc[poczatek:])
 }

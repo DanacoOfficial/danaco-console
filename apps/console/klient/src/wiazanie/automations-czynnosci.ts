@@ -2,7 +2,7 @@
 // i włączanie automatyki. Okno wystawiało dotąd same wykazy rdzenia.
 import { Command, QueueAction } from '../../../shared/contract.ts';
 import type { AutomationWorkflow, Queue } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 

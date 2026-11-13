@@ -2,7 +2,7 @@
 // prototypu i jednolite zamknięcie wywołania kontraktu.
 
 import type { Command, RequestOf, ResponseOf } from '../../../shared/contract.ts';
-import type { Kanal, Wynik } from '../protokol/kanal.ts';
+import type { Kanal, Wynik } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 

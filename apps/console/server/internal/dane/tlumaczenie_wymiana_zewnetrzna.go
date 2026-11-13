@@ -1,6 +1,6 @@
-// Plik utrzymuje nastawy silników i wymianę zewnętrzną modułu Translate:
-// profile silników wraz z kanałami, politykę tłumaczenia pivotowego wraz
-// z parami języków, pakiety przekazania wykonawcy, przebieg pakietowy i most do dokumentu.
+// Plik utrzymuje nastawy dostawców przekładu i wymianę zewnętrzną modułu Translate:
+// profile dostawców wraz z kanałami, politykę tłumaczenia pivotowego wraz
+// z parami języków, pakiety przekazania wykonawcy, przebieg pakietowy i powiązanie tłumaczenia z dokumentem.
 package dane
 
 import (
@@ -12,8 +12,8 @@ import (
 	"time"
 )
 
-// ProfilSilnika to wiersz tabeli profil_silnika_tlumaczenia wraz z kanałami przypisanymi mu w osobnej tabeli.
-type ProfilSilnika struct {
+// ProfilDostawcy to wiersz tabeli profil_silnika_tlumaczenia wraz z kanałami przypisanymi mu w osobnej tabeli.
+type ProfilDostawcy struct {
 	ID             int64
 	Kod            string
 	Nazwa          string
@@ -27,9 +27,9 @@ type ProfilSilnika struct {
 	Zaktualizowano int64
 }
 
-// ProfileSilnikow oddaje profile silników zawężone zasięgiem i identyfikatorem zasięgu, w kolejności nazwy.
-func (r *repozytoriumTlumaczen) ProfileSilnikow(ctx context.Context,
-	zasieg, zasiegID string) ([]ProfilSilnika, error) {
+// ProfileDostawcow oddaje profile dostawców zawężone zasięgiem i identyfikatorem zasięgu, w kolejności nazwy.
+func (r *repozytoriumTlumaczen) ProfileDostawcow(ctx context.Context,
+	zasieg, zasiegID string) ([]ProfilDostawcy, error) {
 
 	warunki := []string{WarunekKonta}
 	argumenty := []any{KontoOperatora(ctx)}
@@ -53,9 +53,9 @@ func (r *repozytoriumTlumaczen) ProfileSilnikow(ctx context.Context,
 	}
 	defer wiersze.Close()
 
-	profile := []ProfilSilnika{}
+	profile := []ProfilDostawcy{}
 	for wiersze.Next() {
-		profil, err := odczytajProfilSilnika(wiersze)
+		profil, err := odczytajProfilDostawcy(wiersze)
 		if err != nil {
 			return nil, err
 		}
@@ -65,7 +65,7 @@ func (r *repozytoriumTlumaczen) ProfileSilnikow(ctx context.Context,
 		return nil, err
 	}
 	for i := range profile {
-		kanaly, err := r.kanalyProfiluSilnika(ctx, profile[i].ID)
+		kanaly, err := r.kanalyProfiluDostawcy(ctx, profile[i].ID)
 		if err != nil {
 			return nil, err
 		}
@@ -74,16 +74,16 @@ func (r *repozytoriumTlumaczen) ProfileSilnikow(ctx context.Context,
 	return profile, nil
 }
 
-// odczytajProfilSilnika składa strukturę profilu silnika tłumaczenia z jednego wiersza wyniku zapytania.
-func odczytajProfilSilnika(wiersz skaner) (ProfilSilnika, error) {
-	var profil ProfilSilnika
+// odczytajProfilDostawcy składa strukturę profilu dostawcy przekładu z jednego wiersza wyniku zapytania.
+func odczytajProfilDostawcy(wiersz skaner) (ProfilDostawcy, error) {
+	var profil ProfilDostawcy
 	var dziedzina, zasiegID, zasiegPamieci sql.NullString
 	var adaptacyjny int64
 	var temperatura sql.NullFloat64
 	err := wiersz.Scan(&profil.ID, &profil.Kod, &profil.Nazwa, &dziedzina, &profil.Zasieg,
 		&zasiegID, &adaptacyjny, &zasiegPamieci, &temperatura, &profil.Zaktualizowano)
 	if err != nil {
-		return ProfilSilnika{}, fmt.Errorf("dane: nieczytelny profil silnika: %w", err)
+		return ProfilDostawcy{}, fmt.Errorf("dane: nieczytelny profil silnika: %w", err)
 	}
 	profil.Dziedzina = tekstZKolumny(dziedzina)
 	profil.ZasiegID = tekstZKolumny(zasiegID)
@@ -96,8 +96,8 @@ func odczytajProfilSilnika(wiersz skaner) (ProfilSilnika, error) {
 	return profil, nil
 }
 
-// kanalyProfiluSilnika doczytuje kanały danego profilu silnika w kolejności wskazania przy jego zapisie.
-func (r *repozytoriumTlumaczen) kanalyProfiluSilnika(ctx context.Context,
+// kanalyProfiluDostawcy doczytuje kanały danego profilu dostawcy w kolejności wskazania przy jego zapisie.
+func (r *repozytoriumTlumaczen) kanalyProfiluDostawcy(ctx context.Context,
 	profilID int64) ([]string, error) {
 
 	wiersze, err := r.db.QueryContext(ctx,
@@ -118,36 +118,36 @@ func (r *repozytoriumTlumaczen) kanalyProfiluSilnika(ctx context.Context,
 	return kanaly, wiersze.Err()
 }
 
-// ProfilSilnikaPoKodzie oddaje jeden profil silnika wraz z jego kanałami po kodzie zewnętrznym profilu.
-func (r *repozytoriumTlumaczen) ProfilSilnikaPoKodzie(ctx context.Context,
-	kod string) (ProfilSilnika, error) {
+// ProfilDostawcyPoKodzie oddaje jeden profil dostawcy wraz z jego kanałami po kodzie zewnętrznym profilu.
+func (r *repozytoriumTlumaczen) ProfilDostawcyPoKodzie(ctx context.Context,
+	kod string) (ProfilDostawcy, error) {
 
 	wiersz := r.db.QueryRowContext(ctx,
 		`SELECT id, identyfikator_zewnetrzny, nazwa, dziedzina, zasieg, zasieg_id,
 		        adaptacyjny, zasieg_pamieci, temperatura, zaktualizowano
 		   FROM profil_silnika_tlumaczenia
 		  WHERE identyfikator_zewnetrzny = ? AND `+WarunekKonta, kod, KontoOperatora(ctx))
-	profil, err := odczytajProfilSilnika(wiersz)
+	profil, err := odczytajProfilDostawcy(wiersz)
 	if errors.Is(err, sql.ErrNoRows) {
-		return ProfilSilnika{}, ErrBrakWiersza
+		return ProfilDostawcy{}, ErrBrakWiersza
 	}
 	if err != nil {
-		return ProfilSilnika{}, err
+		return ProfilDostawcy{}, err
 	}
-	kanaly, err := r.kanalyProfiluSilnika(ctx, profil.ID)
+	kanaly, err := r.kanalyProfiluDostawcy(ctx, profil.ID)
 	if err != nil {
-		return ProfilSilnika{}, err
+		return ProfilDostawcy{}, err
 	}
 	profil.Kanaly = kanaly
 	return profil, nil
 }
 
-// ZapiszProfilSilnika zakłada profil silnika tłumaczenia albo nadpisuje zastany i wymienia jego kanały.
-func (r *repozytoriumTlumaczen) ZapiszProfilSilnika(ctx context.Context,
-	profil ProfilSilnika) (ProfilSilnika, error) {
+// ZapiszProfilDostawcy zakłada profil dostawcy przekładu albo nadpisuje zastany i wymienia jego kanały.
+func (r *repozytoriumTlumaczen) ZapiszProfilDostawcy(ctx context.Context,
+	profil ProfilDostawcy) (ProfilDostawcy, error) {
 
 	if strings.TrimSpace(profil.Kod) == "" {
-		return ProfilSilnika{}, fmt.Errorf("dane: profil silnika bez identyfikatora")
+		return ProfilDostawcy{}, fmt.Errorf("dane: profil silnika bez identyfikatora")
 	}
 	teraz := time.Now().UnixMilli()
 	err := wTransakcji(ctx, r.db, func(transakcja *sql.Tx) error {
@@ -192,9 +192,9 @@ func (r *repozytoriumTlumaczen) ZapiszProfilSilnika(ctx context.Context,
 		return nil
 	})
 	if err != nil {
-		return ProfilSilnika{}, err
+		return ProfilDostawcy{}, err
 	}
-	return r.ProfilSilnikaPoKodzie(ctx, profil.Kod)
+	return r.ProfilDostawcyPoKodzie(ctx, profil.Kod)
 }
 
 // PolitykaPivota to wiersz tabeli polityka_pivota wraz z parami języków, przez które idzie tłumaczenie pośrednie.
@@ -448,16 +448,16 @@ func (r *repozytoriumTlumaczen) PozycjePakietu(ctx context.Context,
 	return pozycje, wiersze.Err()
 }
 
-// MostTlumaczenia to wiersz `most_tlumaczenia` — wiązanie okna z dokumentem,
+// PowiazanieTlumaczenia to wiersz `most_tlumaczenia` — wiązanie okna z dokumentem,
 // z którego okno wzięło materiał.
-type MostTlumaczenia struct {
+type PowiazanieTlumaczenia struct {
 	OknoID        int64
 	DokumentKod   string
 	Zakotwiczenie *string
 }
 
-// ZapiszMost zakłada wiązanie okna tłumaczenia z dokumentem albo przestawia zastane wiązanie na nowy dokument.
-func (r *repozytoriumTlumaczen) ZapiszMost(ctx context.Context, most MostTlumaczenia) error {
+// ZapiszPowiazanie zakłada wiązanie okna tłumaczenia z dokumentem albo przestawia zastane wiązanie na nowy dokument.
+func (r *repozytoriumTlumaczen) ZapiszPowiazanie(ctx context.Context, powiazanie PowiazanieTlumaczenia) error {
 	wynik, err := r.db.ExecContext(ctx, `INSERT INTO most_tlumaczenia
 		(okno_id, dokument_kod, zakotwiczenie, zaktualizowano) VALUES (?, ?, ?, ?)
 		ON CONFLICT(okno_id) DO UPDATE SET
@@ -466,30 +466,30 @@ func (r *repozytoriumTlumaczen) ZapiszMost(ctx context.Context, most MostTlumacz
 		WHERE EXISTS (SELECT 1 FROM okno_tlumaczenia
 		               WHERE okno_tlumaczenia.id = most_tlumaczenia.okno_id
 		                 AND `+WarunekKonta+`)`,
-		most.OknoID, most.DokumentKod, tekstDoKolumny(most.Zakotwiczenie),
+		powiazanie.OknoID, powiazanie.DokumentKod, tekstDoKolumny(powiazanie.Zakotwiczenie),
 		time.Now().UnixMilli(), KontoOperatora(ctx))
 	if err != nil {
-		return fmt.Errorf("dane: nie można zapisać mostu okna %d: %w", most.OknoID, err)
+		return fmt.Errorf("dane: nie można zapisać mostu okna %d: %w", powiazanie.OknoID, err)
 	}
-	return sprawdzTrafienieZapisu(wynik, "most okna tłumaczenia", most.DokumentKod)
+	return sprawdzTrafienieZapisu(wynik, "most okna tłumaczenia", powiazanie.DokumentKod)
 }
 
-// Most oddaje wiązanie okna z dokumentem tłumaczenia po identyfikatorze okna. Brak wiersza wraca jako ErrBrakWiersza.
-func (r *repozytoriumTlumaczen) Most(ctx context.Context, oknoID int64) (MostTlumaczenia, error) {
-	var most MostTlumaczenia
+// Powiazanie oddaje wiązanie okna z dokumentem tłumaczenia po identyfikatorze okna. Brak wiersza wraca jako ErrBrakWiersza.
+func (r *repozytoriumTlumaczen) Powiazanie(ctx context.Context, oknoID int64) (PowiazanieTlumaczenia, error) {
+	var powiazanie PowiazanieTlumaczenia
 	var zakotwiczenie sql.NullString
 	err := r.db.QueryRowContext(ctx,
 		`SELECT m.okno_id, m.dokument_kod, m.zakotwiczenie
 		   FROM most_tlumaczenia m
 		   JOIN okno_tlumaczenia o ON o.id = m.okno_id
 		  WHERE m.okno_id = ? AND `+WarunekKonta,
-		oknoID, KontoOperatora(ctx)).Scan(&most.OknoID, &most.DokumentKod, &zakotwiczenie)
+		oknoID, KontoOperatora(ctx)).Scan(&powiazanie.OknoID, &powiazanie.DokumentKod, &zakotwiczenie)
 	if errors.Is(err, sql.ErrNoRows) {
-		return MostTlumaczenia{}, ErrBrakWiersza
+		return PowiazanieTlumaczenia{}, ErrBrakWiersza
 	}
 	if err != nil {
-		return MostTlumaczenia{}, fmt.Errorf("dane: nieczytelny most okna %d: %w", oknoID, err)
+		return PowiazanieTlumaczenia{}, fmt.Errorf("dane: nieczytelny most okna %d: %w", oknoID, err)
 	}
-	most.Zakotwiczenie = tekstZKolumny(zakotwiczenie)
-	return most, nil
+	powiazanie.Zakotwiczenie = tekstZKolumny(zakotwiczenie)
+	return powiazanie, nil
 }

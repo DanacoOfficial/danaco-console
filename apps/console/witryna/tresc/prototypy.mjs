@@ -331,7 +331,8 @@ ${wykazy}
   z nich: dostawa opisuje postać mobilną jako funkcję globalną, więc makieta pokazuje ją wraz
   z opisem, a nie jako samo okno telefonu.</p>
   <p><strong>Instalki na telefon dziś nie ma</strong> — na stronie <a href="pobierz.html">Pobierz</a>
-  stoją wyłącznie wydania na Windows i Linuksa. Pokazujemy tu kształt, nie zapowiedź terminu.</p>
+  stoją wyłącznie wydania na Windows 11 (stanowisko Operatora) oraz pakiet serwera wdrożenia.
+  Pokazujemy tu kształt, nie zapowiedź terminu.</p>
   <div class="dc-zrzuty">
 ${mobilne}
   </div>

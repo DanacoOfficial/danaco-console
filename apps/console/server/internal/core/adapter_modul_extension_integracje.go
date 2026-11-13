@@ -1,5 +1,5 @@
 // Pakiet obsługuje rodzinę komend `extension.*`: transport, poświadczenie,
-// odkrywanie i wywołanie narzędzi MCP, dziennik protokołu, piaskownicę, import
+// odkrywanie i wywołanie narzędzi MCP, dziennik protokołu, środowisko sandbox, import
 // definicji API, webhooki, odwzorowania, metryki użycia, kondycję i audyt
 // rozszerzeń.
 package core
@@ -23,10 +23,13 @@ import (
 	"danacoconsole/shared"
 )
 
-// czasPiaskownicyRozszerzenia ogranicza czas trwania pojedynczego przebiegu
-// próbnego umiejętności albo wtyczki uruchamianego komendą piaskownicy
+// czasSandboxRozszerzenia ogranicza czas trwania pojedynczego przebiegu
+// próbnego umiejętności albo rozszerzenia plugin uruchamianego komendą środowiska sandbox
 // rozszerzeń.
-const czasPiaskownicyRozszerzenia = 30 * time.Second
+const czasSandboxRozszerzenia = 30 * time.Second
+
+// granicaCzasuSandboxRozszerzenia to górny limit czasu przebiegu, jakikolwiek TimeoutMs zażąda.
+const granicaCzasuSandboxRozszerzenia = 10 * time.Minute
 
 // UstawTransport obsługuje `extension.transport.set`. Pole `probe` włącza
 // próbne powitanie: bez niego zapis jest zapisem nastawy, z nim — nastawą wraz
@@ -235,6 +238,9 @@ func (a *adapterRozszerzen) WywolajNarzedzie(ctx context.Context,
 	if z.TimeoutMs != nil && *z.TimeoutMs > 0 {
 		granica = time.Duration(*z.TimeoutMs) * time.Millisecond
 	}
+	if granica > granicaCzasuSandboxRozszerzenia {
+		granica = granicaCzasuSandboxRozszerzenia
+	}
 	argumenty := json.RawMessage(`{}`)
 	if len(z.Arguments) > 0 && json.Valid(z.Arguments) {
 		argumenty = z.Arguments
@@ -353,10 +359,10 @@ func (a *adapterRozszerzen) WypiszLogProtokolu(ctx context.Context,
 	return shared.ExtensionProtocolLogListResponse{Frames: ramki, Total: razem}, nil
 }
 
-// UruchomPiaskownice obsługuje `extension.sandbox.run`: przebieg próbny
-// umiejętności albo wtyczki na przykładowym wejściu, bez podłączania do
+// UruchomSandbox obsługuje `extension.sandbox.run`: przebieg próbny
+// umiejętności albo rozszerzenia plugin na przykładowym wejściu, bez podłączania do
 // eksperta produkcyjnego, transportem procesu lokalnego albo protokołem MCP.
-func (a *adapterRozszerzen) UruchomPiaskownice(ctx context.Context,
+func (a *adapterRozszerzen) UruchomSandbox(ctx context.Context,
 	z shared.ExtensionSandboxRunRequest) (shared.ExtensionSandboxRunResponse, error) {
 
 	wiersz, err := a.pozycjaRozszerzeniaZadania(ctx, z.ExtensionId)
@@ -375,7 +381,7 @@ func (a *adapterRozszerzen) UruchomPiaskownice(ctx context.Context,
 	if err != nil && !isBrakWierszaApp(err) {
 		return shared.ExtensionSandboxRunResponse{}, bladRozszerzenia(err)
 	}
-	granica := czasPiaskownicyRozszerzenia
+	granica := czasSandboxRozszerzenia
 	if z.TimeoutMs != nil && *z.TimeoutMs > 0 {
 		granica = time.Duration(*z.TimeoutMs) * time.Millisecond
 	}
@@ -392,8 +398,12 @@ func (a *adapterRozszerzen) UruchomPiaskownice(ctx context.Context,
 		// #nosec G204 — polecenie pochodzi od integracji podłączonej rdzeniowi.
 		proces := exec.CommandContext(przebieg, polecenie[0], polecenie[1:]...)
 		proces.Stdin = strings.NewReader(string(z.Input))
-		wynik, err := proces.CombinedOutput()
-		wyjscie = wynik
+		// Wyjście ograniczone: proces nie dopisze do pamięci rdzenia bez końca.
+		bufor := &buforOgraniczony{granica: int(granicaOdpowiedziMcp)}
+		proces.Stdout = bufor
+		proces.Stderr = bufor
+		err := proces.Run()
+		wyjscie = bufor.bajty
 		if err != nil {
 			powod = "proces rozszerzenia zakończył się niepowodzeniem: " + err.Error()
 		}
@@ -433,7 +443,7 @@ func (a *adapterRozszerzen) UruchomPiaskownice(ctx context.Context,
 	if powod != "" {
 		dziennik += "\n\npowód niepowodzenia:\n" + powod
 	}
-	odwolanie, _, err := a.wniesLogPiaskownicy(dziennik)
+	odwolanie, _, err := a.wniesLogSandbox(dziennik)
 	if err != nil {
 		return shared.ExtensionSandboxRunResponse{}, bladRozszerzenia(err)
 	}
@@ -456,9 +466,9 @@ func (a *adapterRozszerzen) UruchomPiaskownice(ctx context.Context,
 	return odpowiedz, nil
 }
 
-// wniesLogPiaskownicy kładzie dziennik przebiegu piaskownicy w magazynie
+// wniesLogSandbox kładzie dziennik przebiegu w środowisku sandbox w magazynie
 // treści rdzenia i oddaje odwołanie do zapisanego pliku wraz z jego rozmiarem.
-func (a *adapterRozszerzen) wniesLogPiaskownicy(dziennik string) (string, int64, error) {
+func (a *adapterRozszerzen) wniesLogSandbox(dziennik string) (string, int64, error) {
 	bajty := []byte(dziennik)
 	suma := sumaTresciApp(bajty)
 	sciezka, err := a.magazyn.Zapisz(bajty, suma)

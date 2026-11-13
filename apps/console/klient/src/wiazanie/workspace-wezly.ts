@@ -1,6 +1,6 @@
 /** Węzły karty WorkSpace z prototypu i wspólne wypełniacze tej karty. */
 
-import type { Wynik } from '../protokol/kanal.ts';
+import type { Wynik } from '../protokol/channel.ts';
 import { oglos } from './ogloszenie.ts';
 
 export interface WezlyWorkspace {

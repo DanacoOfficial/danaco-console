@@ -32,10 +32,10 @@ const (
 	// nawet gdy żądanie poda granicę większą.
 	granicaWynikowDostawcyDesignu = 100
 
-	// przedrostekBytuSejfuZdjecDesignu znakuje wpisy sejfu z kluczami dostawców.
+	// przedrostekBytuMagazynuPoswiadczenZdjecDesignu znakuje wpisy magazynu poświadczeń z kluczami dostawców.
 	// Jeden przedrostek dla wszystkich, żeby Operator wiedział, czego szukać
-	// w sejfie.
-	przedrostekBytuSejfuZdjecDesignu = "design.stock."
+	// w magazynie poświadczeń.
+	przedrostekBytuMagazynuPoswiadczenZdjecDesignu = "design.stock."
 )
 
 // zasobDostawcyZdjecDesignu to jeden zasób odczytany od dostawcy — postać
@@ -107,13 +107,13 @@ func nazwyDostawcowZdjecDesignu() []string {
 	return nazwy
 }
 
-// kluczDostawcyZdjecDesignu czyta klucz dostawcy z sejfu poświadczeń rdzenia
-// i oddaje klucz pusty, gdy sejf albo wpis w nim nie istnieje.
+// kluczDostawcyZdjecDesignu czyta klucz dostawcy z magazynu poświadczeń rdzenia
+// i oddaje klucz pusty, gdy magazyn poświadczeń albo wpis w nim nie istnieje.
 func (a *adapterDesignu) kluczDostawcyZdjecDesignu(ctx context.Context, dostawca string) string {
-	if a.sejf == nil {
+	if a.magazynPoswiadczen == nil {
 		return ""
 	}
-	klucz, jest := a.sejf.Odczytaj(ctx, przedrostekBytuSejfuZdjecDesignu+dostawca)
+	klucz, jest := a.magazynPoswiadczen.Odczytaj(ctx, przedrostekBytuMagazynuPoswiadczenZdjecDesignu+dostawca)
 	if !jest {
 		return ""
 	}

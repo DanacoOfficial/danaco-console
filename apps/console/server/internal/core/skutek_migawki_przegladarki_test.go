@@ -209,7 +209,7 @@ func TestMigawkaOddajeZrodloStronyDopieroNaZadanie(t *testing.T) {
 		t.Errorf("źródło w migawce ma %d bajtów, strona miała %d — dokument jest niepełny",
 			len(*zeZrodlem.Snapshot.Html), len(tresc))
 	}
-	// Zrzutu ekranu rdzeń nie robi, brak silnika przeglądarki. Pole ma zostać puste.
+	// Zrzutu ekranu rdzeń nie robi, brak sterownika przeglądarki. Pole ma zostać puste.
 
 	// Odsyłacz wskazujący nic byłby migawką kłamiącą o tym, co ma.
 	if zeZrodlem.Snapshot.ScreenshotRef != nil {

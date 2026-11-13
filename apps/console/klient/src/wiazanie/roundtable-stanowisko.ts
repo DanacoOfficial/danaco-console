@@ -1,7 +1,7 @@
 // Stanowisko końcowe w oknie Roundtable: zdanie odrębne uczestnika, wykaz
 // wersji stanowiska i przekazanie ustaleń do innego modułu.
 import { Command, RoundtableHandoffTarget } from '../../../shared/contract.ts';
-import type { Kanal } from '../protokol/kanal.ts';
+import type { Kanal } from '../protokol/channel.ts';
 import { wywolaj } from '../protokol/wywolanie.ts';
 import { oglos } from './ogloszenie.ts';
 import {

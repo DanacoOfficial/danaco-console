@@ -60,7 +60,7 @@ Danaco Console jest systemem operacyjnym do pracy z modelami sztucznej inteligen
 | Środowiska | Cztery odrębne tryby pracy z AI | TalkIn, WorkSpace, CodeStudio, MultitaskingAI | 9 |
 | Moduły | Wyspecjalizowane obszary robocze wewnątrz środowisk | Piętnaście modułów — od edycji dokumentów po budowę agentów | 11 |
 | Funkcje globalne | Warstwa działająca ponad środowiskami i modułami | Mobile (`funkcje-globalne/mobile.md`), Always On Display | 12 |
-| MultitaskingAI | Najbardziej zaawansowane konfiguracyjnie środowisko | Role (wykonawca, koordynator, walidator), silnik kolejek, orkiestracja, pętla pracy ciągłej 24/7/365 | 13 |
+| MultitaskingAI | Najbardziej zaawansowane konfiguracyjnie środowisko | Role (wykonawca, koordynator, walidator), wykonawca kolejek, orkiestracja, pętla pracy ciągłej 24/7/365 | 13 |
 | Zasady nadrzędne | Wspólny standard całej platformy | Pełna kompozycyjność, pełna konfigurowalność (centralna), jawność zależności, pełna orkiestracja, warstwy widoczności interfejsu | 14 |
 
 Zasadą centralną jest pełna konfigurowalność: wszystkie zależności platformy — między środowiskami, modułami, komponentami własnymi i sesjami — konfiguruje się z okna konfiguracji, a punkty izolacji kontekstu ustala użytkownik, nie sztywna reguła systemu. Po spięciu środowiska MultitaskingAI z modułem Automations i przypisaniu ról własnym agentom powstaje w pełni autonomiczna, wieloagentowa pętla pracy ciągłej, zdolna działać 24 godziny na dobę, 7 dni w tygodniu.
@@ -76,7 +76,7 @@ Danaco Console nie jest aplikacją czatową rozszerzoną o dodatkowe funkcje —
 | Wymiar | Klasyczna aplikacja czatowa | Danaco Console |
 |---|---|---|
 | Punkt wyjścia | Jedno, względnie stałe okno rozmowy | Zadanie użytkownika, dla którego dobierana jest przestrzeń robocza |
-| Dokładanie możliwości | Kolejne funkcje w tym samym oknie (załączniki, wtyczki, tryby, panele) | Osobna, dopasowana przestrzeń robocza dla każdego rodzaju pracy |
+| Dokładanie możliwości | Kolejne funkcje w tym samym oknie (załączniki, rozszerzenia plugin, tryby, panele) | Osobna, dopasowana przestrzeń robocza dla każdego rodzaju pracy |
 | Kontekst konwersacyjny | Wspólny i niezmienny dla wszystkich zadań | Rekonfigurowany przy każdej zmianie kontekstu pracy |
 | Rola czatu | Stały komponent interfejsu | Uniwersalna warstwa komunikacji, obecna wszędzie, lecz nie stała |
 | Co zmienia się wraz z zadaniem | Wyłącznie treść rozmowy | Układ okien, dostępne narzędzia, historia sesji, pamięć kontekstowa, sposób działania AI |
@@ -379,7 +379,7 @@ To użytkownik ustanawia punkty izolacji, a nie platforma. Środowiska, moduły 
 
 ### 6.2. Zależności jako możliwość, nie wbudowana reguła
 
-Podpunkty „Powiązania" opisane przy każdym module w rozdziale 11 wskazują możliwe powiązania między modułami i funkcjami — nie są to zależności wbudowane na stałe, lecz możliwości, które użytkownik może, ale nie musi, ustanowić. Ten sam mechanizm dotyczy relacji między środowiskiem MultitaskingAI a modułem Automations (rozdz. 13.6) oraz relacji między silnikami kolejek z rozdziałów 11 (Automations) i 13 (MultitaskingAI).
+Podpunkty „Powiązania" opisane przy każdym module w rozdziale 11 wskazują możliwe powiązania między modułami i funkcjami — nie są to zależności wbudowane na stałe, lecz możliwości, które użytkownik może, ale nie musi, ustanowić. Ten sam mechanizm dotyczy relacji między środowiskiem MultitaskingAI a modułem Automations (rozdz. 13.6) oraz relacji między wykonawcami kolejek z rozdziałów 11 (Automations) i 13 (MultitaskingAI).
 
 ### 6.3. Konsekwencje dla porządku pracy
 
@@ -561,7 +561,7 @@ Platforma udostępnia cztery środowiska, odpowiadające czterem odrębnym trybo
 
 Środowisko orkiestracji autonomicznej pracy ciągłej. Poza czterema oknami roboczymi (rolami) daje, po spięciu z automatyką, pełną orkiestrację autonomicznej pętli pracy ciągłej z własnymi akcjami i harmonogramem (praca 24/7/365). Po przypisaniu ról własnym agentom z komponentu Agents (rozdz. 7, strefa 2) powstaje wieloagentowa pętla z kolejkowaniem, rolami, akcjami i hierarchią decyzji.
 
-Jest najbardziej zaawansowane konfiguracyjnie spośród czterech środowisk — organizuje nie pracę pojedynczego użytkownika, lecz zespół modeli i agentów realizujących wspólny proces. W odróżnieniu od pozostałych trzech środowisk nie ma bocznej nawigacji modułów (rozdz. 10); zawartość jego bocznej nawigacji — panel orkiestracji — opisano w rozdziale 13.8. Pełny opis (definicja, warstwa centralna, role wykonawcze, silnik kolejek, orkiestracja, integracja z Automations) znajduje się w rozdziale 13.
+Jest najbardziej zaawansowane konfiguracyjnie spośród czterech środowisk — organizuje nie pracę pojedynczego użytkownika, lecz zespół modeli i agentów realizujących wspólny proces. W odróżnieniu od pozostałych trzech środowisk nie ma bocznej nawigacji modułów (rozdz. 10); zawartość jego bocznej nawigacji — panel orkiestracji — opisano w rozdziale 13.8. Pełny opis (definicja, warstwa centralna, role wykonawcze, wykonawca kolejek, orkiestracja, integracja z Automations) znajduje się w rozdziale 13.
 
 ---
 
@@ -668,7 +668,7 @@ Poniżej katalog piętnastu modułów platformy. Każdy moduł opisano w formie 
 
 **Powiązania:**
 - Po skonfigurowaniu integracji opisanej w rozdziale 13.6, Automations może stanowić operacyjne zaplecze harmonogramów i kolejek dla środowiska MultitaskingAI (rozdz. 9.4, 13) — połączenie nie jest domyślne i wymaga decyzji użytkownika podjętej w oknie konfiguracji oraz w ustawieniach okna modułu Automations.
-- Silnik kolejek modułu Automations może zostać w ten sposób powiązany z silnikiem kolejek opisanym w punkcie 13.4.
+- Wykonawca kolejek modułu Automations może zostać w ten sposób powiązany z wykonawcą kolejek opisanym w punkcie 13.4.
 - Procesy zdefiniowane w Automations mogą obejmować zadania z dowolnego innego modułu platformy, zgodnie z zakresem powiązań ustanowionym przez użytkownika.
 
 ### 11.4. Browser
@@ -925,7 +925,7 @@ Pełną dokumentację projektową funkcji — postać wizualną, reguły wyzwala
 
 ## 13. MultitaskingAI — rozwinięcie środowiska
 
-Rozdział rozwija środowisko MultitaskingAI przedstawione w rozdziale 9.4. Ze względu na zakres i złożoność funkcjonalną środowisko to wykracza poza format opisu pozostałych trzech środowisk i piętnastu modułów i wymaga odrębnego omówienia: definicji, warstwy centralnej, ról wykonawczych, silnika kolejek, orkiestracji, integracji z modułem Automations, bocznej nawigacji oraz schematu przepływu.
+Rozdział rozwija środowisko MultitaskingAI przedstawione w rozdziale 9.4. Ze względu na zakres i złożoność funkcjonalną środowisko to wykracza poza format opisu pozostałych trzech środowisk i piętnastu modułów i wymaga odrębnego omówienia: definicji, warstwy centralnej, ról wykonawczych, wykonawcy kolejek, orkiestracji, integracji z modułem Automations, bocznej nawigacji oraz schematu przepływu.
 
 ### 13.1. Definicja
 
@@ -953,9 +953,9 @@ MultitaskingAI opiera się na podziale pracy między precyzyjnie zdefiniowane ro
 
 Rozróżnienie między Coordinatorem a Executorem jest fundamentalne: Executor odpowiada za wykonanie, Coordinator za jego organizację — odpowiedzialności celowo rozdzielone, aby żaden pojedynczy model nie musiał jednocześnie planować i realizować.
 
-### 13.4. Silnik kolejek
+### 13.4. Wykonawca kolejek
 
-Pozwala definiować kolejki globalne, lokalne, dla modeli, dla agentów oraz dla projektów. Akcje: enqueue, dequeue, delay, retry, pause, resume, split, merge, route, branch, condition. Silnik kolejek jest mechanizmem technicznym leżącym u podstaw zarządzania kolejką realizowanego przez Coordinatora — udostępnia operacje, za pomocą których zadania są dodawane, wstrzymywane, dzielone, łączone lub kierowane warunkowo między wykonawcami i podagentami, niezależnie od poziomu struktury (globalnego, projektowego, modelu czy agenta), na którym kolejka została zdefiniowana. Szablon definicji kolejki zawiera Załącznik D.
+Pozwala definiować kolejki globalne, lokalne, dla modeli, dla agentów oraz dla projektów. Akcje: enqueue, dequeue, delay, retry, pause, resume, split, merge, route, branch, condition. Wykonawca kolejek jest mechanizmem technicznym leżącym u podstaw zarządzania kolejką realizowanego przez Coordinatora — udostępnia operacje, za pomocą których zadania są dodawane, wstrzymywane, dzielone, łączone lub kierowane warunkowo między wykonawcami i podagentami, niezależnie od poziomu struktury (globalnego, projektowego, modelu czy agenta), na którym kolejka została zdefiniowana. Szablon definicji kolejki zawiera Załącznik D.
 
 ### 13.5. Orkiestracja
 
@@ -973,7 +973,7 @@ Po skonfigurowaniu połączenia między środowiskiem MultitaskingAI a modułem 
 | Validator (Executor 3) | Kontroluje jakość |
 | Always On Display | Nadzoruje całość z perspektywy użytkownika |
 
-Integracja łączy możliwości środowiska MultitaskingAI (role, orkiestracja, silnik kolejek) z operacyjnym zapleczem modułu Automations (11.3) — harmonogramowaniem i trwałym zarządzaniem cyklicznym wykonaniem. Efektem jest system zdolny do działania ciągłego, zgodnie z zasadą konfigurowalności zależności z rozdziału 6.
+Integracja łączy możliwości środowiska MultitaskingAI (role, orkiestracja, wykonawca kolejek) z operacyjnym zapleczem modułu Automations (11.3) — harmonogramowaniem i trwałym zarządzaniem cyklicznym wykonaniem. Efektem jest system zdolny do działania ciągłego, zgodnie z zasadą konfigurowalności zależności z rozdziału 6.
 
 ### 13.7. Kluczowa idea
 
@@ -989,7 +989,7 @@ Panel orkiestracji zawiera sześć sekcji.
 |---|---|---|---|
 | Zespoły | Zapisane konfiguracje zespołu — presety ról, powiązań i kolejek; zapis, wczytanie, duplikowanie | rozdz. 13.1 | konfiguracje ról (13.3) |
 | Role | Cztery okna robocze: Executor 1, Executor 2, Coordinator, Executor 3 / Validator; przypisanie agentów z modułu Agents do ról; Subagent Network | rozdz. 13.3, 11.15 | Agent Builder, Permissions Center (11.15) |
-| Kolejki | Definicje kolejek globalnych, lokalnych, modeli, agentów i projektów oraz ich akcje | rozdz. 13.4 | silnik kolejek (13.4), Queue Manager (11.3) |
+| Kolejki | Definicje kolejek globalnych, lokalnych, modeli, agentów i projektów oraz ich akcje | rozdz. 13.4 | wykonawca kolejek (13.4), Queue Manager (11.3) |
 | Orkiestracja | Zależności między modelami, agentami, zadaniami, kolejkami, automatyzacjami i projektami | rozdz. 13.5 | Orchestrator (11.3) |
 | Harmonogram i automatyki | Harmonogram pracy ciągłej oraz wpięte automatyki z modułu Automations | rozdz. 13.6, 11.3 | Scheduler, Execution Monitor (11.3) |
 | Monitor procesu | Podgląd przebiegu pętli, statusy przebiegów, hierarchia decyzji; miejsce nadzoru Always On Display | rozdz. 13.2, 9.4, 12.1 | Always On Display (12.2), Mobile (12.1) |
@@ -998,7 +998,7 @@ Zgodnie z zasadą pełnej konfigurowalności (rozdz. 6, 14) kolejność i widocz
 
 ### 13.9. Schemat przepływu orkiestracji
 
-Poniższy schemat przedstawia w formie tekstowej przepływ pracy w środowisku MultitaskingAI po skonfigurowaniu pełnej pętli: nadzór Always On Display, planowanie przez Coordinatora, równoległe wykonanie przez wykonawców wraz z Subagent Network, kontrolę przez Executora 3 / Validatora, obsługę przez silnik kolejek i orkiestrację oraz integrację z modułem Automations zapewniającą ciągłość pracy.
+Poniższy schemat przedstawia w formie tekstowej przepływ pracy w środowisku MultitaskingAI po skonfigurowaniu pełnej pętli: nadzór Always On Display, planowanie przez Coordinatora, równoległe wykonanie przez wykonawców wraz z Subagent Network, kontrolę przez Executora 3 / Validatora, obsługę przez wykonawcę kolejek i orkiestrację oraz integrację z modułem Automations zapewniającą ciągłość pracy.
 
 ```
                     Always On Display   (warstwa centralna — nadzór / operator)
@@ -1076,7 +1076,7 @@ Poniższa tabela zbiera pojęcia platformy wraz ze zwięzłą definicją i odes�
 | Subagent Network | Mechanizm pozwalający Executorowi uruchomić jednocześnie do 15 wyspecjalizowanych podagentów realizujących wąsko zdefiniowane zadania cząstkowe, których wyniki są następnie agregowane przez Executora. |
 | Coordinator (Koordynator) | Rola w środowisku MultitaskingAI odpowiedzialna za planowanie, podział pracy, budowę promptów dla wykonawców, sterowanie procesem oraz zarządzanie kolejką; nie tworzy końcowego produktu, lecz projektuje i kontroluje sposób jego wytwarzania. |
 | Validator | Jedna z przykładowych ról czwartego modelu (Executor 3) w środowisku MultitaskingAI, odpowiedzialna za kontrolę jakości pracy pozostałych modeli; może przyjmować również inne wcielenia: Reviewer, Security Auditor, Architect, Product Owner, QA Lead lub Arbitrator. |
-| Silnik kolejek | Mechanizm środowiska MultitaskingAI pozwalający definiować kolejki globalne, lokalne, dla modeli, dla agentów oraz dla projektów, obsługujący akcje: enqueue, dequeue, delay, retry, pause, resume, split, merge, route, branch i condition. Może zostać powiązany z silnikiem kolejek modułu Automations (11.3) decyzją użytkownika (rozdz. 6). |
+| Wykonawca kolejek | Mechanizm środowiska MultitaskingAI pozwalający definiować kolejki globalne, lokalne, dla modeli, dla agentów oraz dla projektów, obsługujący akcje: enqueue, dequeue, delay, retry, pause, resume, split, merge, route, branch i condition. Może zostać powiązany z wykonawcą kolejek modułu Automations (11.3) decyzją użytkownika (rozdz. 6). |
 | Orkiestracja | Mechanizm środowiska MultitaskingAI definiujący zależności pomiędzy modelami, agentami, zadaniami, kolejkami, automatyzacjami oraz projektami, zapewniający respektowanie tych zależności w toku wykonania procesu. |
 | Panel orkiestracji | Boczna nawigacja środowiska MultitaskingAI, zastępująca listę modułów obecną w pozostałych środowiskach; złożona z sześciu sekcji (Zespoły, Role, Kolejki, Orkiestracja, Harmonogram i automatyki, Monitor procesu) odpowiadających własnym warstwom sterowania tego środowiska. Opisany w rozdziale 13.8. |
 | Izolacja kontekstu | Rozdzielenie historii, pamięci i kontekstu między kartami sesji, modułami, środowiskami lub projektami; domyślnie odrębna dla każdej nowej karty sesji, z możliwością skonfigurowania współdzielenia (rozdz. 6). |
@@ -1239,7 +1239,7 @@ Kolejka
 | Źródło zadań | Skąd pochodzą zadania kolejki | rola, moduł, automatyka |
 | Obsługiwane akcje | Operacje dostępne na kolejce | enqueue, dequeue, delay, retry, pause, resume, split, merge, route, branch, condition |
 | Reguły warunkowe | Warunki rozgałęzień i kierowania | definicje branch / condition |
-| Powiązanie z Automations | Spięcie z silnikiem kolejek modułu Automations | tak \| nie (konfigurowalne, rozdz. 6, rozdz. 13.6) |
+| Powiązanie z Automations | Spięcie z wykonawcą kolejek modułu Automations | tak \| nie (konfigurowalne, rozdz. 6, rozdz. 13.6) |
 | Priorytet | Kolejność obsługi | wartość porządkująca |
 | Obsługa błędów | Zachowanie przy błędzie | retry \| route \| pause |
 
@@ -1296,7 +1296,7 @@ Użytkownik buduje kompletny produkt cyfrowy w module Apps (11.14) z wykorzystan
 | 2 | Executor 1 | Realizuje backend; uruchamia Subagent Network (Agent Backend, Agent API, Agent Database) |
 | 3 | Executor 2 | Realizuje równolegle frontend (tryb pracy niezależnej); uruchamia Subagent Network (Agent UI) |
 | 4 | Executor 3 | Przyjmuje wcielenie Security Auditor, a w kolejnym przebiegu QA Lead — kontroluje bezpieczeństwo i jakość |
-| 5 | Silnik kolejek (13.4) | Rozdziela i łączy zadania |
+| 5 | Wykonawca kolejek (13.4) | Rozdziela i łączy zadania |
 | 6 | Orkiestracja (13.5) | Pilnuje zależności między backendem a frontendem |
 | 7 | Integracja z Automations (13.6) | Po spięciu proces działa cyklicznie, bez stałego nadzoru |
 | 8 | Always On Display (13.2) | Nadzoruje całość jako operator procesu |
@@ -1352,4 +1352,4 @@ Powiązanie jest jawne i odwracalne (rozdz. 14, zasada 3).
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

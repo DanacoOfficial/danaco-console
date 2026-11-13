@@ -18,7 +18,7 @@
 | **Klasa dokumentu** | Stan wdrożenia |
 | **Odbiorcy** | Operator — osoba instalująca, konfigurująca i utrzymująca Danaco Console |
 | **Przeznaczenie** | Prowadzi Operatora od pustej stacji roboczej do produktu zdolnego wykonać pierwszą turę modelu: wymagania, budowa ze źródeł, złożenie katalogu produktu, konfiguracja rdzenia, bazy, kanałów modelu, kont i narzędzi oraz diagnostyka. Na jego podstawie powstaje działająca instalacja. |
-| **Zakres** | wymagania systemowe, środowiska uruchomieniowe i zależności, przygotowanie stacji Windows, instalacja, struktura katalogów, pierwsze uruchomienie, konfiguracja rdzenia i klienta, bazy danych, kanałów modelu, kont i tożsamości, zmienne środowiskowe, katalogi robocze i nadania, środowiska lokalne i zdalne, mosty MCP, dostawcy modeli, sesje i okna, weryfikacja instalacji, procedura doprowadzenia świeżej instalacji do pracy, diagnostyka, aktualizacja i deinstalacja, załączniki |
+| **Zakres** | wymagania systemowe, środowiska uruchomieniowe i zależności, przygotowanie stacji Windows, instalacja, struktura katalogów, pierwsze uruchomienie, konfiguracja rdzenia i klienta, bazy danych, kanałów modelu, kont i tożsamości, zmienne środowiskowe, katalogi robocze i nadania, środowiska lokalne i zdalne, serwery MCP, dostawcy modeli, sesje i okna, weryfikacja instalacji, procedura doprowadzenia świeżej instalacji do pracy, diagnostyka, aktualizacja i deinstalacja, załączniki |
 | **Poza zakresem** | budowa i architektura produktu — [Opis produktu](README.md); codzienna praca z aplikacją — [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md); warunki korzystania — [Licencja produktu](LICENSE.md) |
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Opis produktu](README.md) · [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md) · [Licencja produktu](LICENSE.md) · [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
@@ -103,7 +103,7 @@ da się wskazać w kodzie.
    - [11.2 `CLAUDE_CONFIG_DIR` per konto](#112-claude_config_dir-per-konto)
    - [11.3 Pula rotacji i wyczerpanie limitu](#113-pula-rotacji-i-wyczerpanie-limitu)
    - [11.4 Katalog profili a katalog konfiguracji konta](#114-katalog-profili-a-katalog-konfiguracji-konta)
-   - [11.5 Nakładka tożsamości](#115-nakładka-tożsamości)
+   - [11.5 Warstwa overlay tożsamości](#115-warstwa-overlay-tożsamości)
 12. [Zmienne środowiskowe](#12-zmienne-środowiskowe)
    - [12.1 Wykaz zupełny](#121-wykaz-zupełny)
    - [12.2 Opis pojedynczych zmiennych](#122-opis-pojedynczych-zmiennych)
@@ -119,11 +119,11 @@ da się wskazać w kodzie.
    - [14.1 Rola `hub` i rola `agent`](#141-rola-hub-i-rola-agent)
    - [14.2 Zasięg wykonania — stan faktyczny](#142-zasięg-wykonania--stan-faktyczny)
    - [14.3 Praca zdalna dostępna dzisiaj](#143-praca-zdalna-dostępna-dzisiaj)
-15. [Konfiguracja narzędzi — mosty MCP](#15-konfiguracja-narzędzi--mosty-mcp)
-   - [15.1 Model mostu](#151-model-mostu)
+15. [Konfiguracja narzędzi — serwery MCP](#15-konfiguracja-narzędzi--serwery-mcp)
+   - [15.1 Model serwera MCP](#151-model-serwera-mcp)
    - [15.2 Punkt dostępu rodzaju `mcpBridge`](#152-punkt-dostępu-rodzaju-mcpbridge)
-   - [15.3 Przekazanie mostu do procesu kanału](#153-przekazanie-mostu-do-procesu-kanału)
-   - [15.4 Stałe mostu i ich konsekwencje](#154-stałe-mostu-i-ich-konsekwencje)
+   - [15.3 Przekazanie serwera MCP do procesu kanału](#153-przekazanie-serwera-mcp-do-procesu-kanału)
+   - [15.4 Stałe serwera MCP i ich konsekwencje](#154-stałe-serwera-mcp-i-ich-konsekwencje)
 16. [Konfiguracja dostawców modeli](#16-konfiguracja-dostawców-modeli)
    - [16.1 Wiersz rejestru kanału jako opis dostawcy](#161-wiersz-rejestru-kanału-jako-opis-dostawcy)
    - [16.2 Kształt `parametry_json`](#162-kształt-parametry_json)
@@ -236,7 +236,7 @@ Zestaw sześcioelementowy jest wspólny dla wszystkich opracowań klasy Stan wdr
 [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) rozdz. 2.6, a posługują się nim
 także [Opis produktu](README.md) i [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md).
 
-Ścieżki źródeł podawane są względem katalogu `apps/console/` w repozytorium. Ścieżki produktu podawane są
+Ścieżki źródeł podawane są względem korzenia repozytorium. Ścieżki produktu podawane są
 bezwzględnie, w postaci Windows albo w postaci z ukośnikami zwykłymi tam, gdzie trafiają do powłoki Bash.
 Polecenia oznaczone jako niezweryfikowane uruchomieniem są opatrzone wyraźną adnotacją — dokument nie
 składa kategorycznych obietnic co do zachowań, których nie dało się wykonać w toku prac.
@@ -313,10 +313,10 @@ budowie instalatora NSIS.
 
 Na stacji deweloperskiej rdzeń nasłuchuje na pętli zwrotnej i tam zdejmuje wymóg logowania sam z siebie:
 każdy proces tej maszyny jest Operatorem. Nasłuch na interfejsie sieciowym rozstrzyga rozstrzygnięcie 29
-(`prowadzenie/decyzje.md`): rdzeń wdrożenia stoi na `127.0.0.1:17870` z jawnym
+(`docs/management/decyzje.md`): rdzeń wdrożenia stoi na `127.0.0.1:17870` z jawnym
 `DANACO_LOGIN_REQUIRED=true` w jednostce systemd, a na świat wystawia go odwrotne proxy Caddy jako
 `console.danaco-group.pl:443` z TLS z ACME. Port 17870 nie jest otwierany na zaporze;
-`DANACO_WSZYSTKIE_INTERFEJSY=1` nie wchodzi do wdrożenia. Bez jawnego wymogu Caddy wystawiłoby konsolę
+`DANACO_ALL_INTERFACES=1` nie wchodzi do wdrożenia. Bez jawnego wymogu Caddy wystawiłoby konsolę
 publicznie bez bramki — rdzeń na pętli zwrotnej nie odróżnia proxy od procesu lokalnego.
 
 ---
@@ -333,7 +333,7 @@ publicznie bez bramki — rdzeń na pętli zwrotnej nie odróżnia proxy od proc
 | Tauri CLI (`cargo tauri`) | Tauri 2 — `tauri = { version = "2" }`, `"$schema": ".../config/2"` | tylko dla powłoki | nie |
 | Program `claude` (Claude Code CLI) | zewnętrzny; ścieżka z wiersza rejestru kanału albo stała `claude` | nie | **tak**, dla kanału `cli` |
 | Powłoka Bash | Git Bash lub równoważna; skrypty `apps/console/scripts/*.sh` | tak | nie |
-| Klient `ssh` | wyłącznie jako program mostu MCP, nie jako kanał modelu | nie | opcjonalnie |
+| Klient `ssh` | wyłącznie jako program serwera MCP, nie jako kanał modelu | nie | opcjonalnie |
 | NSIS | `"targets": ["nsis"]` w `tauri.conf.json` | tylko dla instalatora | nie |
 
 ### 3.2 Go
@@ -420,8 +420,8 @@ podstawowych narzędzi POSIX — Git Bash je zawiera.
 ### 3.7 Zależności opcjonalne
 
 - **Klient `ssh`.** Produkt **nie posiada kanału modelu rodzaju SSH** (rozdział 10.6). `ssh` pojawia się
-  wyłącznie jako program uruchamiany przez most MCP, gdy Operator skonfiguruje punkt dostępu wskazujący
-  na taki most. Jest więc zależnością warunkową, wynikającą z konfiguracji, a nie z produktu.
+  wyłącznie jako program uruchamiany przez serwer MCP, gdy Operator skonfiguruje punkt dostępu wskazujący
+  na taki serwer MCP. Jest więc zależnością warunkową, wynikającą z konfiguracji, a nie z produktu.
 - **NSIS.** Potrzebny wyłącznie do wytworzenia instalatora z konfiguracji `bundle` w `tauri.conf.json`
   (`"targets": ["nsis"]`). Sam produkt działa bez instalatora.
 - **`sqlite3` (wiersz poleceń).** Nie jest wymagany — rdzeń niesie własny sterownik SQLite. Bywa jednak
@@ -502,10 +502,10 @@ prywatnej; udostępnianie w sieciach publicznych nie jest potrzebne i nie jest z
 
 Oprogramowanie ochronne bywa źródłem dwóch utrudnień: spowalnia budowę przez skanowanie katalogów
 `node_modules` i `target` w czasie rzeczywistym oraz może kwarantannować świeżo zbudowane, niepodpisane
-pliki wykonywalne. Podpis kodu rozstrzyga rozstrzygnięcie 27 (`prowadzenie/decyzje.md`): certyfikat
+pliki wykonywalne. Podpis kodu rozstrzyga rozstrzygnięcie 27 (`docs/management/decyzje.md`): certyfikat
 OV od Certum, klucz w usłudze SimplySign, podpis przez klienta SimplySign (PKCS#11, `osslsigncode`),
 znacznik czasu `http://time.certum.pl`. Do zakupu certyfikatu (dokumenty spółki, czynność Właściciela)
-wydania idą bez podpisu z jawnym `DANACO_PODPIS=pomijany`, wykaz niesie `podpisany: false`, a strona
+wydania idą bez podpisu z jawnym `DANACO_SIGNING=pomijany`, wykaz niesie `podpisany: false`, a strona
 „Pobierz” mówi o tym przy każdej pozycji Windows. Wyłączenia katalogów budowy z monitorowania czasu
 rzeczywistego pozostają nastawą stacji, nie produktu.
 
@@ -555,12 +555,8 @@ argumentem pozycyjnym:
 bash apps/console/scripts/wydanie.sh D:/Danaco/Produkt
 ```
 
-Zachowanie skryptu modyfikuje jedna zmienna środowiskowa: `DANACO_BEZ_POWLOKI=1` pomija budowę powłoki
-natywnej i kończy wydanie w wariancie rdzeń+klient.
-
-```bash
-DANACO_BEZ_POWLOKI=1 bash apps/console/scripts/wydanie.sh
-```
+Wariant rdzeń+klient (bez powłoki natywnej) skrypt wybiera samoczynnie, gdy stacja nie ma łańcucha narzędzi
+Rust (rozdz. 5.3 pkt 4 i 5.4).
 
 Skrypt pracuje w trybie `set -euo pipefail`: pierwsze niepowodzenie któregokolwiek kroku przerywa całość
 i pozostawia katalog wyjściowy w stanie sprzed nieudanego kroku.
@@ -573,12 +569,12 @@ Skrypt przechodzi pięć ponumerowanych kroków, wypisując nagłówek każdego 
    wykonuje `npm ci --no-audit --no-fund`. Jeżeli istnieje — instalację pomija i informuje o tym
    komunikatem; wymuszenie ponownej instalacji wymaga usunięcia `node_modules`.
 2. **Pakiet klienta.** Wykonuje `npm run build`, czyli `tsc --noEmit && vite build`. Kontrola typów jest
-   częścią budowy: błąd typów **zatrzymuje wydanie**. Wynik trafia do `apps/console/client/dist`.
+   częścią budowy: błąd typów **zatrzymuje wydanie**. Wynik trafia do `apps/console/klient/dist`.
 3. **Rdzeń.** Wraca do `apps/console/` i wykonuje `go build -o "$STAGING/danaco-console.exe"
 ./server/cmd/danaco-console`, gdzie `$STAGING` to katalog przejściowy `danaco-wydanie` w katalogu
    tymczasowym systemu (`$TEMP`, a przy jego braku `/tmp`).
-4. **Powłoka natywna.** Krok warunkowy. Skrypt pomija go, gdy ustawiono `DANACO_BEZ_POWLOKI=1` albo gdy
-   `cargo` bądź `cargo tauri --version` nie są dostępne — w obu wypadkach wypisuje powód i podpowiada
+4. **Powłoka natywna.** Krok warunkowy. Skrypt pomija go, gdy
+   `cargo` bądź `cargo tauri --version` nie są dostępne — wypisuje wtedy powód i podpowiada
    `cargo install tauri-cli`. W przeciwnym razie wykonuje w `apps/console/desktop/src-tauri` polecenie
    `cargo tauri build --no-bundle` i oczekuje pliku
    `desktop/src-tauri/target/release/danaco-console-powloka.exe`. Brak tego pliku po zgłoszonym powodzeniu
@@ -605,7 +601,7 @@ wskazanie na `danaco-console.exe` i adres `http://127.0.0.1:17870/`; przy warian
 
 ### 5.4 Wariant rdzeń + klient (bez powłoki)
 
-Wariant ten powstaje w dwóch sytuacjach: na żądanie (`DANACO_BEZ_POWLOKI=1`) albo samoczynnie, gdy stacja
+Wariant ten powstaje samoczynnie, gdy stacja
 nie ma łańcucha narzędzi Rust. Katalog produktu zawiera wtedy `danaco-console.exe` i `client/dist`,
 lecz **nie** `Danaco Console.exe`.
 
@@ -627,7 +623,7 @@ diagnostyce niepowodzeń wydania.
 # Rdzeń — z katalogu apps/console/
 go build -o danaco-console.exe ./server/cmd/danaco-console
 
-# Klient — z katalogu apps/console/client/
+# Klient — z katalogu apps/console/klient/
 npm ci --no-audit --no-fund      # tylko przy pierwszym uruchomieniu
 npm run build                    # tsc --noEmit && vite build → client/dist
 
@@ -640,7 +636,7 @@ Złożenie artefaktów w katalogu produktu można wykonać wprost skryptem pakow
 ```bash
 bash apps/console/scripts/pakowanie.sh C:/DanacoConsole_App \
   apps/console/danaco-console.exe \
-  apps/console/client/dist \
+  apps/console/klient/dist \
   apps/console/desktop/src-tauri/target/release/danaco-console-powloka.exe
 ```
 
@@ -657,13 +653,13 @@ instalatora Windows.
 Instalatory NSIS składają na Linuksie dwa skrypty wydania: `apps/console/scripts/instalka-hybryda-win-x64.sh`
 (powłoka programu, ze wskazaniem rdzenia wdrożenia z rozstrzygnięcia 29 wpisanym przy kompilacji —
 rozdział 12.6) i `apps/console/scripts/instalka-kreatora-win-x64.sh` (kreator sześciu kroków). Oba mierzą
-katalog Security gotowego pliku i przyjmują `DANACO_PODPIS=wymagany|pomijany`.
+katalog Security gotowego pliku i przyjmują `DANACO_SIGNING=wymagany|pomijany`.
 
 Instalator NSIS niesie **wyłącznie powłokę** z osadzonym interfejsem — i tak ma być: rdzeń stoi na
 serwerze wdrożenia (rozstrzygnięcie 8), a instalator pełny obejmujący rdzeń nie powstaje. Podpis
 Authenticode rozstrzyga rozstrzygnięcie 27 (rozdział 4.4): do zakupu certyfikatu OV od Certum oba
-skrypty składają z jawnym `DANACO_PODPIS=pomijany`; po zakupie polecenie podpisujące wchodzi do
-`bundle.windows` obu profili i składanie idzie z `DANACO_PODPIS=wymagany`.
+skrypty składają z jawnym `DANACO_SIGNING=pomijany`; po zakupie polecenie podpisujące wchodzi do
+`bundle.windows` obu profili i składanie idzie z `DANACO_SIGNING=wymagany`.
 
 ---
 
@@ -710,11 +706,11 @@ Układ ten nie jest dowolny — odpowiada dwóm miejscom wyszukiwania w kodzie p
 `desktop/src-tauri/src/rdzen/pakiet_klienta.rs` szuka katalogu `client/dist` obok binarki rdzenia.
 Przeniesienie któregokolwiek pliku w inne miejsce zrywa to wyszukiwanie.
 
-Domyślna wartość katalogu pakietu interfejsu po stronie rdzenia to ścieżka **względna** `client\dist`
-(stałe `KatalogKlientaZrodlo = "client"` i `KatalogKlientaWydanie = "dist"`). Względność jest zamierzona:
+Domyślna wartość katalogu pakietu interfejsu po stronie rdzenia to ścieżka **względna** `klient\dist`
+(stałe `katalogKlientaZrodlo = "klient"` i `katalogKlientaWydanie = "dist"` w `server/internal/konfiguracja/katalog_klienta.go`). Względność jest zamierzona:
 katalog pakietu podąża za katalogiem roboczym procesu. Skutek praktyczny — rdzeń uruchomiony z innego
 katalogu roboczego niż katalog produktu nie znajdzie interfejsu, dopóki nie wskaże się go przełącznikiem
-`--klient` albo zmienną `DANACO_KATALOG_KLIENTA`. Brak pakietu **nie wstrzymuje startu**: gniazdo
+`--klient` albo zmienną `DANACO_CLIENT_DIR`. Brak pakietu **nie wstrzymuje startu**: gniazdo
 transportu pracuje bez plików statycznych.
 
 ### 6.3 Katalog danych rdzenia
@@ -760,7 +756,7 @@ sposób jego czytania i skutki braku rotacji opisuje rozdział 21.1.
 
 Katalog profili to miejsce, w którym leżą katalogi konfiguracyjne kont kanału głównego — czyli katalogi
 przekazywane procesowi `claude` przez zmienną `CLAUDE_CONFIG_DIR`. Wskazuje się go przełącznikiem
-`--profile` albo zmienną `DANACO_KATALOG_PROFILI`.
+`--profile` albo zmienną `DANACO_PROFILES_DIR`.
 
 Zasada rozdziału jest tu istotna dla bezpieczeństwa: **rdzeń trzyma wyłącznie odwołanie do katalogu
 profilu, nigdy samych poświadczeń**. Wartości uwierzytelniające pozostają na dysku, poza repozytorium
@@ -798,8 +794,8 @@ Set-Location C:\DanacoConsole_App
 
 Przy starcie rdzeń wykonuje kolejno: ustalenie konfiguracji z trzech warstw (rozdział 8.1), utworzenie
 katalogu danych, otwarcie pliku bazy wraz z zastosowaniem migracji (rozdział 9.2), odtworzenie sesji
-i okien z bazy oraz otwarcie nasłuchu transportu na porcie 17870. Rdzeń wypisuje jednowierszowy zapis
-konfiguracji w postaci `rola=<rola> port=<port> dane=<katalog>`.
+i okien z bazy oraz otwarcie nasłuchu transportu na porcie 17870. Rdzeń wypisuje na wyjście diagnostyczne
+(stderr) jednowierszowy zapis konfiguracji w postaci `start: rola=<rola> port=<port> dane=<katalog> baza=<plik>`.
 
 Katalog przełączników i wykaz zmiennych środowiskowych można wypisać wbudowaną pomocą:
 
@@ -807,7 +803,7 @@ Katalog przełączników i wykaz zmiennych środowiskowych można wypisać wbudo
 .\danaco-console.exe --help
 ```
 
-Pomoc drukuje nagłówek `danaco-console — rdzeń Danaco Console`, katalog przełączników wraz z wartościami
+Pomoc drukuje nagłówek `danaco-console — serwer Danaco Console`, katalog przełączników wraz z wartościami
 domyślnymi oraz wiersz z nazwami zmiennych środowiskowych — wykaz pochodzi z tej samej funkcji, która
 zasila odczyt konfiguracji, więc nie może rozjechać się z implementacją.
 
@@ -849,7 +845,7 @@ i otwiera okno interfejsu; dostarcza także ikonę w zasobniku systemowym (cecha
 oraz okna dialogowe systemu (`tauri-plugin-dialog`).
 
 **Stan faktyczny i luka `frontendDist`.** Konfiguracja Tauri wskazuje `"frontendDist": "../../client/dist"`
-— ścieżkę względem `desktop/src-tauri`, prowadzącą do katalogu `apps/console/client/dist`. Katalog ten
+— ścieżkę względem `desktop/src-tauri`, prowadzącą do katalogu `apps/console/klient/dist`. Katalog ten
 **nie istnieje w świeżo sklonowanym repozytorium**: powstaje dopiero po wykonaniu `npm run build`
 w kliencie. Audyt odnotował ten stan jako lukę uniemożliwiającą wytworzenie pakietu produkcyjnego:
 konfiguracja wskazywała nieistniejący katalog, a `beforeBuildCommand` nie było zdefiniowane, więc budowa
@@ -892,7 +888,7 @@ Uczciwy opis stanu, który zastanie Operator po pierwszym uruchomieniu świeżej
   oraz zdarzenia `session.changed`, `window.changed`, `queue.changed`, `progress.changed`) — plik danych
   przykładowych, na którym pulpit rysował się przed pracami naprawczymi, został usunięty. **[DZIAŁA CZĘŚCIOWO]**
   Kolumna kolejek pozostaje pusta do pierwszego zdarzenia, bo kontrakt nie ma odczytu `queue.list`, a
-  same kolejki nadal nie mają silnika wykonania (rozdział 18.2) — pulpit pokazuje to uczciwym stanem
+  same kolejki nadal nie mają wykonawcy (rozdział 18.2) — pulpit pokazuje to uczciwym stanem
   pustym, nie danymi zmyślonymi.
 - Strona główna niesie strefę **„Sesje w tle”**, zasilaną tym samym `session.list` i zdarzeniami
   `session.changed`/`window.changed`; powrót do sesji trwającej na rdzeniu idzie przez `session.bind`,
@@ -914,7 +910,7 @@ kolejności:
 
 | Kolejność | Warstwa | Źródło |
 | --- | --- | --- |
-| 1 | wartości domyślne | `Domyslna` w `konfiguracja/ustawienia.go` |
+| 1 | wartości domyślne | `Domyslna` w `konfiguracja/settings.go` |
 | 2 | zmienne środowiska | `zastosujSrodowisko` w `konfiguracja/srodowisko.go` |
 | 3 | argumenty wywołania | `zastosujArgumenty` w `konfiguracja/argumenty.go` |
 
@@ -935,20 +931,27 @@ Dwie reguły uzupełniające, obie potwierdzone w kodzie:
 
 Danaco Console **nie posiada pliku konfiguracyjnego rdzenia**. Nie istnieje żaden `config.yaml`,
 `ustawienia.json` ani równoważny plik czytany przy starcie: całość konfiguracji startowej opisują
-pięć przełączników i pięć zmiennych środowiska. Konfiguracja dziedzinowa (kategorie, definicje, opcje
+jedenaście przełączników i dwadzieścia trzy zmienne środowiska. Konfiguracja dziedzinowa (kategorie, definicje, opcje
 okna konfiguracji) mieszka w bazie, nie w plikach — opisuje ją rozdział 17.
 
 ### 8.2 Przełączniki wiersza poleceń
 
-Katalog przełączników jest zamknięty i liczy pięć pozycji:
+Katalog przełączników jest zamknięty i liczy jedenaście pozycji
+(`server/internal/konfiguracja/argumenty.go`):
 
 | Przełącznik | Wartość domyślna | Znaczenie |
 | --- | --- | --- |
 | `--role` | `all` | rola procesu: `hub`, `agent` albo `all` |
 | `--port` | `17870` | port nasłuchu transportu WebSocket |
 | `--dane` | `%LOCALAPPDATA%\DanacoConsole` (rozdz. 6.3) | katalog danych rdzenia |
-| `--klient` | `client\dist` (ścieżka względna) | katalog pakietu interfejsu |
+| `--klient` | `klient\dist` (ścieżka względna) | katalog pakietu interfejsu |
 | `--profile` | wartość pusta | katalog profili kanału głównego |
+| `--adres` | wartość pusta (pętla zwrotna `127.0.0.1`) | interfejs nasłuchu |
+| `--wszystkie-interfejsy` | `false` | nasłuch na wszystkich interfejsach maszyny |
+| `--tls-certyfikat` | wartość pusta | plik certyfikatu TLS; razem z `--tls-klucz` włącza `wss` |
+| `--tls-klucz` | wartość pusta | plik klucza TLS; razem z `--tls-certyfikat` włącza `wss` |
+| `--wymog-logowania` | wartość pusta (rozstrzyga adres nasłuchu) | `true` albo `false`: czy połączenie musi przedstawić token bramki |
+| `--pochodzenia` | wartość pusta | wzorce nagłówka Origin, po przecinku; dopisują się do pochodzeń własnych produktu |
 
 Przełączniki obsługuje standardowy pakiet `flag` języka Go, więc dopuszczalne są obie postacie zapisu
 (`--port 17870` i `--port=17870`, a także wariant z jednym myślnikiem). Przełącznik `--help` drukuje
@@ -997,7 +1000,7 @@ pracy zdalnej, której v2.0 nie posiada.
 
 ### 8.4 Port i adres gniazda
 
-Portem domyślnym jest **17870** — stała `PortDomyslny` w `konfiguracja/ustawienia.go`. Zmienia się go
+Portem domyślnym jest **17870** — stała `PortDomyslny` w `konfiguracja/settings.go`. Zmienia się go
 przełącznikiem `--port` albo zmienną `DANACO_PORT`.
 
 **Ostrzeżenie o rozspojeniu.** Ta sama liczba jest zapisana po stronie klienta jako stała
@@ -1245,7 +1248,7 @@ wartością słownikową bez drogi wykonawczej. **[BRAK]**
 ### 10.2 Komendy kontraktu do zarządzania rejestrem
 
 Rejestrem zarządzają cztery komendy kontraktu, obsługiwane przez rdzeń po WebSocket
-(`core/adapter_kanaly.go`):
+(`core/adapter_channels.go`):
 
 | Komenda | Treść żądania | Treść wyniku |
 | --- | --- | --- |
@@ -1339,7 +1342,7 @@ wiersz zakłada się z rodzajem `lokalny` i parametrem `{"adapter":"echo"}`.
 fabryki adaptera pod takim kluczem, nie ma pakietu realizującego zdalne wykonanie tury. **[BRAK]**
 
 Program `ssh` występuje w produkcie w **jednym miejscu i w innej roli**: jako program uruchamiany przez
-**most MCP** (rozdział 15), gdy Operator skonfiguruje punkt dostępu wskazujący na most zdalny. Jest to
+**serwer MCP** (rozdział 15), gdy Operator skonfiguruje punkt dostępu wskazujący na zdalny serwer MCP. Jest to
 narzędzie udostępniane modelowi, a nie droga wykonania tury modelu. Mylenie tych dwóch rzeczy prowadzi
 do fałszywego wniosku, że produkt potrafi wykonać turę na maszynie zdalnej — nie potrafi
 (rozdział 14.2).
@@ -1429,7 +1432,7 @@ a zmiana konta jest zdarzeniem kanału, nie końcem sesji.
    `ORDER BY domyslne DESC, kolejnosc, id`. Konto domyślne idzie pierwsze. Do puli trafiają tylko te
    wiersze, które mają wypełniony `katalog_konfiguracji`; **kodem konta w puli jest kolumna `nazwa`**.
 2. **Źródło zapasowe — katalog profili z dysku.** Używane wtedy i tylko wtedy, gdy krok pierwszy nie
-   dał ani jednego konta, a przełącznik `--profile` (albo `DANACO_KATALOG_PROFILI`) wskazuje katalog.
+   dał ani jednego konta, a przełącznik `--profile` (albo `DANACO_PROFILES_DIR`) wskazuje katalog.
    Każdy **podkatalog** staje się kontem: kodem jest nazwa podkatalogu, katalogiem konfiguracji —
    jego ścieżka. Podkatalogi zaczynające się od kropki albo podkreślenia są pomijane jako zaplecze
    narzędzi. Konta sortowane są alfabetycznie po nazwie.
@@ -1463,7 +1466,7 @@ Dwa pojęcia o podobnych nazwach, o zupełnie różnej roli:
 
 | Pojęcie | Skąd | Rola |
 | --- | --- | --- |
-| **katalog profili** | `--profile` / `DANACO_KATALOG_PROFILI` | katalog nadrzędny; jego **podkatalogi** stają się kontami w źródle zapasowym puli |
+| **katalog profili** | `--profile` / `DANACO_PROFILES_DIR` | katalog nadrzędny; jego **podkatalogi** stają się kontami w źródle zapasowym puli |
 | **katalog konfiguracji konta** | kolumna `konto.katalog_konfiguracji` | katalog jednego konta, przekazywany procesowi jako `CLAUDE_CONFIG_DIR` |
 
 Oba mogą współistnieć: typową i zalecaną konwencją jest umieszczenie katalogów kont jako podkatalogów
@@ -1473,10 +1476,10 @@ pozostaje wtedy źródłem pierwszym, a katalog profili — czytelnym miejscem n
 Wartość domyślna katalogu profili jest **pusta** i jest to stan dopuszczalny (rozdział 6.4): przy pustej
 tabeli `konto` i pustym katalogu profili pula startuje pusta.
 
-### 11.5 Nakładka tożsamości
+### 11.5 Warstwa overlay tożsamości
 
-**Nakładka tożsamości** to prompt systemowy składany z warstw i podawany programowi `claude`
-(`injection/nakladka.go`). Mechanizm działa od końca do końca. **[DZIAŁA]**
+**Warstwa overlay tożsamości** to prompt systemowy składany z warstw i podawany programowi `claude`
+(`injection/overlay.go`). Mechanizm działa od końca do końca. **[DZIAŁA]**
 
 Trzy warstwy, w stałej kolejności krytyczności:
 
@@ -1489,14 +1492,14 @@ Trzy warstwy, w stałej kolejności krytyczności:
 Warstwy o nazwach spoza katalogu układają się za nimi, w kolejności podania; sortowanie jest stabilne.
 Warstwa o pustej treści jest pomijana. Warstwy sklejane są pustym wierszem.
 
-Dwa tryby podania rozstrzygają, **czy nakładka zastępuje prompt programu, czy się do niego dokłada**:
+Dwa tryby podania rozstrzygają, **czy warstwa overlay zastępuje prompt programu, czy się do niego dokłada**:
 
-| Tryb (kontrakt) | Stała silnika | Przełącznik programu | Skutek |
+| Tryb (kontrakt) | Stała mechanizmu składania promptu | Przełącznik programu | Skutek |
 | --- | --- | --- | --- |
 | `ZASTAP` | `TrybZastap` | `--system-prompt` | prompt programu jest podmieniany w całości |
-| `DOLACZ` | `TrybDopisz` | `--append-system-prompt` | nakładka dokłada się; narzędzia i zachowanie powłoki zostają |
+| `DOLACZ` | `TrybDopisz` | `--append-system-prompt` | warstwa overlay dokłada się; narzędzia i zachowanie powłoki zostają |
 
-Tryb pusty znaczy dołączenie. Nakładka pusta nie daje żadnego przełącznika — kanał rusza z samą
+Tryb pusty znaczy dołączenie. Warstwa overlay pusta nie daje żadnego przełącznika — kanał rusza z samą
 powłoką programu. Skrót SHA-256 złożonego promptu trafia do prowenancji wywołania i służy **wyłącznie**
 diagnostyce: niczego nie dopuszcza i niczego nie blokuje.
 
@@ -1509,7 +1512,7 @@ Nośnikiem treści są tabele założone migracją 015 i rodzina komend kontrakt
 | `identity.document.get` | odczyt dokumentu tożsamości |
 | `identity.document.set` | zapis dokumentu tożsamości |
 | `identity.document.remove` | usunięcie dokumentu |
-| `identity.effective.get` | nakładka obowiązująca: tryb i warstwy po złożeniu |
+| `identity.effective.get` | warstwa overlay obowiązująca: tryb i warstwy po złożeniu |
 
 Dokumenty tożsamości zapisywane są **per oś**: `platform` (dla całej platformy), `model` (dla
 identyfikatora modelu) albo `account` (dla `konto.id`). Oś jest prostopadła do poziomu zasięgu
@@ -1525,43 +1528,78 @@ wiersza. Zmiana kategorii i dokumentów **nie wymaga restartu rdzenia** — inac
 
 ### 12.1 Wykaz zupełny
 
-Rdzeń czyta **dokładnie pięć** zmiennych środowiskowych. Wykaz jest zamknięty i prowadzony w jednym
-miejscu — funkcja `ZmienneSrodowiska` w `server/internal/konfiguracja/srodowisko.go`. Ta sama funkcja
-zasila pomoc wiersza poleceń i sprawdzian zgodności ze wzorcem `apps/console/.env.example`, więc trzy rzeczy
-— kod, pomoc i wzorzec — nie mogą się rozjechać. Osobny sprawdzian zabrania odczytu zmiennych po nazwie
-dosłownej poza tym pakietem (zabezpieczenie przed nawrotem tej usterki).
+Rdzeń czyta dwadzieścia trzy zmienne środowiskowe, które wymienia funkcja `ZmienneSrodowiska` w
+`server/internal/konfiguracja/srodowisko.go`. Ta sama funkcja
+zasila pomoc wiersza poleceń, a test `wzorzec_srodowiska_test.go` pilnuje jej zgodności ze wzorcem
+`apps/console/.env.example`, więc trzy rzeczy — kod, pomoc i wzorzec — nie mogą się rozjechać. Kilka zmiennych
+rdzeń czyta poza tym wykazem, wprost w pakietach, które ich używają (zestawienie po tabelach poniżej).
 
 Wszystkie nazwy noszą przedrostek `DANACO_`:
 
 | Zmienna | Odpowiednik w wierszu poleceń | Wartość domyślna |
 | --- | --- | --- |
-| `DANACO_ROLA` | `--role` | `all` |
+| `DANACO_ROLE` | `--role` | `all` |
 | `DANACO_PORT` | `--port` | `17870` |
-| `DANACO_DATA_DIR` | `--dane` | `%LOCALAPPDATA%\DanacoConsole` |
-| `DANACO_KATALOG_KLIENTA` | `--klient` | `client\dist` (ścieżka względna) |
-| `DANACO_KATALOG_PROFILI` | `--profile` | wartość pusta |
+| `DANACO_DATA_DIR` | `--dane` | `%LOCALAPPDATA%\DanacoConsole` (rozdz. 6.3) |
+| `DANACO_CLIENT_DIR` | `--klient` | `klient\dist` (ścieżka względna) |
+| `DANACO_PROFILES_DIR` | `--profile` | wartość pusta |
+| `DANACO_ADDRESS` | `--adres` | wartość pusta = pętla zwrotna `127.0.0.1` |
+| `DANACO_ALL_INTERFACES` | `--wszystkie-interfejsy` | `false` |
+| `DANACO_TLS_CERTIFICATE` | `--tls-certyfikat` | wartość pusta (otwarty tekst) |
+| `DANACO_TLS_KEY` | `--tls-klucz` | wartość pusta (otwarty tekst) |
+| `DANACO_ORIGINS` | `--pochodzenia` | wartość pusta (wyłącznie pochodzenia własne) |
+| `DANACO_LOGIN_REQUIRED` | `--wymog-logowania` | wartość pusta: rozstrzyga adres nasłuchu (poza pętlą zwrotną wymóg obowiązuje) |
+| `DANACO_GATE_DISABLED` | brak | wartość pusta (bramka według reguły wymogu logowania) |
+| `DANACO_HANDSHAKE_SECRET` | brak | wartość pusta (bez sprawdzenia sekretu) |
+| `DANACO_ENCRYPTION_KEY` | brak | wartość pusta (klucz własny w katalogu danych) |
+| `DANACO_CONSOLE_ADDRESS` | brak | `https://console.danaco-group.pl` |
+| `DANACO_SENDER_HOST` | brak | `mail.danaco-group.pl` |
+| `DANACO_SENDER_PORT` | brak | `587` |
+| `DANACO_SENDER_USER` | brak | `noreply@danaco-group.pl` |
+| `DANACO_SENDER_SECRET` | brak | wartość pusta (rejestracja odmawia z nazwanym brakiem) |
+| `DANACO_SENDER_ADDRESS` | brak | `noreply@danaco-group.pl` |
+| `DANACO_SENDER_NAME` | brak | `Danaco Console` |
+| `DANACO_SENDER_STARTTLS` | brak | wartość pusta (szyfrowanie włączone) |
+| `DANACO_MAIL_PLAINTEXT` | brak | wartość pusta (jawny tekst wyłączony; rozdz. 12.2, akapit o STARTTLS) |
 
-Powłoka natywna czyta dodatkowo pięć zmiennych **na własny użytek**
-(`desktop/src-tauri/src/ustawienia.rs`, `rdzen/pakiet_klienta.rs` oraz `rdzen/dziennik.rs`) — nie są to
-zmienne rdzenia, lecz zmienne procesu powłoki. Dwie z nich (`DANACO_PORT` i `DANACO_DATA_DIR`)
+Powłoka natywna czyta dodatkowo zmienne **na własny użytek** (`desktop/src-tauri/src/settings.rs`) — nie są to
+zmienne rdzenia, lecz zmienne procesu powłoki. Dwie z nich (`DANACO_PORT` i `DANACO_HANDSHAKE_SECRET`)
 noszą nazwy wspólne z rdzeniem: powłoka je **wyłącznie czyta**, aby trafić w to samo miejsce, w które
 trafia rdzeń, i nigdy nie rozstrzyga ich za rdzeń.
 
 | Zmienna | Rola w powłoce | Zachowanie przy braku |
 | --- | --- | --- |
 | `DANACO_PORT` | port, pod którym powłoka szuka rdzenia (`http://127.0.0.1:<port>`) | `17870`; wartość niebędąca liczbą schodzi na domyślną, nie przerywa startu |
-| `DANACO_RDZEN` | jawnie wskazana ścieżka binarki rdzenia | wyszukanie w miejscach znanych powłoce |
-| `DANACO_ADRES_INTERFEJSU` | jawnie wskazany adres interfejsu (serwer deweloperski albo rdzeń) | rozstrzygnięcie wewnętrzne powłoki |
-| `DANACO_KATALOG_KLIENTA` | katalog pakietu przekazywany rdzeniowi uruchamianemu w tle | wyszukanie `client/dist` obok binarki rdzenia |
-| `DANACO_DATA_DIR` | katalog, w którym powłoka zakłada plik dziennika rdzenia `rdzen-powloki.log` (rozdział 21.1) | `%LOCALAPPDATA%\DanacoConsole`; poza Windows `$HOME/DanacoConsole`; gdy brak i tej zmiennej — `./DanacoConsole` względem katalogu roboczego |
+| `DANACO_CORE_HOST` | serwer wdrożenia, na którym stoi rdzeń; stoi wyżej niż wskazanie złożone w oknie | nastawy zapisane, a w ostateczności wskazanie wpisane w instalkę (rozdz. 12.6) |
+| `DANACO_CORE_SCHEME` | schemat łącza do rdzenia (`http` albo `https`) | schemat wpisany w instalkę; wartość inna niż `http`/`https` zostaje pominięta z wpisem w dzienniku powłoki |
+| `DANACO_HANDSHAKE_SECRET` | sekret nawiązania gniazda przedstawiany rdzeniowi (rozdz. 12.6) | bez sekretu |
 
 Powłoka traktuje wartość pustą (także złożoną z samych spacji) jak brak ustawienia.
 
+**Zmienne czytane poza wykazem `ZmienneSrodowiska`** (wprost w pakietach, które z nich korzystają; wszystkie
+nieobowiązkowe):
+
+| Zmienna | Pakiet | Znaczenie |
+| --- | --- | --- |
+| `DANACO_DOWNLOAD_LOCAL_ADDRESSES` | `core/klient_http_zewnetrzny.go` | zezwolenie na pobrania spod adresów lokalnych (opis w rozdz. 12.2) |
+| `DANACO_TOOLS_CREDENTIAL` | `narzedzia/wpiecie.go` | poświadczenie, którym serwer narzędzi modelu przedstawia się rdzeniowi |
+| `DANACO_MCP_SERVER_SCRIPT` | `core/mcp_servers.go` | ścieżka skryptu serwera MCP na maszynie docelowej |
+| `DANACO_MCP_SERVER_ROOTS` | `core/mcp_servers.go` | korzenie przekazywane serwerowi MCP (rozdz. 15) |
+| `DANACO_PIPER`, `DANACO_PIPER_VOICES`, `DANACO_ESPEAK` | `core/adapter_translation_speech_program.go` | wskazanie programu piper, katalogu głosów oraz programu eSpeak NG; mają pierwszeństwo przed wykryciem w miejscach typowych |
+| `DANACO_TIKA`, `DANACO_LANGUAGETOOL` | `core/adapter_narzedzia_dokument_tekst.go`, `core/adapter_proofreading_providers.go` | katalogi wydań Apache Tika i LanguageTool |
+| `DANACO_PROGRAMS_MCP`, `DANACO_PROGRAMS_ASSIGNMENT`, `DANACO_PROGRAMS_INTERPRETER`, `DANACO_PROGRAMS_CATALOG`, `DANACO_PROGRAMS_MODELS` | `zewnetrzne/nexus_settings.go` | tor programów na danaco-nexus (rozdz. 24.2); `DANACO_ASSIGNMENT` i `DANACO_CATALOG` rdzeń sam ustawia w środowisku procesu serwera MCP, operator ich nie wpisuje |
+| `DANACO_MAIL_IMAP`, `DANACO_MAIL_IMAP_PORT`, `DANACO_MAIL_SMTP`, `DANACO_MAIL_SMTP_PORT`, `DANACO_MAIL_ADDRESS`, `DANACO_MAIL_USER` | `mailbox/rozpoznanie.go` | wskazanie skrzynki przy rozpoznawaniu konta poczty z otoczenia (zamienniki `IMAP_HOST`, `SMTP_HOST`, `EMAIL`) |
+
+Zmienne `DANACO_MODEL_DIR`, `DANACO_SPEECH_ENV` i pokrewne zmienne skryptu `arsenal-serwera.sh`
+(`DANACO_GOBIN`, `DANACO_CORE`, `DANACO_CATALOG_FILE`, `DANACO_NO_SPEECH_WEIGHTS`, `DANACO_CONTAINER_RUNTIME` …) czyta
+**wyłącznie ten skrypt**, nie rdzeń; rdzeniowi katalog wag i interpreter wskazuje się ustawieniami (komunikaty
+skryptu podają ich nazwy).
+
 ### 12.2 Opis pojedynczych zmiennych
 
-**`DANACO_ROLA`** — rola procesu, jedna z wartości `hub`, `agent`, `all`. Rozstrzyga, które tory pracy
+**`DANACO_ROLE`** — rola procesu, jedna z wartości `hub`, `agent`, `all`. Rozstrzyga, które tory pracy
 uruchamia proces (rozdział 8.3). Wartość spoza katalogu ról **zatrzymuje start** komunikatem
-`DANACO_ROLA: nieznana rola "…"; dopuszczalne: hub|agent|all`. Wartością właściwą dla stacji Operatora
+`DANACO_ROLE: nieznana rola "…"; dopuszczalne: hub|agent|all`. Wartością właściwą dla stacji Operatora
 jest `all`.
 
 **`DANACO_PORT`** — port nasłuchu transportu WebSocket. Wartość musi być liczbą; tekst nieliczbowy
@@ -1570,32 +1608,65 @@ zatrzymuje start na sprawdzeniu spójności. **Ostrzeżenie z rozdziału 8.4 obo
 zmiennej bez odpowiadającej zmiany po stronie klienta rozspaja interfejs z rdzeniem.**
 
 **`DANACO_DATA_DIR`** — katalog danych rdzenia, w którym leży plik bazy `danaco-console.db`
-(rozdział 9.1), a przy pracy z powłoką natywną także plik dziennika rdzenia `rdzen-powloki.log`
-(rozdział 21.1) — powłoka czyta tę samą zmienną, aby założyć dziennik w tym samym miejscu, w którym
-rdzeń trzyma bazę. Wartość pusta oznacza wartość domyślną rozstrzyganą trzystopniowo (rozdział 6.3).
+(rozdział 9.1). Wartość pusta oznacza wartość domyślną rozstrzyganą trzystopniowo (rozdział 6.3).
 Katalog wskazany tą zmienną jest zakładany przy starcie wraz z katalogami nadrzędnymi. **Zmiana tej
 zmiennej przenosi całą trwałość produktu** — sesje, wiadomości, konta, kanały i ustawienia.
 
-**`DANACO_KATALOG_KLIENTA`** — katalog pakietu interfejsu serwowanego obok gniazda. Wartość pusta
-oznacza ścieżkę **względną** `client\dist`, liczoną od katalogu roboczego procesu. Katalog nieistniejący
+**`DANACO_CLIENT_DIR`** — katalog pakietu interfejsu serwowanego obok gniazda. Wartość pusta
+oznacza ścieżkę **względną** `klient\dist`, liczoną od katalogu roboczego procesu. Katalog nieistniejący
 **nie wstrzymuje nasłuchu** — gniazdo pracuje bez plików statycznych, a pod adresem HTTP nie ma czego
 wyświetlić. Zmienna jest właściwym narzędziem wtedy, gdy rdzeń uruchamiany jest z katalogu roboczego
 innego niż katalog produktu.
 
-**`DANACO_KATALOG_PROFILI`** — katalog profili kanału głównego. Jego **podkatalogi** stają się kontami
+**`DANACO_PROFILES_DIR`** — katalog profili kanału głównego. Jego **podkatalogi** stają się kontami
 w zapasowym źródle puli rotacji (rozdział 11.3). Zmienna trzyma katalogi profili, **nie poświadczenia**:
 rdzeń zna wyłącznie odwołanie, a wartości uwierzytelniające zostają na dysku, poza repozytorium i poza
 bazą. Wartość pusta jest stanem dopuszczalnym — pula kont startuje wtedy pusta, a brak konta zgłasza
 dopiero próba rozmowy.
 
-Reguła wspólna dla wszystkich pięciu: **zmienna nieustawiona albo pusta pozostawia wartość
+Reguła wspólna dla zmiennych z wykazu `ZmienneSrodowiska`: **zmienna nieustawiona albo pusta pozostawia wartość
 dotychczasową** (rozdział 8.1). Nie istnieje wartość „wyłącz ustawienie”.
+
+**`DANACO_DOWNLOAD_LOCAL_ADDRESSES`** — zmienna spoza wykazu `ZmienneSrodowiska`, czytana wprost przez wspólny
+klient HTTP pobrań (`server/internal/core/klient_http_zewnetrzny.go`). Pobrania spod adresów, które podaje
+strona trzecia albo model — Studio, przeglądarka, badania, Design i webhooki Biblioteki — są domyślnie
+**blokowane**, gdy adres docelowy jest pętlą zwrotną (loopback), prywatny, link-local, z puli CGNAT
+(`100.64.0.0/10`), nieokreślony albo multicastowy; blokada obejmuje też nazwę `localhost` i działa po
+rozwiązaniu nazwy DNS oraz przy każdym przekierowaniu, więc nie da się jej obejść przestawieniem DNS.
+Wartość **`1`** zezwala na takie pobrania (np. własny serwer w sieci wewnętrznej); każda inna wartość, także
+`true`, pozostawia blokadę. Zmienną ustawia się w `/etc/danaco-console/srodowisko` (wdrożenie serwerowe) albo
+w środowisku procesu rdzenia, a zezwolenie obejmuje wszystkie wymienione moduły naraz — należy je włączać tylko
+tam, gdzie sieć wewnętrzna nie niesie usług, których treść cudza strona mogłaby wydobyć (np. metadanych
+chmury pod `169.254.169.254`).
+
+**Poczta na portach 143 i 25 wymaga STARTTLS.** Skrzynka bez szyfrowania od początku połączenia (odbiór na
+143, wysyłka na 25 albo 587) musi podnieść połączenie poleceniem STARTTLS. Gdy serwer poczty nie oferuje
+STARTTLS albo je odrzuci, rdzeń kończy połączenie błędem — **nie schodzi po cichu na jawny tekst**, bo
+atakujący na ścieżce mógłby obciąć odpowiedź serwera i wymusić jawny LOGIN. Wyjątkiem jest host pętli
+zwrotnej (`localhost`, `127.0.0.0/8`, `::1`), bo ruch nie opuszcza maszyny. Poza nim należy włączyć
+STARTTLS na serwerze poczty albo użyć portów szyfrowanych od początku (993 dla odbioru, 465 dla wysyłki).
+
+Dla serwera poczty w **zaufanej sieci**, który STARTTLS nie obsługuje, Operator serwera może to wymaganie
+zdjąć **globalnie** zmienną `DANACO_MAIL_PLAINTEXT` (`1` albo `true`; `0` albo `false` zostawia wymaganie;
+inny zapis zatrzymuje start). Zmienna ustawia zgodę na jawny tekst dla odbioru (IMAP) i wysyłki (SMTP)
+**wszystkich** skrzynek Operatorów tego rdzenia i działa dopiero po ponownym uruchomieniu; nie ma zgody
+per skrzynka. Domyślnie jest wyłączona, a komunikat błędu o braku STARTTLS wskazuje tę zmienną.
+
+> **Ostrzeżenie.** Przy włączonej zgodzie hasło skrzynki (LOGIN, AUTH) i treść listów idą przez sieć
+> **otwartym tekstem**, jeśli serwer nie podniesie połączenia do TLS. Każdy na ścieżce sieciowej może je
+> przeczytać, a także obciąć ofertę STARTTLS i wymusić zejście na jawny tekst. Zmienną wolno ustawić wyłącznie
+> wtedy, gdy całą ścieżkę do serwera poczty kontroluje właściciel instalacji; w pozostałych wypadkach włącz
+> STARTTLS na serwerze albo użyj portów 993 i 465. Zmienna nie dotyczy skrzynki nadawczej platformy, która ma
+> osobną zmienną `DANACO_SENDER_STARTTLS`.
+Osobna jest skrzynka nadawcza platformy: zmienna `DANACO_SENDER_STARTTLS` przyjmuje wartość logiczną
+(`true` albo `false`; inny zapis zatrzymuje start), a `false` ma sens wyłącznie dla przekaźnika na tej samej
+maszynie (komentarz w `/etc/danaco-console/srodowisko`).
 
 ### 12.3 Zmienne świadomie nieobecne
 
 Wzorzec `apps/console/.env.example` prowadzi listę ustawień, których **celowo nie ma**, wraz z powodem.
 Reguła brzmi: deklarowana jest wyłącznie zmienna, którą rdzeń rzeczywiście czyta — zmienna
-zadeklarowana bez odczytu byłaby atrapą (obowiązuje zakaz atrap). Wpis wraca do wzorca razem z kodem, który go
+zadeklarowana bez odczytu byłaby treścią zastępczą (obowiązuje zakaz treści zastępczej). Wpis wraca do wzorca razem z kodem, który go
 odczyta, nie wcześniej.
 
 | Ustawienie nieobecne | Powód |
@@ -1641,7 +1712,7 @@ przedrostek polecenia w Git Bash).
 
 ```powershell
 # Ustawienie na czas jednej sesji PowerShell
-$env:DANACO_KATALOG_PROFILI = "C:\Users\Operator\AppData\Local\DanacoConsole\profile"
+$env:DANACO_PROFILES_DIR = "C:\Users\Operator\AppData\Local\DanacoConsole\profile"
 .\danaco-console.exe
 ```
 
@@ -1674,24 +1745,24 @@ identyfikatorem wiersza — konsekwencje opisują rozdziały 10.3 i 20.
 
 ### 12.6 Zmienne wdrożenia serwerowego i składania wydania
 
-Rozdziały 12.1–12.2 opisują pięć zmiennych stacji Operatora. Wdrożenie serwerowe — pakiet `.deb`
+Rozdziały 12.1–12.2 opisują wykaz zmiennych rdzenia (z podziałem na zmienne stacji Operatora i zmienne brzegu transportu). Wdrożenie serwerowe — pakiet `.deb`
 z `packaging/drzewo/`, jednostka `danaco-console.service`, rozstrzygnięcie 29 rejestru
-`prowadzenie/decyzje.md` — dokłada zmienne czytane przez rdzeń poza tą piątką oraz zmienne czytane
+`docs/management/decyzje.md` — dokłada zmienne czytane przez rdzeń poza zestawem stacji Operatora oraz zmienne czytane
 wyłącznie przy składaniu instalki. Pełny wykaz nazw prowadzi nadal `ZmienneSrodowiska` i wzorzec
 `apps/console/.env.example`; poniżej te, bez których wdrożenie nie stanie albo stanie niezabezpieczone.
 
-**`DANACO_ENCRYPTION_KEY`** — ścieżka pliku klucza pieczętującego sejf poświadczeń (hasła IMAP/SMTP,
-klucze API; `server/internal/dane/sejf_poswiadczen.go`). Plik niesie 32 bajty albo 64 znaki
-szesnastkowe; poza Windows rdzeń przyjmuje wyłącznie prawa `0400` i przy innych odmawia otwarcia sejfu
+**`DANACO_ENCRYPTION_KEY`** — ścieżka pliku klucza szyfrowania magazynu poświadczeń (hasła IMAP/SMTP,
+klucze API; `server/internal/dane/credential_store.go`). Plik niesie 32 bajty albo 64 znaki
+szesnastkowe; poza Windows rdzeń przyjmuje wyłącznie prawa `0400` i przy innych odmawia otwarcia magazynu poświadczeń
 komunikatem `dane: sejf: klucz … ma prawa …, wymagane 0400`. Jednostka systemd wskazuje
 `/etc/danaco-console/sejf.klucz`; skrypt `postinst` pakietu zakłada ten plik, gdy go nie ma (64 znaki
 szesnastkowe z `/dev/urandom`, właściciel `danaco-console`, prawa `0400`), a plik istniejący zostawia —
-nowy klucz odciąłby sejf zapieczętowany poprzednim. Wartość pusta = klucz własny `sejf.klucz` zakładany
-w katalogu danych przy pierwszym użyciu sejfu (rozstrzygnięcia 26 i 30). Na serwerze plik ma leżeć poza
-katalogiem danych: kopia bazy ani kopia katalogu danych nie otwiera wtedy sejfu. Utrata pliku jest
+nowy klucz odciąłby magazyn poświadczeń zapieczętowany poprzednim. Wartość pusta = klucz własny `sejf.klucz` zakładany
+w katalogu danych przy pierwszym użyciu magazynu poświadczeń (rozstrzygnięcia 26 i 30). Na serwerze plik ma leżeć poza
+katalogiem danych: kopia bazy ani kopia katalogu danych nie otwiera wtedy magazynu poświadczeń. Utrata pliku jest
 utratą dostępu do zapieczętowanych poświadczeń, więc kopia zapasowa (rozdział 9.4) obejmuje go osobno.
 
-**`DANACO_SEKRET_NAWIAZANIA`** — sekret, którym klient przedstawia się przed uaktualnieniem połączenia
+**`DANACO_HANDSHAKE_SECRET`** — sekret, którym klient przedstawia się przed uaktualnieniem połączenia
 do WebSocket: parametrem `sekret` w adresie gniazda (klient składa go w `adresNawiazania`,
 `klient/src/polaczenie/adres-rdzenia.ts`, wartość bierze z powłoki) albo nagłówkiem `X-Danaco-Sekret`.
 Rdzeń czyta zmienną wprost ze środowiska procesu (warstwa transportu, nie nastawy bazy) i porównuje
@@ -1703,11 +1774,11 @@ a sekretu powłoki nie zna. Gniazdo ze zgodnym poświadczeniem wchodzi bez sekre
 przedstawiło się rodzajem albo poświadczeniem niezgodnym, odpada na poświadczeniu i drogi przez
 sekret już nie ma. Miejsce wpisu na serwerze: `/etc/danaco-console/srodowisko` (plik `EnvironmentFile`
 jednostki, prawa `0640`, `root:danaco-console`). Tę samą wartość musi nieść powłoka na urządzeniu Operatora
-(`ZMIENNA_SEKRET_NAWIAZANIA` w `desktop/src-tauri/src/ustawienia.rs`) — w instalkę sekretu się nie
+(`ZMIENNA_SEKRET_NAWIAZANIA` w `desktop/src-tauri/src/settings.rs`) — w instalkę sekretu się nie
 wpisuje, bo napis wkompilowany w plik wykonywalny czyta `strings`. Bez odpowiednika w wierszu poleceń.
 
 **Zmienne składania wydania** — czytane wyłącznie przy kompilacji powłoki (`option_env!`
-w `desktop/src-tauri/src/ustawienia.rs`) i wpisywane w binarium instalki jako napis; po budowie nie ma
+w `desktop/src-tauri/src/settings.rs`) i wpisywane w binarium instalki jako napis; po budowie nie ma
 ich jak dopisać, a kreator instalacji o adres rdzenia nie pyta (rozstrzygnięcie 8). Skrypty
 `scripts/instalka-hybryda-win-x64.sh` i `scripts/instalka-hybryda-win-arm.sh` odmawiają budowy bez
 którejkolwiek z nich i po budowie sprawdzają, że host wszedł do binarium. Wartości wdrożenia
@@ -1715,21 +1786,21 @@ z rozstrzygnięcia 29:
 
 | Zmienna | Wartość wdrożenia | Znaczenie |
 | --- | --- | --- |
-| `DANACO_HOST_WDROZENIA` | `console.danaco-group.pl` | nazwa rdzenia, do którego łączy się powłoka |
-| `DANACO_PORT_WDROZENIA` | `443` | port na świat (Caddy, TLS z ACME); rdzeń za nim nasłuchuje na `127.0.0.1:17870` |
-| `DANACO_SCHEMAT_WDROZENIA` | `https` | schemat łącza; klient wywodzi z niego `wss:`. Przyjmowane wyłącznie `http` albo `https`; bez `https` hasło Operatora szłoby otwartym tekstem |
+| `DANACO_DEPLOY_HOST` | `console.danaco-group.pl` | nazwa rdzenia, do którego łączy się powłoka |
+| `DANACO_DEPLOY_PORT` | `443` | port na świat (Caddy, TLS z ACME); rdzeń za nim nasłuchuje na `127.0.0.1:17870` |
+| `DANACO_DEPLOY_SCHEME` | `https` | schemat łącza; klient wywodzi z niego `wss:`. Przyjmowane wyłącznie `http` albo `https`; bez `https` hasło Operatora szłoby otwartym tekstem |
 
 ```bash
-DANACO_HOST_WDROZENIA=console.danaco-group.pl \
-DANACO_PORT_WDROZENIA=443 \
-DANACO_SCHEMAT_WDROZENIA=https \
+DANACO_DEPLOY_HOST=console.danaco-group.pl \
+DANACO_DEPLOY_PORT=443 \
+DANACO_DEPLOY_SCHEME=https \
   scripts/instalka-hybryda-win-x64.sh
 ```
 
-TLS kończy się na Caddy, więc rdzeń wdrożenia nie potrzebuje `DANACO_TLS_CERTYFIKAT` ani
-`DANACO_TLS_KLUCZ`. Adres podglądu budowy `51.75.62.180:80` nigdy nie jest celem wydania. Na
-urządzeniu Operatora wskazanie z instalki nadpisują zmienne powłoki `DANACO_HOST_RDZENIA`
-i `DANACO_SCHEMAT_RDZENIA`.
+TLS kończy się na Caddy, więc rdzeń wdrożenia nie potrzebuje `DANACO_TLS_CERTIFICATE` ani
+`DANACO_TLS_KEY`. Adres podglądu budowy (`<adres-maszyny-budujacej>:80`) nigdy nie jest celem wydania. Na
+urządzeniu Operatora wskazanie z instalki nadpisują zmienne powłoki `DANACO_CORE_HOST`
+i `DANACO_CORE_SCHEME`.
 
 ---
 
@@ -1817,8 +1888,8 @@ Tabela `punkt_dostepu` — kolumny istotne przy konfiguracji:
 | `kod` | `NOT NULL UNIQUE`, nadawany przez rdzeń (przedrostek punktu dostępu) |
 | `rodzaj` | `CHECK(rodzaj IN ('mcpBridge','localDirectory'))` |
 | `urzadzenie_id` | odwołanie do `urzadzenie(id)`, `ON DELETE CASCADE` |
-| `host`, `port`, `uzytkownik`, `sciezka_klucza` | adres mostu; `port` domyślnie `22` |
-| `polecenie_startu`, `nazwa_mostu` | parametry mostu MCP (rozdział 15) |
+| `host`, `port`, `uzytkownik`, `sciezka_klucza` | adres serwera MCP; `port` domyślnie `22` |
+| `polecenie_startu`, `nazwa_mostu` | parametry serwera MCP (rozdział 15) |
 | `poswiadczenie_odwolanie` | **odwołanie** do wpisu w magazynie sekretów, nigdy treść |
 | `tryb_domyslny` | `CHECK(tryb_domyslny IN ('read','write'))`, domyślnie `read` |
 | `stan` | `CHECK(stan IN ('unknown','reachable','unreachable'))`, domyślnie `unknown` |
@@ -1832,7 +1903,7 @@ CHECK(rodzaj <> 'mcpBridge'      OR host <> '')
 ```
 
 Katalogi udostępniane przez punkt zapisywane są w osobnej tabeli `korzen_punktu_dostepu`; nadania mają
-własną tabelę korzeni `korzen_nadania`, a argumenty trybów mostu — `argument_trybu_mostu`.
+własną tabelę korzeni `korzen_nadania`, a argumenty trybów serwera MCP — `argument_trybu_mostu`.
 
 Tabela `nadanie_dostepu` wiąże okno z punktem: `okno_komunikacji_id`, `punkt_dostepu_id`, `tryb`
 (`read`/`write`, domyślnie `read`), `kolejnosc`, `glowne`, `aktywne`. Obie relacje mają regułę
@@ -1859,7 +1930,7 @@ kontraktową**; próba zapisu bez wskazania urządzenia zostanie odrzucona przez
 **[NIEZINTEGROWANE]** Punktem zdatnym do konfiguracji w bieżącej wersji jest wyłącznie rodzaj
 `mcpBridge` (rozdział 15).
 
-**[DO DECYZJI OPERATORA]** — czy udostępnianie katalogów lokalnych prowadzić przez most MCP
+**[DO DECYZJI OPERATORA]** — czy udostępnianie katalogów lokalnych prowadzić przez serwer MCP
 o odpowiednich korzeniach, czy poczekać na drogę kontraktową dla urządzeń. Do czasu rozstrzygnięcia
 katalogi lokalne wskazuje się drogą z rozdziału 13.2 (`--add-dir`), która działa i jest niezależna
 od punktów dostępu.
@@ -1929,7 +2000,7 @@ Pełny wykaz rozjazdów zawiera rozdział 17.2.
 ### 14.3 Praca zdalna dostępna dzisiaj
 
 Aby zamknąć rozdział uczciwie: **jedyną formą sięgania poza maszynę rdzenia, która w v2.0 działa, jest
-most MCP** (rozdział 15). Most jest narzędziem udostępnianym modelowi — pozwala modelowi wykonywać
+serwer MCP** (rozdział 15). Serwer MCP jest narzędziem udostępnianym modelowi — pozwala modelowi wykonywać
 czynności na maszynie zdalnej za pośrednictwem programu `ssh` uruchamianego przez punkt dostępu.
 Nie jest to wykonanie tury modelu na maszynie zdalnej: sama tura, czyli proces programu `claude`,
 biegnie przy rdzeniu.
@@ -1938,7 +2009,7 @@ Różnica ma znaczenie praktyczne przy planowaniu wdrożenia:
 
 | Potrzeba | Droga dostępna w v2.0 |
 | --- | --- |
-| model ma czytać i zmieniać pliki na maszynie zdalnej | most MCP (rozdział 15) — **[DZIAŁA CZĘŚCIOWO]**, z ograniczeniami stałych |
+| model ma czytać i zmieniać pliki na maszynie zdalnej | serwer MCP (rozdział 15) — **[DZIAŁA CZĘŚCIOWO]**, z ograniczeniami stałych |
 | tura modelu ma biec na maszynie zdalnej (odciążenie stacji) | **brak drogi** — **[BRAK]** |
 | rdzeń ma pracować na serwerze, a interfejs na stacji | droga wdrożenia z rozstrzygnięcia 29: rdzeń na `127.0.0.1:17870` z wymogiem logowania za Caddy — patrz rozdz. 2.4 i 12.6 |
 
@@ -1948,27 +2019,27 @@ z rolą `all`.
 
 ---
 
-## 15. Konfiguracja narzędzi — mosty MCP
+## 15. Konfiguracja narzędzi — serwery MCP
 
-### 15.1 Model mostu
+### 15.1 Model serwera MCP
 
-**Most MCP** jest narzędziem udostępnianym modelowi: pozwala mu sięgnąć do zasobów maszyny wskazanej
+**Serwer MCP** jest narzędziem udostępnianym modelowi: pozwala mu sięgnąć do zasobów maszyny wskazanej
 punktem dostępu. Danaco Console nie realizuje protokołu MCP samodzielnie — składa **konfigurację
 `mcpServers`** i przekazuje ją programowi `claude` przełącznikiem `--mcp-config`. Właściwa rozmowa
-protokołu toczy się między programem `claude` a mostem po drugiej stronie.
+protokołu toczy się między programem `claude` a serwerem MCP po drugiej stronie.
 
 Rozdział ról jest ścisły i warto go zapamiętać:
 
 - **punkt dostępu** mówi, **gdzie** stoi maszyna (adres, konto, port, odwołanie do klucza),
 - **nadanie okna** mówi, **w jakim trybie** i **do których korzeni** sięga to jedno okno.
 
-Generator wpisów (`core/most_mcp.go`) jest w całości zbiorem funkcji czystych: dane wchodzą, tekst
+Generator wpisów (`core/mcp_servers.go`) jest w całości zbiorem funkcji czystych: dane wchodzą, tekst
 JSON wychodzi. Nie ma tam ani jednego połączenia sieciowego, ani jednego wywołania `ssh` — kształt
 konfiguracji da się sprawdzić bez maszyny po drugiej stronie.
 
 ### 15.2 Punkt dostępu rodzaju `mcpBridge`
 
-Most konfiguruje się jako punkt dostępu rodzaju **`mcpBridge`** (rozdział 13.3). Warunek tabelowy
+Serwer MCP konfiguruje się jako punkt dostępu rodzaju **`mcpBridge`** (rozdział 13.3). Warunek tabelowy
 wymaga dla tego rodzaju **niepustej kolumny `host`**. Pola wykorzystywane przez generator:
 
 | Pole punktu (kontrakt) | Kolumna bazy | Rola |
@@ -1976,25 +2047,25 @@ wymaga dla tego rodzaju **niepustej kolumny `host`**. Pola wykorzystywane przez 
 | `endpoint` | `host`/`port`/`uzytkownik` po rozłożeniu | adres w zapisie `[ssh://][konto@]host[:port]` — **ma pierwszeństwo** |
 | `host` | `host` | nazwa maszyny, gdy `endpoint` jej nie podał |
 | `credentialRef` | `poswiadczenie_odwolanie` | **odwołanie** do klucza; wchodzi jako `-i <klucz>` |
-| `bridgeName` | `nazwa_mostu` | nazwa mostu |
+| `bridgeName` | `nazwa_mostu` | nazwa serwera MCP |
 | `defaultMode` | `tryb_domyslny` | `read` albo `write` |
 
-Rozkład adresu (`core/most_mcp_adres.go`) obsługuje przedrostek `ssh://`, część `konto@` oraz `:port`,
+Rozkład adresu (`core/mcp_servers_address.go`) obsługuje przedrostek `ssh://`, część `konto@` oraz `:port`,
 przy czym za port uznawany jest wyłącznie zapis będący liczbą — dzięki temu adres IPv6 albo ścieżka
-nie zostaną pomylone z portem. Wartości brakujące schodzą na domyślne mostu, nie na odmowę złożenia
+nie zostaną pomylone z portem. Wartości brakujące schodzą na domyślne serwera MCP, nie na odmowę złożenia
 wpisu.
 
-Tryb nadania nie jest wpisywany w kod. Słowo, jakim dany most nazywa tryb — „odczyt”, „zapis” —
+Tryb nadania nie jest wpisywany w kod. Słowo, jakim dany serwer MCP nazywa tryb — „odczyt”, „zapis” —
 mieszka w tabeli **`argument_trybu_mostu`** (migracja 013) i dojeżdża do generatora jako argument
-trybu. Most o innym słownictwie wymaga więc **nowego wiersza, nie zmiany rdzenia**. Argument pusty
-oznacza uruchomienie samego skryptu — most `mcp-danaco-pulpit-console` wchodzi wtedy w tryb odczytu,
+trybu. Serwer MCP o innym słownictwie wymaga więc **nowego wiersza, nie zmiany rdzenia**. Argument pusty
+oznacza uruchomienie samego skryptu — serwer MCP `mcp-danaco-pulpit-console` wchodzi wtedy w tryb odczytu,
 czyli w wariant bezpieczniejszy.
 
 Do konfiguracji wchodzą wyłącznie **nadania i punkty czynne** oraz **punkty rodzaju `mcpBridge`**;
-katalog lokalny nie jest mostem i nie ma czego uruchamiać przez `ssh`. Brak nadań daje pustą, lecz
+katalog lokalny nie jest serwerem MCP i nie ma czego uruchamiać przez `ssh`. Brak nadań daje pustą, lecz
 poprawną mapę — brak dostępów nie jest błędem konfiguracji.
 
-### 15.3 Przekazanie mostu do procesu kanału
+### 15.3 Przekazanie serwera MCP do procesu kanału
 
 Droga jest zamknięta i przebiega tak (`core/adapter_rozmowa_srodowisko.go`, `injection/argumenty.go`):
 
@@ -2010,7 +2081,7 @@ zastępczą `maszyna`.
 Brak nadań pozostawia proces **bez przełącznika `--mcp-config`** i rozmowa toczy się normalnie
 (zasada „brak nie blokuje startu”). **[DZIAŁA]** — w zakresie składania i przekazania konfiguracji.
 
-Kształt pojedynczego wpisu odpowiada dokładnie temu, czego oczekuje strona serwerowa mostu:
+Kształt pojedynczego wpisu odpowiada dokładnie temu, czego oczekuje strona serwerowa serwera MCP:
 
 ```json
 {
@@ -2021,7 +2092,7 @@ Kształt pojedynczego wpisu odpowiada dokładnie temu, czego oczekuje strona ser
       "args": ["-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new",
                "-p", "22", "-i", "<odwołanie do klucza>",
                "<konto>@<host>", "/opt/danaco/most-konsoli/uruchom-stdio.sh <tryb>"],
-      "env": { "DANACO_MOST_KORZENIE": "<korzeń1>:<korzeń2>" }
+      "env": { "DANACO_MCP_SERVER_ROOTS": "<korzeń1>:<korzeń2>" }
     }
   }
 }
@@ -2031,37 +2102,37 @@ Argument `-i` pojawia się **wyłącznie wtedy, gdy punkt niesie odwołanie do k
 zostawia rozstrzygnięcie konfiguracji `ssh`, zamiast wstawiać ścieżkę zmyśloną. Podobnie pole `env`
 występuje tylko przy niepustej liście korzeni.
 
-### 15.4 Stałe mostu i ich konsekwencje
+### 15.4 Stałe serwera MCP i ich konsekwencje
 
-Generator posługuje się zestawem **stałych wpisanych w kod** (`core/most_mcp.go`). Ich znajomość jest
+Generator posługuje się zestawem **stałych wpisanych w kod** (`core/mcp_servers.go`). Ich znajomość jest
 warunkiem poprawnego wdrożenia, bo wyznaczają wymagania wobec maszyny po drugiej stronie:
 
 | Stała | Wartość | Konsekwencja |
 | --- | --- | --- |
-| ścieżka uruchomienia mostu | `/opt/danaco/most-konsoli/uruchom-stdio.sh` | maszyna zdalna **musi** mieć ten skrypt pod tą dokładnie ścieżką |
+| ścieżka uruchomienia serwera MCP | `/opt/danaco/most-konsoli/uruchom-stdio.sh` | maszyna zdalna **musi** mieć ten skrypt pod tą dokładnie ścieżką |
 | program połączenia | `ssh` | wymagany klient `ssh` w `PATH` procesu rdzenia |
-| rodzaj wpisu | `stdio` | most rozmawia przez strumienie, nie po sieci HTTP |
-| zmienna korzeni | `DANACO_MOST_KORZENIE` | korzenie przekazywane środowiskiem |
+| rodzaj wpisu | `stdio` | serwer MCP rozmawia przez strumienie, nie po sieci HTTP |
+| zmienna korzeni | `DANACO_MCP_SERVER_ROOTS` | korzenie przekazywane środowiskiem |
 | rozdzielnik korzeni | `:` (dwukropek) | **korzeń zawierający dwukropek, jak ścieżka Windows `C:\…`, rozjedzie wykaz** |
 | użytkownik domyślny | `ubuntu` | adres bez konta zakłada system rodziny Linux |
 | port domyślny | `22` | standardowy port SSH |
-| przedrostek klucza wpisu | `mcp-danaco-pulpit-console-` | nazwa mostu jest po stronie serwera stała |
+| przedrostek klucza wpisu | `mcp-danaco-pulpit-console-` | nazwa serwera MCP jest po stronie serwera stała |
 
 Cztery wnioski wdrożeniowe wynikają z tego wprost:
 
-1. **Most jest przewidziany dla maszyny linuksowej.** Ścieżka `/opt/danaco/...`, użytkownik domyślny
-   `ubuntu` i skrypt powłoki nie mają odpowiednika na Windows. Most wskazujący maszynę Windows nie
-   zadziała bez zmian po stronie mostu.
+1. **Serwer MCP jest przewidziany dla maszyny linuksowej.** Ścieżka `/opt/danaco/...`, użytkownik domyślny
+   `ubuntu` i skrypt powłoki nie mają odpowiednika na Windows. Serwer MCP wskazujący maszynę Windows nie
+   zadziała bez zmian po stronie serwera MCP.
 2. **Ścieżki skryptu nie da się zmienić konfiguracją.** Nie ma dla niej ani kolumny, ani parametru
    punktu — jest stałą kodu. Maszyna zdalna musi się do niej dostosować. **[DZIAŁA CZĘŚCIOWO]**
 3. **Korzenie muszą być ścieżkami bez dwukropka**, bo rozdzielnikiem jest dwukropek. Ścieżki
-   Windows w korzeniach mostu są więc wykluczone.
+   Windows w korzeniach serwera MCP są więc wykluczone.
 4. Klient `ssh` musi być osiągalny w `PATH` **procesu rdzenia** (a nie tylko w powłoce Operatora),
    ponieważ to proces kanału go uruchamia, dziedzicząc środowisko po rdzeniu (rozdział 12.4).
 
 Uwaga bezpieczeństwa: wpis niesie `StrictHostKeyChecking=accept-new`, co oznacza **automatyczne
 przyjęcie klucza hosta przy pierwszym połączeniu**. Jest to wybór wygody nad rygorem.
-**[DO DECYZJI OPERATORA]** — czy wcześniej rozprowadzić klucze hostów maszyn mostowych do pliku
+**[DO DECYZJI OPERATORA]** — czy wcześniej rozprowadzić klucze hostów maszyn serwerów MCP do pliku
 `known_hosts` stacji, by pierwsze połączenie nie było przyjmowane w ciemno.
 
 ---
@@ -2121,7 +2192,7 @@ odpowiedzi strumieniowej dodatkowo `Accept: text/event-stream`. Ciało domyślne
 }
 ```
 
-Wiadomość systemowa pojawia się **wyłącznie wtedy, gdy nakładka tożsamości jest niepusta**. Obiekt
+Wiadomość systemowa pojawia się **wyłącznie wtedy, gdy warstwa overlay tożsamości jest niepusta**. Obiekt
 z parametru `cialo_dodatkowe` jest scalany z powyższym i może nadpisać każdy z jego kluczy — to nim
 dostraja się kształt żądania do wymagań konkretnego dostawcy, bez zmiany kodu.
 
@@ -2208,8 +2279,8 @@ Zestawienie tego, co **dociera** do wywołania:
 | tryb uprawnień | pole okna komunikacji | `--permission-mode` | **[DZIAŁA]** |
 | katalogi robocze okna | lista katalogów okna | `--add-dir` (powtarzany) | **[DZIAŁA]** |
 | katalog roboczy sesji | ustawienia `katalog.roboczy.*` | katalog startowy procesu | **[DZIAŁA]** |
-| konfiguracja mostów MCP | nadania okna | `--mcp-config` | **[DZIAŁA]** |
-| nakładka tożsamości | dokumenty tożsamości i tryb | `--system-prompt` albo `--append-system-prompt` | **[DZIAŁA]** |
+| konfiguracja serwerów MCP | nadania okna | `--mcp-config` | **[DZIAŁA]** |
+| warstwa overlay tożsamości | dokumenty tożsamości i tryb | `--system-prompt` albo `--append-system-prompt` | **[DZIAŁA]** |
 | `CLAUDE_CONFIG_DIR` | konto z puli rotacji | zmienna środowiska procesu | **[DZIAŁA]** |
 
 Zastrzeżenie do modelu: wywołanie bierze model z **wiersza rejestru kanału**, a nie z ustawienia okna.
@@ -2328,15 +2399,15 @@ wykazu pozostaje bez wykonawcy tak, jak zastał ją audyt.
 | --- | --- |
 | **Moduły operacyjne** (Studio, Workspace, Browser, Research, Library, Translate, Roundtable, Design, Assistant, Terminal, Developer, Diagnostics, Apps, Agents, Automations) | pozycje menu bez widoków; **64 z 79 wierszy katalogu okien operacyjnych w bazie nie mają odpowiadającego widoku** ([INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md) rozdz. 7); wybór modułu w nawigacji **nie przeładowuje przestrzeni roboczej** — 26 pozycji nawigacji modułowej trzech środowisk modułowych, a wraz z sześcioma sekcjami panelu orkiestracji MultitaskingAI wszystkie 32 pozycje nawigacji czterech środowisk, prowadzi do jednego ekranu sceny okien ([INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md) rozdz. 4.2). **[BRAK]** |
 | **Środowiska** TalkIn, WorkSpace, CodeStudio, MultitaskingAI | nawigacja i motta istnieją, realizacja funkcjonalna **brak**; MultitaskingAI to sześć etykiet — bez panelu orkiestracji, ról, kolejek ról, sieci podagentów, harmonogramu i monitora. **[BRAK]** |
-| **Pulpit Mission Control** | po pracach nad zasilaniem widoków z rdzenia rysuje się **ze stanu rdzenia** (`session.list`/`window.list`/`channel.list` i zdarzenia pochodne), nie z danych przykładowych — opis pełny w rozdz. 7.5. Kolumna kolejek pozostaje uczciwie pusta, bo silnika kolejek nadal brak. **[DZIAŁA CZĘŚCIOWO]** |
-| **Kolejki** | `queue.create` i `queue.action` przestawiają wyłącznie kolumnę stanu; pozycje kolejki nigdy nie powstają, silnika wykonania brak. Pulpit nasłuchuje `queue.changed`, ale samo zdarzenie nie niesie więcej niż zmianę kolumny stanu. **[NIEZINTEGROWANE]** |
+| **Pulpit Mission Control** | po pracach nad zasilaniem widoków z rdzenia rysuje się **ze stanu rdzenia** (`session.list`/`window.list`/`channel.list` i zdarzenia pochodne), nie z danych przykładowych — opis pełny w rozdz. 7.5. Kolumna kolejek pozostaje uczciwie pusta, bo wykonawcy kolejek nadal brak. **[DZIAŁA CZĘŚCIOWO]** |
+| **Kolejki** | `queue.create` i `queue.action` przestawiają wyłącznie kolumnę stanu; pozycje kolejki nigdy nie powstają, wykonawcy brak. Pulpit nasłuchuje `queue.changed`, ale samo zdarzenie nie niesie więcej niż zmianę kolumny stanu. **[NIEZINTEGROWANE]** |
 | **Przekazanie zlecenia koordynator → wykonawca w interfejsie** | wyłącznie animacja lokalna, bez komendy kontraktu. Sama pętla koordynator–wykonawca **istnieje w rdzeniu** i startuje turą, lecz jej postęp nie ma odbiorcy w interfejsie poza pulpitem (patrz telemetria postępu niżej). **[NIEZINTEGROWANE]** |
 | **Narzędzia modelu z kontraktu** (39 deklaracji) | wygenerowane, **zero konsumentów** — sterowanie platformą przez model nie działa. **[NIEZINTEGROWANE]** |
 | **Nawigacja platformy przez kontrakt** (`home.enter`, `environment.list`/`enter`, `module.list`, `workspace.enter`, `window.state.get`) | zaimplementowana po obu stronach, **niewywoływana przez żaden widok**. **[NIEZINTEGROWANE]** **Wyjątek po pracach nad zasilaniem widoków z rdzenia:** `session.bind` i `session.focus` **są już wywoływane** — przez czynność powrotu strefy „Sesje w tle” strony głównej (rozdz. 7.5); reszta wykazu pozostaje martwa. |
 | **Pamięć wielopoziomowa** | repozytorium istnieje, zero komend kontraktu, zero konsumentów. **[NIEZINTEGROWANE]** |
 | **Rozszerzenia i marketplace** | brak w kontrakcie wykonawczym. **[BRAK]** |
 | **Telemetria postępu w interfejsie** | po pracach nad zasilaniem widoków z rdzenia `progress.changed` **ma konsumenta** — kolumnę procesów pulpitu; `session.changed`/`window.changed` mają konsumentów w pulpicie i w strefie „Sesje w tle” strony głównej. Poza tymi dwoma widokami zdarzenia nadal nie mają subskrybenta, a `window.state.get` zawsze zwraca stan oczekiwania. **[DZIAŁA CZĘŚCIOWO]** |
-| **Elementy paska górnego** (dzwonek powiadomień, awatar, przełącznik AOD, pole wyszukiwania) | atrapy prezentacyjne. **[ATRAPA]** |
+| **Elementy paska górnego** (dzwonek powiadomień, awatar, przełącznik AOD, pole wyszukiwania) | wypełniacze prezentacyjne. **[ATRAPA]** |
 | **Treści obszerne jako pliki** | kolumna odwołania do treści nigdy nie jest wypełniana. **[BRAK]** |
 | **Uwierzytelnianie i rozdział ról użytkowników** | nie istnieje; kto ma dostęp do gniazda, ma pełnię możliwości (rozdz. 2.4). **[BRAK]** |
 
@@ -2368,7 +2439,7 @@ wyjścia. Zestaw sprawdzianów rdzenia obejmuje ponad sto plików testowych i po
 czystej bazie, jednoznaczność numeracji migracji, rejestr kanałów, rotację kont, budowę argumentów
 programu oraz przekrój wszystkich komend kontraktu.
 
-Po stronie klienta, z katalogu `apps/console/client/`:
+Po stronie klienta, z katalogu `apps/console/klient/`:
 
 ```bash
 npm run typy      # tsc --noEmit — sama kontrola typów
@@ -2398,7 +2469,7 @@ Zakres kontroli:
 | Osiągalność drzewa interfejsu | czy każdy plik `client/src` jest osiągalny importem z `main.ts` | tak |
 | Powłoka natywna Rust | formatowanie; w trybie pełnym budowa, testy i analiza | częściowo |
 | Modularność | progi rozmiaru plików | tak |
-| Atrapy | znaczniki niedokończonej roboty, pliki bez treści logicznej, pakiety Go bez importu, eksporty TypeScriptu bez odbiorcy, nazwy-wysypiska (`utils`, `helpers`, `common`, `misc`) | tak |
+| Treść zastępcza | znaczniki niedokończonej roboty, pliki bez treści logicznej, pakiety Go bez importu, eksporty TypeScriptu bez odbiorcy, nazwy-wysypiska (`utils`, `helpers`, `common`, `misc`) | tak |
 | Żywotność kontraktu | komenda kontraktu bez wywołania w kliencie; eksport pakietu Go bez odbiorcy | tak |
 | Sprawdzian obustronny kontraktu | czy zmiana **identyfikatora** komendy przerywa kompilację po obu stronach | nie |
 | **Dymny sprawdzian pionu** | pełny pion na kanale echo, uruchomieniowo | nie |
@@ -2746,7 +2817,7 @@ obowiązuje:
 - **historia znika z widoku po odświeżeniu strony**, mimo że jest zapisana w bazie;
 - **zmiana konta wymaga ponownego uruchomienia rdzenia** (rozdział 11.3);
 - **ustawienia modelu, nakładu i hosta w panelu okna nie mają odbiorcy** (rozdział 17.2);
-- **moduły i środowiska pozostają atrapami nawigacyjnymi** (rozdział 18.2).
+- **moduły i środowiska pozostają wypełniaczami nawigacyjnymi** (rozdział 18.2).
 
 Procedura jest więc warunkiem koniecznym pracy, nie warunkiem wystarczającym do wdrożenia
 produkcyjnego. **[DO DECYZJI OPERATORA]** — czy uruchamiać wdrożenie pilotażowe w obecnym zakresie
@@ -2916,8 +2987,8 @@ Get-Process -Id <OwningProcess>
 usługi — zmienić port, pamiętając o **podwójnej zmianie** opisanej w rozdziale 8.4 (rdzeń **i** klient).
 
 **Uwaga o zakresie nasłuchu.** Pusty adres nasłuchu znaczy pętlę zwrotną (`127.0.0.1`,
-`transport/ustawienia.go`); nasłuch na wszystkich interfejsach wymaga jawnego
-`DANACO_WSZYSTKIE_INTERFEJSY=1` i włącza wymóg logowania sam z siebie. Wdrożenie z rozstrzygnięcia 29
+`transport/settings.go`); nasłuch na wszystkich interfejsach wymaga jawnego
+`DANACO_ALL_INTERFACES=1` i włącza wymóg logowania sam z siebie. Wdrożenie z rozstrzygnięcia 29
 nasłuchu nie poszerza: rdzeń stoi na `127.0.0.1:17870` z jawnym wymogiem logowania, a na świat wystawia
 go Caddy (rozdział 2.4). Reguła zapory dla portu 17870 nie jest potrzebna.
 
@@ -2928,7 +2999,7 @@ albo okno powłoki natywnej pozostaje puste.
 
 **Przyczyna.** Brak katalogu pakietu interfejsu. Rdzeń **nie przerywa pracy** przy jego braku —
 gniazdo transportu działa normalnie, brakuje wyłącznie plików statycznych. Domyślna ścieżka
-`client\dist` jest **względna**, więc wystarczy uruchomić rdzeń z innego katalogu roboczego, by
+`klient\dist` jest **względna**, więc wystarczy uruchomić rdzeń z innego katalogu roboczego, by
 przestał ją znajdować.
 
 **Rozpoznanie i rozwiązanie:**
@@ -2937,7 +3008,7 @@ przestał ją znajdować.
    (rozdział 5.2); skrypt pakowania odmawia pracy bez tego pliku.
 2. Sprawdzić katalog roboczy procesu. Uruchamiać rdzeń **z katalogu produktu** (rozdział 7.1) albo
    wskazać pakiet jawnie: `--klient "C:\DanacoConsole_App\client\dist"` bądź zmienną
-   `DANACO_KATALOG_KLIENTA`.
+   `DANACO_CLIENT_DIR`.
 3. Przy powłoce natywnej — sprawdzić, czy `danaco-console.exe` leży **obok** `Danaco Console.exe`,
    a katalog `client\dist` obok binarki rdzenia (rozdział 6.2). Powłoka szuka obu w tych miejscach.
 
@@ -3002,7 +3073,7 @@ Rozgraniczenie tego, co trwałe, od tego, co ulotne, jest niezbędne przy planow
 - wiadomości wraz ze stanem i treścią (tabela `wiadomosc`);
 - rejestr kanałów modelu (`kanal_modelu`);
 - konta (`konto`) wraz z kolejnością i wskazaniem konta domyślnego;
-- punkty dostępu, nadania, korzenie i argumenty trybów mostu;
+- punkty dostępu, nadania, korzenie i argumenty trybów serwera MCP;
 - ustawienia okna konfiguracji (`ustawienie`) na wszystkich poziomach i osiach;
 - dokumenty tożsamości i katalog kategorii;
 - rejestr zastosowanych migracji.
@@ -3055,7 +3126,7 @@ Kolejność czynności przy aktualizacji instalacji roboczej:
 5. Sprawdzić zgodność `protocolVersion` (rozdział 19.4) — po aktualizacji obie części pochodzą
    z tego samego drzewa, więc rozbieżność wskazywałaby na niekompletne wydanie.
 
-Wymuszenie ponownej instalacji zależności klienta wymaga usunięcia `apps/console/client/node_modules` przed
+Wymuszenie ponownej instalacji zależności klienta wymaga usunięcia `apps/console/klient/node_modules` przed
 wydaniem — skrypt instaluje je **wyłącznie wtedy, gdy katalogu nie ma** (rozdział 3.3).
 
 **Uwaga o zgodności wstecznej.** Baza zmigrowana do wyższej wersji schematu **nie zadziała ze starszym
@@ -3114,14 +3185,14 @@ w czasie pracy, czy wyłącznie w czasie budowy.
 | `apps/console/.env.example` | **nigdy przez rdzeń** | wzorzec dokumentacyjny zmiennych środowiskowych (rozdz. 12.5) |
 | `apps/console/.env` | **nigdy przez rdzeń** | plik Operatora poza kontrolą wersji; zmienne trzeba ustawić w środowisku procesu |
 | `apps/console/go.mod` | budowa rdzenia | wersja Go i zależności rdzenia |
-| `apps/console/client/package.json` | budowa klienta | zależności i polecenia klienta |
-| `apps/console/client/.env*` (jeśli utworzony) | **budowa klienta** | zmienne `VITE_*` wkompilowywane w pakiet (rozdz. 12.5) |
+| `apps/console/klient/package.json` | budowa klienta | zależności i polecenia klienta |
+| `apps/console/klient/.env*` (jeśli utworzony) | **budowa klienta** | zmienne `VITE_*` wkompilowywane w pakiet (rozdz. 12.5) |
 | `apps/console/desktop/src-tauri/tauri.conf.json` | budowa powłoki | `frontendDist`, `devUrl`, `beforeBuildCommand`, pakowanie NSIS |
 | `apps/console/desktop/src-tauri/Cargo.toml` | budowa powłoki | wersja Rust, cechy Tauri, profil wydania |
 | `apps/console/shared/contract.json` | generowanie kontraktu | jedno źródło nazw komend, zdarzeń i narzędzi |
 | `%LOCALAPPDATA%\DanacoConsole\danaco-console.db` | **każdy start i praca rdzenia** | **jedyne miejsce konfiguracji dziedzinowej**: kanały, konta, dostępy, ustawienia, tożsamość |
-| `/etc/danaco-console/sejf.klucz` (serwer) | pierwsze użycie sejfu po starcie | klucz sejfu poświadczeń wskazany `DANACO_ENCRYPTION_KEY`; `postinst` zakłada go z prawami `0400`, gdy go nie ma (rozdz. 12.6) |
-| `/etc/danaco-console/srodowisko` (serwer) | start jednostki systemd | nastawy Operatora czytane `EnvironmentFile`: TLS, `DANACO_SEKRET_NAWIAZANIA`, konto nadawcze (rozdz. 12.6) |
+| `/etc/danaco-console/sejf.klucz` (serwer) | pierwsze użycie magazynu poświadczeń po starcie | klucz szyfrowania magazynu poświadczeń wskazany `DANACO_ENCRYPTION_KEY`; `postinst` zakłada go z prawami `0400`, gdy go nie ma (rozdz. 12.6) |
+| `/etc/danaco-console/srodowisko` (serwer) | start jednostki systemd | nastawy Operatora czytane `EnvironmentFile`: TLS, `DANACO_HANDSHAKE_SECRET`, konto nadawcze (rozdz. 12.6) |
 | katalogi `CLAUDE_CONFIG_DIR` kont | każde wywołanie kanału `cli` | poświadczenia programu `claude`; poza produktem i poza bazą |
 
 Wniosek: **konfiguracja pracującego produktu mieszka w bazie, nie w plikach.** Pliki wpływają na
@@ -3146,7 +3217,7 @@ przywołane w niniejszym dokumencie — nie jest pełnym katalogiem kontraktu.
 | `access.grant.add/update/remove/list` | nadania okna | 13.3, 15.3 | **[DZIAŁA]** |
 | `identity.category.list` | katalog kategorii tożsamości | 11.5 | **[DZIAŁA]** |
 | `identity.document.get/set/remove` | dokumenty tożsamości per oś | 11.5 | **[DZIAŁA]** |
-| `identity.effective.get` | nakładka obowiązująca | 11.5 | **[DZIAŁA]** |
+| `identity.effective.get` | warstwa overlay obowiązująca | 11.5 | **[DZIAŁA]** |
 | `config.get`, `config.set`, `config.reset` | ustawienia na ośmiu poziomach i trzech osiach | 17, 18.1 | **[DZIAŁA]** — część kluczy bez odbiorcy |
 | `session.create` | zakłada sesję | 20.6 | **[DZIAŁA CZĘŚCIOWO]** — wiersz do pierwszej wiadomości |
 | `window.create` | zakłada okno komunikacji | 20.6 | **[DZIAŁA CZĘŚCIOWO]** |
@@ -3186,7 +3257,7 @@ Nie jest pełnym modelem danych produktu.
 | `korzen_punktu_dostepu` | 013 | korzenie udostępniane przez punkt | 13.3 |
 | `nadanie_dostepu` | 013 | nadania punktu dla okna wraz z trybem | 13.3, 15.2 |
 | `korzen_nadania` | 013 | korzenie nadania | 13.3 |
-| `argument_trybu_mostu` | 013 | słownictwo trybu konkretnego mostu MCP | 15.2 |
+| `argument_trybu_mostu` | 013 | słownictwo trybu konkretnego serwera MCP | 15.2 |
 | `akcja` | 008 + 009 | katalog akcji sterowany danymi | 18.1 |
 
 Warunki `CHECK` istotne przy zapisie ręcznym (rozdział 20.7):
@@ -3212,16 +3283,16 @@ produkcyjnym.
 | --- | --- | --- |
 | 1 | 2.4 | rozstrzygnięte: rozstrzygnięcie 29 — nasłuch `127.0.0.1:17870` z wymogiem logowania, na świat Caddy `console.danaco-group.pl:443` |
 | 2 | 3.3 | Ustalenie wiążącej wersji Node.js (`engines` albo `.nvmrc`) dla powtarzalnej budowy |
-| 3 | 4.4 | rozstrzygnięte: rozstrzygnięcie 27 — OV od Certum, klucz w SimplySign; do zakupu `DANACO_PODPIS=pomijany`. Otwarte: wyłączenia z monitorowania na stacji budującej |
+| 3 | 4.4 | rozstrzygnięte: rozstrzygnięcie 27 — OV od Certum, klucz w SimplySign; do zakupu `DANACO_SIGNING=pomijany`. Otwarte: wyłączenia z monitorowania na stacji budującej |
 | 4 | 5.6 | rozstrzygnięte: rozstrzygnięcia 8 i 27 — instalator pełny nie powstaje (rdzeń na serwerze), podpis jak w pozycji 3 |
 | 5 | 7.4 | Czy wprowadzić jawne ustawienie adresu rdzenia po stronie klienta |
 | 6 | 8.4 | Czy przekazywać port z rdzenia do klienta, by usunąć konieczność podwójnej zmiany |
 | 7 | 9.4 | Czy ustanowić cykliczną kopię katalogu danych i jaki okres przechowywania przyjąć |
 | 8 | 11.2 | Gdzie umieścić katalogi konfiguracji kont i jak zabezpieczyć je uprawnieniami |
 | 9 | 12.5 | Czy wprowadzić wczytywanie pliku `.env`, czy pozostać przy zmiennych środowiska procesu |
-| 10 | 13.3 | Czy udostępniać katalogi lokalne przez most MCP, czy czekać na drogę kontraktową urządzeń |
+| 10 | 13.3 | Czy udostępniać katalogi lokalne przez serwer MCP, czy czekać na drogę kontraktową urządzeń |
 | 11 | 14.3 | Czy i kiedy wprowadzić transport sieciowy agenta wraz z uwierzytelnianiem |
-| 12 | 15.4 | Czy rozprowadzić klucze hostów mostów do `known_hosts` przed pierwszym połączeniem |
+| 12 | 15.4 | Czy rozprowadzić klucze hostów serwerów MCP do `known_hosts` przed pierwszym połączeniem |
 | 13 | 16.3 | Czy prowadzić ewidencję kont `api` mimo braku drogi wykonawczej |
 | 14 | 17.2 | Czy uzgodnić słownik kluczy ustawień okna po obu stronach, czy usunąć sterowania z interfejsu |
 | 15 | 17.3 | Czy pracować w konwencji „jedna tura = jedno kompletne polecenie”, czy czekać na ciągłość rozmowy |
@@ -3268,11 +3339,11 @@ rdzenia**.
 
 **rotacja** — przejście na kolejne konto po rozpoznaniu wyczerpania limitu; nie przerywa sesji.
 
-**nakładka tożsamości** — prompt systemowy złożony z warstw konstytucja → profil → ekspertyza,
+**warstwa overlay tożsamości** — prompt systemowy złożony z warstw konstytucja → profil → ekspertyza,
 podawany programowi w trybie `ZASTAP` (`--system-prompt`) albo `DOLACZ` (`--append-system-prompt`).
 
 **prowenancja** — opis warunków wywołania (kanał, adapter, model, konto, adres, argumenty, zasięg
-wykonania, skrót nakładki) nadawany jako pierwszy fragment strumienia, przed treścią odpowiedzi.
+wykonania, skrót warstwy overlay) nadawany jako pierwszy fragment strumienia, przed treścią odpowiedzi.
 
 **okno komunikacji** — byt pośredni między sesją a wiadomością; niesie kanał, katalogi robocze, tryb
 uprawnień, zasięg wykonania i rolę. **Najwęższy poziom zasięgu konfiguracji.**
@@ -3290,7 +3361,7 @@ w v2.0 nawigacja bez realizacji funkcjonalnej.
 
 **nadanie** — wiązanie punktu dostępu z jednym oknem, wraz z trybem i korzeniami.
 
-**most MCP** — narzędzie udostępniane modelowi; konfiguracja `mcpServers` przekazywana programowi
+**serwer MCP** — narzędzie udostępniane modelowi; konfiguracja `mcpServers` przekazywana programowi
 przełącznikiem `--mcp-config`.
 
 **katalog danych** — katalog trwałości produktu (`%LOCALAPPDATA%\DanacoConsole`), zawierający jedyny
@@ -3345,9 +3416,9 @@ pod którymi program zapisałby je lokalnie. Katalog zadania na serwerze program
 |---|---|
 | `DANACO_PROGRAMS_MCP` | ścieżka skryptu serwera MCP `danaco-programy`; pusta zmienna wyłącza tor i programy wracają do lokalnego odnajdywania |
 | `DANACO_PROGRAMS_ASSIGNMENT` | ścieżka pliku przydziału programów tego miejsca; serwer MCP pokazuje i uruchamia tylko programy z przydziału |
-| `DANACO_PROGRAMY_INTERPRETER` | interpreter skryptu serwera MCP; domyślnie `python3` |
-| `DANACO_PROGRAMY_KATALOG` | lokalna kopia katalogu programów, którą serwer MCP odświeża z nexusa; domyślnie pamięć podręczna konta |
-| `DANACO_PROGRAMY_MODELE` | katalog modeli na nexusie; domyślnie `/danaco-nexus/danaco-programs/modele` |
+| `DANACO_PROGRAMS_INTERPRETER` | interpreter skryptu serwera MCP; domyślnie `python3` |
+| `DANACO_PROGRAMS_CATALOG` | lokalna kopia katalogu programów, którą serwer MCP odświeża z nexusa; domyślnie pamięć podręczna konta |
+| `DANACO_PROGRAMS_MODELS` | katalog modeli na nexusie; domyślnie `/danaco-nexus/danaco-programs/modele` |
 
 Połączenie z serwerem programów używa SSH konta usługi rdzenia (alias `danaco-nexus`), tym samym mechanizmem co
 serwer MCP uruchamiany przez Claude Code. Dostępność programu rdzeń ustala z wykazu serwera MCP (narzędzia `dzialy`
@@ -3358,7 +3429,7 @@ i `lista`), więc funkcja jest dostępna wtedy, gdy przydział miejsca dopuszcza
 Gdy serwer programów nie odpowiada, funkcje oparte na programach kończą się odmową z kodem `channel_unavailable`,
 nazwą serwera i naprawą (łączność z danaco-nexus, klucz SSH konta usługi, zmienna `DANACO_PROGRAMS_MCP`). Rdzeń nie
 schodzi po cichu na lokalny zamiennik programu, który przeniesiono na serwer programów. Korekta językowa odmawia
-zamiast zwrócić „brak uwag”, gdy jej silników nie da się ustalić.
+zamiast zwrócić „brak uwag”, gdy jej dostawców nie da się ustalić.
 
 ### 24.4 Modele wskaźnika znaczenia i mowy
 

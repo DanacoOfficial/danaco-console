@@ -554,7 +554,7 @@ func TestMakroZapisujeKrokiAGraniceObowiazujaPoOdczycie(t *testing.T) {
 	}
 }
 
-// TestNarzedziaInspekcyjneCzytajaStroneUruchomiona sprawdza silnik przeglądarki:
+// TestNarzedziaInspekcyjneCzytajaStroneUruchomiona sprawdza sterownik przeglądarki:
 // drzewo DOM niesie element zbudowany skryptem, konsola niesie komunikat wypisany
 // przez stronę, a rejestr sieciowy niesie żądanie dokumentu.
 func TestNarzedziaInspekcyjneCzytajaStroneUruchomiona(t *testing.T) {

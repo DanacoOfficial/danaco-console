@@ -708,7 +708,7 @@ func aparatEtykietaOdwolania(elementy []shared.StudioApparatusItem,
 // ── Strony ──────────────────────────────────────────────────────────────────
 
 // aparatStronyAkapitow liczy, na której stronie stoi każdy akapit dokumentu,
-// i ile stron dokument ma, tym samym silnikiem, którym jedzie podgląd wydruku.
+// i ile stron dokument ma, tym samym mechanizmem renderowania, którym jedzie podgląd wydruku.
 func aparatStronyAkapitow(tresc string, forma *shared.StudioDocumentForm) ([]int, int, error) {
 	oblicze, err := krojWyrysuStudia(rozmiarPismaStudia)
 	if err != nil {

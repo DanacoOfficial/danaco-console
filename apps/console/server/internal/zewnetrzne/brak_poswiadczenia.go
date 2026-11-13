@@ -8,13 +8,13 @@ import "strings"
 // własną drogę naprawy — kilka różnych usterek pod jednym zdaniem zostawia
 // Operatora ze zgadywaniem.
 const (
-	// PowodSejfNiewpiety — wiersz wskazuje sejf poświadczeń, a rdzeń złożono bez
-	// wpiętego sejfu do warstwy modeli.
-	PowodSejfNiewpiety = "sejf-niewpiety"
-	// PowodBrakWpisu — sejf poświadczeń stoi, ale wpisu o tej nazwie w nim brak
+	// PowodMagazynPoswiadczenNiewpiety — wiersz wskazuje magazyn poświadczeń, a rdzeń złożono bez
+	// wpiętego magazynu poświadczeń do warstwy modeli.
+	PowodMagazynPoswiadczenNiewpiety = "sejf-niewpiety"
+	// PowodBrakWpisu — magazyn poświadczeń stoi, ale wpisu o tej nazwie w nim brak
 	// wśród zapisanych sekretów.
 	PowodBrakWpisu = "brak-wpisu"
-	// PowodPustyWpis — wpis w sejfie poświadczeń jest, lecz pusty; sekret
+	// PowodPustyWpis — wpis w magazynie poświadczeń jest, lecz pusty; sekret
 	// zgubiono gdzieś po drodze zapisu.
 	PowodPustyWpis = "pusty-wpis"
 	// PowodPustaZmienna — zmienna środowiskowa wskazana odwołaniem jest
@@ -27,7 +27,7 @@ const (
 type BrakPoswiadczenia struct {
 	// Kanal jest kodem kanału z wiersza rejestru.
 	Kanal string
-	// Powod jest rozpoznaniem braku (PowodSejfNiewpiety i dalsze).
+	// Powod jest rozpoznaniem braku (PowodMagazynPoswiadczenNiewpiety i dalsze).
 	Powod string
 	// Poswiadczenie opisuje odwołanie, które nie dało sekretu. Bez wartości.
 	Poswiadczenie Poswiadczenie
@@ -59,7 +59,7 @@ func (b *BrakPoswiadczenia) Error() string {
 // gałąź switch opisuje inną usterkę źródła sekretu.
 func (b *BrakPoswiadczenia) opisBraku() string {
 	switch b.Powod {
-	case PowodSejfNiewpiety:
+	case PowodMagazynPoswiadczenNiewpiety:
 		return "wiersz kanału wskazuje sejf poświadczeń (odwołanie „" + b.Poswiadczenie.Odwolanie +
 			"”), a serwer pracuje BEZ WPIĘTEGO SEJFU — sekretu nie ma skąd wziąć " +
 			"i żądanie nie zostało wysłane"
@@ -79,13 +79,13 @@ func (b *BrakPoswiadczenia) opisBraku() string {
 	}
 }
 
-// naprawaBraku dobiera drogę wyjścia. Przy niewpiętym sejfie droga nie należy
+// naprawaBraku dobiera drogę wyjścia. Przy niewpiętym magazynie poświadczeń droga nie należy
 // do Operatora i zdanie mówi to wprost: gdyby zapisał sekret przez
 // `account.update`, wpis powstałby poprawnie, a kanał i tak by go nie zobaczył.
 func (b *BrakPoswiadczenia) naprawaBraku() string {
-	if b.Powod == PowodSejfNiewpiety {
+	if b.Powod == PowodMagazynPoswiadczenNiewpiety {
 		return "to usterka SKŁADANIA RDZENIA, nie nastawa Operatora: montaż ma wpiąć " +
-			"sejf do warstwy modeli (core/montaz_porty.go, models.UstawSejfPoswiadczen). " +
+			"sejf do warstwy modeli (core/montaz_porty.go, models.UstawMagazynPoswiadczen). " +
 			"Obejście na teraz: wskazać kanałowi odwołanie do zmiennej środowiskowej " +
 			"komendą " + WskazanieOdwolania
 	}

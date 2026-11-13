@@ -17,9 +17,9 @@ import (
 // nadanieSprawdzianu składa parę punkt + nadanie dla katalogu lokalnego,
 // gotową do użycia w przypadkach sprawdzających granicę dostępu plikowego.
 func nadanieSprawdzianu(korzenie []string, tryb shared.AccessMode,
-	punktCzynny, nadanieCzynne bool) NadanieMostu {
+	punktCzynny, nadanieCzynne bool) NadanieSerweraMcp {
 
-	return NadanieMostu{
+	return NadanieSerweraMcp{
 		Punkt: shared.AccessPoint{
 			Id:      "punkt-katalog",
 			Name:    "Katalog projektu",
@@ -37,32 +37,32 @@ func nadanieSprawdzianu(korzenie []string, tryb shared.AccessMode,
 	}
 }
 
-// TestStrazPlikowPrzepuszczaWlasnyKatalogOkna sprawdza punkt wyjścia: własny
+// TestGuardPlikowPrzepuszczaWlasnyKatalogOkna sprawdza punkt wyjścia: własny
 // katalog roboczy okna jest dozwolony bez żadnego nadania.
-func TestStrazPlikowPrzepuszczaWlasnyKatalogOkna(t *testing.T) {
+func TestGuardPlikowPrzepuszczaWlasnyKatalogOkna(t *testing.T) {
 	wlasny := t.TempDir()
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, nil)
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, nil)
 
 	for _, sciezka := range []string{
 		wlasny,
 		filepath.Join(wlasny, "plik.txt"),
 		filepath.Join(wlasny, "podkatalog", "glebiej", "plik.txt"),
 	} {
-		if err := straz.sprawdzOdczyt(sciezka); err != nil {
+		if err := guard.sprawdzOdczyt(sciezka); err != nil {
 			t.Errorf("odczyt %q odrzucony: %v", sciezka, err)
 		}
-		if err := straz.sprawdzZapis(sciezka); err != nil {
+		if err := guard.sprawdzZapis(sciezka); err != nil {
 			t.Errorf("zapis %q odrzucony: %v", sciezka, err)
 		}
 	}
 }
 
-// TestStrazPlikowOdrzucaSciezkeSpozaObszaru mierzy odmowę zwykłą oraz odmowę
+// TestGuardPlikowOdrzucaSciezkeSpozaObszaru mierzy odmowę zwykłą oraz odmowę
 // przy wyjściu w górę drzewa. Wyjście w górę jest przypadkiem właściwym: ścieżka
-// złożona z członów modelu dochodzi do straży dokładnie w tej postaci.
-func TestStrazPlikowOdrzucaSciezkeSpozaObszaru(t *testing.T) {
+// złożona z członów modelu dochodzi do mechanizmu guard dokładnie w tej postaci.
+func TestGuardPlikowOdrzucaSciezkeSpozaObszaru(t *testing.T) {
 	wlasny := t.TempDir()
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, nil)
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, nil)
 
 	przypadki := map[string]string{
 		"katalog obcy":            filepath.Join(t.TempDir(), "cudze.txt"),
@@ -73,10 +73,10 @@ func TestStrazPlikowOdrzucaSciezkeSpozaObszaru(t *testing.T) {
 	}
 	for nazwa, sciezka := range przypadki {
 		t.Run(nazwa, func(t *testing.T) {
-			if err := straz.sprawdzOdczyt(sciezka); err == nil {
+			if err := guard.sprawdzOdczyt(sciezka); err == nil {
 				t.Errorf("odczyt %q przeszedł", sciezka)
 			}
-			if err := straz.sprawdzZapis(sciezka); err == nil {
+			if err := guard.sprawdzZapis(sciezka); err == nil {
 				t.Errorf("zapis %q przeszedł", sciezka)
 			}
 		})
@@ -91,8 +91,8 @@ func TestNazwaPodobnaDoKorzeniaNieWchodzi(t *testing.T) {
 	wlasny := filepath.Join(nadrzedny, "dane")
 	podobny := filepath.Join(nadrzedny, "dane-cudze", "plik.txt")
 
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, nil)
-	if err := straz.sprawdzOdczyt(podobny); err == nil {
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, nil)
+	if err := guard.sprawdzOdczyt(podobny); err == nil {
 		t.Errorf("ścieżka %q przeszła przez porównanie po przedrostku napisu", podobny)
 	}
 }
@@ -105,16 +105,16 @@ func TestTrybNadaniaRozdzielaOdczytOdZapisu(t *testing.T) {
 	doOdczytu := t.TempDir()
 	doZapisu := t.TempDir()
 
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieMostu{
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieSerweraMcp{
 		nadanieSprawdzianu([]string{doOdczytu}, shared.AccessModeRead, true, true),
 		nadanieSprawdzianu([]string{doZapisu}, shared.AccessModeWrite, true, true),
 	})
 
 	plikDoOdczytu := filepath.Join(doOdczytu, "ustalenie.md")
-	if err := straz.sprawdzOdczyt(plikDoOdczytu); err != nil {
+	if err := guard.sprawdzOdczyt(plikDoOdczytu); err != nil {
 		t.Errorf("odczyt korzenia nadanego do odczytu odrzucony: %v", err)
 	}
-	err := straz.sprawdzZapis(plikDoOdczytu)
+	err := guard.sprawdzZapis(plikDoOdczytu)
 	if err == nil {
 		t.Fatal("zapis w korzeniu nadanym wyłącznie do odczytu przeszedł")
 	}
@@ -123,10 +123,10 @@ func TestTrybNadaniaRozdzielaOdczytOdZapisu(t *testing.T) {
 	}
 
 	plikDoZapisu := filepath.Join(doZapisu, "wynik.md")
-	if err := straz.sprawdzOdczyt(plikDoZapisu); err != nil {
+	if err := guard.sprawdzOdczyt(plikDoZapisu); err != nil {
 		t.Errorf("odczyt korzenia nadanego do zapisu odrzucony: %v", err)
 	}
-	if err := straz.sprawdzZapis(plikDoZapisu); err != nil {
+	if err := guard.sprawdzZapis(plikDoZapisu); err != nil {
 		t.Errorf("zapis w korzeniu nadanym do zapisu odrzucony: %v", err)
 	}
 }
@@ -139,24 +139,24 @@ func TestNadanieNieczynneNiczegoNieOtwiera(t *testing.T) {
 	korzen := t.TempDir()
 	plik := filepath.Join(korzen, "ustalenie.md")
 
-	przypadki := map[string]NadanieMostu{
+	przypadki := map[string]NadanieSerweraMcp{
 		"nadanie wygaszone": nadanieSprawdzianu([]string{korzen}, shared.AccessModeWrite, true, false),
 		"punkt wygaszony":   nadanieSprawdzianu([]string{korzen}, shared.AccessModeWrite, false, true),
 	}
 	for nazwa, nadanie := range przypadki {
 		t.Run(nazwa, func(t *testing.T) {
-			straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieMostu{nadanie})
-			if err := straz.sprawdzOdczyt(plik); err == nil {
+			guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieSerweraMcp{nadanie})
+			if err := guard.sprawdzOdczyt(plik); err == nil {
 				t.Error("odczyt przeszedł mimo wygaszenia")
 			}
 		})
 	}
 
 	// Punkt innego rodzaju nie wnosi korzeni plikowych, choćby je miał.
-	mostowe := nadanieSprawdzianu([]string{korzen}, shared.AccessModeWrite, true, true)
-	mostowe.Punkt.Kind = shared.AccessPointKindMcpBridge
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieMostu{mostowe})
-	if err := straz.sprawdzOdczyt(plik); err == nil {
+	serwerMcp := nadanieSprawdzianu([]string{korzen}, shared.AccessModeWrite, true, true)
+	serwerMcp.Punkt.Kind = shared.AccessPointKindMcpBridge
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieSerweraMcp{serwerMcp})
+	if err := guard.sprawdzOdczyt(plik); err == nil {
 		t.Error("korzeń punktu mostowego otworzył dostęp plikowy")
 	}
 }
@@ -173,12 +173,12 @@ func TestKorzenieNadaniaZawezajaSieDoKorzeniPunktu(t *testing.T) {
 	nadanie := nadanieSprawdzianu([]string{korzenPunktu}, shared.AccessModeWrite, true, true)
 	nadanie.Nadanie.Roots = []string{korzenPunktu, korzenObcy}
 
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieMostu{nadanie})
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieSerweraMcp{nadanie})
 
-	if err := straz.sprawdzOdczyt(filepath.Join(korzenPunktu, "plik.md")); err != nil {
+	if err := guard.sprawdzOdczyt(filepath.Join(korzenPunktu, "plik.md")); err != nil {
 		t.Errorf("korzeń wskazany w punkcie i w nadaniu odrzucony: %v", err)
 	}
-	if err := straz.sprawdzOdczyt(filepath.Join(korzenObcy, "plik.md")); err == nil {
+	if err := guard.sprawdzOdczyt(filepath.Join(korzenObcy, "plik.md")); err == nil {
 		t.Error("korzeń wskazany wyłącznie w nadaniu rozszerzył zakres punktu")
 	}
 }
@@ -193,11 +193,11 @@ func TestPunktBezKorzeniOddajeZawezenieNadaniu(t *testing.T) {
 	nadanie := nadanieSprawdzianu(nil, shared.AccessModeRead, true, true)
 	nadanie.Nadanie.Roots = []string{korzenNadania}
 
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieMostu{nadanie})
-	if err := straz.sprawdzOdczyt(filepath.Join(korzenNadania, "plik.md")); err != nil {
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, []NadanieSerweraMcp{nadanie})
+	if err := guard.sprawdzOdczyt(filepath.Join(korzenNadania, "plik.md")); err != nil {
 		t.Errorf("korzeń nadania przy punkcie bez korzeni odrzucony: %v", err)
 	}
-	if err := straz.sprawdzOdczyt(filepath.Join(t.TempDir(), "plik.md")); err == nil {
+	if err := guard.sprawdzOdczyt(filepath.Join(t.TempDir(), "plik.md")); err == nil {
 		t.Error("punkt bez korzeni otworzył cały system plików mimo zawężenia w nadaniu")
 	}
 }
@@ -206,17 +206,17 @@ func TestPunktBezKorzeniOddajeZawezenieNadaniu(t *testing.T) {
 // to zachowanie zamierzone i sprawdzian ma je trzymać — nie po to, by je
 // chwalić, lecz po to, by jego zmiana była zmianą świadomą.
 func TestZakresWylaczonyPrzepuszczaWszystko(t *testing.T) {
-	straz := nowaStrazPlikow(session.Zasady{Pliki: false}, t.TempDir(), nil)
+	guard := nowyGuardPlikow(session.Zasady{Pliki: false}, t.TempDir(), nil)
 	obca := filepath.Join(t.TempDir(), "cudze.txt")
 
-	if err := straz.sprawdzOdczyt(obca); err != nil {
+	if err := guard.sprawdzOdczyt(obca); err != nil {
 		t.Errorf("zakres wyłączony odrzucił odczyt: %v", err)
 	}
-	if err := straz.sprawdzZapis(obca); err != nil {
+	if err := guard.sprawdzZapis(obca); err != nil {
 		t.Errorf("zakres wyłączony odrzucił zapis: %v", err)
 	}
 
-	var zerowa *strazPlikow
+	var zerowa *guardPlikow
 	if err := zerowa.sprawdzOdczyt(obca); err != nil {
 		t.Errorf("straż niewpięta odrzuciła odczyt: %v", err)
 	}
@@ -228,15 +228,15 @@ func TestZakresWylaczonyPrzepuszczaWszystko(t *testing.T) {
 func TestWykazKatalogowNieJestObcinanyPoCichu(t *testing.T) {
 	wlasny := t.TempDir()
 	obcy := t.TempDir()
-	straz := nowaStrazPlikow(session.Zasady{Pliki: true}, wlasny, nil)
+	guard := nowyGuardPlikow(session.Zasady{Pliki: true}, wlasny, nil)
 
-	if wykaz, err := straz.Katalogi([]string{wlasny}); err != nil {
+	if wykaz, err := guard.Katalogi([]string{wlasny}); err != nil {
 		t.Errorf("wykaz z samym katalogiem własnym odrzucony: %v", err)
 	} else if len(wykaz) != 1 {
 		t.Errorf("wykaz oddał %d pozycji, oczekiwana jedna", len(wykaz))
 	}
 
-	wykaz, err := straz.Katalogi([]string{wlasny, obcy})
+	wykaz, err := guard.Katalogi([]string{wlasny, obcy})
 	if err == nil {
 		t.Fatalf("wykaz z katalogiem obcym przeszedł: %v", wykaz)
 	}
@@ -245,10 +245,10 @@ func TestWykazKatalogowNieJestObcinanyPoCichu(t *testing.T) {
 	}
 }
 
-// mostSprawdzianu składa parę punkt + nadanie dla mostu MCP, gotową do
+// serwerMcpSprawdzianu składa parę punkt + nadanie dla serwera MCP, gotową do
 // użycia w przypadkach sprawdzających granicę dostępu sieciowego.
-func mostSprawdzianu(host string, czynne bool) NadanieMostu {
-	return NadanieMostu{
+func serwerMcpSprawdzianu(host string, czynne bool) NadanieSerweraMcp {
+	return NadanieSerweraMcp{
 		Punkt: shared.AccessPoint{
 			Id:      "punkt-most-" + host,
 			Name:    "Most " + host,
@@ -266,12 +266,12 @@ func mostSprawdzianu(host string, czynne bool) NadanieMostu {
 	}
 }
 
-// TestStrazSieciPrzepuszczaWylacznieMaszynyNadane jest sprawdzianem granicy
+// TestGuardSieciPrzepuszczaWylacznieMaszynyNadane jest sprawdzianem granicy
 // wyjścia rdzenia na świat. Wykaz maszyn bierze się z nadań okna, więc maszyna
 // spoza nadań ma odpaść niezależnie od tego, w jakim zapisie przyszła.
-func TestStrazSieciPrzepuszczaWylacznieMaszynyNadane(t *testing.T) {
-	straz := nowaStrazSieci(session.Zasady{DostepSieciowy: true},
-		[]NadanieMostu{mostSprawdzianu("maszyna-nadana", true)})
+func TestGuardSieciPrzepuszczaWylacznieMaszynyNadane(t *testing.T) {
+	guard := nowyGuardSieci(session.Zasady{DostepSieciowy: true},
+		[]NadanieSerweraMcp{serwerMcpSprawdzianu("maszyna-nadana", true)})
 
 	przechodzace := []string{
 		"maszyna-nadana",
@@ -283,7 +283,7 @@ func TestStrazSieciPrzepuszczaWylacznieMaszynyNadane(t *testing.T) {
 	}
 	for _, adres := range przechodzace {
 		t.Run("przechodzi "+adres, func(t *testing.T) {
-			if err := straz.sprawdzAdres(adres); err != nil {
+			if err := guard.sprawdzAdres(adres); err != nil {
 				t.Errorf("adres maszyny nadanej odrzucony: %v", err)
 			}
 		})
@@ -299,7 +299,7 @@ func TestStrazSieciPrzepuszczaWylacznieMaszynyNadane(t *testing.T) {
 	}
 	for _, adres := range odpadajace {
 		t.Run("odpada "+adres, func(t *testing.T) {
-			if err := straz.sprawdzAdres(adres); err == nil {
+			if err := guard.sprawdzAdres(adres); err == nil {
 				t.Errorf("adres %q spoza nadań przeszedł", adres)
 			}
 		})
@@ -309,10 +309,10 @@ func TestStrazSieciPrzepuszczaWylacznieMaszynyNadane(t *testing.T) {
 // TestMaszynaZWygaszonegoNadaniaOdpada pilnuje tej samej reguły co przy plikach:
 // wygaszenie zamyka tak samo szczelnie jak brak nadania.
 func TestMaszynaZWygaszonegoNadaniaOdpada(t *testing.T) {
-	straz := nowaStrazSieci(session.Zasady{DostepSieciowy: true},
-		[]NadanieMostu{mostSprawdzianu("maszyna-wygaszona", false)})
+	guard := nowyGuardSieci(session.Zasady{DostepSieciowy: true},
+		[]NadanieSerweraMcp{serwerMcpSprawdzianu("maszyna-wygaszona", false)})
 
-	if err := straz.sprawdzAdres("maszyna-wygaszona"); err == nil {
+	if err := guard.sprawdzAdres("maszyna-wygaszona"); err == nil {
 		t.Error("maszyna z wygaszonego nadania przeszła")
 	}
 }
@@ -320,23 +320,23 @@ func TestMaszynaZWygaszonegoNadaniaOdpada(t *testing.T) {
 // TestZakresSieciowyWylaczonyPrzepuszczaWszystko utrwala stan wyjściowy —
 // wspólny dostęp sieciowy serwera.
 func TestZakresSieciowyWylaczonyPrzepuszczaWszystko(t *testing.T) {
-	straz := nowaStrazSieci(session.Zasady{DostepSieciowy: false}, nil)
-	if err := straz.sprawdzAdres("maszyna-obca"); err != nil {
+	guard := nowyGuardSieci(session.Zasady{DostepSieciowy: false}, nil)
+	if err := guard.sprawdzAdres("maszyna-obca"); err != nil {
 		t.Errorf("zakres wyłączony odrzucił adres: %v", err)
 	}
 
-	var zerowa *strazSieci
+	var zerowa *guardSieci
 	if err := zerowa.sprawdzAdres("maszyna-obca"); err != nil {
 		t.Errorf("straż niewpięta odrzuciła adres: %v", err)
 	}
 }
 
-// TestWykazMostowNieJestObcinanyPoCichu sprawdza drugą stronę tej samej
-// obietnicy co przy katalogach: most spoza nadań zatrzymuje złożenie
+// TestWykazSerwerowMcpNieJestObcinanyPoCichu sprawdza drugą stronę tej samej
+// obietnicy co przy katalogach: serwer MCP spoza nadań zatrzymuje złożenie
 // konfiguracji, zamiast zniknąć z wykazu.
-func TestWykazMostowNieJestObcinanyPoCichu(t *testing.T) {
-	nadany := mostSprawdzianu("maszyna-nadana", true)
-	straz := nowaStrazSieci(session.Zasady{DostepSieciowy: true}, []NadanieMostu{nadany})
+func TestWykazSerwerowMcpNieJestObcinanyPoCichu(t *testing.T) {
+	nadany := serwerMcpSprawdzianu("maszyna-nadana", true)
+	guard := nowyGuardSieci(session.Zasady{DostepSieciowy: true}, []NadanieSerweraMcp{nadany})
 
 	obcyHost := "maszyna-obca"
 	obcy := shared.AccessPoint{
@@ -344,13 +344,13 @@ func TestWykazMostowNieJestObcinanyPoCichu(t *testing.T) {
 		Host: &obcyHost, Enabled: true,
 	}
 
-	if wykaz, err := straz.mosty([]shared.AccessPoint{nadany.Punkt}); err != nil {
+	if wykaz, err := guard.serweryMcp([]shared.AccessPoint{nadany.Punkt}); err != nil {
 		t.Errorf("wykaz z samym mostem nadanym odrzucony: %v", err)
 	} else if len(wykaz) != 1 {
 		t.Errorf("wykaz oddał %d pozycji, oczekiwana jedna", len(wykaz))
 	}
 
-	wykaz, err := straz.mosty([]shared.AccessPoint{nadany.Punkt, obcy})
+	wykaz, err := guard.serweryMcp([]shared.AccessPoint{nadany.Punkt, obcy})
 	if err == nil {
 		t.Fatalf("wykaz z mostem spoza nadań przeszedł: %v", wykaz)
 	}
@@ -367,8 +367,8 @@ func TestPunktInnegoRodzajuNieWchodziDoWykazuMaszyn(t *testing.T) {
 	host := "maszyna-z-katalogu"
 	katalogowe.Punkt.Host = &host
 
-	straz := nowaStrazSieci(session.Zasady{DostepSieciowy: true}, []NadanieMostu{katalogowe})
-	if err := straz.sprawdzAdres(host); err == nil {
+	guard := nowyGuardSieci(session.Zasady{DostepSieciowy: true}, []NadanieSerweraMcp{katalogowe})
+	if err := guard.sprawdzAdres(host); err == nil {
 		t.Error("punkt katalogu lokalnego wniósł maszynę do wykazu sieciowego")
 	}
 }
@@ -377,8 +377,8 @@ func TestPunktInnegoRodzajuNieWchodziDoWykazuMaszyn(t *testing.T) {
 // zakresu nie prowadzi Operatora do nastawy, którą trzeba zmienić — a to jest
 // jedyna droga naprawy.
 func TestOdmowaIzolacjiNazywaZakres(t *testing.T) {
-	strazP := nowaStrazPlikow(session.Zasady{Pliki: true}, t.TempDir(), nil)
-	err := strazP.sprawdzOdczyt(filepath.Join(t.TempDir(), "cudze.txt"))
+	guardP := nowyGuardPlikow(session.Zasady{Pliki: true}, t.TempDir(), nil)
+	err := guardP.sprawdzOdczyt(filepath.Join(t.TempDir(), "cudze.txt"))
 	if err == nil {
 		t.Fatal("ścieżka obca przeszła")
 	}
@@ -386,8 +386,8 @@ func TestOdmowaIzolacjiNazywaZakres(t *testing.T) {
 		t.Errorf("odmowa plikowa nie nazywa zakresu: %v", err)
 	}
 
-	strazS := nowaStrazSieci(session.Zasady{DostepSieciowy: true}, nil)
-	err = strazS.sprawdzAdres("maszyna-obca")
+	guardS := nowyGuardSieci(session.Zasady{DostepSieciowy: true}, nil)
+	err = guardS.sprawdzAdres("maszyna-obca")
 	if err == nil {
 		t.Fatal("adres obcy przeszedł")
 	}

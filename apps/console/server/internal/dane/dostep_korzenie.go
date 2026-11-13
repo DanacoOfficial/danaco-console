@@ -145,7 +145,7 @@ func wKtorymkolwiekKorzeniu(korzenie []string, sciezka string) bool {
 	return false
 }
 
-// Wielkość liter zostaje znacząca: maszyny mostu pracują na systemie plików, który ją rozróżnia.
+// Wielkość liter zostaje znacząca: maszyny serwera MCP pracują na systemie plików, który ją rozróżnia.
 func wKorzeniu(korzen, sciezka string) bool {
 	k := normalizujKorzen(korzen)
 	s := normalizujKorzen(sciezka)

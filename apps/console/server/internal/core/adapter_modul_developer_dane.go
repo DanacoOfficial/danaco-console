@@ -1,5 +1,5 @@
 // Odpowiedzialność pliku: komendy Data Console (developer.data.*) na sterownikach PostgreSQL, MySQL
-// i SQLite wkompilowanych w rdzeń; wiersz połączenia niesie odwołanie do sejfu, nie hasło.
+// i SQLite wkompilowanych w rdzeń; wiersz połączenia niesie odwołanie do magazynu poświadczeń, nie hasło.
 package core
 
 import (
@@ -20,6 +20,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"danacoconsole/server/internal/dane"
+	"danacoconsole/server/internal/envvars"
 	"danacoconsole/shared"
 )
 
@@ -51,7 +52,7 @@ func (a *adapterDevelopera) UstawPolaczenieDanych(ctx context.Context,
 		return shared.DeveloperDataConnectionSetResponse{}, bladZadaniaDevelopera(
 			"połączenie wymaga wskazania bazy")
 	}
-	if !znanySilnikDanych(z.Engine) {
+	if !znanySystemBazy(z.Engine) {
 		return shared.DeveloperDataConnectionSetResponse{}, bladZadaniaDevelopera(
 			"nieznany silnik bazy danych: " + string(z.Engine))
 	}
@@ -72,7 +73,7 @@ func (a *adapterDevelopera) UstawPolaczenieDanych(ctx context.Context,
 		Kod:           kod,
 		OknoKod:       okno.Id,
 		Nazwa:         nazwa,
-		Silnik:        z.Engine,
+		SystemBazy:    z.Engine,
 		Host:          z.Host,
 		Baza:          baza,
 		Uzytkownik:    z.User,
@@ -121,12 +122,12 @@ func (a *adapterDevelopera) WykazPolaczenDanych(ctx context.Context,
 	return shared.DeveloperDataConnectionListResponse{Connections: polaczenia}, nil
 }
 
-// Odpowiedź niesie odwołanie do sejfu, nigdy hasło.
+// Odpowiedź niesie odwołanie do magazynu poświadczeń, nigdy hasło.
 func polaczenieKontraktu(wiersz dane.PolaczenieDanych) shared.DataConnection {
 	opis := shared.DataConnection{
 		Id:            wiersz.Kod,
 		Name:          wiersz.Nazwa,
-		Engine:        wiersz.Silnik,
+		Engine:        wiersz.SystemBazy,
 		Host:          wiersz.Host,
 		Database:      wiersz.Baza,
 		User:          wiersz.Uzytkownik,
@@ -140,8 +141,8 @@ func polaczenieKontraktu(wiersz dane.PolaczenieDanych) shared.DataConnection {
 	return opis
 }
 
-func znanySilnikDanych(silnik shared.DataEngine) bool {
-	switch silnik {
+func znanySystemBazy(systemBazy shared.DataEngine) bool {
+	switch systemBazy {
 	case shared.DataEnginePostgres, shared.DataEngineMysql, shared.DataEngineSqlite:
 		return true
 	default:
@@ -176,12 +177,12 @@ func (a *adapterDevelopera) SchematDanych(ctx context.Context,
 	return shared.DeveloperDataSchemaGetResponse{Nodes: wezly}, nil
 }
 
-// Katalog systemowy jest u każdego silnika inny; wspólny jest kształt odpowiedzi.
+// Katalog systemowy jest u każdego systemu bazy danych inny; wspólny jest kształt odpowiedzi.
 func wezlySchematu(ctx context.Context, baza *sql.DB, polaczenie dane.PolaczenieDanych,
 	wskazanie string, glebokosc int) ([]shared.DataSchemaNode, error) {
 
 	wezly := make([]shared.DataSchemaNode, 0, 64)
-	zapytanie, argumenty := zapytanieOSchemat(polaczenie.Silnik, wskazanie)
+	zapytanie, argumenty := zapytanieOSchemat(polaczenie.SystemBazy, wskazanie)
 	wiersze, err := baza.QueryContext(ctx, zapytanie, argumenty...)
 	if err != nil {
 		return nil, err
@@ -223,8 +224,8 @@ func wezlySchematu(ctx context.Context, baza *sql.DB, polaczenie dane.Polaczenie
 }
 
 // Wskazanie tabeli wchodzi parametrem: nazwa wklejona do polecenia jest wstrzyknięciem SQL.
-func zapytanieOSchemat(silnik shared.DataEngine, wskazanie string) (string, []any) {
-	switch silnik {
+func zapytanieOSchemat(systemBazy shared.DataEngine, wskazanie string) (string, []any) {
+	switch systemBazy {
 	case shared.DataEnginePostgres:
 		return `SELECT table_name, column_name, data_type, is_nullable
 		        FROM information_schema.columns
@@ -271,7 +272,7 @@ func (a *adapterDevelopera) WykonajZapytanieDanych(ctx context.Context,
 				"z opisu połączenia")
 	}
 	if z.Explain != nil && *z.Explain {
-		polecenie = przedrostekPlanu(polaczenie.Silnik) + " " + polecenie
+		polecenie = przedrostekPlanu(polaczenie.SystemBazy) + " " + polecenie
 		zmieniajace = false
 	}
 
@@ -285,7 +286,7 @@ func (a *adapterDevelopera) WykonajZapytanieDanych(ctx context.Context,
 
 	poczatek := time.Now()
 	wynik, err := wykonajPolecenieDanych(kontekst, baza, polecenie, zmieniajace,
-		z.Transaction != nil && *z.Transaction, limit)
+		z.Transaction != nil && *z.Transaction, limit, polaczenie.TylkoOdczyt)
 	if err != nil {
 		return shared.DeveloperDataQueryRunResponse{}, bladWykonaniaDevelopera(
 			"silnik odmówił wykonania polecenia: " + err.Error())
@@ -308,8 +309,8 @@ func poleceniZmieniajace(polecenie string) bool {
 	}
 }
 
-func przedrostekPlanu(silnik shared.DataEngine) string {
-	switch silnik {
+func przedrostekPlanu(systemBazy shared.DataEngine) string {
+	switch systemBazy {
 	case shared.DataEnginePostgres:
 		return "EXPLAIN (ANALYZE false, VERBOSE true)"
 	case shared.DataEngineSqlite:
@@ -321,7 +322,7 @@ func przedrostekPlanu(silnik shared.DataEngine) string {
 
 // Transakcja jest na życzenie żądania, bo część poleceń DDL nie działa w transakcji wymuszonej.
 func wykonajPolecenieDanych(ctx context.Context, baza *sql.DB, polecenie string,
-	zmieniajace, wTransakcji bool, limit int) (shared.DataQueryResult, error) {
+	zmieniajace, wTransakcji bool, limit int, tylkoOdczyt bool) (shared.DataQueryResult, error) {
 
 	if zmieniajace {
 		if wTransakcji {
@@ -346,6 +347,22 @@ func wykonajPolecenieDanych(ctx context.Context, baza *sql.DB, polecenie string,
 		return wynikPolecenia(wynik), nil
 	}
 
+	// Pierwsze słowo polecenia nie rozstrzyga o odczycie: wyrażenie tablicowe (WITH ... DELETE),
+	// EXPLAIN ANALYZE i niektóre PRAGMA zapisują. Połączenie tylko do odczytu pilnuje więc system bazy
+	// — transakcja tylko do odczytu, a w SQLite dodatkowo `query_only` z adresu połączenia.
+	if tylkoOdczyt {
+		transakcja, err := baza.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+		if err != nil {
+			return shared.DataQueryResult{}, err
+		}
+		defer transakcja.Rollback()
+		wiersze, err := transakcja.QueryContext(ctx, polecenie)
+		if err != nil {
+			return shared.DataQueryResult{}, err
+		}
+		defer wiersze.Close()
+		return wynikOdczytu(wiersze, limit)
+	}
 	wiersze, err := baza.QueryContext(ctx, polecenie)
 	if err != nil {
 		return shared.DataQueryResult{}, err
@@ -366,7 +383,7 @@ func wynikPolecenia(wynik sql.Result) shared.DataQueryResult {
 	return odpowiedz
 }
 
-// Wartości idą do JSON jako tekst; rzutowanie na liczby w rdzeniu gubiłoby precyzję typów silnika.
+// Wartości idą do JSON jako tekst; rzutowanie na liczby w rdzeniu gubiłoby precyzję typów systemu bazy danych.
 func wynikOdczytu(wiersze *sql.Rows, limit int) (shared.DataQueryResult, error) {
 	kolumny, err := wiersze.Columns()
 	if err != nil {
@@ -594,7 +611,7 @@ func zastosujMigracjeDocelowa(ctx context.Context, baza *sql.DB, nazwa, tresc st
 	return transakcja.Commit()
 }
 
-// PostgreSQL numeruje parametry (`$1`); pozostałe silniki używają znaku zapytania.
+// PostgreSQL numeruje parametry (`$1`); pozostałe systemy baz danych używają znaku zapytania.
 func znakParametru(baza *sql.DB) string {
 	if fmt.Sprintf("%T", baza.Driver()) == "*stdlib.Driver" {
 		return "$1"
@@ -644,11 +661,11 @@ func (a *adapterDevelopera) otworzPolaczenieDanych(ctx context.Context,
 	return polaczenie, baza, nil
 }
 
-// Połączenie bez odwołania do sejfu jedzie bez hasła (SQLite).
+// Połączenie bez odwołania do magazynu poświadczeń jedzie bez hasła (SQLite).
 func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, error) {
 	haslo := ""
 	if polaczenie.Poswiadczenie != nil && strings.TrimSpace(*polaczenie.Poswiadczenie) != "" {
-		haslo = os.Getenv(strings.TrimSpace(*polaczenie.Poswiadczenie))
+		haslo = envvars.Getenv(strings.TrimSpace(*polaczenie.Poswiadczenie))
 	}
 	uzytkownik := ""
 	if polaczenie.Uzytkownik != nil {
@@ -659,7 +676,7 @@ func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, er
 		host = strings.TrimSpace(*polaczenie.Host)
 	}
 
-	switch polaczenie.Silnik {
+	switch polaczenie.SystemBazy {
 	case shared.DataEnginePostgres:
 		port := int64(5432)
 		if polaczenie.Port != nil {
@@ -686,11 +703,16 @@ func adresPolaczeniaDanych(polaczenie dane.PolaczenieDanych) (string, string, er
 		return "mysql", odwolanie, nil
 
 	case shared.DataEngineSqlite:
-		return "sqlite", filepath.ToSlash(polaczenie.Baza), nil
+		odwolanie := filepath.ToSlash(polaczenie.Baza)
+		if polaczenie.TylkoOdczyt {
+			// `query_only` jest nastawą połączenia systemu bazy: odmawia każdego zapisu, także takiego, który zaczyna się od słowa odczytu.
+			odwolanie += "?_pragma=query_only(1)"
+		}
+		return "sqlite", odwolanie, nil
 
 	default:
 		return "", "", bladZadaniaDevelopera(
-			"nieznany silnik bazy danych: " + string(polaczenie.Silnik))
+			"nieznany silnik bazy danych: " + string(polaczenie.SystemBazy))
 	}
 }
 

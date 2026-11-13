@@ -40,7 +40,7 @@ var formatyDokumentu = map[string]opisFormatuDokumentu{
 	"csv":      {pandoc: "csv", rozszerzenie: "csv", czytaPandoc: true, piszePandoc: true, strawnyDlaLibre: true},
 	// Nazwa pandokowa plain jest nazwą zapisu — czytnika o tej nazwie Pandoc nie ma.
 	"txt": {pandoc: "plain", rozszerzenie: "txt", czytaPandoc: true, piszePandoc: true, strawnyDlaLibre: true},
-	// PDF stoi osobno: Pandoc go nie czyta ani nie zapisuje, wymaga silnika
+	// PDF stoi osobno: Pandoc go nie czyta ani nie zapisuje, wymaga programu
 	// składu poza bramą rdzenia.
 	"pdf": {rozszerzenie: "pdf", strawnyDlaLibre: true},
 }

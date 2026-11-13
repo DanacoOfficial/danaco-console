@@ -36,7 +36,7 @@ var (
 		Nazwa: "Prettier", Program: "prettier", Pakiet: "npm i -g prettier"}
 	narzedzieEslint = zewnetrzne.Narzedzie{
 		Nazwa: "ESLint", Program: "eslint", Pakiet: "npm i -g eslint"}
-	narzedzieSilnikaKontenerow = zewnetrzne.Narzedzie{
+	narzedzieSrodowiskaKontenerow = zewnetrzne.Narzedzie{
 		Nazwa: "Docker", Program: "docker", Pakiet: "docker.io albo podman"}
 	narzedzieRuff = zewnetrzne.Narzedzie{
 		Nazwa: "Ruff", Program: "ruff", Pakiet: "pip install ruff"}
@@ -75,7 +75,7 @@ func narzedziaWarsztatuDevelopera() []zewnetrzne.Narzedzie {
 		narzedzieRuff,
 		narzedzieSemgrep,
 		narzedzieSerweraTypeScript,
-		narzedzieSilnikaKontenerow,
+		narzedzieSrodowiskaKontenerow,
 		narzedzieStaticcheck,
 		narzedzieStylelint,
 		narzedzieTypos,
@@ -126,7 +126,7 @@ func (a *adapterDevelopera) SprawdzWarsztat(_ context.Context,
 	return shared.DeveloperToolchainCheckResponse{Programs: wykaz}, nil
 }
 
-// Jedyne wywołanie modułu poza portem uruchamiacza: pytanie o wersję nie należy do żadnego okna.
+// Jedyne wywołanie modułu poza portem launcher: pytanie o wersję nie należy do żadnego okna.
 func wersjaProgramuWarsztatu(sciezka string) string {
 	ctx, przerwij := context.WithTimeout(context.Background(), 3*time.Second)
 	defer przerwij()
@@ -160,7 +160,7 @@ func (a *adapterDevelopera) wolajNarzedzieWarsztatu(ctx context.Context, okno se
 	if a.rozstrzygacz != nil {
 		zasady = ZasadyIzolacji(a.rozstrzygacz, konfigKontekstOkna(ctx, okno))
 	}
-	return zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, a.obszarDevelopera(okno),
+	return zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, a.obszarDevelopera(okno),
 		narzedzie, argumenty, katalog, limit)
 }
 

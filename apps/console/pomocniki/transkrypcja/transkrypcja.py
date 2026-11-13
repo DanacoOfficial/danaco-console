@@ -12,10 +12,10 @@ Ograniczenia wpisane w konstrukcję pomocnika:
     biblioteki obsługującej sieć. Nagranie dociera do niego od rdzenia, także
     na serwer programów, na którym pomocnik może stać.
   * Praca wyłącznie na procesorze: `device="cpu"` i `compute_type="int8"` są
-    wpisane na stałe w `silnik.py`. Wolniej, ale jednakowo na każdej maszynie.
+    wpisane na stałe w `transcriber.py`. Wolniej, ale jednakowo na każdej maszynie.
   * Tryb `--wersja` niczego nie pobiera, tylko patrzy na dysk — sprawdzenie
     gotowości nie może zająć maszyny na kilka minut ani ściągnąć wag bez pytania.
-  * Brak silnika i brak modelu to dwie osobne odpowiedzi z dwiema osobnymi
+  * Brak programu i brak modelu to dwie osobne odpowiedzi z dwiema osobnymi
     naprawami, nie jedno wspólne niepowodzenie.
 
 Umowa ze standardowym wyjściem: idzie tam wyłącznie JSON, bo rdzeń parsuje
@@ -34,7 +34,7 @@ from pathlib import Path
 # zainstalowany pakiet, więc katalog skryptu musi być na ścieżce importu.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import silnik as _silnik  # noqa: E402
+import transcriber as _transcriber  # noqa: E402
 
 DOMYSLNY_MODEL = "small"
 DOMYSLNY_JEZYK = "pl"
@@ -56,7 +56,7 @@ def _wypisz(dane: dict) -> None:
 
 def _sprawdz_plik(sciezka: Path) -> str:
     """Zwraca odmowę trójczęściową albo pusty napis, gdy plik jest w porządku."""
-    wykaz = " ".join(_silnik.PRZYJMOWANE_ROZSZERZENIA)
+    wykaz = " ".join(_transcriber.PRZYJMOWANE_ROZSZERZENIA)
     if not sciezka.exists():
         return (
             f"Plik wejściowy nie istnieje: {sciezka}. "
@@ -79,7 +79,7 @@ def _sprawdz_plik(sciezka: Path) -> str:
             f"Operator poprawi to nagraniem zapisanym do końca — najczęściej "
             f"plik jest pusty, bo nagrywanie przerwano przed zamknięciem."
         )
-    if sciezka.suffix.lower() not in _silnik.PRZYJMOWANE_ROZSZERZENIA:
+    if sciezka.suffix.lower() not in _transcriber.PRZYJMOWANE_ROZSZERZENIA:
         return (
             f"Format pliku nie jest przyjmowany: {sciezka} "
             f"(rozszerzenie „{sciezka.suffix or 'brak'}”). "
@@ -97,32 +97,32 @@ def tryb_wersja(model: str, katalog_modeli: str) -> int:
     # zdiagnozowanego od przerwania.
     odpowiedz = {
         "gotowy": False,
-        "python": _silnik.opis_python(),
+        "python": _transcriber.opis_python(),
         "silnik": "",
         "model": "",
         "powod": "",
     }
 
-    if not _silnik.silnik_obecny():
-        odpowiedz["powod"] = _silnik.powod_braku_silnika()
+    if not _transcriber.program_obecny():
+        odpowiedz["powod"] = _transcriber.powod_braku_programu()
         _wypisz(odpowiedz)
         return 0
 
-    odpowiedz["silnik"] = _silnik.wersja_silnika()
+    odpowiedz["silnik"] = _transcriber.wersja_programu()
 
     # Obecność modelu rozpoznaje się po pliku na dysku, bez ładowania wag —
     # to kosztowałoby czas i pamięć.
-    if _silnik.sciezka_modelu(model, katalog_modeli) is not None:
+    if _transcriber.sciezka_modelu(model, katalog_modeli) is not None:
         odpowiedz["gotowy"] = True
         odpowiedz["model"] = model
         _wypisz(odpowiedz)
         return 0
 
     try:
-        _silnik.otworz_model(model, katalog_modeli)
+        _transcriber.otworz_model(model, katalog_modeli)
     except Exception as wyjatek:
         print(f"[transkrypcja] model niedostępny: {wyjatek!r}", file=sys.stderr)
-        odpowiedz["powod"] = _silnik.powod_braku_modelu(model, katalog_modeli)
+        odpowiedz["powod"] = _transcriber.powod_braku_modelu(model, katalog_modeli)
         _wypisz(odpowiedz)
         return 0
 
@@ -141,14 +141,14 @@ def tryb_plik(plik: str, model: str, jezyk: str, katalog_modeli: str) -> int:
         _wypisz({"blad": odmowa})
         return 1
 
-    # Obecność silnika sprawdzana jest po walidacji ścieżki, bo plik jest
+    # Obecność programu sprawdzana jest po walidacji ścieżki, bo plik jest
     # widoczny, biblioteka nie.
-    if not _silnik.silnik_obecny():
-        _wypisz({"blad": _silnik.powod_braku_silnika()})
+    if not _transcriber.program_obecny():
+        _wypisz({"blad": _transcriber.powod_braku_programu()})
         return 1
 
     try:
-        tekst, trwanie_s = _silnik.transkrybuj(sciezka, model, jezyk, katalog_modeli)
+        tekst, trwanie_s = _transcriber.transkrybuj(sciezka, model, jezyk, katalog_modeli)
     except Exception as wyjatek:
         # Ślad wyjątku idzie na stderr, na stdout trafia sama odmowa w formacie JSON.
         print(f"[transkrypcja] wyjątek silnika: {wyjatek!r}", file=sys.stderr)

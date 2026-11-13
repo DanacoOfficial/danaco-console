@@ -23,7 +23,7 @@ type adapterStudia struct {
 	repozytorium dane.RepozytoriumStudia
 	kanaly       *models.Rejestr
 	okna         *session.Rejestr
-	uruchamiacz  session.Uruchamiacz
+	launcher     session.Launcher
 	rozstrzygacz *konfig.Rozstrzygacz
 	katalog      *KatalogRoboczy
 	zasoby       dane.RepozytoriumDesignu
@@ -40,10 +40,10 @@ func (a *adapterStudia) ZKanalami(kanaly *models.Rejestr, okna *session.Rejestr)
 	return a
 }
 
-func (a *adapterStudia) ZNarzedziami(uruchamiacz session.Uruchamiacz,
+func (a *adapterStudia) ZNarzedziami(launcher session.Launcher,
 	rozstrzygacz *konfig.Rozstrzygacz, katalog *KatalogRoboczy) *adapterStudia {
 
-	a.uruchamiacz, a.rozstrzygacz, a.katalog = uruchamiacz, rozstrzygacz, katalog
+	a.launcher, a.rozstrzygacz, a.katalog = launcher, rozstrzygacz, katalog
 	return a
 }
 

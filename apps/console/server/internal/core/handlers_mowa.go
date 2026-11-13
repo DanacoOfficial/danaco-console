@@ -1,4 +1,4 @@
-// Plik wpina osiem komend rodziny speech.* — sprawdzenie gotowości silnika
+// Plik wpina osiem komend rodziny speech.* — sprawdzenie gotowości usługi
 // mowy, transkrypcję, obsługę nagrania, nastawę wybudzania i nasłuch ciągły,
 // na jednym porcie i jednym adapterze.
 package core

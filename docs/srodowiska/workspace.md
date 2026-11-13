@@ -21,7 +21,7 @@
 | **Środowisko** | WorkSpace — środowisko produktywności, organizacji i realizacji projektów |
 | **Zakres dokumentu** | Powłoka środowiska WorkSpace: obszar roboczy jako kontener, okna komunikacji operacyjnej, boczna nawigacja modułów, karty sesji, pasek kontekstu środowiska, układy okien, magistrala kontekstu, funkcje wspólne, personalizacja z okna konfiguracji |
 | **Odesłanie** | Wnętrze modułu Workspace — jego okna operacyjne, projekty, zadania, pamięć kontekstowa, biblioteka projektu i Agent Manager — opisuje `moduly/workspace.md`. Niniejszy dokument opisuje środowisko i nie powtarza treści dokumentu modułu |
-| **Stos techniczny odniesienia** | Powłoka kliencka: Tauri z silnikiem prezentacji, tokeny `tokens.css`, komponenty `.dn-*` z `components.css`. Kanał sterujący: WebSocket z kluczami jawnymi (`shell.layout.save`, `shell.tab.group`, `shell.context.handoff`). Rdzeń serwera: Go — procesy sesji, trwałość układów, indeks wyszukiwania SQLite FTS5, dopasowanie rozmyte `sahilm/fuzzy`, liczenie tokenów `pkoukk/tiktoken-go`. Trwałość stanu powłoki: SQLite |
+| **Stos techniczny odniesienia** | Powłoka kliencka: Tauri z mechanizmem renderowania przeglądarki, tokeny `tokens.css`, komponenty `.dn-*` z `components.css`. Kanał sterujący: WebSocket z kluczami jawnymi (`shell.layout.save`, `shell.tab.group`, `shell.context.handoff`). Rdzeń serwera: Go — procesy sesji, trwałość układów, indeks wyszukiwania SQLite FTS5, dopasowanie rozmyte `sahilm/fuzzy`, liczenie tokenów `pkoukk/tiktoken-go`. Trwałość stanu powłoki: SQLite |
 | **Zasada nadrzędna** | Pełna kompozycyjność i pełna konfigurowalność; zero blokad w interfejsie; klucze jawne; każdy stan domyślny jest wyjściowy i zmienialny z okna konfiguracji; brak ustawienia oznacza wartość domyślną, nigdy blokadę |
 
 ---
@@ -179,7 +179,7 @@ Moduł Workspace jest modułem właściwym środowiska i punktem odniesienia dla
 | Magistrala kontekstu | Bufor roboczy na fragmenty, pliki i odnośniki krążące między kartami i modułami | Kolumna boczna, otwierana jako rozszerzenie boczne | 3 | Menu hamburger (☰) bocznej nawigacji; upuszczenie materiału na krawędź obszaru |
 | Panel przekazania artefaktu | Kierowanie wyniku okna do innego modułu, do Library albo do projektu w module Workspace | Panel popover przy elemencie wyniku | 3 | Menu kontekstowe wyniku |
 | Centrum powiadomień | Rejestr zdarzeń środowiska; mechanizm w postaci jednolitej dla całej platformy — `interfejs-uzytkownika/katalog-komponentow.md`, rozdz. 11.6 | Kolumna boczna, otwierana jako rozszerzenie boczne | 3 | Plakietka powiadomień z licznikiem w pasku kontekstu |
-| Paleta poleceń środowiska | Jeden punkt dostępu do wszystkich poleceń powłoki | Nakładka wyszukiwania nad obszarem roboczym | 4 | Skrót `Ctrl/Cmd + K` albo polecenie języka naturalnego w Chat Window |
+| Paleta poleceń środowiska | Jeden punkt dostępu do wszystkich poleceń powłoki | Warstwa overlay wyszukiwania nad obszarem roboczym | 4 | Skrót `Ctrl/Cmd + K` albo polecenie języka naturalnego w Chat Window |
 | Mapa skrótów | Podgląd i przepięcie każdego skrótu powłoki, rozwiązywanie konfliktów | Kolumna boczna, otwierana jako rozszerzenie boczne | 4 | Skrót `Ctrl/Cmd + /`, okno konfiguracji |
 | Tryb czystego ekranu | Ukrycie nawigacji, kart i pasków do samego obszaru roboczego | Stan całego środowiska | 4 | Polecenie palety poleceń, skrót klawiszowy |
 
@@ -429,7 +429,7 @@ Każde okno opisano celem, umiejscowieniem, zawartością, pełnym arsenałem na
 | Pole | Treść |
 |---|---|
 | Cel | Odnajdywanie wszystkiego, co istnieje w środowisku, oraz jeden punkt dostępu do wszystkich poleceń powłoki |
-| Waga i miejsce | Wyszukiwarka — kolumna boczna otwierana jako rozszerzenie boczne; paleta poleceń — nakładka wyszukiwania nad obszarem roboczym |
+| Waga i miejsce | Wyszukiwarka — kolumna boczna otwierana jako rozszerzenie boczne; paleta poleceń — warstwa overlay wyszukiwania nad obszarem roboczym |
 | Zawartość | Wyniki wyszukiwania z filtrami zakresu; lista poleceń powłoki z dopasowaniem rozmytym |
 | Warstwa | Wyszukiwarka — 2; paleta poleceń — 4 |
 
@@ -729,4 +729,4 @@ Wszystkie skróty są przepinalne z mapy skrótów i z okna konfiguracji; konfli
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

@@ -1,5 +1,5 @@
 // Wymiana modułu Translate ze światem: budowa i przyjęcie pakietu przekazania,
-// most z dokumentem zewnętrznym i wydanie wytworu do biblioteki. Pakiet
+// powiązanie tłumaczenia z dokumentem zewnętrznym i wydanie wytworu do biblioteki. Pakiet
 // przekazania jest archiwum ZIP złożonym biblioteką archive/zip Go, bez
 // programu pakującego.
 package core
@@ -10,7 +10,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -240,7 +239,7 @@ func (a *adapterTlumaczenia) PrzyjmijPakietPrzekazania(ctx context.Context,
 		return shared.TranslateHandoffReceiveResponse{}, bladWskazaniaTlumaczenia(
 			"żądanie translate.handoff.receive bez ścieżki zwrotu")
 	}
-	bajty, err := os.ReadFile(filepath.Clean(sciezka))
+	bajty, err := odczytajPlikZwykly(filepath.Clean(sciezka), granicaPlikuZeSciezki)
 	if err != nil {
 		return shared.TranslateHandoffReceiveResponse{}, bladPlikuTlumaczenia(sciezka, err)
 	}
@@ -256,7 +255,7 @@ func (a *adapterTlumaczenia) PrzyjmijPakietPrzekazania(ctx context.Context,
 			if err != nil {
 				return shared.TranslateHandoffReceiveResponse{}, bladTlumaczenia(err)
 			}
-			tresc, err := io.ReadAll(strumien)
+			tresc, err := czytajZLimitem(strumien)
 			strumien.Close()
 			if err != nil {
 				return shared.TranslateHandoffReceiveResponse{}, bladTlumaczenia(err)
@@ -349,9 +348,9 @@ func zlozPakietPrzekazania(pakiet dane.PakietPrzekazania) shared.HandoffPackage 
 	}
 }
 
-// PrzyjmijZrodloMostu obsługuje `translate.bridge.source.receive`. Wiąże okno
+// PrzyjmijZrodloSerweraMcp obsługuje `translate.bridge.source.receive`. Wiąże okno
 // z dokumentem, z którego materiał przyszedł, i wpisuje treść jako źródło.
-func (a *adapterTlumaczenia) PrzyjmijZrodloMostu(ctx context.Context,
+func (a *adapterTlumaczenia) PrzyjmijZrodloSerweraMcp(ctx context.Context,
 	z shared.TranslateBridgeSourceReceiveRequest) (shared.TranslateBridgeSourceReceiveResponse, error) {
 
 	if strings.TrimSpace(z.Text) == "" {
@@ -376,7 +375,7 @@ func (a *adapterTlumaczenia) PrzyjmijZrodloMostu(ctx context.Context,
 	if err := a.repozytorium.UstawSegmentyOkna(ctx, okno.ID, segmenty); err != nil {
 		return shared.TranslateBridgeSourceReceiveResponse{}, bladTlumaczenia(err)
 	}
-	if err := a.repozytorium.ZapiszMost(ctx, dane.MostTlumaczenia{
+	if err := a.repozytorium.ZapiszPowiazanie(ctx, dane.PowiazanieTlumaczenia{
 		OknoID:        okno.ID,
 		DokumentKod:   z.DocumentId,
 		Zakotwiczenie: z.Anchor,
@@ -389,17 +388,17 @@ func (a *adapterTlumaczenia) PrzyjmijZrodloMostu(ctx context.Context,
 	}, nil
 }
 
-// OdesljWynikMostu obsługuje translate.bridge.result.send. Składa treść
+// OdesljWynikSerweraMcp obsługuje translate.bridge.result.send. Składa treść
 // wskazanych paneli w postaci żądanej przez tryb i odkłada ją jako wytwór
-// mostu obok dokumentu źródłowego, bo dokument należy do innego modułu.
-func (a *adapterTlumaczenia) OdesljWynikMostu(ctx context.Context,
+// powiązania tłumaczenia obok dokumentu źródłowego, bo dokument należy do innego modułu.
+func (a *adapterTlumaczenia) OdesljWynikSerweraMcp(ctx context.Context,
 	z shared.TranslateBridgeResultSendRequest) (shared.TranslateBridgeResultSendResponse, error) {
 
 	okno, err := a.repozytorium.Okno(ctx, z.WindowId)
 	if err != nil {
 		return shared.TranslateBridgeResultSendResponse{}, bladNieznanegoOkna(z.WindowId, err)
 	}
-	most, err := a.repozytorium.Most(ctx, okno.ID)
+	powiazanie, err := a.repozytorium.Powiazanie(ctx, okno.ID)
 	if err != nil {
 		return shared.TranslateBridgeResultSendResponse{}, bladWskazaniaTlumaczenia(
 			"okno " + okno.Kod + " nie jest związane z żadnym dokumentem — " +
@@ -445,12 +444,12 @@ func (a *adapterTlumaczenia) OdesljWynikMostu(ctx context.Context,
 		wyslane++
 	}
 
-	sciezka := filepath.Join(os.TempDir(), "most-"+most.DokumentKod+"-"+okno.Kod+".md")
+	sciezka := filepath.Join(os.TempDir(), "most-"+powiazanie.DokumentKod+"-"+okno.Kod+".md")
 	if err := zapiszPlikWyniku(sciezka, []byte(strings.Join(czesci, "\n\n")+"\n")); err != nil {
 		return shared.TranslateBridgeResultSendResponse{}, err
 	}
 	return shared.TranslateBridgeResultSendResponse{
-		DocumentId: most.DokumentKod,
+		DocumentId: powiazanie.DokumentKod,
 		SentCount:  wyslane,
 	}, nil
 }

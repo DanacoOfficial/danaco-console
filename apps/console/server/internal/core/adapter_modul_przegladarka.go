@@ -22,7 +22,7 @@ type adapterPrzegladarki struct {
 	repozytorium  dane.RepozytoriumPrzegladania
 	magazyn       *magazynTresciBiblioteki
 	katalogDanych string
-	silnik        *silnikPrzegladarki
+	sterownik     *sterownikPrzegladarki
 }
 
 func nowyAdapterPrzegladarki(repozytorium dane.RepozytoriumPrzegladania) *adapterPrzegladarki {

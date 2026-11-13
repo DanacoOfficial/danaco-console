@@ -18,21 +18,21 @@ type korzenDozwolony struct {
 	Zapis bool
 }
 
-// strazPlikow rozstrzyga, czy ścieżka mieści się w obszarze plikowym okna komunikacji tego rdzenia platformy.
-type strazPlikow struct {
+// guardPlikow rozstrzyga, czy ścieżka mieści się w obszarze plikowym okna komunikacji tego rdzenia platformy.
+type guardPlikow struct {
 	zasady   session.Zasady
 	wlasny   string
 	korzenie []korzenDozwolony
 }
 
-// nowaStrazPlikow składa straż z zasad izolacji, własnego katalogu roboczego
-// okna i kompletu nadań tego okna. Zakres wyłączony daje straż przepuszczającą
+// nowyGuardPlikow składa mechanizm guard z zasad izolacji, własnego katalogu roboczego
+// okna i kompletu nadań tego okna. Zakres wyłączony daje mechanizm guard przepuszczający
 // wszystko — pełny dostęp w ramach uprawnień Operatora jest stanem wyjściowym
 // platformy.
-func nowaStrazPlikow(zasady session.Zasady, katalogWlasny string,
-	nadania []NadanieMostu) *strazPlikow {
+func nowyGuardPlikow(zasady session.Zasady, katalogWlasny string,
+	nadania []NadanieSerweraMcp) *guardPlikow {
 
-	return &strazPlikow{
+	return &guardPlikow{
 		zasady:   zasady,
 		wlasny:   strings.TrimSpace(katalogWlasny),
 		korzenie: korzenieDozwolone(nadania),
@@ -41,7 +41,7 @@ func nowaStrazPlikow(zasady session.Zasady, katalogWlasny string,
 
 // korzenieDozwolone wylicza korzenie katalogów jawnie dozwolonych oknu wraz z trybem, gdzie brak
 // wiersza nadania znaczy brak uprawnienia, nie awarię odczytu.
-func korzenieDozwolone(nadania []NadanieMostu) []korzenDozwolony {
+func korzenieDozwolone(nadania []NadanieSerweraMcp) []korzenDozwolony {
 	korzenie := make([]korzenDozwolony, 0, len(nadania))
 	for _, nadanie := range nadania {
 		if !nadanie.Nadanie.Enabled || !nadanie.Punkt.Enabled {
@@ -61,20 +61,20 @@ func korzenieDozwolone(nadania []NadanieMostu) []korzenDozwolony {
 }
 
 // sprawdzOdczyt odrzuca odczyt ścieżki spoza obszaru okna komunikacji rdzenia tej platformy dla konta.
-func (s *strazPlikow) sprawdzOdczyt(sciezka string) error {
+func (s *guardPlikow) sprawdzOdczyt(sciezka string) error {
 	return s.sprawdz(sciezka, false)
 }
 
 // sprawdzZapis odrzuca zapis ścieżki spoza obszaru okna oraz zapis w korzeniu
 // nadanym wyłącznie do odczytu.
-func (s *strazPlikow) sprawdzZapis(sciezka string) error {
+func (s *guardPlikow) sprawdzZapis(sciezka string) error {
 	return s.sprawdz(sciezka, true)
 }
 
 // Katalogi przepuszcza wykaz katalogów podawany procesowi modelu. Katalog spoza
 // obszaru okna zatrzymuje uruchomienie — wykaz obcięty po cichu dawałby
 // Operatorowi obraz niezgodny z tym, co dostał proces.
-func (s *strazPlikow) Katalogi(zadane []string) ([]string, error) {
+func (s *guardPlikow) Katalogi(zadane []string) ([]string, error) {
 	if s == nil || !s.zasady.Pliki {
 		return zadane, nil
 	}
@@ -86,8 +86,8 @@ func (s *strazPlikow) Katalogi(zadane []string) ([]string, error) {
 	return zadane, nil
 }
 
-// sprawdz rozstrzyga jedną ścieżkę; straż niewpięta i zakres wyłączony nie ograniczają niczego w oknie.
-func (s *strazPlikow) sprawdz(sciezka string, zapis bool) error {
+// sprawdz rozstrzyga jedną ścieżkę; mechanizm guard niewpięty i zakres wyłączony nie ograniczają niczego w oknie.
+func (s *guardPlikow) sprawdz(sciezka string, zapis bool) error {
 	if s == nil || !s.zasady.Pliki {
 		return nil
 	}

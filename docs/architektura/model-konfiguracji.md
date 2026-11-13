@@ -274,11 +274,11 @@ Katalog siedemnastu zakresów w jednej tabeli, wraz z głównym przedmiotem konf
 |---|---|---|
 | 5.1 Aplikacja | Platforma jako całość: motyw wizualny, język interfejsu, metody uwierzytelniania, urządzenia połączone, powiadomienia | Architektura, rozdz. 13, 15 |
 | 5.2 Procesy | Osiem zakresów izolacji technicznej procesu sesji | Architektura, rozdz. 12; niniejszy dokument, rozdz. 6 |
-| 5.3 Akcje | Silnik kolejek i zadania modułu Automations oraz orkiestracja środowiska MultitaskingAI | Koncepcja platformy, rozdz. 11.3, 13.4–13.6 |
+| 5.3 Akcje | Wykonawca kolejek i zadania modułu Automations oraz orkiestracja środowiska MultitaskingAI | Koncepcja platformy, rozdz. 11.3, 13.4–13.6 |
 | 5.4 Zachowanie modeli | Kanał połączenia z modelem, dobór modelu, parametry wywołania, współpraca wykonawców MultitaskingAI | Architektura, rozdz. 9; Koncepcja platformy, rozdz. 13.3 |
 | 5.5 Tożsamość modeli | Tożsamość agentów i wcielenia ról MultitaskingAI, uprawnienia | Koncepcja platformy, rozdz. 11.15, 13.3 |
 | 5.6 Prompty systemowe | Instrukcje systemowe projektu i agenta, budowa promptów przez rolę Coordinator | Koncepcja platformy, rozdz. 11.2, 11.15, 13.3 |
-| 5.7 Rozszerzenia | Wtyczki, umiejętności, konektory i serwery MCP (Danaco Plugin oraz Personal) | Architektura, rozdz. 14 |
+| 5.7 Rozszerzenia | Rozszerzenia plugin, umiejętności, konektory i serwery MCP (Danaco Plugin oraz Personal) | Architektura, rozdz. 14 |
 | 5.8 Integracje | Jawne powiązania między środowiskami, modułami i komponentami własnymi | Koncepcja platformy, rozdz. 6.2, 11 |
 | 5.9 Historia | Przechowywanie i dostępność historii rozmów i sesji | Model danych, rozdz. 4 |
 | 5.10 Pamięć | Zasoby pamięci kontekstowej na czterech poziomach | Model danych, rozdz. 6 |
@@ -319,7 +319,7 @@ Katalog siedemnastu zakresów w jednej tabeli, wraz z głównym przedmiotem konf
 
 ### 5.3. Akcje
 
-**Cel:** ustawienia silnika kolejek i zadań — jednostek pracy definiowanych w module Automations (Koncepcja platformy, rozdz. 11.3) oraz w warstwie orkiestracji środowiska MultitaskingAI (rozdz. 11.4–11.5).
+**Cel:** ustawienia wykonawcy kolejek i zadań — jednostek pracy definiowanych w module Automations (Koncepcja platformy, rozdz. 11.3) oraz w warstwie orkiestracji środowiska MultitaskingAI (rozdz. 11.4–11.5).
 
 | Ustawienie | Opis | Warstwy | Wartość domyślna |
 |---|---|---|---|
@@ -327,7 +327,7 @@ Katalog siedemnastu zakresów w jednej tabeli, wraz z głównym przedmiotem konf
 | Tryb pracy w tle zadania | Wykonywanie zadania w tle bez blokowania bieżącej karty sesji | sesja, zadanie | tryb w tle aktywny |
 | Zasięg kolejki | Poziom, na którym zdefiniowana jest kolejka: globalna, lokalna, modelu, agenta, projektu | moduł, projekt | lokalna |
 | Obsługa błędów kolejki | Zachowanie przy błędzie wykonania zadania: retry, route, pause | zadanie | retry |
-| Powiązanie z silnikiem kolejek MultitaskingAI | Spięcie silnika kolejek modułu Automations z silnikiem kolejek środowiska MultitaskingAI (Koncepcja platformy, rozdz. 13.6) | globalna, środowisko | wyłączone |
+| Powiązanie z wykonawcą kolejek MultitaskingAI | Spięcie wykonawcy kolejek modułu Automations z wykonawcą kolejek środowiska MultitaskingAI (Koncepcja platformy, rozdz. 13.6) | globalna, środowisko | wyłączone |
 
 ### 5.4. Zachowanie modeli
 
@@ -365,7 +365,7 @@ Katalog siedemnastu zakresów w jednej tabeli, wraz z głównym przedmiotem konf
 
 ### 5.7. Rozszerzenia
 
-**Cel:** ustawienia wtyczek, umiejętności, konektorów i serwerów MCP realizujących wspólny kontrakt integracji, niezależnie od źródła pochodzenia (Architektura, rozdz. 14).
+**Cel:** ustawienia rozszerzeń plugin, umiejętności, konektorów i serwerów MCP realizujących wspólny kontrakt integracji, niezależnie od źródła pochodzenia (Architektura, rozdz. 14).
 
 | Ustawienie | Opis | Warstwy | Wartość domyślna |
 |---|---|---|---|
@@ -475,7 +475,7 @@ Katalog siedemnastu zakresów w jednej tabeli, wraz z głównym przedmiotem konf
 | Sterowanie przebiegiem | `loop.control.actions` | Operacje sterowania przebiegiem dostępne w oknie pętli wykonawczej: wstrzymanie, wznowienie, przerwanie, korekta zlecenia | globalna, środowisko, sesja | pełny zestaw czterech operacji |
 | Zachowanie po przerwaniu pętli | `loop.control.abort` | Stan zadań w toku po przerwaniu pętli: zatrzymanie natychmiastowe wszystkich zadań albo dokończenie zadań rozpoczętych | globalna, środowisko, sesja | zatrzymanie natychmiastowe wszystkich zadań |
 | Szczegółowość komunikatów sterujących | `loop.messages.verbosity` | Zakres komunikatów wymienianych między Koordynatorem a Wykonawcą prezentowanych w oknie: pełna wymiana, komunikaty sterujące i wyniki, wyłącznie zmiany stanu zadań | globalna, środowisko, sesja | komunikaty sterujące i wyniki |
-| Powiązanie pętli z silnikiem kolejek | `loop.queue.binding` | Spięcie pętli wykonawczej z silnikiem kolejek modułu Automations (rozdz. 5.3; Koncepcja platformy, rozdz. 13.6) | globalna, środowisko | wyłączone |
+| Powiązanie pętli z wykonawcą kolejek | `loop.queue.binding` | Spięcie pętli wykonawczej z wykonawcą kolejek modułu Automations (rozdz. 5.3; Koncepcja platformy, rozdz. 13.6) | globalna, środowisko | wyłączone |
 
 ### 5.16. Warstwy widoczności funkcji
 
@@ -754,7 +754,7 @@ Model konfiguracji opisany w niniejszym dokumencie jest w całości podporządko
 | Pełna kompozycyjność | Szesnaście zakresów ustawień (rozdz. 5) nie ogranicza dostępności żadnej funkcji do wąskiego podzbioru modułów — każdy zakres jest dostępny wszędzie, gdzie ma zastosowanie, zgodnie z macierzą warstw właściwą danemu ustawieniu. |
 | Pełna konfigurowalność (zasada centralna) | Cały niniejszy dokument jest rozwinięciem tej zasady — każde ustawienie opisane w rozdziale 5 oraz każdy przełącznik macierzy izolacji (rozdz. 6.3) podlega jawnej konfiguracji, bez wyjątku. |
 | Jawność i konfigurowalność zależności | Zakres Integracje (5.8) oraz mechanizm powiązań komponentów własnych (5.13) czynią każdą zależność między elementami platformy widoczną i odwracalną, zgodnie z zasadą, że powiązania są możliwością, a nie regułą wbudowaną. |
-| Orkiestracja równoległej pracy modeli i agentów | Zakresy Akcje (5.3), Zachowanie modeli (5.4), Tożsamość modeli (5.5) oraz Execution Loop Window (5.15) obejmują wprost mechanizmy środowiska MultitaskingAI: role, silnik kolejek, Subagent Network, równoległość zadań, politykę ponowień i punkty zatwierdzeń. |
+| Orkiestracja równoległej pracy modeli i agentów | Zakresy Akcje (5.3), Zachowanie modeli (5.4), Tożsamość modeli (5.5) oraz Execution Loop Window (5.15) obejmują wprost mechanizmy środowiska MultitaskingAI: role, wykonawca kolejek, Subagent Network, równoległość zadań, politykę ponowień i punkty zatwierdzeń. |
 
 ---
 
@@ -927,4 +927,4 @@ Scenariusze przedstawiono jako ponumerowane mini-przepływy ilustrujące użycie
 
 ---
 *Danaco Console — AI Workspace OS · v2.0*
-*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](LICENSE). Kontakt: support@danaco-group.pl*
+*© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — [LICENSE](../LICENSE.md). Kontakt: support@danaco-group.pl*

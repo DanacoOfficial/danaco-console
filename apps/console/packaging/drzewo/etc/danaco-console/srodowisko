@@ -3,23 +3,23 @@
 # rozwijania powłoki. Po zmianie: systemctl restart danaco-console
 #
 # Wartości wpisane w jednostce (nasłuch 127.0.0.1:17870, wymóg logowania,
-# katalog danych, katalog interfejsu, plik klucza sejfu) obowiązują bez tego
+# katalog danych, katalog interfejsu, plik klucza szyfrowania) obowiązują bez tego
 # pliku. Wpis tutaj je nadpisuje.
 
 # ── Nasłuch ──────────────────────────────────────────────────────────────────
 # Rozstrzygnięcie 29: rdzeń stoi na pętli zwrotnej, a na świat wystawia go Caddy
 # jako console.danaco-group.pl:443. Inny adres tylko wraz z odpowiednim wpisem
-# w Caddyfile; DANACO_WSZYSTKIE_INTERFEJSY=1 wystawiłoby rdzeń bez Caddy.
+# w Caddyfile; DANACO_ALL_INTERFACES=true wystawiłoby rdzeń bez Caddy.
 # DANACO_PORT=17870
-# DANACO_ADRES=127.0.0.1
+# DANACO_ADDRESS=127.0.0.1
 
 # ── Warstwa TLS ──────────────────────────────────────────────────────────────
 # Przy wdrożeniu z rozstrzygnięcia 29 TLS kończy się na Caddy (ACME) i te
 # zmienne zostają puste. Wskazanie OBU plików przełącza gniazdo rdzenia na wss.
 # Wskazanie jednego zatrzymuje start — cicha praca otwartym tekstem po wskazaniu
 # certyfikatu byłaby zejściem poniżej wskazania. Pliki czytelne dla konta usługi.
-# DANACO_TLS_CERTYFIKAT=/etc/danaco-console/tls/serwer.crt
-# DANACO_TLS_KLUCZ=/etc/danaco-console/tls/serwer.key
+# DANACO_TLS_CERTIFICATE=/etc/danaco-console/tls/serwer.crt
+# DANACO_TLS_KEY=/etc/danaco-console/tls/serwer.key
 
 # ── Wymóg logowania ──────────────────────────────────────────────────────────
 # Jednostka ustawia DANACO_LOGIN_REQUIRED=true i ten wpis MUSI zostać: bez
@@ -32,12 +32,12 @@ DANACO_LOGIN_REQUIRED=true
 # ── Sekret nawiązania gniazda ────────────────────────────────────────────────
 # Rdzeń porównuje wartość z parametrem `sekret` adresu gniazda albo nagłówkiem
 # X-Danaco-Sekret. Przy wdrożeniu serwerowym sekret podaje klient w adresie —
-# powłoka bierze go ze zmiennej DANACO_SEKRET_NAWIAZANIA na urządzeniu Operatora.
+# powłoka bierze go ze zmiennej DANACO_HANDSHAKE_SECRET na urządzeniu Operatora.
 # Puste = bez sprawdzenia.
-# DANACO_SEKRET_NAWIAZANIA=
+# DANACO_HANDSHAKE_SECRET=
 
-# ── Sejf poświadczeń ─────────────────────────────────────────────────────────
-# Plik klucza pieczętującego sejf: 32 bajty albo 64 znaki szesnastkowe, prawa
+# ── Magazyn poświadczeń ─────────────────────────────────────────────────────
+# Plik klucza szyfrującego magazyn poświadczeń: 32 bajty albo 64 znaki szesnastkowe, prawa
 # 0400, właściciel danaco-console. Jednostka wskazuje go sama, a postinst zakłada
 # brakujący. Inna ścieżka — wyłącznie poza katalogiem danych.
 # DANACO_ENCRYPTION_KEY=/etc/danaco-console/sejf.klucz
@@ -49,22 +49,33 @@ DANACO_LOGIN_REQUIRED=true
 # równy Host przechodzi bez wzorca; powłoka Windows przedstawia się
 # tauri.localhost, które jest pochodzeniem własnym. Wpis jest potrzebny dopiero
 # dla strony podawanej spod innej nazwy niż rdzeń.
-# DANACO_POCHODZENIA=https://konsola.firma.pl
+# DANACO_ORIGINS=https://konsola.firma.pl
 
 # ── Konto nadawcze platformy ─────────────────────────────────────────────────
 # Nim idą dwa listy systemowe: potwierdzenie adresu przy rejestracji i droga
 # odzyskania konta. To NIE jest skrzynka Operatora. Brak tych wartości nie
 # wstrzymuje startu — wstrzymuje wyłącznie rejestrację, odmową nazywającą brak.
-# DANACO_NADAWCA_HOST=smtp.firma.pl
+# DANACO_SENDER_HOST=smtp.firma.pl
 # DANACO_SENDER_PORT=587
-# DANACO_NADAWCA_UZYTKOWNIK=konsola@firma.pl
-# DANACO_NADAWCA_SEKRET=
-# DANACO_NADAWCA_ADRES=konsola@firma.pl
-# DANACO_NADAWCA_NAZWA=Danaco Console
+# DANACO_SENDER_USER=konsola@firma.pl
+# DANACO_SENDER_SECRET=
+# DANACO_SENDER_ADDRESS=konsola@firma.pl
+# DANACO_SENDER_NAME=Danaco Console
 # Zejście do rozmowy otwartym tekstem dla przekaźnika na tej samej maszynie:
-# DANACO_NADAWCA_STARTTLS=nie
+# DANACO_SENDER_STARTTLS=false
+
+# ── Poczta Operatora ─────────────────────────────────────────────────────────
+# Skrzynka IMAP/SMTP na porcie nieszyfrowanym musi podnieść połączenie
+# STARTTLS-em; domyślnie brak STARTTLS jest błędem. 1 dopuszcza jawny tekst dla
+# WSZYSTKICH skrzynek (login i listy idą otwartym tekstem) — tylko dla serwera
+# poczty w zaufanej sieci. Host pętli zwrotnej jest zwolniony bez tej zmiennej.
+# DANACO_MAIL_PLAINTEXT=1
 
 # ── Arsenał mowy i modeli ────────────────────────────────────────────────────
-# Katalogi, w które skrypt arsenału kładzie wagi modelu i środowisko mowy.
-# DANACO_KATALOG_MODELI=/opt/danaco-arsenal/modele-mowy
-# DANACO_SRODOWISKO_MOWY=/opt/danaco-arsenal/mowa
+# Zmienne DANACO_MODEL_DIR i DANACO_SPEECH_ENV (domyślnie
+# /opt/danaco-arsenal/modele-mowy i /opt/danaco-arsenal/mowa) czyta wyłącznie
+# skrypt arsenału, uruchamiany z ręki przez sudo — ani rdzeń, ani ten plik ich
+# nie czytają, więc wpis tutaj niczego nie zmienia. Przy innym położeniu ustaw je
+# w wywołaniu skryptu (sudo env DANACO_MODEL_DIR=… arsenal-serwera.sh postaw),
+# a rdzeniowi wskaż katalog wag i interpreter ustawieniami, których nazwy skrypt
+# wypisuje po postawieniu.

@@ -32,10 +32,10 @@ func (a *adapterWiedzy) SzukajObrazu(ctx context.Context,
 	}
 
 	ustawienia := a.ustawienia(ctx)
-	silnik := wiedza.NowySilnikObrazu(a.uruchamiacz, a.katalogDanych).
+	usluga := wiedza.NowaUslugaObrazu(a.launcher, a.katalogDanych).
 		ZUstawieniami(ustawienia).ZeSkladnica(a.skladnica)
 	okno, zasady, obszar := a.zasiegPlatformy(ctx)
-	if err := silnik.Gotowy(ctx, okno, zasady, obszar, wiedza.LimitOsiObrazu); err != nil {
+	if err := usluga.Gotowy(ctx, okno, zasady, obszar, wiedza.LimitOsiObrazu); err != nil {
 		return shared.KnowledgeImageSearchResponse{}, bladWiedzy(err)
 	}
 
@@ -48,7 +48,7 @@ func (a *adapterWiedzy) SzukajObrazu(ctx context.Context,
 			"(GranicaObrazow) — biblioteka niesie więcej obrazów niż to weszło do porównania",
 			wiedza.GranicaObrazow)
 	}
-	model := silnik.Model()
+	model := usluga.Model()
 	if len(obrazy) == 0 {
 		zero := 0
 		return shared.KnowledgeImageSearchResponse{
@@ -61,7 +61,7 @@ func (a *adapterWiedzy) SzukajObrazu(ctx context.Context,
 	for i, obraz := range obrazy {
 		sciezki[i] = obraz.Sciezka
 	}
-	oceny, _, err := silnik.Dopasuj(ctx, okno, zasady, obszar, pytanie, sciezki,
+	oceny, _, err := usluga.Dopasuj(ctx, okno, zasady, obszar, pytanie, sciezki,
 		wiedza.LimitOsiObrazu)
 	if errors.Is(err, dane.ErrKolizjaWiersza) {
 		return shared.KnowledgeImageSearchResponse{}, odmowaWiedzy(shared.ErrorCodeConflict, err.Error())

@@ -33,8 +33,8 @@ type adapterAsystenta struct {
 	nadajnik Nadajnik
 	// mowa rozpoznaje nagranie, gdy Operator nie dosłał tekstu, zależność opcjonalna widziana portem.
 	mowa Mowa
-	// mosty składają konfigurację MCP okna, którym model zlecenia dostaje sterowanie platformą.
-	mosty *mostyOkna
+	// serweryMcp składają konfigurację MCP okna, którym model zlecenia dostaje sterowanie platformą.
+	serweryMcp *serweryMcpOkna
 	// zycie jest kontekstem rdzenia, nie połączenia — tura biegnie dłużej niż komenda i jej nie przerywa.
 	zycie context.Context
 	// biegi wiążą kod zlecenia z przerwaniem tury, sterowanie zmienia biegnącą turę, nie sam wiersz.
@@ -50,7 +50,7 @@ func nowyAdapterAsystenta(repozytorium dane.RepozytoriumAsystenta) *adapterAsyst
 	return &adapterAsystenta{repozytorium: repozytorium}
 }
 
-// ZMowa podpina silnik rozpoznawania mowy. Bez niego moduł przyjmuje nagranie bez transkrypcji tekstowej.
+// ZMowa podpina usługę rozpoznawania mowy. Bez niej moduł przyjmuje nagranie bez transkrypcji tekstowej.
 func (a *adapterAsystenta) ZMowa(m Mowa) *adapterAsystenta {
 	// Montaż podaje tu wskaźnik, a wskaźnik nil schowany w interfejsie nie jest nil dla porównania.
 	if m == nil {
@@ -63,7 +63,7 @@ func (a *adapterAsystenta) ZMowa(m Mowa) *adapterAsystenta {
 	return a
 }
 
-// rozpoznajNagranie zamienia nagranie na tekst silnikiem mowy, wedle trzech wyników speech.transcribe.
+// rozpoznajNagranie zamienia nagranie na tekst usługą mowy, wedle trzech wyników speech.transcribe.
 func (a *adapterAsystenta) rozpoznajNagranie(ctx context.Context, odnosnik string) (string, error) {
 	wynik, err := a.mowa.Przepisz(ctx, shared.SpeechTranscribeRequest{AudioRef: odnosnik})
 	if err != nil {
@@ -96,7 +96,7 @@ func (a *adapterAsystenta) PolecenieGlosowe(ctx context.Context,
 			"żądanie bez transkrypcji i bez odnośnika do nagrania")
 	}
 
-	// Przez silnik idzie samo nagranie — tekst Operatora ma pierwszeństwo i nie idzie przez nie ponownie.
+	// Przez usługę idzie samo nagranie — tekst Operatora ma pierwszeństwo i nie idzie przez nią ponownie.
 	if transkrypcja == "" && a.mowa != nil {
 		rozpoznana, err := a.rozpoznajNagranie(ctx, *nagranie)
 		if err != nil {

@@ -1,5 +1,5 @@
 // Plik prowadzi obszar automatyk modułu Automations: definicję automatyki wraz z kontraktem obszaru; kroki, harmonogram,
-// przebiegi i kolejka leżą w osobnych plikach jednego repozytorium, a silnika wykonania kroków tu nie ma.
+// przebiegi i kolejka leżą w osobnych plikach jednego repozytorium, a wykonawcy kroków tu nie ma.
 package dane
 
 import (

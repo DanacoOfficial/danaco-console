@@ -63,7 +63,7 @@ type Studio interface {
 	ScalGalezie(ctx context.Context, z shared.StudioBranchMergeRequest) (shared.StudioBranchMergeResponse, error)
 	UtworzOdwolanieWersji(ctx context.Context, z shared.StudioVersionReferenceCreateRequest) (shared.StudioVersionReferenceCreateResponse, error)
 
-	// Wydawanie pracy na zewnątrz (`adapter_modul_studio_wydanie.go`).
+	// Wydawanie pracy na zewnątrz (`adapter_studio_export.go`).
 	WydajRepozytorium(ctx context.Context, z shared.StudioRepositoryExportRequest) (shared.StudioRepositoryExportResponse, error)
 	WydajPaczke(ctx context.Context, z shared.StudioPackageExportRequest) (shared.StudioPackageExportResponse, error)
 	WydajRaportRoznicy(ctx context.Context, z shared.StudioDiffReportExportRequest) (shared.StudioDiffReportExportResponse, error)

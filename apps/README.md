@@ -9,7 +9,7 @@ Budowa wydania (`deploy/steps/build`), sesje rozwoju.
 ## Wykaz
 | Plik/katalog | Rola | Kto tworzy | Trwały |
 |---|---|---|---|
-| `README.md` | ten opis | Danaco Agent (G3) | tak |
+| `README.md` | ten opis | Danaco Agent | tak |
 | `console/` | produkt `console`: `.env.example`, `.gitignore`, `design/`, `desktop/`, `go.mod`, `go.sum`, `instalator/`, `klient/` (Danaco Console — klient: okno drogi wejscia, warstwa polaczenia i warstwa protokolu (package.json)), `packaging/`, `pomocniki/`, `scripts/` … | sesje rozwoju | tak |
 
 ## Sprzątanie

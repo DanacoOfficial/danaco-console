@@ -49,7 +49,7 @@ func (e *emiter) ustawienie(ctx context.Context, zmiana shared.ChangeKind, w sha
 	e.wyslijDoKonta(ctx, shared.EventConfigChanged, idSesji, shared.ConfigChangedEvent{Change: zmiana, Entry: w})
 }
 
-// kolejka rozgłasza zmianę kolejki jednego silnika pętli wraz z rodzajem zmiany do konta wołającego, bez sprawcy wywołania.
+// kolejka rozgłasza zmianę kolejki jednego wykonawcy pętli wraz z rodzajem zmiany do konta wołającego, bez sprawcy wywołania.
 func (e *emiter) kolejka(ctx context.Context, zmiana shared.ChangeKind, k shared.Queue) {
 	e.wyslijDoKonta(ctx, shared.EventQueueChanged, k.SessionId, shared.QueueChangedEvent{Change: zmiana, Queue: k})
 }

@@ -125,12 +125,12 @@ func (a *adapterTlumaczenia) WczytajDokument(ctx context.Context,
 func (a *adapterTlumaczenia) rozpoznajPismoDokumentu(ctx context.Context,
 	sciezka string) (string, error) {
 
-	if a.uruchamiacz == nil {
+	if a.launcher == nil {
 		return "", bladWskazaniaTlumaczenia(
 			"rozpoznanie pisma wymaga wpiętego portu uruchamiania procesów, którego serwer nie ma")
 	}
 	okno, zasady, obszar := a.zasiegProgramowTlumaczenia(ctx)
-	wynik, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, okno, zasady, obszar,
+	wynik, err := zewnetrzne.Wolaj(ctx, a.launcher, okno, zasady, obszar,
 		narzedzieTesseract, []string{sciezka, "stdout", "-l", jezykRozpoznaniaDomyslny},
 		katalogPracySyntezy(obszar), granicaRozpoznaniaPisma)
 	if err != nil {

@@ -191,7 +191,7 @@ function wybranaArchitektura() {
 }
 
 /* Rady dobrane do powodu odmowy. Rada z katalogu treści mówi o ponownym
-   uruchomieniu i o uprawnieniach administratora — dla braku mostu, braku
+   uruchomieniu i o uprawnieniach administratora — dla braku obiektu globalnego powłoki, braku
    katalogu i milczącego kanału nie jest prawdą, a rada nieprawdziwa jest
    gorsza niż jej brak. */
 var RADY = {
@@ -201,6 +201,8 @@ var RADY = {
   'odpowiedz-serwera': 'Uzyskaj poświadczenia dostępu do kanału wydań albo skontaktuj się '
     + 'z administratorem serwera wdrożenia, a następnie uruchom instalację ponownie.',
   'polaczenie-przerwane': 'Sprawdź połączenie z internetem i uruchom instalację ponownie.',
+  'plik-ponad-pulap': 'Serwer oddał plik większy, niż przewiduje wydanie. Uruchom instalację '
+    + 'ponownie; jeżeli sytuacja się powtórzy, skontaktuj się z administratorem serwera wdrożenia.',
   'suma-niezgodna': 'Uruchom instalację ponownie. Jeżeli suma znów się nie zgodzi, pobierz '
     + 'instalator z kanału wydań na nowo.',
   'wydanie-nieopublikowane': 'Wróć do kroku trzeciego i wybierz wersję opublikowaną w kanale wydań.',
@@ -241,7 +243,13 @@ function przebiegKroku5(bieg) {
     return;
   }
   if (stanKanalu && stanKanalu.odmowa) {
-    odmowaKroku5(bieg, stanKanalu.odmowa.powod, stanKanalu.odmowa.zdanie);
+    var odmowaKanalu = stanKanalu.odmowa;
+    /* Odmowa z chwili otwarcia okna jest pokazana raz. Zostawiona w pamięci
+       odpowiadałaby na każde „Spróbuj ponownie", choć łącze mogło już wrócić, a
+       ponowienie, które niczego nie sprawdza, jest tylko napisem. Następne
+       wejście w krok idzie wprost do pobrania i jego własnej odmowy. */
+    stanKanalu = null;
+    odmowaKroku5(bieg, odmowaKanalu.powod, odmowaKanalu.zdanie);
     return;
   }
 

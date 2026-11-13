@@ -1,8 +1,8 @@
 #!/bin/bash
-# deploy/steps/activate ETAP KATALOG_WYDANIA — aktywacja wydania na etapie (P11 grupa B).
+# deploy/steps/activate ETAP KATALOG_WYDANIA — aktywacja wydania na etapie.
 # Jednostki aplikacji są zainstalowane na serwerze poza repozytorium i wskazują
 # kod przez environments/<etap>/current, więc aktywacja nie instaluje jednostek, tylko restartuje te z UNITS_<etap>
-# i czeka, aż będą active. Silnik woła ten krok jako root po przełączeniu current.
+# i czeka, aż będą active. Wykonawca wydań woła ten krok jako root po przełączeniu current.
 set -euo pipefail
 ETAP=$1 WYDANIE=$2
 JEDNOSTKI=$(sed -n "s/^UNITS_${ETAP}=//p" "$WYDANIE/deploy/release.conf")

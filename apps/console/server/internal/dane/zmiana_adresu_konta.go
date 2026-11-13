@@ -42,13 +42,13 @@ type RepozytoriumZmianyAdresu interface {
 const (
 	kolumnyZmianyAdresu = `konto_id, adres_nowy, adres_poprzedni, skrot_kodu, skrot_wycofania,
 	                       wygasa_kod, wygasa_wycofanie, proby, zamkniete, utworzono,
-	                       COALESCE(zrodlo_ip, ), COALESCE(urzadzenie, )`
+	                       COALESCE(zrodlo_ip, ''), COALESCE(urzadzenie, '')`
 
 	wstawZmianeAdresu = `INSERT INTO zmiana_adresu_konta
 	                     (konto_id, adres_nowy, adres_poprzedni, skrot_kodu, skrot_wycofania,
 	                      wygasa_kod, wygasa_wycofanie, proby, zamkniete, utworzono,
 	                      zrodlo_ip, urzadzenie)
-	                     VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, NULLIF(?, ), NULLIF(?, ))`
+	                     VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, NULLIF(?, ''), NULLIF(?, ''))`
 
 	zamknijZmianyKonta = `UPDATE zmiana_adresu_konta SET zamkniete = 1
 	                      WHERE konto_id = ? AND zamkniete = 0`

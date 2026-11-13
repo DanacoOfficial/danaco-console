@@ -86,6 +86,6 @@ sw.node_tree.nodes['Background'].inputs['Color'].default_value=TLO
 sw.node_tree.nodes['Background'].inputs['Strength'].default_value=1.0
 sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'
 sc.frame_start=1; sc.frame_end=KL
-sc.render.filepath=f'/tmp/claude-1000/-home-ubuntu/797585e4-0f17-4f1a-a125-239f501741e7/scratchpad/b3d/kl-{motyw}-'
+sc.render.filepath=os.path.join(os.environ.get('DANACO_RENDER_DIR', '/tmp/danaco-render'), f'kl-{motyw}-')
 bpy.ops.render.render(animation=True)
 print('GOTOWE', motyw)

@@ -51,15 +51,9 @@ id_rsa*
 .DS_Store
 
 # --- danaco-console (reguły projektu, dotychczasowe) ---
-# Sekrety
-.env
-.env.local
-*.key
-*.pem
+# Sekrety, node_modules/ i dist/ pokrywa wzorzec powyżej.
 
-# Zależności i wytwory budowania
-node_modules/
-dist/
+# Wytwory budowania
 target/
 /apps/console/danaco-console
 /apps/console/danaco-console.exe
@@ -74,12 +68,6 @@ target/
 *.db
 *.db-shm
 *.db-wal
-*.log
-
-# Narzędzia systemowe
-.DS_Store
-__pycache__/
-*.pyc
 
 # Katalog roboczy sesji
 .claude/

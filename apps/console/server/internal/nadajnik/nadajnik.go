@@ -22,7 +22,7 @@ const limitRozmowy = 60 * time.Second
 
 // Nastawy opisują konto nadawcze platformy.
 //
-// `Sekret` przychodzi z sejfu poświadczeń i pakiet traktuje go jak nieprzezroczysty
+// `Sekret` przychodzi z magazynu poświadczeń i pakiet traktuje go jak nieprzezroczysty
 // napis: nie zapisuje go, nie loguje i nie umieszcza w treści listu.
 type Nastawy struct {
 	Host             string
@@ -110,14 +110,20 @@ func nadaj(n Nastawy, odbiorca string, dokument []byte) error {
 	defer func() { _ = rozmowa.Quit() }()
 
 	if n.SzyfrujStartTLS {
-		if czy, _ := rozmowa.Extension("STARTTLS"); czy {
-			nastawyTLS := &tls.Config{
-				ServerName:         n.Host,
-				InsecureSkipVerify: !n.WeryfikujTLS,
-			}
-			if err := rozmowa.StartTLS(nastawyTLS); err != nil {
-				return fmt.Errorf("serwer %s odrzucił podniesienie połączenia do TLS: %w", adres, err)
-			}
+		// Brak ogłoszonego STARTTLS przy żądanym szyfrowaniu to odmowa, nie ciche
+		// zejście na otwarty tekst: napastnik na drodze usuwa to ogłoszenie z
+		// odpowiedzi EHLO. Otwarty tekst Operator wybiera jawnie (SzyfrujStartTLS=false).
+		czy, _ := rozmowa.Extension("STARTTLS")
+		if !czy {
+			return fmt.Errorf("serwer %s nie ogłosił STARTTLS, a konto nadawcze żąda szyfrowania — "+
+				"list nie został nadany; otwarty tekst wybiera Operator jawnie, wyłączając szyfrowanie konta nadawczego", adres)
+		}
+		nastawyTLS := &tls.Config{
+			ServerName:         n.Host,
+			InsecureSkipVerify: !n.WeryfikujTLS,
+		}
+		if err := rozmowa.StartTLS(nastawyTLS); err != nil {
+			return fmt.Errorf("serwer %s odrzucił podniesienie połączenia do TLS: %w", adres, err)
 		}
 	}
 
@@ -171,10 +177,32 @@ func sposobUwierzytelnienia(n Nastawy, mechanizmy string) smtp.Auth {
 		return smtp.PlainAuth("", n.Uzytkownik, n.Sekret, n.Host)
 	}
 	if strings.Contains(mechanizmy, "LOGIN") && n.SzyfrujStartTLS {
-		return smtp.PlainAuth("", n.Uzytkownik, n.Sekret, n.Host)
+		return &uwierzytelnienieLogin{uzytkownik: n.Uzytkownik, sekret: n.Sekret}
 	}
 	if strings.Contains(mechanizmy, "CRAM-MD5") {
 		return smtp.CRAMMD5Auth(n.Uzytkownik, n.Sekret)
 	}
 	return nil
+}
+
+// uwierzytelnienieLogin jest mechanizmem AUTH LOGIN (nieobecnym w bibliotece
+// standardowej) dla serwerów, które ogłaszają tylko jego. Idzie wyłącznie po
+// podniesieniu połączenia do TLS, tak samo jak PLAIN.
+type uwierzytelnienieLogin struct{ uzytkownik, sekret string }
+
+func (u *uwierzytelnienieLogin) Start(*smtp.ServerInfo) (string, []byte, error) {
+	return "LOGIN", nil, nil
+}
+
+func (u *uwierzytelnienieLogin) Next(wyzwanie []byte, dalej bool) ([]byte, error) {
+	if !dalej {
+		return nil, nil
+	}
+	switch strings.ToLower(strings.TrimSpace(string(wyzwanie))) {
+	case "username:", "user name:":
+		return []byte(u.uzytkownik), nil
+	case "password:":
+		return []byte(u.sekret), nil
+	}
+	return nil, fmt.Errorf("nieznane wyzwanie AUTH LOGIN %q", wyzwanie)
 }

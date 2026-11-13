@@ -1,6 +1,6 @@
 package session
 
-// Polecenie opisuje uruchomienie procesu okna, oddzielając wspólny kształt danych startowych od budowy wiersza poleceń wykonywanej przez warstwę kanału poprzez port Uruchamiacz.
+// Polecenie opisuje uruchomienie procesu okna, oddzielając wspólny kształt danych startowych od budowy wiersza poleceń wykonywanej przez warstwę kanału poprzez port Launcher.
 type Polecenie struct {
 	// Program — plik wykonywalny.
 	Program string

@@ -16,8 +16,8 @@ import (
 	"danacoconsole/shared"
 )
 
-// narzedzieSyntezyMowy — silnik mowy arsenału serwera, deklarowany w
-// sondzie zależności `zaleznosci_zewnetrzne.go`.
+// narzedzieSyntezyMowy — program syntezy mowy arsenału serwera, deklarowany w
+// sondzie zależności `external_dependencies.go`.
 var narzedzieSyntezyMowy = zewnetrzne.Narzedzie{
 	Nazwa: "eSpeak NG", Program: "espeak-ng", Pakiet: "espeak-ng", Nexus: "espeak-ng",
 }
@@ -26,10 +26,10 @@ const (
 	// granicaSyntezyMowy — odczyt całej debaty bywa długi, ale nie godzinny;
 	// przekroczenie granicy znaczy proces, który utknął.
 	granicaSyntezyMowy = 10 * time.Minute
-	// glosDomyslnyOdsluchu — głos silnika eSpeak NG użyty tam, gdzie Operator
+	// glosDomyslnyOdsluchu — głos programu eSpeak NG użyty tam, gdzie Operator
 	// nie wskazał głosu własnego dla uczestnika.
 	glosDomyslnyOdsluchu = "pl"
-	// czestotliwoscOdsluchu — próbkowanie, w którym silnik eSpeak NG zapisuje
+	// czestotliwoscOdsluchu — próbkowanie, w którym program eSpeak NG zapisuje
 	// nagranie wyjściowe formatu WAV.
 	czestotliwoscOdsluchu = 22050
 )
@@ -44,8 +44,8 @@ func (a *adapterDebaty) Odsluch(ctx context.Context,
 		return shared.RoundtableSpeechSynthesizeResponse{},
 			bladWskazaniaDebaty("komenda bez wskazania okna debaty")
 	}
-	if a.uruchamiacz == nil {
-		return shared.RoundtableSpeechSynthesizeResponse{}, odmowaBrakuUruchamiacza()
+	if a.launcher == nil {
+		return shared.RoundtableSpeechSynthesizeResponse{}, odmowaBrakuLauncher()
 	}
 
 	glosy := map[string]string{}
@@ -92,7 +92,7 @@ func (a *adapterDebaty) Odsluch(ctx context.Context,
 		tresc := podpis(podpisy, wypowiedz.Uczestnik) + ". " + strings.TrimSpace(wypowiedz.Tresc)
 
 		plik := filepath.Join(katalog, "glos-"+itoa(numer)+".wav")
-		if _, err := zewnetrzne.Wolaj(ctx, a.uruchamiacz, oknoZasiegu, zasady, obszar,
+		if _, err := zewnetrzne.Wolaj(ctx, a.launcher, oknoZasiegu, zasady, obszar,
 			narzedzieSyntezyMowy, []string{"-v", glos, "-w", plik, tresc}, katalog,
 			granicaSyntezyMowy); err != nil {
 			return shared.RoundtableSpeechSynthesizeResponse{}, odmowaSyntezyMowy(err)
@@ -134,7 +134,7 @@ func probkiZPliku(bajty []byte) []byte {
 }
 
 // nagranieZProbek zakłada nagłówek RIFF/WAVE nad złożonymi próbkami.
-// Zapis jest szesnastobitowy, jednokanałowy — tak zapisuje silnik mowy.
+// Zapis jest szesnastobitowy, jednokanałowy — tak zapisuje program syntezy mowy.
 func nagranieZProbek(probki []byte) []byte {
 	const bitowNaProbke = 16
 	const kanalow = 1

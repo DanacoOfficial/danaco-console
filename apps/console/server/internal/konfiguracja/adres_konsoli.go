@@ -14,9 +14,9 @@ import (
 // Adres stoi tu, a nie w pliku środowiska, z tego samego powodu co konto
 // nadawcze (`konto_nadawcze.go`): bez niego przycisk w liście aktywacji nie
 // prowadzi nigdzie, a świeża instalacja miałaby to naprawiać czynnością
-// wdrożeniową. Zmienna `DANACO_ADRES_KONSOLI` tę wartość nadpisuje.
+// wdrożeniową. Zmienna `DANACO_CONSOLE_ADDRESS` tę wartość nadpisuje.
 //
-// To NIE jest adres nasłuchu rdzenia — `DANACO_ADRES` niesie gniazdo, na którym
+// To NIE jest adres nasłuchu rdzenia — `DANACO_ADDRESS` niesie gniazdo, na którym
 // rdzeń słucha, i bywa adresem pętli zwrotnej. Odsyłacz w liście musi działać
 // z maszyny Operatora, nie z maszyny wdrożenia.
 const AdresKonsoliDomyslny = "https://console.danaco-group.pl"

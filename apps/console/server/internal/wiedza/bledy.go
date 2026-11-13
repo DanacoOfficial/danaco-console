@@ -1,4 +1,4 @@
-// Brak silnika osadzeń kończy się odmową nazywającą brak, a nie cichym zejściem
+// Brak usługi osadzeń kończy się odmową nazywającą brak, a nie cichym zejściem
 // na wyszukiwanie po słowach (`library.file.search`). Treść odmowy niesie trzy
 // człony: czego nie ma, ile to waży, i co zrobić, żeby było.
 package wiedza
@@ -16,32 +16,32 @@ const (
 	// nie da się w niej przygotować.
 	brakModelu = "model"
 	// brakWagStojacych — w katalogu wskazanym nastawą model leży, ale nie da
-	// się na nim postawić silnika osadzeń.
+	// się na nim postawić usługi osadzeń.
 	brakWagStojacych = "wagi"
 	// BrakInterpretera — nie udało się w ogóle uruchomić samego interpretera
 	// Pythona na tej maszynie roboczej.
 	BrakInterpretera = "interpreter"
 )
 
-// Silniki pakietu. Wartość pusta znaczy silnik osadzeń — pierwszy i jedyny
+// Uslugi pakietu. Wartość pusta znaczy usługę osadzeń — pierwszą i jedyną
 // przez cały czas, gdy pakiet miał jeden model, więc odmowy składane bez tego
 // pola mówią dalej to samo, co mówiły.
 const (
-	// SilnikDlaPrzesiewu — krzyżowy koder drugiego przebiegu wyszukiwania,
+	// UslugaDlaPrzesiewu — krzyżowy koder drugiego przebiegu wyszukiwania,
 	// zdefiniowany w pliku przesiew.go.
-	SilnikDlaPrzesiewu = "przesiew"
-	// SilnikDlaObrazu — model dwuwieżowy osi obrazu, zdefiniowany w pliku
+	UslugaDlaPrzesiewu = "przesiew"
+	// UslugaDlaObrazu — model dwuwieżowy osi obrazu, zdefiniowany w pliku
 	// obraz.go tego samego pakietu wiedzy.
-	SilnikDlaObrazu = "obraz"
+	UslugaDlaObrazu = "obraz"
 )
 
-// BrakSilnika mówi, że wskaźnika znaczenia nie ma czym zbudować ani przeszukać.
+// BrakUslugi mówi, że wskaźnika znaczenia nie ma czym zbudować ani przeszukać.
 // Osobny typ, tak samo jak `zewnetrzne.BrakNarzedzia`: adapter rozpoznaje go
 // i znakuje jako niedostępność zaplecza, a nie jako usterkę wewnętrzną.
-type BrakSilnika struct {
-	// Silnik — który z trzech silników pakietu odmówił. Puste znaczy silnik
+type BrakUslugi struct {
+	// Usluga — która z trzech usług pakietu odmówiła. Puste znaczy usługę
 	// osadzeń.
-	Silnik string
+	Usluga string
 	// Rodzaj — jedna ze stałych wyżej.
 	Rodzaj string
 	// Model — nazwa modelu, którego dotyczy brak.
@@ -54,7 +54,7 @@ type BrakSilnika struct {
 
 // Error składa trzyczłonową odmowę: czego nie ma, ile to waży, i co dokładnie
 // zrobić, żeby to naprawić.
-func (b *BrakSilnika) Error() string {
+func (b *BrakUslugi) Error() string {
 	zdanie := strings.Builder{}
 	zdanie.WriteString("wskaźnik znaczenia: ")
 	zdanie.WriteString(b.opisBraku())
@@ -68,14 +68,14 @@ func (b *BrakSilnika) Error() string {
 
 // opisSkutku mówi, czego wobec tego nie będzie — i dlaczego rdzeń nie podstawia
 // w to miejsce niczego innego.
-func (b *BrakSilnika) opisSkutku() string {
-	switch b.Silnik {
-	case SilnikDlaPrzesiewu:
+func (b *BrakUslugi) opisSkutku() string {
+	switch b.Usluga {
+	case UslugaDlaPrzesiewu:
 		return "; przesiewu nie da się wykonać bez krzyżowego kodera, " +
 			"a serwer nie odda po cichu kolejności z pierwszego przebiegu — " +
 			"wołający prosił o kolejność ułożoną NA NOWO i dostałby tę samą, " +
 			"którą miał bez pytania"
-	case SilnikDlaObrazu:
+	case UslugaDlaObrazu:
 		return "; osi obrazu nie da się wykonać bez modelu wiążącego obraz ze zdaniem, " +
 			"a serwer nie zejdzie po cichu na dopasowanie NAZW plików — " +
 			"wołający prosił o to, co na obrazie widać, a nie o to, jak plik nazwano"
@@ -88,8 +88,8 @@ func (b *BrakSilnika) opisSkutku() string {
 
 // opisBraku nazywa brak wraz z wagą tego, czego brakuje, do dociągnięcia
 // z sieci albo z dysku lokalnego.
-func (b *BrakSilnika) opisBraku() string {
-	if b.Silnik != "" {
+func (b *BrakUslugi) opisBraku() string {
+	if b.Usluga != "" {
 		return b.opisBrakuDolozonego()
 	}
 	switch b.Rodzaj {
@@ -113,7 +113,7 @@ func (b *BrakSilnika) opisBraku() string {
 
 // opisWagi oddaje wagę słowami. Wartość niedodatnia znaczy „waga nieznana"
 // i wtedy żadna liczba nie wchodzi do zdania.
-func (b *BrakSilnika) opisWagi() string {
+func (b *BrakUslugi) opisWagi() string {
 	if b.WagaMb <= 0 {
 		return "waga nieznana"
 	}
@@ -123,10 +123,10 @@ func (b *BrakSilnika) opisWagi() string {
 	return "około " + liczba(b.WagaMb) + " MB"
 }
 
-// opisBrakuDolozonego nazywa brak dwóch silników dołożonych do osadzarki.
+// opisBrakuDolozonego nazywa brak dwóch usług dołożonych do osadzarki.
 // Jedna droga dla obu, bo różnią się wyłącznie nazwą zdolności i wykazem
 // bibliotek — a te podaje `opisZdolnosci` i `opisPakietow`.
-func (b *BrakSilnika) opisBrakuDolozonego() string {
+func (b *BrakUslugi) opisBrakuDolozonego() string {
 	switch b.Rodzaj {
 	case brakBiblioteki:
 		return "na tej maszynie nie ma bibliotek, którymi liczy się " + b.opisZdolnosci() +
@@ -149,8 +149,8 @@ func (b *BrakSilnika) opisBrakuDolozonego() string {
 
 // opisZdolnosci nazywa rzecz, której Operator nie dostanie — dopełniaczem, bo
 // wchodzi w środek zdania.
-func (b *BrakSilnika) opisZdolnosci() string {
-	if b.Silnik == SilnikDlaObrazu {
+func (b *BrakUslugi) opisZdolnosci() string {
+	if b.Usluga == UslugaDlaObrazu {
 		return "oś obrazu"
 	}
 	return "przesiew wyników"
@@ -158,33 +158,33 @@ func (b *BrakSilnika) opisZdolnosci() string {
 
 // opisPakietow wymienia biblioteki, których brakuje — nazwami, którymi się je
 // instaluje, a nie opisowo.
-func (b *BrakSilnika) opisPakietow() string {
-	if b.Silnik == SilnikDlaObrazu {
+func (b *BrakUslugi) opisPakietow() string {
+	if b.Usluga == UslugaDlaObrazu {
 		return "`torch`, `transformers` i `pillow`"
 	}
 	return "`torch` i `transformers`"
 }
 
-// kluczKatalogu oddaje nazwę ustawienia wskazującego katalog wag tego
-// silnika, w którym leżą pliki modeli.
-func (b *BrakSilnika) kluczKatalogu() string {
-	switch b.Silnik {
-	case SilnikDlaPrzesiewu:
+// kluczKatalogu oddaje nazwę ustawienia wskazującego katalog wag tej
+// usługi, w którym leżą pliki modeli.
+func (b *BrakUslugi) kluczKatalogu() string {
+	switch b.Usluga {
+	case UslugaDlaPrzesiewu:
 		return KluczKatalogPrzesiewu
-	case SilnikDlaObrazu:
+	case UslugaDlaObrazu:
 		return KluczKatalogObrazu
 	default:
 		return KluczKatalogModeli
 	}
 }
 
-// kluczModelu oddaje nazwę ustawienia wskazującego model tego silnika,
+// kluczModelu oddaje nazwę ustawienia wskazującego model tej usługi,
 // którego dotyczy zgłoszony brak wag.
-func (b *BrakSilnika) kluczModelu() string {
-	switch b.Silnik {
-	case SilnikDlaPrzesiewu:
+func (b *BrakUslugi) kluczModelu() string {
+	switch b.Usluga {
+	case UslugaDlaPrzesiewu:
 		return KluczModelPrzesiewu
-	case SilnikDlaObrazu:
+	case UslugaDlaObrazu:
 		return KluczModelObrazu
 	default:
 		return KluczModel
@@ -193,8 +193,8 @@ func (b *BrakSilnika) kluczModelu() string {
 
 // opisNaprawy mówi, co dokładnie zrobić — z nazwą pakietu do zainstalowania
 // i nazwą ustawienia do poprawienia.
-func (b *BrakSilnika) opisNaprawy() string {
-	if b.Silnik != "" {
+func (b *BrakUslugi) opisNaprawy() string {
+	if b.Usluga != "" {
 		return b.opisNaprawyDolozonej()
 	}
 	switch b.Rodzaj {
@@ -211,13 +211,14 @@ func (b *BrakSilnika) opisNaprawy() string {
 	default:
 		return "instalacja serwera jest niepełna — w interpreterze wskazanym " +
 			"ustawieniem `" + KluczProgram + "` brakuje biblioteki `fastembed` " +
-			"(pusta wartość znaczy `python3` ze ścieżki wyszukiwania systemu)"
+			"(pusta wartość znaczy `python3` ze ścieżki wyszukiwania systemu); " +
+			"wykonać `pip install fastembed` dla tego interpretera"
 	}
 }
 
-// opisNaprawyDolozonej mówi, co zrobić, żeby dołożony silnik ruszył. Trzy
+// opisNaprawyDolozonej mówi, co zrobić, żeby dołożona usługa ruszyła. Trzy
 // drogi, bo trzy różne przyczyny: brak wag, wagi nieczytelne, brak bibliotek.
-func (b *BrakSilnika) opisNaprawyDolozonej() string {
+func (b *BrakUslugi) opisNaprawyDolozonej() string {
 	switch b.Rodzaj {
 	case brakModelu:
 		return "dać maszynie dostęp do sieci przy pierwszym użyciu albo przenieść " +
@@ -238,8 +239,8 @@ func (b *BrakSilnika) opisNaprawyDolozonej() string {
 
 // pakietyDoInstalacji wymienia pakiety w postaci, w której idą do polecenia
 // instalacji — bez znaków wyróżnienia, bo wchodzą do polecenia, nie do zdania.
-func (b *BrakSilnika) pakietyDoInstalacji() string {
-	if b.Silnik == SilnikDlaObrazu {
+func (b *BrakUslugi) pakietyDoInstalacji() string {
+	if b.Usluga == UslugaDlaObrazu {
 		return "torch transformers pillow"
 	}
 	return "torch transformers"

@@ -25,13 +25,13 @@ import (
 // pomiarem, który mówi prawdę, jest zmontowany rejestr.
 
 // granicaKomendySprawdzianu jest granicą czasu JEDNEGO wywołania komendy przez
-// uprząż sprawdzianu. Wypada wyłącznie wtedy, gdy rdzeń zwisł — nigdy wtedy,
+// test runner sprawdzianu. Wypada wyłącznie wtedy, gdy rdzeń zwisł — nigdy wtedy,
 // gdy komenda po prostu długo pracuje.
 //
 // Wartość wychodzi z granicy warstwy, nie z czasu pomiaru. Najdłuższa czynność
-// mierzona uprzężą jest czynnością skanera i sama stoi pod granicą
+// mierzona przez test runner jest czynnością skanera i sama stoi pod granicą
 // `granicaWykazuUrzadzen` (45 s, `urzadzenia_skaner.go`): komenda, której
-// urządzenie nie odpowiada, wraca odmową dopiero po tym czasie. Uprząż ciaśniejsza
+// urządzenie nie odpowiada, wraca odmową dopiero po tym czasie. Test runner ciaśniejszy
 // od tej granicy urywa komendę przed jej własną odmową i melduje usterkę rdzenia
 // tam, gdzie zwisło urządzenie — tak chwiał się sprawdzian przy granicy 15 s,
 // podczas gdy czynność skanera dochodzi na tej maszynie do ~14,8 s.
@@ -44,22 +44,22 @@ import (
 //
 // Granica ta obowiązuje komendę, która liczy się sama. Komenda sięgająca po
 // model dostaje granicę własną — patrz `granicaKomendyNeuronowej` niżej.
-const granicaKomendySprawdzianu = granicaWykazuUrzadzen + zapasUprzezy
+const granicaKomendySprawdzianu = granicaWykazuUrzadzen + zapasTestRunner
 
-// zapasUprzezy to nadwyżka uprzęży ponad granicę warstwy: tyle trwa montaż
+// zapasTestRunner to nadwyżka czasu test runner ponad granicę warstwy: tyle trwa montaż
 // rdzenia i droga koperty wokół samej czynności. Stała stoi osobno, bo tę samą
 // nadwyżkę dolicza się do każdej granicy warstwy, a nie tylko do skanera —
 // wartość podana w dwóch miejscach rozjechałaby się przy pierwszej zmianie.
-const zapasUprzezy = 15 * time.Second
+const zapasTestRunner = 15 * time.Second
 
 // granicaKomendyNeuronowej wiąże komendę liczącą modelem z granicą czasu jej
 // własnych warstw. Wykaz jest RĘCZNY i musi taki być: rdzeń nie zna dziś cechy
 // „komenda sięga po model". Rozpoznanie po `zewnetrzne.Wolaj` nie rozstrzyga —
 // tą samą drogą idą Pandoc i ffmpeg, które modelu nie ruszają. Wykaz zależności
-// (`zaleznosci_zewnetrzne.go`) wiąże program z ZAKRESEM podanym zdaniem, więc
+// (`external_dependencies.go`) wiąże program z ZAKRESEM podanym zdaniem, więc
 // wyjęcie z niego nazw komend byłoby czytaniem prozy. Ręczne jest tu wyłącznie
 // PAROWANIE komendy z warstwą — wartości granic pochodzą z warstw i zmieniają
-// się razem z nimi, więc uprząż nie niesie drugiej prawdy o czasie modelu.
+// się razem z nimi, więc test runner nie niesie drugiej prawdy o czasie modelu.
 //
 // Granicą komendy jest suma granic RÓŻNYCH warstw modeli, przez które jedno
 // wywołanie przechodzi; wielokrotne przejście przez tę samą warstwę liczy się
@@ -84,8 +84,8 @@ var granicaKomendyNeuronowej = map[shared.MessageType]time.Duration{
 }
 
 // zmierzonyCzasKomendyNeuronowej niesie czasy zmierzone na maszynie budowy.
-// Nie są granicą — są dolną poprzeczką, którą granica uprzęży ma przekraczać.
-// Wartość niższa od zmierzonej znaczy, że uprząż urwie komendę w połowie pracy
+// Nie są granicą — są dolną poprzeczką, którą granica test runner ma przekraczać.
+// Wartość niższa od zmierzonej znaczy, że test runner urwie komendę w połowie pracy
 // modelu i zamelduje usterkę rdzenia tam, gdzie rdzeń po prostu liczył.
 var zmierzonyCzasKomendyNeuronowej = map[shared.MessageType]time.Duration{
 	// Powiększenie na procesorze: 90 s bez twarzy, 190 s z twarzami.
@@ -95,23 +95,23 @@ var zmierzonyCzasKomendyNeuronowej = map[shared.MessageType]time.Duration{
 }
 
 // granicaSprawdzianuKomendy oddaje granicę czasu jednego wywołania komendy
-// przez uprząż. Jest JEDYNĄ drogą, którą sprawdziany tego pakietu biorą tę
+// przez test runner. Jest JEDYNĄ drogą, którą sprawdziany tego pakietu biorą tę
 // wartość — granica dobrana na miejscu wywołania byłaby wykazem rozsypanym.
 func granicaSprawdzianuKomendy(komenda shared.MessageType) time.Duration {
 	if granica, neuronowa := granicaKomendyNeuronowej[komenda]; neuronowa {
-		return granica + zapasUprzezy
+		return granica + zapasTestRunner
 	}
 	return granicaKomendySprawdzianu
 }
 
-// TestUprzazDajeKomendzieNeuronowejCzasJejWarstwy pilnuje tego, po co osobna
-// granica powstała: komenda licząca modelem ma zmieścić się w uprzęży, zamiast
+// TestRunnerDajeKomendzieNeuronowejCzasJejWarstwy pilnuje tego, po co osobna
+// granica powstała: komenda licząca modelem ma zmieścić się w granicy test runner, zamiast
 // zostać urwana w połowie liczenia.
 //
-// Sprawdzian mierzy samą uprząż, nie model. Przebieg modelu jest tu niemożliwy
+// Sprawdzian mierzy sam test runner, nie model. Przebieg modelu jest tu niemożliwy
 // do dołożenia: powiększenie z twarzami zajmuje 190 s, a bieg pakietu ma się
 // nie wydłużyć.
-func TestUprzazDajeKomendzieNeuronowejCzasJejWarstwy(t *testing.T) {
+func TestRunnerDajeKomendzieNeuronowejCzasJejWarstwy(t *testing.T) {
 	for komenda, zmierzony := range zmierzonyCzasKomendyNeuronowej {
 		if granica := granicaSprawdzianuKomendy(komenda); granica < zmierzony {
 			t.Errorf("uprząż daje komendzie %s %s, a zmierzony czas jej pracy to %s — "+
@@ -129,7 +129,7 @@ func TestUprzazDajeKomendzieNeuronowejCzasJejWarstwy(t *testing.T) {
 
 // TestWykazKomendNeuronowychOpisujeKomendyKontraktu pilnuje ręcznego wykazu:
 // nazwa, która wypadła z kontraktu albo z rejestru rdzenia, zostawiłaby
-// w uprzęży granicę bez komendy — wiersz martwy, którego nikt nie zauważy.
+// po stronie test runner granicę bez komendy — wiersz martwy, którego nikt nie zauważy.
 func TestWykazKomendNeuronowychOpisujeKomendyKontraktu(t *testing.T) {
 	zmontowany, _ := zmontujDoSprawdzenia(t)
 	obslugiwane := zbiorNazw(zmontowany.Rdzen.rejestr.Nazwy())

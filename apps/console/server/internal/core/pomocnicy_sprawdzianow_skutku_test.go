@@ -22,7 +22,7 @@ import (
 	"danacoconsole/shared"
 )
 
-// Uprząż sprawdzianów skutku pyta, czy po udanej odpowiedzi w świecie naprawdę coś zostało.
+// Test runner sprawdzianów skutku pyta, czy po udanej odpowiedzi w świecie naprawdę coś zostało.
 
 // zmontujDoPomiaruSkutku składa rdzeń nad świeżą bazą i oddaje go wraz
 // z kontekstem życia oraz katalogiem danych, w którym leżą magazyny treści.

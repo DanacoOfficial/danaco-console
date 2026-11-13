@@ -57,7 +57,7 @@ func zapytanieUczestnika(tura dane.TuraDebaty, uczestnik dane.UczestnikDebaty,
 		Wiadomosc: kodWypowiedzi,
 		Tresc:     trescPytania(tura, uczestnik, pytanie, tlo),
 		Kanal:     uczestnik.KanalModelu,
-		Nakladka:  models.Nakladka{ProfilRoli: wartoscTekstu(uczestnik.PromptSystemowy)},
+		Overlay:   models.Overlay{ProfilRoli: wartoscTekstu(uczestnik.PromptSystemowy)},
 	}
 }
 

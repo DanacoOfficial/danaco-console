@@ -23,8 +23,8 @@
 | **Poza zakresem** | treść merytoryczna produktu — nosi ją zbiór opracowań wskazany w [Spisie opracowań](SPIS-OPRACOWAN.md) |
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Opis produktu](README.md) · [Licencja produktu](LICENSE.md) |
-| **Prototypy odniesienia** | `design/05-okna/` — komplet 38 prototypów |
-| **Źródła normatywne** | `apps/console/shared/contract.json` · `design/zasoby/zetony/zetony.css` · `design/zasoby/css/komponenty.css` · `design/zasoby/rama.css` · `design/zasoby/prototyp.css` · `design/zasoby/ikony/manifest.json` · `apps/console/shared/kontrasty-progi.json` |
+| **Prototypy odniesienia** | `apps/console/design/05-okna/` — komplet 38 prototypów |
+| **Źródła normatywne** | `apps/console/shared/contract.json` · `apps/console/design/zasoby/zetony/zetony.css` · `apps/console/design/zasoby/css/komponenty.css` · `apps/console/design/zasoby/rama.css` · `apps/console/design/zasoby/prototyp.css` · `apps/console/design/zasoby/ikony/manifest.json` · `apps/console/shared/kontrasty-progi.json` |
 | **Zasada nadrzędna** | Opracowanie niesie zamknięty zbiór informacji. Jeśli dokument czegoś nie rozstrzyga, wykonawca nie rozstrzyga tego sam — dokument oznacza brak i stawia pytanie. |
 
 ---
@@ -163,7 +163,7 @@ jak pozostałe wiersze tej tabeli, nie podlega przeredagowaniu w pojedynczym opr
 | **Poza zakresem** | tak | co świadomie pominięto i gdzie tego szukać |
 | **Dokument nadrzędny** | tak | odsyłacz do opracowania wyżej w hierarchii |
 | **Dokumenty powiązane** | tak | odsyłacze rozdzielone `·`, powiązanie dwukierunkowe |
-| **Prototypy odniesienia** | gdy dotyczy | ścieżki do plików w `design/05-okna/` |
+| **Prototypy odniesienia** | gdy dotyczy | ścieżki do plików w `apps/console/design/05-okna/` |
 | **Źródła normatywne** | tak | ścieżki źródeł, z których pochodzą wartości w dokumencie |
 | **Zasada nadrzędna** | tak | jedno zdanie rozstrzygające, gdy treść dopuszcza dwie lektury |
 
@@ -343,12 +343,12 @@ Wartości pochodzą wyłącznie z poniższych źródeł. Wymyślanie wartości j
 | Źródło | Zawartość | Co z niego bierzemy |
 |---|---|---|
 | `apps/console/shared/contract.json` | 1119 komend · 68 obszarów · 552 struktury · 377 wyliczeń · 78 zdarzeń · 8 kodów błędów | nazwy komend i zdarzeń, pola żądania i wyniku, typy, wymagalność, wartości wyliczeń, kody błędów |
-| `design/zasoby/zetony/zetony.css` | 184 żetony `--dn-*` | kolory, wymiary, odstępy, typografia, cienie, czasy, warstwy, punkty łamania |
-| `design/zasoby/css/komponenty.css`, `rama.css`, `prototyp.css` | 199 klas `.dn-*` | nazwy komponentów, modyfikatorów i stanów |
-| `design/zasoby/ikony/manifest.json` | wykaz ikon | nazwy ikon przypisane do kontrolek |
+| `apps/console/design/zasoby/zetony/zetony.css` | 184 żetony `--dn-*` | kolory, wymiary, odstępy, typografia, cienie, czasy, warstwy, punkty łamania |
+| `apps/console/design/zasoby/css/komponenty.css`, `rama.css`, `prototyp.css` | 199 klas `.dn-*` | nazwy komponentów, modyfikatorów i stanów |
+| `apps/console/design/zasoby/ikony/manifest.json` | wykaz ikon | nazwy ikon przypisane do kontrolek |
 | `apps/console/shared/kontrasty-progi.json` | progi kontrastu | wymagania dostępności |
-| `design/05-okna/` | 38 prototypów | dosłowne brzmienia etykiet, przycisków, komunikatów |
-| `apps/console/client/src/` | kod powłoki | rzeczywiste identyfikatory i etykiety |
+| `apps/console/design/05-okna/` | 38 prototypów | dosłowne brzmienia etykiet, przycisków, komunikatów |
+| `apps/console/klient/src/` | kod powłoki | rzeczywiste identyfikatory i etykiety |
 
 **Reguła weryfikowalności.** Każda wartość liczbowa, nazwa i etykieta w opracowaniu musi
 dać się wskazać w jednym z powyższych źródeł. Wartość bez pokrycia oznaczamy jawnie
@@ -422,13 +422,13 @@ nietknięte.
 | frontend | warstwa kliencka (powłoka) |
 | toast | dymek powiadomienia |
 | placeholder | tekst podpowiedzi |
-| sandbox | piaskownica izolacyjna |
+| sandbox | środowisko sandbox |
 | checkbox | pole wyboru |
 | tooltip | dymek podpowiedzi |
 | layout | układ |
 | toggle | przełącznik |
 | mockup | makieta |
-| modal | okno nakładkowe |
+| modal | warstwa modalna |
 | dashboard | wskaźniki; typologia okna zbierającego wskaźniki brzmi „Okno monitorów i wskaźników” |
 | klik | kliknięcie |
 | feature | funkcja |
@@ -530,7 +530,7 @@ Nazwa opisuje rzecz, a nie jej rolę w narracji autora.
 
 | Określenie ogólnikowe | Czego brakuje | Zapis wiążący |
 |---|---|---|
-| „mechanizm” | co to jest | „silnik kolejek zadań” |
+| „mechanizm” | co to jest | „wykonawca kolejek zadań” |
 | „warstwa pomocnicza” | czemu służy | „warstwa adapterów dostawcy modelu” |
 | „element” | który | „kafel modułu na stronie głównej” |
 | „odpowiedni komponent” | który | „`.dn-btn--sygnal`” |
@@ -550,7 +550,7 @@ z rodziną, do której należy.
 | Rodzina | Reguła zapisu | Przykład wzorcowy |
 |---|---|---|
 | Pliki i katalogi dokumentacji | małe litery, myślnik jako separator, bez polskich znaków, nazwa rzeczownikowa | `model-konfiguracji.md` |
-| Pliki źródłowe powłoki | jak wyżej, nazwa po polsku | `apps/console/client/src/powloka/pasek-gorny.ts` |
+| Pliki źródłowe powłoki | jak wyżej, nazwa po polsku | `apps/console/klient/src/powloka/pasek-gorny.ts` |
 | Żetony projektowe | `--dn-{rodzina}-{wariant}`; rodziny istniejące: `wym`, `sygnal`, `cien`, `szary`, `tekst`, `ostrzezenie`, `informacja`, `z`, `sukces`, `od`, `blad`, `obrys`, `fs`, `lh`, `ff`, `fw`, `atrament`, `czas`, `rama`, `wstazka`, `r`, `powierzchnia`, `fokus`, `tlo`, `nakladka`, `kropka`, `bp` | `--dn-sygnal-obrys`, `--dn-fs-base`, `--dn-bp-w2` |
 | Klasy komponentów | `.dn-{komponent}` · element `.dn-{komponent}-{element}` · modyfikator `.dn-{komponent}--{wariant}` | `.dn-btn`, `.dn-btn--sygnal`, `.dn-awatar-stan` |
 | Komendy kontraktu | `{obszar}.{czynność}` albo `{obszar}.{podobszar}.{czynność}`, notacja wielbłądzia w członach złożonych; nazwa obszaru wyłącznie z wykazu 68 obszarów w `apps/console/shared/contract.json` — dziesięć z nich: `connection`, `home`, `environment`, `module`, `workspace`, `session`, `window`, `message`, `config`, `settings` | `environment.enter`, `speech.availability.get` |
@@ -648,7 +648,7 @@ Opracowanie jest przyjmowane, gdy wszystkie poniższe kontrole zwracają zero uc
 | **Odsyłacze** | wszystkie rozwiązywalne, wszystkie w postaci markdown, powiązania dwukierunkowe |
 | **Formy wizualne** | udział nie mniejszy niż 30 % |
 | **Wykazy obowiązkowe** | komplet z rozdz. 4.2 obecny albo opatrzony uzasadnioną adnotacją „nie dotyczy” |
-| **Normatywność** | każda nazwa komendy obecna w `contract.json`; każdy żeton w `zetony.css`; każda klasa w arkuszach `design/zasoby/` |
+| **Normatywność** | każda nazwa komendy obecna w `contract.json`; każdy żeton w `zetony.css`; każda klasa w arkuszach `apps/console/design/zasoby/` |
 | **Luki wykończeniowe** | zero sformułowań z rozdz. 4.3 bez towarzyszącego oznaczenia braku |
 | **Terminologia** | zero terminów porzuconych z rozdz. 5.1 w prozie |
 | **Typografia** | zero cudzysłowów prostych poza kodem, zero podwójnych spacji, zero dywizów w funkcji myślnika |
@@ -711,8 +711,8 @@ z rozdziałów 2–4 w jedną całość.
 | **Poza zakresem** | silnik harmonogramu jako mechanizm rdzenia — [Architektura techniczna](../architektura/architektura.md) rozdz. 7 |
 | **Dokument nadrzędny** | [Specyfikacja modułów](../specyfikacje/specyfikacja-modulow.md) |
 | **Dokumenty powiązane** | [Model danych](../architektura/model-danych.md) · [Katalog komponentów](../interfejs-uzytkownika/katalog-komponentow.md) |
-| **Prototypy odniesienia** | `design/05-okna/moduly/automations.html` |
-| **Źródła normatywne** | `apps/console/shared/contract.json` (obszar `automation`) · `design/zasoby/zetony/zetony.css` |
+| **Prototypy odniesienia** | `apps/console/design/05-okna/moduly/automations.html` |
+| **Źródła normatywne** | `apps/console/shared/contract.json` (obszar `automation`) · `apps/console/design/zasoby/zetony/zetony.css` |
 | **Zasada nadrzędna** | Automatyka bez właściciela nie uruchamia się — każdy przebieg ma przypisaną odpowiedzialność |
 
 ---

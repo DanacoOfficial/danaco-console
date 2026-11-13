@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use super::nasluch;
 use crate::dziennik;
-use crate::ustawienia::Ustawienia;
+use crate::settings::Ustawienia;
 
 /// Opis stanu rdzenia przekazywany interfejsowi i oknom dialogowym powłoki, złożony przy
 /// każdym zapytaniu na nowo.

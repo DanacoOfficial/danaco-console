@@ -177,7 +177,7 @@ func poleceniStreszczenia(ustalenia []dane.UstalenieBadania) string {
 
 // trescUstaleniaDoPromptu wybiera treść ustalenia do polecenia: treść wprost,
 // a przy jej braku treść odwołania. Puste ustalenie idzie pustym wierszem —
-// most nie dopisuje niczego, czego w ustaleniu nie ma.
+// adapter nie dopisuje niczego, czego w ustaleniu nie ma.
 func trescUstaleniaDoPromptu(u dane.UstalenieBadania) string {
 	if u.Tresc != nil && strings.TrimSpace(*u.Tresc) != "" {
 		return *u.Tresc

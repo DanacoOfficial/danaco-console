@@ -1,7 +1,7 @@
 #!/bin/bash
 # deploy/steps/build ŹRÓDŁO WYJŚCIE — wydanie danaco-console: rdzeń Go (danaco-console, danaco-narzedzia) i klient WWW
 # (vite) budowane na danaco-nexus (go, npm tylko tam); do wydania trafia services/console/server w układzie, którego
-# rdzeń oczekuje względem katalogu roboczego (klient/dist, pomocniki), oraz most MCP. Pakiety desktop i instalator
+# rdzeń oczekuje względem katalogu roboczego (klient/dist, pomocniki), oraz serwer MCP. Pakiety desktop i instalator
 # (Tauri) nie są częścią wydania serwera.
 set -euo pipefail
 ZRODLO=$1 WYJSCIE=$2
@@ -11,6 +11,6 @@ mkdir -p "$SRV" "$WYJSCIE/services/console"
 	'CGO_ENABLED=0 go build -trimpath -o danaco-console ./server/cmd/danaco-console && CGO_ENABLED=0 go build -trimpath -o danaco-narzedzia ./server/cmd/danaco-narzedzia && cd klient && npm ci --no-audit --no-fund && npm run kontrakt && npm run budowanie' \
 	danaco-console danaco-narzedzia klient/dist pomocniki
 mkdir -p "$SRV/sesje"
-cp -a "$ZRODLO/services/console/mcp-bridge" "$WYJSCIE/services/console/mcp-bridge"
+cp -a "$ZRODLO/services/console/desktop-mcp-server" "$WYJSCIE/services/console/desktop-mcp-server"
 cp -a "$ZRODLO/deploy" "$WYJSCIE/deploy"
 printf '%s\n' "${DANACO_RELEASE:?}" >"$WYJSCIE/VERSION"
