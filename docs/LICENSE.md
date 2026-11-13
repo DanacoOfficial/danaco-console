@@ -25,7 +25,7 @@
 | **Dokument nadrzędny** | [Spis opracowań](SPIS-OPRACOWAN.md) |
 | **Dokumenty powiązane** | [Opis produktu](README.md) · [Instrukcja użytkowania](INSTRUKCJA-UZYTKOWANIA.md) · [Instalacja i konfiguracja](INSTALACJA-I-KONFIGURACJA.md) · [Standard redakcyjny i językowy](STANDARD-REDAKCYJNY-I-JEZYKOWY.md) |
 | **Prototypy odniesienia** | nie dotyczy — akt prawny nie opisuje okna produktu ani jego układu |
-| **Źródła normatywne** | `budowa/shared/contract.json` · `budowa/server/internal/store/` · `budowa/client/src/` · audyt repozytorium opisany w Załączniku C |
+| **Źródła normatywne** | `apps/console/shared/contract.json` · `apps/console/server/internal/store/` · `apps/console/klient/src/` · audyt repozytorium opisany w Załączniku C |
 | **Zasada nadrzędna** | Licencja nie przedstawia jako działającego niczego, czego nie potwierdza stan faktyczny kodu — rozdz. 1.3 i rozdz. 10.3. |
 | **Podstawa faktograficzna** | audyt repozytorium przeprowadzony w stanie sprzed prac naprawczych, zaktualizowany po zamknięciu prac naprawczych do stanu bieżącego repozytorium, z której zbudowano i uruchomiono doręczany Egzemplarz — patrz Załącznik C.1 i C.3 pkt 4 |
 | **Data ustalenia stanu faktycznego** | 2026-08-12 — dzień pomiaru repozytorium; pole **Data** metryki produktowej niesie datę wydania dokumentu, nie datę pomiaru |
@@ -415,7 +415,7 @@ Brzmienie powyższych nazw jest wiążące zgodnie z regułą wykładni z rozdz.
 pkt 5; źródłem prawdy pozostaje plik Kontraktu, a przytoczony wykaz odpowiada
 jego stanowi w bieżącym stanie repozytorium (liczba komend, zdarzeń i deklaracji narzędzi
 nie uległa zmianie względem stanu sprzed prac naprawczych, na której przeprowadzono audyt
-pierwotny — zgodność potwierdzona odczytem `budowa/shared/contract.json`, źródła
+pierwotny — zgodność potwierdzona odczytem `apps/console/shared/contract.json`, źródła
 normatywnego Kontraktu).
 
 **Katalog danych** — katalog systemu plików, w którym Rdzeń przechowuje
@@ -1165,9 +1165,9 @@ licencja Komponentu.
 
 Zestawienie Komponentów w niniejszym rozdziale sporządzono na podstawie
 faktycznej zawartości repozytorium w stanie bieżącym: plików deklaracji
-zależności (`budowa/go.mod`, `budowa/client/package.json`,
-`budowa/desktop/src-tauri/Cargo.toml`) oraz plików zamknięcia zależności
-(`budowa/client/package-lock.json`, `budowa/desktop/src-tauri/Cargo.lock`).
+zależności (`apps/console/go.mod`, `apps/console/klient/package.json`,
+`apps/console/desktop/src-tauri/Cargo.toml`) oraz plików zamknięcia zależności
+(`apps/console/klient/package-lock.json`, `apps/console/desktop/src-tauri/Cargo.lock`).
 Zestawienie warstwy Rdzenia jest niezmienione względem rewizji pierwotnej
 stanu sprzed prac naprawczych; zestawienie warstwy Klienta uwzględnia dodanie zależności
 narzędziowej `jsdom` (środowisko DOM podkładane pod sprawdziany widoków,
@@ -1180,7 +1180,7 @@ zbiorcze zawiera Załącznik A.
 ### 7.2 Komponenty warstwy Rdzenia (Go)
 
 Rdzeń jest budowany jako moduł Go `danacoconsole` (wymagana wersja języka:
-`go 1.26`). Zależności bezpośrednie i pośrednie deklarowane w `budowa/go.mod`
+`go 1.26`). Zależności bezpośrednie i pośrednie deklarowane w `apps/console/go.mod`
 oraz rodzaje ich licencji ustalone z treści plików licencyjnych
 w lokalnej pamięci podręcznej modułów:
 
@@ -1232,7 +1232,7 @@ CC0-1.0 — 1. Zestawienie nie ujawnia licencji o charakterze wzajemnym
 
 ### 7.4 Komponenty warstwy Powłoki (Rust / Tauri)
 
-Zależności zadeklarowane w `budowa/desktop/src-tauri/Cargo.toml`, z rozróżnieniem
+Zależności zadeklarowane w `apps/console/desktop/src-tauri/Cargo.toml`, z rozróżnieniem
 sekcji `[dependencies]` (zależność produkcyjna, wchodząca do pliku wynikowego)
 i `[build-dependencies]` (narzędzie etapu budowania, nieobecne w pliku
 wynikowym) — rozróżnienie prowadzone konsekwentnie z rozdz. 7.3 dla warstwy
@@ -1832,8 +1832,8 @@ niedziałające albo działające częściowo:**
     rozwojowego (`devUrl`), a repozytorium nie zawierało skryptu składającego
     katalog produktu — złożenie katalogu `C:\DanacoConsole_App` było wówczas
     czynnością ręczną. **Stan ten uległ zmianie w pracach nad ścieżką wydania**: `tauri.conf.json` zawiera obecnie `beforeBuildCommand`
-    i `devUrl`; repozytorium zawiera `budowa/scripts/wydanie.sh`
-    i `budowa/scripts/pakowanie.sh`, którymi jednym poleceniem składa się
+    i `devUrl`; repozytorium zawiera w `apps/console/scripts/`
+    skrypty wydania i pakowania, którymi jednym poleceniem składa się
     produkt (rdzeń `danaco-console.exe`, powłoka `Danaco Console.exe`,
     `client/dist`) do katalogu `C:\DanacoConsole_App` — z tej właśnie ścieżki
     zbudowano i uruchomiono Egzemplarz, do którego dołączona jest niniejsza
@@ -1857,7 +1857,7 @@ niedziałające albo działające częściowo:**
     okno źródłowe, rodzaj treści, stan, treść, odwołanie do treści, liczniki
     tokenów wejścia i wyjścia, kolejność i czas utworzenia — obok klucza
     głównego `id` i klucza obcego `okno_komunikacji_id` wiążącego wiadomość
-    z Oknem komunikacji (`budowa/server/internal/store/migracja_002_okna.sql`).
+    z Oknem komunikacji (`apps/console/server/internal/store/migracja_002_okna.sql`).
     Wyliczenie to obejmuje pola treściowe tabeli, nie stanowi pełnego wykazu
     jej schematu. **Po zamknięciu Tury nie da
     się odtworzyć, co faktycznie poszło do modelu** — jakie argumenty wywołania,
@@ -2432,12 +2432,12 @@ Oprogramowania zawarte w niniejszym dokumencie oparto na:
 | Brak połączeń wychodzących poza kanał modelu i most | przegląd użyć warstwy sieciowej w Rdzeniu |
 | Pola koperty Kontraktu: wymagane `type`, `id`, `timestamp`; opcjonalne `sessionId`, `payload`; pola odpowiedzi `status`, `error`; pola strumienia `seq`, `done` | plik Kontraktu, sekcja koperty |
 | Wersja rozwiązana `serde` 1.0.229 (zależność bezpośrednia) i `serde_json` 1.0.151 (zależność pośrednia po usunięciu z `Cargo.toml` w pracach nad skryptami wydania) | plik zamknięcia zależności warstwy Rust w bieżącym stanie repozytorium |
-| `tauri-build` jest zależnością sekcji `[build-dependencies]`, nie `[dependencies]` | `budowa/desktop/src-tauri/Cargo.toml` |
+| `tauri-build` jest zależnością sekcji `[build-dependencies]`, nie `[dependencies]` | `apps/console/desktop/src-tauri/Cargo.toml` |
 | Zestaw ikon: 82 pozycje wykazu manifestu (78 wywiedzionych z Lucide, 4 własne) przy 83 plikach katalogu zestawu, z których jeden jest znakiem marki; zgodność [README.md](README.md) i [INSTRUKCJA-UZYTKOWANIA.md](INSTRUKCJA-UZYTKOWANIA.md) z liczbą 82 | manifest warstwy wizualnej, wiązania zestawu w kodzie Klienta, wykaz plików katalogu, odczyt bezpośredni obu dokumentów |
-| Zdarzenie `progress.changed` ma konsumenta; dane przykładowe pulpitu dowodzenia usunięte, pulpit odczytuje `session.list`/`window.list`/`channel.list` | `budowa/client/src/mission-control/zrodlo-pulpitu.ts` |
-| `session.list`, `session.bind`, `session.focus` wywoływane przez stronę główną (strefa „Sesje w tle”) | `budowa/client/src/strona-glowna/wpiecie-sesji.ts`, `zrodlo-sesji.ts` |
-| Kolumny CHECK `rodzaj_kanalu IN ('cli','api','sdk','lokalny')`; kanał `echo` zakłada się jako rodzaj `lokalny` z parametrem `{"adapter":"echo"}` | `budowa/server/internal/store/migracja_001_fundament.sql`; `budowa/server/internal/models/kanal.go` |
-| Istnienie `budowa/scripts/wydanie.sh` i `budowa/scripts/pakowanie.sh`; katalog `C:\DanacoConsole_App` zbudowany tą ścieżką i uruchomiony | zawartość skryptów; zawartość katalogu produktu |
+| Zdarzenie `progress.changed` ma konsumenta; dane przykładowe pulpitu dowodzenia usunięte, pulpit odczytuje `session.list`/`window.list`/`channel.list` | `apps/console/klient/src/` |
+| `session.list`, `session.bind`, `session.focus` wywoływane przez stronę główną (strefa „Sesje w tle”) | `apps/console/klient/src/protokol/sesja.ts`, `apps/console/klient/src/wiazanie/sesja-biezaca.ts` |
+| Kolumny CHECK `rodzaj_kanalu IN ('cli','api','sdk','lokalny')`; kanał `echo` zakłada się jako rodzaj `lokalny` z parametrem `{"adapter":"echo"}` | `apps/console/server/internal/store/migracja_001_fundament.sql`; `apps/console/server/internal/models/channel.go` |
+| Istnienie skryptów wydania i pakowania w `apps/console/scripts/`; katalog `C:\DanacoConsole_App` zbudowany tą ścieżką i uruchomiony | zawartość skryptów; zawartość katalogu produktu |
 | Brak utrwalenia prowenancji — brak tabeli i kolumny w schemacie; wykaz pól tabeli wiadomości | migracje schematu trwałości; moduł prowenancji Rdzenia |
 | Niemożność zapisu Punktu dostępu rodzaju `localDirectory` — więz wymagający wiersza urządzenia i brak produkcyjnego źródła tego wiersza | migracja punktów dostępu; przegląd warstwy danych Rdzenia i migracji pod kątem tabeli urządzeń |
 | Zakres ustawień stosowanych przy wywołaniu modelu; brak odczytu rodziny `harness.*` | katalog ustawień w migracji; przegląd składania wywołania w Rdzeniu |
@@ -2463,7 +2463,7 @@ Oprogramowania zawarte w niniejszym dokumencie oparto na:
    pierwotnego stanu sprzed prac naprawczych a HEAD gałęzi roboczej (bieżącego stanu repozytorium) leżą trzy rewizje
    **zatwierdzone**, nie niezatwierdzone zmiany robocze: prac nad skryptami wydania (ścieżka
    wydania — `tauri.conf.json` z `beforeBuildCommand` i `devUrl`,
-   `budowa/scripts/wydanie.sh` i `pakowanie.sh`, brama mierząca wywołania,
+   skryptów wydania i pakowania w `apps/console/scripts/`, brama mierząca wywołania,
    usunięcie `serde_json` z zależności bezpośrednich Powłoki), prac nad zasilaniem widoków z rdzenia
    (domknięcie warstwy wizualnej v2.0, pulpit dowodzenia zasilany z Rdzenia
    zamiast danych przykładowych, testy widoków) oraz porządek dokumentacyjny. Egzemplarz zbudowano z zatwierdzonej bieżącego stanu repozytorium;

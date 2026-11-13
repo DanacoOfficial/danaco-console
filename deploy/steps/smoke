@@ -1,5 +1,5 @@
 #!/bin/bash
-# deploy/steps/smoke KATALOG_WYDANIA — kontrola staging danaco-console (S-3 B): start próbny rdzenia z tego wydania
+# deploy/steps/smoke KATALOG_WYDANIA — kontrola staging danaco-console: start próbny rdzenia z tego wydania
 # na porcie tymczasowym z pustym katalogiem danych w $TMPDIR, odpowiedź /health i strona klienta, potem zatrzymanie.
 set -euo pipefail
 SRV=$1/services/console/server
