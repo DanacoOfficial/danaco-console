@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Bramka przed zapisem rewizji. Uruchamia szybką drabinę weryfikacji; rewizja
-# nie wchodzi, dopóki drabina nie przejdzie. Obejście: git commit --no-verify,
-# dopuszczalne wyłącznie dla rewizji nietykającej kodu.
+# Bramka przed zapisem rewizji. Rewizja nie uruchamia kompilacji ani testów:
+# budowa i testy produktu idą przy scaleniu gałęzi wydania do main. Drabinę
+# uruchamia się ręcznie: DANACO_HOOK_FULL=1 git commit … albo
+# bash tools/console/drabina.sh szybka.
+[ "${DANACO_HOOK_FULL:-0}" = 1 ] || exit 0
 exec bash "$(git rev-parse --show-toplevel)/tools/console/drabina.sh" szybka

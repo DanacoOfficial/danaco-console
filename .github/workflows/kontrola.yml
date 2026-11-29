@@ -5,9 +5,12 @@
 name: Kontrola
 
 on:
-  push:
-    branches: [main]
+  # Builds and product tests run only when a release branch is merged into main
+  # (pull request from release* into main) and on manual dispatch. Pushes to work
+  # and release branches, pull requests into release branches and quick fixes
+  # into main are not built; the light checks run on every pull request.
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,6 +21,7 @@ concurrency:
 
 jobs:
   rdzen:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main' && startsWith(github.head_ref, 'release'))
     name: Rdzen Go
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -50,6 +54,7 @@ jobs:
         run: go test ./shared/... -count=1
 
   klient:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main' && startsWith(github.head_ref, 'release'))
     name: Klient TypeScript
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -75,6 +80,7 @@ jobs:
         run: npm run budowanie
 
   kontrakt:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.base_ref == 'main' && startsWith(github.head_ref, 'release'))
     name: Swiezosc wytworow kontraktu
     runs-on: ubuntu-latest
     timeout-minutes: 20
