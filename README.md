@@ -5,6 +5,8 @@
 </picture>
 </p>
 
+> **About.** Danaco Console: hybrid application for working with AI models — Go core, TypeScript interface, Tauri 2 shell. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # Danaco Console
 
 Aplikacja hybrydowa do pracy z modelami AI: rdzeń w Go, interfejs w TypeScripcie,
