@@ -11,7 +11,7 @@ Professionals who work with several AI models and want one local workspace with 
 - Conversations and tasks with AI models
 - Local store of work history
 - Desktop integration through an MCP server
-- Installers for Windows and Linux
+- Installers for Windows 11 on x64 and ARM64
 
 ## Delivery
 

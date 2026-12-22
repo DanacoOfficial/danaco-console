@@ -1,40 +1,68 @@
+<img src="gallery/showcase/hero.webp" alt="Danaco Console: jedno stanowisko pracy z modelami AI" width="100%">
+
+<p align="center"><strong>Jedno stanowisko pracy z modelami AI</strong></p>
+
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner.png" alt="Danaco Console" width="100%">
-</picture>
+<a href="docs/product.pl.md">Produkt</a> ·
+<a href="docs/architecture.pl.md">Architektura</a> ·
+<a href="docs/gallery.md">Galeria</a> ·
+<a href="README.md">English</a>
 </p>
 
-# Danaco Console
+Danaco Console łączy rozmowę z modelami AI, pracę na plikach, agentów i automatyzacje w jednym oknie. Rdzeń, historia i pliki robocze zostają na maszynach, które kontrolujesz.
 
-Aplikacja desktopowa do pracy z modelami AI: rdzeń w Go, interfejs w TypeScripcie i powłoka Tauri 2.
+## Cztery środowiska
 
-[English](README.md)
+| TalkIn | WorkSpace |
+|:-:|:-:|
+| <img src="gallery/windows/talkin.webp" alt="TalkIn: rozmowa obok materiałów i notatek"> | <img src="gallery/windows/workspace.webp" alt="WorkSpace: projekt z plikami, zadaniami i kontekstem"> |
+| Rozmowa, wiedza i praca z treścią | Projekty, organizacja i realizacja |
+| **CodeStudio** | **MultitaskingAI** |
+| <img src="gallery/windows/codestudio.webp" alt="CodeStudio: edytor, drzewo projektu, panel Git i terminal"> | <img src="gallery/windows/multitaskingai.webp" alt="MultitaskingAI: panel orkiestracji"> |
+| Edytor, terminal i kontrola wersji | Orkiestracja pracy ciągłej |
 
-## Dla kogo
+<img src="gallery/motion/environments.webp" alt="Animacja: cztery środowiska po kolei" width="100%">
 
-Specjaliści pracujący z wieloma modelami AI, którzy chcą jednej lokalnej przestrzeni pracy z historią.
+## Kilka modeli na jednym ekranie
 
-## Najważniejsze funkcje
+<img src="gallery/showcase/roles.webp" alt="Okna ról: wykonawca przy pracy i ustawienia izolacji roli" width="100%">
 
-- Rozmowy i zadania z modelami AI
-- Lokalny magazyn historii pracy
-- Integracja z pulpitem przez serwer MCP
-- Instalatory dla Windows i Linux
+Każde okno rozmowy ma własny model, własną rolę i własny katalog roboczy. Koordynator i wykonawca pracują obok siebie.
 
-## Stan
+## Piętnaście modułów
 
-W budowie.
+| Agents | Automations |
+|:-:|:-:|
+| <img src="gallery/windows/agents.webp" alt="Moduł Agents"> | <img src="gallery/windows/automations.webp" alt="Moduł Automations"> |
+| Wersje, archiwum i zespoły | Przebiegi, zależności i harmonogramy |
+| **Terminal** | **Studio** |
+| <img src="gallery/windows/terminal.webp" alt="Moduł Terminal"> | <img src="gallery/windows/studio.webp" alt="Moduł Studio"> |
+| Powłoka w katalogu okna | Treść z wersjami i różnicami |
+| **Library** | **Translate** |
+| <img src="gallery/windows/library.webp" alt="Moduł Library"> | <img src="gallery/windows/translate.webp" alt="Moduł Translate"> |
+| Pliki wiedzy z sumami kontrolnymi | Przekład zgodny z Twoim słownikiem |
 
-## Dokumentacja
+Całość uzupełniają Workspace, Assistant, Research, Roundtable, Browser, Design, Developer, Diagnostics i Apps. [Zobacz wszystkie okna](docs/gallery.md)
 
-- [Opis produktu](docs/product.pl.md)
-- [Przegląd architektury](docs/architecture.pl.md)
+## Jasny i ciemny motyw
 
-## Dostępność
+<img src="gallery/showcase/themes.webp" alt="To samo okno w ciemnym i jasnym motywie" width="100%">
 
-Aplikacja własnościowa. Kod źródłowy nie jest publikowany.
-Strona: https://www.danaco-group.pl
+## Dane zostają u Ciebie
+
+- Rdzeń domyślnie nasłuchuje tylko na pętli zwrotnej. Szerszy dostęp trzeba ustawić wprost.
+- Rozmowy trafiają tylko do modelu, który wybierzesz. Treść pracy nie jest wysyłana do producenta.
+- Zamknięcie okna niczego nie kasuje. Sesja jest zapisywana od początku, a usunięcie to osobna czynność.
+
+<img src="gallery/motion/opening.webp" alt="Animacja: znak Danaco Console" width="100%">
+
+## Warto wiedzieć
+
+- Produkt jest w budowie.
+- Pokazane okna to prototypy interfejsu z przykładowymi danymi, a nie zrzuty z działającego programu.
+- Aplikacja desktopowa jest przeznaczona dla Windows 11 na x64 i ARM64. Rdzeń działa na serwerze wdrożenia.
+- Produkt nie zawiera modeli. Podłączasz własny model zdalny albo lokalny.
+- Kod źródłowy nie jest publikowany. Repozytorium zawiera [dokumentację](docs), [galerię](gallery) i [znaki](assets/brand).
 
 ## Kontakt
 

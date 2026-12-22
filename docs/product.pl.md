@@ -11,7 +11,7 @@ Specjaliści pracujący z wieloma modelami AI, którzy chcą jednej lokalnej prz
 - Rozmowy i zadania z modelami AI
 - Lokalny magazyn historii pracy
 - Integracja z pulpitem przez serwer MCP
-- Instalatory dla Windows i Linux
+- Instalatory dla Windows 11 na x64 i ARM64
 
 ## Sposób dostarczania
 
